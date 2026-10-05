@@ -1,16 +1,48 @@
-<script setup>
+<script setup lang="ts">
 import { computed, getCurrentInstance, ref, watch } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { AuditLogApi } from '@/api/generated/system'
 
-const props = defineProps({
-  modelValue: { type: Boolean, default: false },
-  id: { type: [String, Number], default: 0 },
+/** 请求日志详情（后端 audit-logs 返回，生成模型未提供 DTO） */
+interface AuditLogDetail {
+  id?: number
+  userName?: string
+  ip?: string
+  controllerName?: string
+  actionName?: string
+  method?: string
+  statusCode?: number
+  duration?: number
+  createdTime?: string
+  osInfo?: string
+  browserInfo?: string
+  path?: string
+  query?: string
+  requestHeaders?: string
+  body?: string
+  responseBody?: string
+  errorMessage?: string
+}
+
+/** 请求头解析后的展示项 */
+interface ParsedHeader {
+  key: string
+  value: unknown
+}
+
+const props = withDefaults(defineProps<{
+  modelValue?: boolean
+  id?: string | number
+}>(), {
+  modelValue: false,
+  id: 0,
 })
 
-const emits = defineEmits(['update:modelValue'])
+const emits = defineEmits<{
+  'update:modelValue': [val: boolean]
+}>()
 
-const { proxy } = getCurrentInstance()
+const { proxy } = getCurrentInstance()!
 
 const auditLogApi = createApi(AuditLogApi)
 
@@ -20,7 +52,7 @@ const visible = computed({
 })
 
 const loading = ref(false)
-const currentLog = ref(null)
+const currentLog = ref<AuditLogDetail | null>(null)
 const activeTab = ref('basic')
 
 // 监听弹窗显示，加载数据
@@ -38,10 +70,11 @@ watch(() => props.modelValue, (val) => {
 })
 
 // 加载日志详情
-async function loadData(id) {
+async function loadData(id: number | string) {
   loading.value = true
   try {
-    const res = await auditLogApi.apiAdminSystemAuditLogsIdGet(id).then(res => res.data)
+    // 生成客户端 returnRaw 模式返回原始 AxiosResponse，这里按响应体形状收窄（运行期不变）
+    const res = await auditLogApi.apiAdminSystemAuditLogsIdGet(id as number).then(res => res.data as unknown as AuditLogDetail)
     currentLog.value = res
   }
   catch (err) {
@@ -53,7 +86,7 @@ async function loadData(id) {
 }
 
 // 解析 JSON
-function parseJson(str) {
+function parseJson(str?: string | null): Record<string, unknown> {
   if (!str)
     return {}
   try {
@@ -65,11 +98,11 @@ function parseJson(str) {
 }
 
 // 解析 Header
-const parsedHeaders = computed(() => {
+const parsedHeaders = computed<ParsedHeader[]>(() => {
   if (!currentLog.value || !currentLog.value.requestHeaders)
     return []
   try {
-    const headers = JSON.parse(currentLog.value.requestHeaders)
+    const headers: Record<string, unknown> = JSON.parse(currentLog.value.requestHeaders)
     return Object.keys(headers).map(key => ({ key, value: headers[key] }))
   }
   catch (e) {
@@ -80,9 +113,9 @@ const parsedHeaders = computed(() => {
 // 全屏 JSON 查看
 const fullVisible = ref(false)
 const fullTitle = ref('')
-const fullData = ref({})
+const fullData = ref<Record<string, unknown>>({})
 
-function openFull(title, jsonStr) {
+function openFull(title: string, jsonStr?: string | null) {
   fullTitle.value = title
   fullData.value = parseJson(jsonStr)
   fullVisible.value = true
@@ -121,12 +154,12 @@ function openFull(title, jsonStr) {
               </el-tag>
             </el-descriptions-item>
             <el-descriptions-item label="状态码">
-              <el-tag :type="currentLog.statusCode >= 400 ? 'danger' : 'success'">
+              <el-tag :type="(currentLog.statusCode ?? 0) >= 400 ? 'danger' : 'success'">
                 {{ currentLog.statusCode }}
               </el-tag>
             </el-descriptions-item>
             <el-descriptions-item label="耗时">
-              <span :style="{ color: currentLog.duration > 1000 ? 'orange' : 'inherit' }">{{ currentLog.duration }}ms</span>
+              <span :style="{ color: (currentLog.duration ?? 0) > 1000 ? 'orange' : 'inherit' }">{{ currentLog.duration }}ms</span>
             </el-descriptions-item>
             <el-descriptions-item label="操作时间">
               {{ currentLog.createdTime }}

@@ -1,4 +1,9 @@
-<script setup>
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+import type { ComponentPublicInstance } from 'vue'
+import type { RoleAuthorizeDto } from '@/api/generated/system'
+import type { EnumItem } from '@/stores/enums'
+import type { TreeNode } from '@/utils/shared'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -9,14 +14,51 @@ import PageForm from '@/components/layout/PageForm.vue'
 import { useEnumStore } from '@/stores/enums'
 import * as TreeUtils from '@/utils/shared'
 
+/** 补上 element-plus 的全局属性 $message 类型（运行期由 ElementPlus 安装注入） */
+type PageProxy = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
+
+/** 枚举项（后端可能额外返回 name，用于兼容展示） */
+type EnumOption = EnumItem & { name?: string }
+
+/** 权限资源节点 */
+interface MenuResourceNode extends TreeNode {
+  name?: string
+  title?: string
+  permission?: string
+  isSelected?: boolean
+}
+
+/** 菜单权限树节点 */
+interface MenuTreeNode extends TreeNode {
+  id?: number
+  name?: string
+  permission?: string
+  resource?: MenuResourceNode[]
+  children?: MenuTreeNode[]
+  isSelected?: boolean
+  _indeterminate?: boolean
+}
+
+/** el-tree 组件实例（本页仅使用 store.nodesMap） */
+interface MenuTreeInstance {
+  store: { nodesMap: Record<string, { expanded: boolean }> }
+}
+
+/** el-tree 的 Node 对象（本页仅使用 parent/level/data） */
+interface ElNode {
+  data: MenuTreeNode
+  level: number
+  parent: ElNode | null
+}
+
 // 获取全局属性
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
 const route = useRoute()
 const enumStore = useEnumStore()
 const roleApi = createApi(RoleApi)
-const menuTreeRef = ref(null)
-const formRef = ref(null)
+const menuTreeRef = ref<MenuTreeInstance>()
+const formRef = ref<FormInstance>()
 
 const defaultProps = {
   children: 'children',
@@ -26,17 +68,18 @@ const defaultProps = {
 // 定义页面属性
 const datas = reactive({
   loading: false,
-  id: route.params.id || 0,
+  // 路由参数为数字 ID，运行期旧写法依赖隐式转换，这里显式转数值
+  id: route.params.id ? Number(route.params.id) : 0,
   roleName: '',
   model: {
     roleId: 0,
     dataScope: 1, // Default Self
-    menuIds: [],
+    menuIds: [] as string[],
   },
-  menuTree: [],
+  menuTree: [] as MenuTreeNode[],
 
   dataScopeOptions: computed(() => {
-    const enums = enumStore.dict.DataScopeMode || []
+    const enums: EnumOption[] = enumStore.dict.DataScopeMode || []
     return enums.map(item => ({
       value: item.value,
       label: item.label || item.name,
@@ -53,19 +96,21 @@ async function initData() {
   datas.loading = true
   try {
     // 1. Load Role Info (to get name)
-    const roleRes = await roleApi.apiAdminIdentityRolesIdGet(datas.id).then(res => res.data)
-    datas.roleName = roleRes.title
-    datas.model.dataScope = roleRes.dataScope
+    const roleRes = await roleApi.apiAdminIdentityRolesIdGet(datas.id)
+      .then(r => r.data as unknown as { title?: string, dataScope?: number })
+    datas.roleName = roleRes.title as string
+    datas.model.dataScope = roleRes.dataScope as number
 
     // 2. Load Menu Tree
     // 使用 RoleApi 调用
-    const menuRes = await roleApi.apiAdminIdentityRolesMenuTreeGet().then(res => res.data)
-    const rawTree = menuRes || []
+    const menuRes = await roleApi.apiAdminIdentityRolesMenuTreeGet()
+    const rawTree = (menuRes as unknown as { data?: MenuTreeNode[] }).data as unknown as MenuTreeNode[] || []
 
     // 3. Parse Authorized Permissions
-    const authRes = await roleApi.apiAdminIdentityRolesIdAuthorizeGet(datas.id).then(res => res.data)
+    const authRes = await roleApi.apiAdminIdentityRolesIdAuthorizeGet(datas.id)
+      .then(r => r.data as unknown as { menuIds?: string[] })
     const rawMenuIds = authRes.menuIds || []
-    const authorizedPerms = new Set()
+    const authorizedPerms = new Set<string>()
 
     rawMenuIds.forEach((item) => {
       if (item) {
@@ -76,12 +121,13 @@ async function initData() {
     // 4. 初始化树状态：根据 authorizedPerms 设置 isSelected
     // 先遍历一遍设置初始状态
     TreeUtils.walk(rawTree, (node) => {
+      const n = node as MenuTreeNode
       // 菜单本身通常没有直接对应的权限ID，主要是 Resource
       // 但如果 Resource 包含在权限列表中，将其设为选中
-      if (node.resource && node.resource.length) {
-        node.resource.forEach((res) => {
+      if (n.resource && n.resource.length) {
+        n.resource.forEach((res) => {
           // Use backend provided permission string
-          const permId = res.permission || `${node.permission}:${res.name}`
+          const permId = res.permission || `${n.permission}:${res.name}`
 
           if (authorizedPerms.has(permId)) {
             res.isSelected = true
@@ -92,7 +138,7 @@ async function initData() {
         })
       }
       // 菜单节点自身的 isSelected 先置为 false，依靠 normalizeTree 自底向上聚合
-      node.isSelected = false
+      n.isSelected = false
     })
 
     // 5. 归一化树：计算聚合状态 (isSelected / _indeterminate)
@@ -109,7 +155,7 @@ async function initData() {
 }
 
 // 向上更新父节点状态
-function updateParentState(node) {
+function updateParentState(node: ElNode) {
   let p = node.parent
   while (p && p.level > 0) {
     TreeUtils.recalcSelf(p.data)
@@ -118,7 +164,7 @@ function updateParentState(node) {
 }
 
 // 菜单 Checkbox 变更
-function handleMenuCheck(val, node, data) {
+function handleMenuCheck(val: boolean, node: ElNode, data: MenuTreeNode) {
   // 级联设置所有子孙和资源
   TreeUtils.setNodeAndDescendants(data, val)
   // 向上更新父级
@@ -126,7 +172,7 @@ function handleMenuCheck(val, node, data) {
 }
 
 // 资源 Checkbox 变更
-function handleResourceCheck(val, node, data) {
+function handleResourceCheck(val: boolean, node: ElNode, data: MenuTreeNode) {
   // 当勾选任意资源时，自动勾选本菜单及父级菜单的 Show 资源，保证导航可见
   if (val) {
     // 当前菜单：优先勾选自身的 Show 资源
@@ -167,13 +213,14 @@ function handleUnselectAll() {
 
 // 展开/收起
 function handleExpandAll() {
-  const nodesMap = menuTreeRef.value.store.nodesMap
+  // setup 阶段组件实例必然存在，断言仅为通过类型检查，运行期不变
+  const nodesMap = menuTreeRef.value!.store.nodesMap
   for (const key in nodesMap) {
     nodesMap[key].expanded = true
   }
 }
 function handleCollapseAll() {
-  const nodesMap = menuTreeRef.value.store.nodesMap
+  const nodesMap = menuTreeRef.value!.store.nodesMap
   for (const key in nodesMap) {
     nodesMap[key].expanded = false
   }
@@ -183,14 +230,15 @@ function handleCollapseAll() {
 async function submitForm() {
   datas.loading = true
   try {
-    const selectedPerms = []
+    const selectedPerms: string[] = []
 
     TreeUtils.walk(datas.menuTree, (node) => {
-      if (node.resource && node.resource.length) {
-        node.resource.forEach((res) => {
+      const n = node as MenuTreeNode
+      if (n.resource && n.resource.length) {
+        n.resource.forEach((res) => {
           if (res.isSelected) {
             // Use backend provided permission string
-            const permId = res.permission || `${node.permission}:${res.name}`
+            const permId = res.permission || `${n.permission}:${res.name}`
             selectedPerms.push(permId)
           }
         })
@@ -200,7 +248,8 @@ async function submitForm() {
     datas.model.roleId = datas.id
     datas.model.menuIds = Array.from(new Set(selectedPerms))
 
-    await roleApi.apiAdminIdentityRolesIdAuthorizePut(datas.id, datas.model)
+    // dataScope 运行期为枚举数值，与生成 DTO 的枚举联合类型不同，断言仅用于通过类型检查，发送内容不变
+    await roleApi.apiAdminIdentityRolesIdAuthorizePut(datas.id, datas.model as unknown as RoleAuthorizeDto)
     proxy.$message.success(t('common.tips.saveSuccess'))
     // proxy.$common.back()
   }
@@ -271,7 +320,7 @@ onMounted(() => {
                     <el-checkbox
                       v-model="data.isSelected"
                       :indeterminate="data._indeterminate"
-                      @change="(val) => handleMenuCheck(val, node, data)"
+                      @change="(val: boolean) => handleMenuCheck(val, node, data)"
                       @click.stop
                     >
                       {{ node.label }}
@@ -285,7 +334,7 @@ onMounted(() => {
                       :key="res.name"
                       v-model="res.isSelected"
                       :label="res.title"
-                      @change="(val) => handleResourceCheck(val, node, data)"
+                      @change="(val: boolean) => handleResourceCheck(val, node, data)"
                       @click.stop
                     />
                   </div>

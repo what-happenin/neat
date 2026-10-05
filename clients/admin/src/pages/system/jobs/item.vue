@@ -1,4 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import type { Job } from '@/api/generated/system'
+import type { DateRangeValue } from '@/components/control/DateRangePicker.vue'
+import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, getCurrentInstance, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -10,24 +14,54 @@ import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import { useListHelpers, usePagination } from '@/composables/useListHelpers'
 import service from '@/request/http'
-import realtime from '@/utils/realtime.js'
-import { getJobItemStatusTagType, getJobItemStatusText, jobItemStatusOptions } from './data.js'
+import realtime from '@/utils/realtime'
+import { getJobItemStatusTagType, getJobItemStatusText, jobItemStatusOptions } from './data'
 import QuestionForm from './item-edit.vue'
+
+/** 补上 vue-i18n 注入的全局属性 $t 类型 */
+type ProxyWithT = ComponentPublicInstance & { $t: (key: string) => string }
+
+/** 任务明细行（后端 jobs/{id}/items 返回，生成模型未提供 DTO） */
+interface JobItemRow {
+  id: number
+  status?: number
+  payloadJson?: string
+  resultJson?: string
+  issuesJson?: string
+  finishedTime?: string
+}
+
+/** 任务详情：取 Job DTO 中页面实际使用的字段（均为必填） */
+type JobDetail = Required<Pick<Job, 'id' | 'jobCategory' | 'status' | 'total' | 'succeeded' | 'failed' | 'progress' | 'startedAt' | 'finishedAt' | 'createdTime'>>
+
+/** QuestionForm 暴露的方法 */
+interface QuestionFormExposed {
+  validate: () => Promise<{ valid: boolean, errors: string[] }>
+  getData: () => { question: Record<string, unknown>, issues: unknown[] }
+}
+
+/** 任务进度实时事件载荷 */
+interface JobRealtimePayload {
+  jobId?: number | string
+  progress?: number
+}
 
 /*
   页面：任务明细
   规范：PageContainer + 详情卡 + SearchForm（Inline）+ ProTable
 */
 // 路由参数传入的 id
-const props = defineProps({
-  id: { type: [Number, String], default: 0 },
+const props = withDefaults(defineProps<{
+  id?: number | string
+}>(), {
+  id: 0,
 })
 
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy! as ProxyWithT
 const { t } = useI18n()
 const jobApi = createApi(JobApi)
 
-const job = reactive({
+const job = reactive<JobDetail>({
   id: 0,
   jobCategory: '',
   status: 0,
@@ -41,17 +75,23 @@ const job = reactive({
 })
 
 const { p, setFromHeaders } = usePagination(10)
-const items = ref([])
+const items = ref<JobItemRow[]>([])
 const loadingItems = ref(false)
 
-const filters = reactive({ status: null, finishedRange: [] })
+const filters = reactive<{ status: number | string | null, finishedRange: DateRangeValue }>({ status: null, finishedRange: [] })
 
-const { fetchApiList } = useListHelpers(proxy.$api)
+/** SearchForm 的 modelValue 约束为标量，日期区间运行期为数组，收窄包装（v-model 语义不变） */
+const filtersModel = computed<SearchFormModel>({
+  get: () => filters as unknown as SearchFormModel,
+  set: (val) => { Object.assign(filters, val) },
+})
+
+const { fetchApiList } = useListHelpers<JobItemRow>(proxy.$api)
 
 const currentId = computed(() => props.id || job.id || 0)
 
 // 搜索栏配置（2 个条件 → Inline 单行）
-const searchColumns = computed(() => [
+const searchColumns = computed<SearchFormColumn[]>(() => [
   {
     prop: 'status',
     label: t('jobs.item.statusPlaceholder'),
@@ -76,13 +116,15 @@ function resetSearch() {
   initItems()
 }
 
-function buildQuery() {
-  const query = {}
+function buildQuery(): Record<string, unknown> {
+  const query: Record<string, unknown> = {}
   if (filters.status !== null && filters.status !== undefined && filters.status !== '') {
     query.status = filters.status
   }
-  if (Array.isArray(filters.finishedRange) && filters.finishedRange.length === 2) {
-    const [start, end] = filters.finishedRange || []
+  // 日期区间运行期为数组，此处按运行期形状收窄
+  const finishedRange = filters.finishedRange as unknown as string[]
+  if (Array.isArray(finishedRange) && finishedRange.length === 2) {
+    const [start, end] = finishedRange || []
     if (start)
       query.finishedTimeStart = new Date(start).toISOString()
     if (end)
@@ -94,8 +136,10 @@ function buildQuery() {
 async function initJob() {
   if (!currentId.value)
     return
-  const res = await jobApi.apiAdminSystemJobsIdGet(currentId.value)
-  const body = (res && res.status && res.headers && res.config) ? res.data : res
+  // 生成客户端 returnRaw 模式返回原始 AxiosResponse，这里按运行期形状判定（运行期不变）
+  const res: unknown = await jobApi.apiAdminSystemJobsIdGet(currentId.value as number)
+  const r = res as { status?: unknown, headers?: unknown, config?: unknown, data?: unknown } | null
+  const body = (r && r.status && r.headers && r.config) ? r.data : res
   Object.assign(job, body || {})
 }
 
@@ -103,32 +147,35 @@ async function initItems() {
   if (!currentId.value)
     return
   await fetchApiList({
-    apiMethod: params => jobApi.apiAdminSystemJobsIdItemsGet(
-      currentId.value,
-      params.finishedTimeStart,
-      params.finishedTimeEnd,
-      undefined,
-      params.status,
-      undefined,
-      undefined,
-      undefined,
-      params.pageIndex,
-      params.pageSize,
-    ),
+    apiMethod: (raw) => {
+      const q = raw as { finishedTimeStart?: string, finishedTimeEnd?: string, status?: number, pageIndex?: number, pageSize?: number }
+      return jobApi.apiAdminSystemJobsIdItemsGet(
+        currentId.value as number,
+        q.finishedTimeStart,
+        q.finishedTimeEnd,
+        undefined,
+        q.status,
+        undefined,
+        undefined,
+        undefined,
+        q.pageIndex,
+        q.pageSize,
+      )
+    },
     params: buildQuery(),
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { loadingItems.value = true },
     onSuccess: ({ items: list, headers }) => {
       items.value = list || []
       const metaHeader = headers && (headers['x-pagination'] || headers['X-Pagination'])
-      setFromHeaders(metaHeader)
+      setFromHeaders(metaHeader as string | undefined)
     },
     onError: () => { items.value = [] },
     onFinally: () => { loadingItems.value = false },
   })
 }
 
-function truncate(s, n = 120) {
+function truncate(s?: string | null, n = 120) {
   if (!s)
     return ''
   return s.length > n ? `${s.substring(0, n)}...` : s
@@ -138,15 +185,15 @@ function truncate(s, n = 120) {
 const editItemVisible = ref(false)
 const saving = ref(false)
 const editForm = reactive({ itemId: 0, resultJson: '', issuesJson: '' })
-const qfRef = ref(null)
-const questionModel = ref({})
-const payloadModel = ref({})
-const issuesArray = ref([])
+const qfRef = ref<QuestionFormExposed>()
+const questionModel = ref<Record<string, unknown>>({})
+const payloadModel = ref<Record<string, unknown>>({})
+const issuesArray = ref<unknown[]>([])
 
-function openEditItem(row) {
+function openEditItem(row: JobItemRow) {
   editForm.itemId = row.id
   // 解析题目 JSON
-  let parsedQuestion = {}
+  let parsedQuestion: Record<string, unknown> = {}
   try {
     parsedQuestion = row.resultJson ? JSON.parse(row.resultJson) : {}
   }
@@ -155,7 +202,7 @@ function openEditItem(row) {
   }
   questionModel.value = parsedQuestion
   // 解析原始载荷 JSON（供弹窗只读展示）
-  let parsedPayload = {}
+  let parsedPayload: Record<string, unknown> = {}
   try {
     parsedPayload = row.payloadJson ? JSON.parse(row.payloadJson) : {}
   }
@@ -164,7 +211,7 @@ function openEditItem(row) {
   }
   payloadModel.value = parsedPayload
   // 解析问题数组 JSON
-  let parsedIssues = []
+  let parsedIssues: unknown[] = []
   try {
     parsedIssues = row.issuesJson ? JSON.parse(row.issuesJson) : []
   }
@@ -185,7 +232,7 @@ async function saveItem() {
     return
   }
   // 获取结构化数据并序列化
-  const { question, issues } = qfRef.value.getData()
+  const { question, issues } = qfRef.value!.getData()
   const resultJson = JSON.stringify(question)
   const issuesJson = JSON.stringify(issues)
   try {
@@ -207,7 +254,7 @@ async function saveItem() {
 }
 
 // 假删除：弹窗确认后，本地移除并尝试调用占位接口
-async function deleteItem(row) {
+async function deleteItem(row: JobItemRow) {
   try {
     await ElMessageBox.confirm(proxy.$t('jobs.item.messages.deleteConfirm'), proxy.$t('common.tips'), {
       type: 'warning',
@@ -227,16 +274,18 @@ async function deleteItem(row) {
 }
 
 // 实时更新逻辑
-function handleJobProgress(data) {
-  if (data.jobId && data.jobId == currentId.value) {
-    if (typeof data.progress === 'number')
-      job.progress = data.progress
+function handleJobProgress(data: unknown) {
+  const d = (data || {}) as JobRealtimePayload
+  if (d.jobId && d.jobId == currentId.value) {
+    if (typeof d.progress === 'number')
+      job.progress = d.progress
     // ... 更新其他字段
   }
 }
 
-function handleJobCompleted(data) {
-  if (data.jobId && data.jobId == currentId.value) {
+function handleJobCompleted(data: unknown) {
+  const d = (data || {}) as JobRealtimePayload
+  if (d.jobId && d.jobId == currentId.value) {
     handleJobProgress(data)
     initItems() // 刷新列表
     initJob() // 刷新状态
@@ -312,7 +361,7 @@ watch(() => props.id, async () => {
     <!-- 搜索区域 -->
     <el-card shadow="never" class="search-card">
       <SearchForm
-        v-model="filters"
+        v-model="filtersModel"
         :columns="searchColumns"
         @search="onFiltersChanged"
         @reset="resetSearch"

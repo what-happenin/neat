@@ -1,4 +1,9 @@
-<script setup>
+<script setup lang="ts">
+import type { UploadFile, UploadInstance, UploadUserFile } from 'element-plus'
+import type { ComponentPublicInstance } from 'vue'
+import type { FileAssetDto } from '@/api/generated/system'
+import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
+import type { SortChange } from '@/composables/useListHelpers'
 import { UploadFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -13,24 +18,46 @@ import { useUserStore } from '@/stores/user'
 import { formatFileSize } from '@/utils/file'
 import Detail from './detail.vue'
 
+/** 补上 element-plus 的全局属性 $message / $confirm 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
+type ProxyWithMessage = ComponentPublicInstance & {
+  $message: typeof import('element-plus')['ElMessage']
+  $confirm: typeof import('element-plus')['ElMessageBox']['confirm']
+}
+
+/** 表格组件 ref 暴露的最小方法集 */
+interface ProTableExposed {
+  clearSelection: () => void
+}
+
 const DEFAULT_ORDER_BY = '-Id'
 
 const { t } = useI18n()
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
 const userStore = useUserStore()
 const fileAssetApi = createApi(FileAssetApi)
-const proTableRef = ref(null)
-const uploadRef = ref(null)
+const proTableRef = ref<ProTableExposed>()
+const uploadRef = ref<UploadInstance>()
 const { confirmDelete } = useConfirmDelete(proxy)
 const { p, setFromHeaders } = usePagination(10)
-const { fetchApiList } = useListHelpers(proxy.$api)
+const { fetchApiList } = useListHelpers<FileAssetDto>(proxy.$api)
 
 const uploadUrl = '/api/admin/system/uploads'
 const uploadHeaders = computed(() => ({
   Authorization: `Bearer ${userStore.token.accessToken}`,
 }))
 
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  searchParam: { keyword: string }
+  listData: FileAssetDto[]
+  multipleSelection: FileAssetDto[]
+  detailVisible: boolean
+  currentDetail: FileAssetDto
+  orderBy: string
+  uploadVisible: boolean
+  uploadList: UploadUserFile[]
+  uploading: boolean
+}>({
   loading: false,
   searchParam: {
     keyword: '',
@@ -46,7 +73,7 @@ const datas = reactive({
 })
 
 // 搜索栏配置（1 个条件 → Inline 单行）
-const searchColumns = computed(() => [
+const searchColumns = computed<SearchFormColumn[]>(() => [
   {
     prop: 'keyword',
     label: t('common.keyword'),
@@ -62,13 +89,16 @@ async function initData() {
   }
 
   await fetchApiList({
-    apiMethod: params => fileAssetApi.apiAdminSystemFileAssetsGet(undefined, undefined, params.keyword, undefined, params.orderBy, undefined, undefined, params.pageIndex, params.pageSize),
+    apiMethod: (params) => {
+      const q = params as { keyword?: string, orderBy?: string, pageIndex?: number, pageSize?: number }
+      return fileAssetApi.apiAdminSystemFileAssetsGet(undefined, undefined, q.keyword, undefined, q.orderBy, undefined, undefined, q.pageIndex, q.pageSize)
+    },
     params: query,
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
     onSuccess: ({ items, headers }) => {
       datas.listData = items || []
-      setFromHeaders(headers && headers['x-pagination'])
+      setFromHeaders((headers && headers['x-pagination']) as string | undefined)
     },
     onError: () => { datas.listData = [] },
     onFinally: () => { datas.loading = false },
@@ -88,7 +118,7 @@ function resetSearch() {
   initData()
 }
 
-function onSortChange({ prop, order }) {
+function onSortChange({ prop, order }: SortChange) {
   const orderBy = buildOrderByFromSort(
     { prop, order },
     {
@@ -101,11 +131,11 @@ function onSortChange({ prop, order }) {
   initData()
 }
 
-function handleSelectionChange(val) {
+function handleSelectionChange(val: FileAssetDto[]) {
   datas.multipleSelection = val
 }
 
-async function deleteByIds(ids) {
+async function deleteByIds(ids: Array<number | undefined>) {
   if (!ids?.length) {
     proxy.$message({ type: 'warning', message: t('common.tips') })
     return
@@ -122,13 +152,13 @@ async function deleteByIds(ids) {
   })
 }
 
-const deleteItem = id => deleteByIds([id])
+const deleteItem = (id: number) => deleteByIds([id])
 function deleteCheckAll() {
   const ids = (datas.multipleSelection || []).map(x => x.id)
   deleteByIds(ids)
 }
 
-function openDetail(row) {
+function openDetail(row: FileAssetDto) {
   datas.currentDetail = row
   datas.detailVisible = true
 }
@@ -150,10 +180,10 @@ function submitUpload() {
     return
   }
   datas.uploading = true
-  uploadRef.value.submit()
+  uploadRef.value!.submit()
 }
 
-function handleUploadSuccess(response, uploadFile, uploadFiles) {
+function handleUploadSuccess(response: unknown, uploadFile: UploadFile, uploadFiles: UploadFile[]) {
   // Check if all files are uploaded
   const allUploaded = uploadFiles.every(f => f.status === 'success')
   if (allUploaded) {
@@ -164,7 +194,7 @@ function handleUploadSuccess(response, uploadFile, uploadFiles) {
   }
 }
 
-function handleUploadError(err) {
+function handleUploadError(err: Error) {
   datas.uploading = false
   proxy.$message.error(t('common.fail'))
 }

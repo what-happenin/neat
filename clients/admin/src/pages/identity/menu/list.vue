@@ -1,4 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
+import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
+import type { ConfirmDeleteProxy } from '@/composables/useListHelpers'
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { MenuApi } from '@/api/generated/system'
@@ -9,19 +13,62 @@ import ProTreeTable from '@/components/table/ProTreeTable.vue'
 import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'
 import EditPage from './edit.vue'
 
+/** 补上 element-plus 的全局属性 $message/$confirm 类型（运行期由 ElementPlus 安装注入） */
+type PageProxy = ComponentPublicInstance & {
+  $message: typeof import('element-plus')['ElMessage']
+  $confirm: ConfirmDeleteProxy['$confirm']
+}
+
+/** 菜单树表行数据 */
+interface MenuRow {
+  id: number
+  parentId?: number | null
+  code?: string | null
+  name: string
+  subTitle?: string | null
+  icon?: string | null
+  routerPath?: string | null
+  component?: string | null
+  permission?: string | null
+  redirect?: string | null
+  badge?: string | null
+  linkUrl?: string | null
+  isKeepAlive?: boolean
+  isAffix?: boolean
+  isHidden?: boolean
+  remark?: string | null
+  sortOrder?: number
+  isSystem?: number
+  isActive?: boolean
+  children?: MenuRow[]
+}
+
 /*
   页面：后台菜单（树列表 · 轻量形态）
   规范：SearchForm（≤3 条件自动走 inline）+ 操作按钮同行靠右；表格用 ProTreeTable
 */
-const { proxy } = getCurrentInstance()
-const tableRef = ref(null)
+const proxy = getCurrentInstance()!.proxy as PageProxy
+const tableRef = ref<{ clearSelection: () => void }>()
 const menuApi = createApi(MenuApi)
 
 const { confirmDelete } = useConfirmDelete(proxy)
-const { fetchApiList } = useListHelpers(proxy.$api)
-const { patchField } = usePatchField((id, patch) => menuApi.apiAdminIdentityMenusNavIdPatch(id, patch), (val) => { datas.loading = val })
+const { fetchApiList } = useListHelpers<MenuRow>(proxy.$api)
+const { patchField } = usePatchField(
+  // PatchApiMethod 的 id 为 number | string，菜单接口要求 number；运行期始终为 number
+  (id, patch) => menuApi.apiAdminIdentityMenusNavIdPatch(id as number, patch),
+  (val) => { datas.loading = val },
+)
 
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  searchParam: { keyword: string, parentId: number | null, status: number | null | string }
+  listData: MenuRow[]
+  parentList: DropdownSelectNode[]
+  dialogVisible: boolean
+  editId: number
+  parentId: number | null
+  multipleSelection: MenuRow[]
+}>({
   loading: false,
   searchParam: {
     keyword: '',
@@ -37,7 +84,7 @@ const datas = reactive({
 })
 
 // 搜索栏配置：3 个条件 → 自动走 inline（轻量形态）
-const searchColumns = [
+const searchColumns: SearchFormColumn[] = [
   { prop: 'keyword', label: '关键字', placeholder: '菜单标题/标识' },
   { prop: 'parentId', label: '上级菜单', slot: 'parentId', placeholder: '上级菜单' },
   {
@@ -53,7 +100,7 @@ const searchColumns = [
 ]
 
 // 选中项变化
-function handleSelectionChange(val) {
+function handleSelectionChange(val: MenuRow[]) {
   datas.multipleSelection = val
 }
 
@@ -76,7 +123,7 @@ function deleteCheckAll() {
 }
 
 // 单个删除
-function deleteItem(id) {
+function deleteItem(id: number) {
   confirmDelete({
     apiMethod: () => menuApi.apiAdminIdentityMenusNavIdDelete(id),
     successMsg: '已删除成功',
@@ -85,14 +132,16 @@ function deleteItem(id) {
 }
 
 // 局部更新（排序/状态，JSON Patch 即时提交）
-async function updateField(id, path, val) {
+async function updateField(id: number, path: string, val: unknown) {
   await patchField(id, path, val)
 }
 
 // 加载上级菜单树（用于筛选下拉与编辑弹窗）
 async function loadParentList() {
   const res = await menuApi.apiAdminIdentityMenusGet()
-  datas.parentList = res.items || res.data || res || []
+  // 生成客户端把返回体标注为 void，运行期实际为响应对象/列表体，按运行期形状收窄（判定顺序与旧代码一致）
+  const raw = res as unknown as { items?: DropdownSelectNode[], data?: DropdownSelectNode[] }
+  datas.parentList = raw.items || raw.data || (res.data as unknown as DropdownSelectNode[]) || []
 }
 
 // 初始化数据
@@ -105,7 +154,15 @@ async function initData() {
     pId = null
 
   await fetchApiList({
-    apiMethod: params => menuApi.apiAdminIdentityMenusGet(params.parentId, params.isIncludeHidden, params.keyword, params.status, undefined, undefined, undefined),
+    apiMethod: params => menuApi.apiAdminIdentityMenusGet(
+      params.parentId as number | undefined,
+      params.isIncludeHidden as boolean | undefined,
+      params.keyword as string | undefined,
+      params.status as number | undefined,
+      undefined,
+      undefined,
+      undefined,
+    ),
     params: {
       keyword: datas.searchParam.keyword,
       parentId: pId,
@@ -113,8 +170,8 @@ async function initData() {
       isIncludeHidden: false,
     },
     onBefore: () => { datas.loading = true },
-    onSuccess: ({ items, data }) => {
-      datas.listData = items || data || []
+    onSuccess: ({ items }) => {
+      datas.listData = items
     },
     onError: () => { datas.listData = [] },
     onFinally: () => { datas.loading = false },
@@ -127,13 +184,13 @@ function resetSearch() {
   initData()
 }
 
-function openEdit(id) {
+function openEdit(id: number) {
   datas.editId = id
   datas.parentId = null
   datas.dialogVisible = true
 }
 
-function openAddChild(parentId) {
+function openAddChild(parentId: number | null) {
   datas.editId = 0
   datas.parentId = parentId
   datas.dialogVisible = true

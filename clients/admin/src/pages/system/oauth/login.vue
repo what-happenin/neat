@@ -1,4 +1,6 @@
-<script setup>
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { OAuthLoginRecordApi } from '@/api/generated/system'
@@ -7,19 +9,39 @@ import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import { useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
 
+/** 补上 element-plus 的全局属性 $message / $confirm 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
+type ProxyWithMessage = ComponentPublicInstance & {
+  $message: typeof import('element-plus')['ElMessage']
+  $confirm: typeof import('element-plus')['ElMessageBox']['confirm']
+}
+
+/** 授权绑定记录行（后端 oauth/login-records 返回，生成模型未提供 DTO） */
+interface OAuthLoginRecordRow {
+  id: number
+  oAuthTitle?: string
+  userName?: string
+  openId?: string
+  createdTime?: string
+}
+
 /*
   页面：授权绑定记录（普通列表）
   规范：PageContainer + SearchForm（Inline）+ ProTable（工具栏靠右）
 */
-const { proxy } = getCurrentInstance()
-const proTableRef = ref(null)
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const proTableRef = ref<{ clearSelection: () => void }>()
 const loginRecordApi = createApi(OAuthLoginRecordApi)
 
 const { confirmDelete } = useConfirmDelete(proxy)
 const { p, setFromHeaders } = usePagination()
-const { fetchApiList } = useListHelpers(proxy.$api)
+const { fetchApiList } = useListHelpers<OAuthLoginRecordRow>(proxy.$api)
 
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  searchParam: { keyword: string }
+  listData: OAuthLoginRecordRow[]
+  multipleSelection: OAuthLoginRecordRow[]
+}>({
   loading: false,
   searchParam: {
     keyword: '',
@@ -29,20 +51,23 @@ const datas = reactive({
 })
 
 // 搜索栏配置（1 个条件 → Inline 单行）
-const searchColumns = [
+const searchColumns: SearchFormColumn[] = [
   { prop: 'keyword', label: '关键字', placeholder: '授权平台/用户名' },
 ]
 
 // 初始化数据
 async function initData() {
   await fetchApiList({
-    apiMethod: params => loginRecordApi.apiAdminOauthLoginRecordsGet(params.keyword, undefined, undefined, undefined, undefined, params.pageIndex, params.pageSize),
+    apiMethod: (raw) => {
+      const q = raw as { keyword?: string, pageIndex?: number, pageSize?: number }
+      return loginRecordApi.apiAdminOauthLoginRecordsGet(q.keyword, undefined, undefined, undefined, undefined, q.pageIndex, q.pageSize)
+    },
     params: { keyword: datas.searchParam.keyword },
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
     onSuccess: ({ items, headers }) => {
       datas.listData = items
-      setFromHeaders(headers['x-pagination'])
+      setFromHeaders(headers['x-pagination'] as string | undefined)
     },
     onError: () => { datas.listData = [] },
     onFinally: () => { datas.loading = false },
@@ -55,12 +80,12 @@ function resetSearch() {
   initData()
 }
 
-function handleSelectionChange(val) {
+function handleSelectionChange(val: OAuthLoginRecordRow[]) {
   datas.multipleSelection = val
 }
 
 // 单个删除
-function deleteItem(id) {
+function deleteItem(id: number) {
   confirmDelete({
     apiMethod: () => loginRecordApi.apiAdminOauthLoginRecordsIdDelete(id),
     message: '确认要删除该记录吗？',

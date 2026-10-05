@@ -1,4 +1,5 @@
-<script setup>
+<script setup lang="ts">
+import type { ChartPieDataItem } from '@/components/chart/ChartPie.vue'
 import { ref } from 'vue'
 import LogChart from './components/LogChart.vue'
 import PieChart from './components/PieChart.vue'
@@ -7,28 +8,50 @@ import SystemInfo from './components/SystemInfo.vue'
 import TrendChart from './components/TrendChart.vue'
 import UpdateLog from './components/UpdateLog.vue'
 
+/** 首页透传的用户信息（由 Home 布局经 router-view 传入，允许缺失） */
+export interface DashboardUser {
+  lastLoginTime?: string
+  lastLoginIp?: string
+  createdTime?: string
+  lastIp?: string
+  lastTime?: string
+  avatar?: string
+  userName?: string
+}
+
+/** 首页透传的站点配置（仅使用其中少量字段） */
+export interface DashboardConfig {
+  webName?: string
+  webVersion?: string
+}
+
 // Props passed from router-view
-defineProps({
-  user: {
-    type: Object,
-    default: () => ({}),
-  },
-  config: {
-    type: Object,
-    default: () => ({}),
-  },
+withDefaults(defineProps<{
+  user?: DashboardUser
+  config?: DashboardConfig
+}>(), {
+  user: () => ({}),
+  config: () => ({}),
 })
 
 // Mock Data
+interface StatItem {
+  title: string
+  value: number
+  unit: string
+  icon: string
+  color: string
+}
+
 // 使用 CSS 变量传递颜色，StatCard 组件需要支持 CSS 变量
-const stats = ref([
+const stats = ref<StatItem[]>([
   { title: '在线用户', value: 128, unit: '人', icon: 'UserFilled', color: 'var(--el-color-primary)' },
   { title: '用户总数', value: 3450, unit: '位', icon: 'User', color: 'var(--el-color-success)' },
   { title: '组织数量', value: 12, unit: '个', icon: 'OfficeBuilding', color: 'var(--el-color-warning)' },
   { title: '近7天操作', value: 2341, unit: '次', icon: 'Timer', color: 'var(--el-color-info)' },
 ])
 
-const pieData = ref([
+const pieData = ref<ChartPieDataItem[]>([
   { value: 1048, name: 'Chrome' },
   { value: 735, name: 'Edge' },
   { value: 580, name: 'Firefox' },

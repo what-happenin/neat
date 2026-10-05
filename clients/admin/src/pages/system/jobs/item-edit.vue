@@ -1,20 +1,44 @@
-<script setup>
+<script setup lang="ts">
+import type { FormRules } from 'element-plus'
 import { computed, getCurrentInstance, reactive, ref, watch } from 'vue'
 
-const props = defineProps({
-  modelValue: { type: Object, default: () => ({}) },
-  payload: { type: Object, default: () => ({}) },
-  issues: { type: Array, default: () => [] },
-})
-const emits = defineEmits(['update:modelValue'])
-const { proxy } = getCurrentInstance()
-const formRef = ref(null)
+/** 题目 JSON 模型 */
+type QuestionModel = Record<string, unknown>
 
-const state = reactive({
+/** 提交数据 */
+interface QuestionFormData {
+  question: Record<string, unknown>
+  issues: unknown[]
+}
+
+/** 校验结果 */
+interface ValidateResult {
+  valid: boolean
+  errors: string[]
+}
+
+const props = withDefaults(defineProps<{
+  modelValue?: QuestionModel
+  payload?: Record<string, unknown>
+  issues?: unknown[]
+}>(), {
+  modelValue: () => ({}),
+  payload: () => ({}),
+  issues: () => [],
+})
+const emits = defineEmits<{
+  'update:modelValue': [val: QuestionModel]
+}>()
+const { proxy } = getCurrentInstance()!
+const formRef = ref()
+
+const state = reactive<{
+  resultJson: string
+}>({
   resultJson: '',
 })
 
-function formatJson(obj) {
+function formatJson(obj: unknown) {
   try {
     return JSON.stringify(obj, null, 2)
   }
@@ -24,20 +48,20 @@ function formatJson(obj) {
 }
 
 // 同步外部传入
-function applyFromModel(v) {
+function applyFromModel(v: QuestionModel) {
   state.resultJson = formatJson(v || {})
 }
 
 watch(() => props.modelValue, v => applyFromModel(v), { immediate: true, deep: true })
 
-const rules = computed(() => ({}))
+const rules = computed<FormRules>(() => ({}))
 
 // Exposed for parent (though we are readonly now)
-async function validate() {
+async function validate(): Promise<ValidateResult> {
   return { valid: true, errors: [] }
 }
 
-function getData() {
+function getData(): QuestionFormData {
   return {
     question: {},
     issues: [],

@@ -1,4 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+import type { ComponentPublicInstance, PropType } from 'vue'
+import type { MenusEditDto } from '@/api/generated/system'
+import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, reactive, ref, watch } from 'vue'
 import { createApi } from '@/api/client-factory'
@@ -7,17 +11,46 @@ import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import { DIALOG_WIDTH } from '@/constants/layout'
 
+/** 补上 element-plus 的全局属性 $message 类型（运行期由 ElementPlus 安装注入） */
+type PageProxy = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
+
+/** 菜单编辑表单模型 */
+interface MenuFormModel {
+  id: number
+  parentId: number | null
+  code: string // 唯一标识
+  name: string // 显示名称
+  subTitle: string
+  icon: string
+  linkUrl: string // 旧版或外部链接
+  routerPath: string
+  component: string
+  permission: string
+  redirect: string
+  badge: string
+  isKeepAlive: boolean
+  isAffix: boolean
+  isHidden: boolean
+  remark: string
+  controller: string // 默认旧版
+  resource: string // 默认旧版
+  sortOrder: number
+  isSystem: number
+  isActive: boolean // true: 显示, false: 隐藏
+}
+
 // props & emits
 const props = defineProps({
   modelValue: { type: Boolean, default: false },
   asDialog: { type: Boolean, default: true },
   id: { type: Number, default: 0 },
-  parentId: { type: [Number, String], default: null },
+  // 允许 null：父级为空时上层传 null，运行期默认值不变
+  parentId: { type: [Number, String] as PropType<number | string | null>, default: null },
 })
 const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 // 获取全局属性
-const { proxy } = getCurrentInstance()
-const editFormRef = ref(null)
+const proxy = getCurrentInstance()!.proxy as PageProxy
+const editFormRef = ref<FormInstance>()
 const menuApi = createApi(MenuApi)
 
 // 弹框可见性
@@ -31,7 +64,7 @@ const dialogTitle = computed(() => (currentId.value > 0 ? '编辑菜单' : '新�
 const activeTab = ref('info')
 
 // 默认模型
-function createDefaultModel(id = 0, parentId = null) {
+function createDefaultModel(id = 0, parentId: number | null = null): MenuFormModel {
   return {
     id,
     parentId: parentId || 0,
@@ -57,7 +90,12 @@ function createDefaultModel(id = 0, parentId = null) {
   }
 }
 
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  parentList: DropdownSelectNode[]
+  model: MenuFormModel
+  rules: Record<string, unknown>
+}>({
   loading: false,
   parentList: [],
   model: createDefaultModel(),
@@ -75,7 +113,9 @@ const datas = reactive({
 async function loadParentList() {
   try {
     const res = await menuApi.apiAdminIdentityMenusGet()
-    datas.parentList = res.items || res.data || res || []
+    // 生成客户端把返回体标注为 void，运行期实际为响应对象/列表体，按运行期形状收窄（判定顺序与旧代码一致）
+    const raw = res as unknown as { items?: DropdownSelectNode[], data?: DropdownSelectNode[] }
+    datas.parentList = raw.items || raw.data || (res.data as unknown as DropdownSelectNode[]) || []
   }
   catch (e) {
     console.error(e)
@@ -91,7 +131,7 @@ async function initData() {
     try {
       datas.loading = true
       const res = await menuApi.apiAdminIdentityMenusNavIdGet(currentId.value)
-      datas.model = res.data || res
+      datas.model = ((res.data as unknown as MenuFormModel) || (res as unknown as MenuFormModel))
       // 修正 parentId null 为 0 以适配 DropdownSelect
       if (!datas.model.parentId)
         datas.model.parentId = 0
@@ -145,11 +185,13 @@ async function submitForm() {
       payload.parentId = null
 
     if (currentId.value > 0) {
-      await menuApi.apiAdminIdentityMenusNavIdPut(currentId.value, payload)
+      // 表单模型含旧版字段（controller/resource/remark）且 isSystem 为数字，与生成 DTO 形状不同，
+      // 这里断言为 DTO 仅用于通过类型检查，发送内容与旧代码完全一致
+      await menuApi.apiAdminIdentityMenusNavIdPut(currentId.value, payload as unknown as MenusEditDto)
       proxy.$message.success('保存成功')
     }
     else {
-      await menuApi.apiAdminIdentityMenusPost(payload)
+      await menuApi.apiAdminIdentityMenusPost(payload as unknown as MenusEditDto)
       proxy.$message.success('新增成功')
     }
 

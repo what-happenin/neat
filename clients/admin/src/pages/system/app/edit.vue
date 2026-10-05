@@ -1,4 +1,7 @@
-<script setup>
+<script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus'
+import type { ComponentPublicInstance } from 'vue'
+import type { SysAppReqDto } from '@/api/generated/system'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -6,15 +9,33 @@ import { createApi } from '@/api/client-factory'
 import { SysAppApi } from '@/api/generated/system'
 import PageForm from '@/components/layout/PageForm.vue'
 
+/** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
+type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
+
+/** 应用表单模型：生成 DTO + 页面既有的 id / callbackUrl / description 字段 */
+type AppFormModel = SysAppReqDto & {
+  id: number
+  callbackUrl: string
+  description: string
+}
+
 // 当前激活的 Tab
 
-const props = defineProps({
-  modelValue: { type: Boolean, default: false }, // 弹窗显示状态 v-model
-  asDialog: { type: Boolean, default: true }, // 是否以弹窗形式展示
-  id: { type: Number, default: 0 }, // 编辑的 ID (0表示新增)
+const props = withDefaults(defineProps<{
+  modelValue?: boolean
+  asDialog?: boolean
+  id?: number
+}>(), {
+  modelValue: false,
+  asDialog: true,
+  id: 0,
 })
 
-const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
+const emits = defineEmits<{
+  'update:modelValue': [val: boolean]
+  'saved': [payload: AppFormModel]
+  'closed': []
+}>()
 
 const sysAppApi = createApi(SysAppApi)
 
@@ -27,8 +48,8 @@ const sysAppApi = createApi(SysAppApi)
 */
 
 const { t } = useI18n()
-const { proxy } = getCurrentInstance()
-const editFormRef = ref(null) // 表单引用
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const editFormRef = ref<FormInstance | null>(null) // 表单引用
 const activeTab = ref('info')// 弹窗可见性控制 (双向绑定)
 const dialogVisible = computed({
   get: () => props.modelValue,
@@ -36,7 +57,7 @@ const dialogVisible = computed({
 })
 
 // 创建默认数据模型 (工厂方法)
-function createDefaultModel(id = 0) {
+function createDefaultModel(id = 0): AppFormModel {
   return {
     id,
     name: '',
@@ -51,7 +72,11 @@ function createDefaultModel(id = 0) {
   }
 }
 
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  model: AppFormModel
+  rules: FormRules
+}>({
   loading: false, // 提交/加载 Loading
   model: createDefaultModel(props.id), // 表单数据模型
   rules: { // 表单验证规则
@@ -86,7 +111,8 @@ async function initData() {
     datas.loading = true
     try {
       const res = await sysAppApi.apiAdminSystemSysAppsIdGet(currentId.value)
-      datas.model = res.data
+      // 生成客户端 returnRaw 模式返回原始 AxiosResponse，这里按响应体形状收窄（运行期不变）
+      datas.model = res.data as unknown as AppFormModel
     }
     finally {
       datas.loading = false
@@ -113,7 +139,7 @@ async function submitForm() {
     }
     else {
       const res = await sysAppApi.apiAdminSystemSysAppsPost(payload)
-      datas.model = res.data // 更新为返回的新数据
+      datas.model = res.data as unknown as AppFormModel // 更新为返回的新数据
     }
     proxy.$message.success(t('common.success'))
     emits('saved', payload) // 触发保存成功事件
@@ -138,7 +164,7 @@ function handleClosed() {
 }
 
 // 监听 ID 或 可见性变化，重新加载数据
-watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
+watch(() => [props.id, props.modelValue] as [number, boolean], async ([nid, vis]) => {
   if (props.asDialog && vis) {
     activeTab.value = 'info' // 重置 Tab 到第一项
     datas.model = createDefaultModel(nid || 0)

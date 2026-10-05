@@ -1,4 +1,5 @@
-<script setup>
+<script setup lang="ts">
+import type { CodeGenConfigDto } from '@/api/generated/system'
 import { DocumentCopy } from '@element-plus/icons-vue'
 import { useClipboard } from '@vueuse/core'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -12,6 +13,34 @@ import { CodeGenApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import 'highlight.js/styles/atom-one-dark.css'
 
+/** 生成客户端把响应体标注为 void，运行时 http 拦截器返回完整 AxiosResponse；此处按实际形状收窄 */
+interface ApiResponse<T> { data?: T }
+
+/** 代码生成实体元信息 */
+interface CodeGenEntity {
+  name: string
+  description?: string | null
+  fullName?: string | null
+}
+
+/** 代码预览结果（单个文件） */
+interface CodeGenPreviewFile {
+  fileName: string
+  filePath: string
+  content: string
+}
+
+/** 代码生成表单（对应 CodeGenConfigDto 的实际消费字段） */
+interface CodeGenForm {
+  entityName: string
+  moduleName: string
+  featureName: string
+  chineseName: string
+  generateService: boolean
+  generateController: boolean
+  generateVuePages: boolean
+}
+
 // 注册需要的语言
 hljs.registerLanguage('csharp', csharp)
 hljs.registerLanguage('javascript', javascript)
@@ -23,11 +52,11 @@ const { copy, copied, isSupported } = useClipboard()
 const codeGenApi = createApi(CodeGenApi)
 const loading = ref(false)
 const generating = ref(false)
-const entities = ref([])
-const previewResults = ref([])
+const entities = ref<CodeGenEntity[]>([])
+const previewResults = ref<CodeGenPreviewFile[]>([])
 const activeTab = ref('')
 
-const config = reactive({
+const config = reactive<CodeGenForm>({
   entityName: '',
   moduleName: '',
   featureName: '',
@@ -44,7 +73,8 @@ onMounted(() => {
 async function loadEntities() {
   try {
     const res = await codeGenApi.apiAdminSystemCodeGenEntitiesGet()
-    entities.value = res.data || res
+    const payload = res as unknown as ApiResponse<CodeGenEntity[]>
+    entities.value = payload.data || (res as unknown as CodeGenEntity[])
   }
   catch (err) {
     console.error(err)
@@ -52,7 +82,7 @@ async function loadEntities() {
   }
 }
 
-function handleEntityChange(val) {
+function handleEntityChange(val: string) {
   const entity = entities.value.find(e => e.name === val)
   if (entity) {
     // Auto fill chinese name from description
@@ -86,8 +116,11 @@ async function handlePreview() {
 
   loading.value = true
   try {
-    const res = await codeGenApi.apiAdminSystemCodeGenPreviewPost(config)
-    previewResults.value = res.data || res
+    // CodeGenForm 与 CodeGenConfigDto 字段一致，可直接作为入参
+    const dto: CodeGenConfigDto = config
+    const res = await codeGenApi.apiAdminSystemCodeGenPreviewPost(dto)
+    const payload = res as unknown as ApiResponse<CodeGenPreviewFile[]>
+    previewResults.value = payload.data || (res as unknown as CodeGenPreviewFile[])
     if (previewResults.value.length > 0) {
       activeTab.value = previewResults.value[0].fileName
     }
@@ -115,7 +148,9 @@ async function handleGenerate() {
     })
 
     generating.value = true
-    await codeGenApi.apiAdminSystemCodeGenGeneratePost(config)
+    // CodeGenForm 与 CodeGenConfigDto 字段一致，可直接作为入参
+    const dto: CodeGenConfigDto = config
+    await codeGenApi.apiAdminSystemCodeGenGeneratePost(dto)
     ElMessage.success('代码生成成功！请在VS Code中查看生成的代码。')
   }
   catch (err) {
@@ -129,7 +164,7 @@ async function handleGenerate() {
   }
 }
 
-async function handleCopyCode(content) {
+async function handleCopyCode(content: string) {
   if (!isSupported.value) {
     ElMessage.warning('您的浏览器不支持自动复制')
     return
@@ -139,7 +174,7 @@ async function handleCopyCode(content) {
 }
 
 // 代码高亮函数
-function highlightCode(fileName, content) {
+function highlightCode(fileName: string, content: string): string {
   if (!content)
     return ''
   let language = 'csharp' // default

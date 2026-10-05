@@ -1,4 +1,5 @@
-<script setup>
+<script setup lang="ts">
+import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
@@ -8,24 +9,40 @@ import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import { useListHelpers, usePagination } from '@/composables/useListHelpers'
 
-const { proxy } = getCurrentInstance()
+/** 登录日志行（后端 login-logs 返回，生成模型未提供 DTO） */
+interface LoginLogRow {
+  id: number
+  userName?: string
+  loginType?: number
+  ip?: string
+  userAgent?: string
+  isSuccess?: boolean
+  failReason?: string
+  loginTime?: string
+}
+
+const proxy = getCurrentInstance()!.proxy!
 const { t } = useI18n()
-const proTableRef = ref(null)
+const proTableRef = ref<{ clearSelection: () => void }>()
 const loginLogApi = createApi(LoginLogApi)
 
 // 分页与列表助手
 const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
-const { fetchApiList } = useListHelpers(proxy.$api)
+const { fetchApiList } = useListHelpers<LoginLogRow>(proxy.$api)
 
 // 登录方式枚举（与后端 LoginTypes 对应）
-const LOGIN_TYPE_LABELS = {
+const LOGIN_TYPE_LABELS: Record<number, string> = {
   1: '密码',
   2: '短信',
   3: '三方授权',
   4: '令牌刷新',
 }
 
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  searchParam: { userName: string, isSuccess: string | number | null }
+  listData: LoginLogRow[]
+}>({
   loading: false,
   searchParam: {
     userName: '',
@@ -35,7 +52,7 @@ const datas = reactive({
 })
 
 // 搜索栏配置
-const searchColumns = computed(() => [
+const searchColumns = computed<SearchFormColumn[]>(() => [
   { prop: 'userName', label: t('common.keyword') || '关键字', placeholder: '登录标识（用户名/手机号/邮箱）' },
   {
     prop: 'isSuccess',
@@ -57,20 +74,23 @@ function buildListParams() {
   }
 }
 
-function loginTypeLabel(val) {
-  return LOGIN_TYPE_LABELS[val] || '-'
+function loginTypeLabel(val?: number) {
+  return (val !== undefined ? LOGIN_TYPE_LABELS[val] : undefined) || '-'
 }
 
 // 初始化数据
 async function initData() {
   await fetchApiList({
-    apiMethod: params => loginLogApi.apiAdminSystemLoginLogsGet(params.pageIndex, params.pageSize, params.userName, params.isSuccess),
+    apiMethod: (params) => {
+      const q = params as { pageIndex?: number, pageSize?: number, userName?: string, isSuccess?: boolean }
+      return loginLogApi.apiAdminSystemLoginLogsGet(q.pageIndex, q.pageSize, q.userName, q.isSuccess)
+    },
     params: buildListParams(),
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
     onSuccess: ({ items, headers }) => {
       datas.listData = items || []
-      setFromHeaders(headers && headers['x-pagination'])
+      setFromHeaders((headers && headers['x-pagination']) as string | undefined)
     },
     onError: () => { datas.listData = [] },
     onFinally: () => { datas.loading = false },

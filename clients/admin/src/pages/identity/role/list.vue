@@ -1,4 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
+import type { ConfirmDeleteProxy, PaginationMeta, SortChange } from '@/composables/useListHelpers'
+import type { EnumItem } from '@/stores/enums'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
@@ -10,21 +14,54 @@ import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination, 
 import { useEnumStore } from '@/stores/enums'
 import EditPage from './edit.vue'
 
+/** 补上 element-plus 的全局属性 $message/$confirm 类型（运行期由 ElementPlus 安装注入） */
+type PageProxy = ComponentPublicInstance & {
+  $message: typeof import('element-plus')['ElMessage']
+  $confirm: ConfirmDeleteProxy['$confirm']
+}
+
+/** 枚举项（后端可能额外返回 name/tagType，用于兼容展示） */
+type EnumOption = EnumItem & { name?: string, tagType?: string }
+
+/** 角色列表行数据 */
+interface RoleRow {
+  id: number
+  name?: string
+  title?: string
+  dataScope?: number
+  sortOrder?: number
+  createdTime?: string
+  isActive?: boolean
+  isSystem?: number
+}
+
 // 获取全局属性
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
 const enumStore = useEnumStore()
-const proTableRef = ref(null)
+const proTableRef = ref<{ clearSelection: () => void }>()
 const roleApi = createApi(RoleApi)
 
 // 通用工具
 const { confirmDelete } = useConfirmDelete(proxy)
-const { p, attachParams, setFromHeaders, onSizeChange, onCurrentChange } = usePagination()
-const { fetchApiList } = useListHelpers(proxy.$api)
-const { patchField } = usePatchField((id, patch) => roleApi.apiAdminIdentityRolesIdPatch(id, patch), (val) => { datas.loading = val })
+const { p, setFromHeaders } = usePagination()
+const { fetchApiList } = useListHelpers<RoleRow>(proxy.$api)
+const { patchField } = usePatchField(
+  // PatchApiMethod 的 id 为 number | string，角色接口要求 number；运行期始终为 number
+  (id, patch) => roleApi.apiAdminIdentityRolesIdPatch(id as number, patch),
+  (val) => { datas.loading = val },
+)
 
 // 定义属性
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  searchParam: { keyword: string, isActive: boolean | null | string }
+  listData: RoleRow[]
+  multipleSelection: RoleRow[]
+  orderBy: string
+  dialogVisible: boolean
+  editId: number
+}>({
   loading: false,
   searchParam: {
     keyword: '',
@@ -38,7 +75,7 @@ const datas = reactive({
 })
 
 // 搜索栏配置
-const searchColumns = computed(() => [
+const searchColumns = computed<SearchFormColumn[]>(() => [
   { prop: 'keyword', label: t('common.keyword'), placeholder: t('common.placeholder.input') },
   {
     prop: 'isActive',
@@ -53,20 +90,20 @@ const searchColumns = computed(() => [
 ])
 
 // 数据范围格式化
-function formatDataScope(val) {
-  const list = enumStore.dict.DataScopeMode || []
+function formatDataScope(val: unknown) {
+  const list: EnumOption[] = enumStore.dict.DataScopeMode || []
   const found = list.find(x => x.value === val)
   return found ? (found.label || found.name) : '-'
 }
 
 // 修改部分字段（JSON Patch）
-async function updateField(id, path, val) {
+async function updateField(id: number, path: string, val: unknown) {
   await patchField(id, path, val, initData)
 }
 
 // 初始化数据
 async function initData() {
-  const params = {
+  const params: { keyword: string, orderBy: string, isActive?: boolean | null | string } = {
     keyword: datas.searchParam.keyword,
     orderBy: datas.orderBy,
   }
@@ -75,13 +112,24 @@ async function initData() {
   }
 
   await fetchApiList({
-    apiMethod: params => roleApi.apiAdminIdentityRolesGet(params.isActive, undefined, params.keyword, undefined, params.orderBy, undefined, undefined, params.pageIndex, params.pageSize),
+    apiMethod: params => roleApi.apiAdminIdentityRolesGet(
+      params.isActive as boolean | undefined,
+      undefined,
+      params.keyword as string | undefined,
+      undefined,
+      params.orderBy as string | undefined,
+      undefined,
+      undefined,
+      params.pageIndex as number | undefined,
+      params.pageSize as number | undefined,
+    ),
     params,
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
     onSuccess: ({ items, headers }) => {
       datas.listData = items
-      setFromHeaders(headers['x-pagination'])
+      // x-pagination 头运行期既可能是 JSON 字符串也可能是对象，断言交由 setFromHeaders 内部解析
+      setFromHeaders(headers['x-pagination'] as string | PaginationMeta | null | undefined)
     },
     onFinally: () => { datas.loading = false },
   })
@@ -103,7 +151,7 @@ function openAdd() {
 }
 
 // 打开编辑弹窗
-function openEdit(id) {
+function openEdit(id: number) {
   datas.editId = id
   datas.dialogVisible = true
 }
@@ -114,7 +162,7 @@ function handleSaved() {
 }
 
 // 排序
-function onSortChange({ prop, order }) {
+function onSortChange({ prop, order }: SortChange) {
   const orderBy = buildOrderByFromSort(
     { prop, order },
     {
@@ -132,17 +180,17 @@ function onSortChange({ prop, order }) {
 }
 
 // 表格多选
-function handleSelectionChange(val) {
+function handleSelectionChange(val: RoleRow[]) {
   datas.multipleSelection = val
 }
 
 // 表格行是否可选
-function selectableRow(row, index) {
+function selectableRow(row: RoleRow, _index: number) {
   return row.isSystem != 1
 }
 
 // 单个删除
-function deleteItem(id) {
+function deleteItem(id: number) {
   confirmDelete({
     apiMethod: () => roleApi.apiAdminIdentityRolesBatchDelete([id]),
     message: t('common.confirmDelete'),
@@ -177,8 +225,10 @@ onMounted(async () => {
   <PageContainer :breadcrumbs="[{ title: $t('identity.moduleName') }, { title: $t('identity.role.title') }]">
     <!-- 搜索区域 -->
     <el-card shadow="never" class="search-card">
+      <!-- SearchForm 仅在内部就地修改 modelValue 且不会 emit update:modelValue，
+           这里用单向绑定 + 断言兼容含 boolean 的搜索模型（运行期行为与 v-model 一致） -->
       <SearchForm
-        v-model="datas.searchParam"
+        :model-value="datas.searchParam as unknown as SearchFormModel"
         :columns="searchColumns"
         @search="initData"
         @reset="resetSearch"

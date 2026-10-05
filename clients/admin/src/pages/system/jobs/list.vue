@@ -1,4 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { Job } from '@/api/generated/system'
+import type { DateRangeValue } from '@/components/control/DateRangePicker.vue'
+import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
+import type { SortChange } from '@/composables/useListHelpers'
 import { computed, getCurrentInstance, onMounted, onUnmounted, reactive } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
@@ -8,21 +12,35 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import { buildOrderByFromSort, useListHelpers, usePagination } from '@/composables/useListHelpers'
-import realtime from '@/utils/realtime.js'
-import { getJobCategoryText, getJobStatusTagType, getJobStatusText, jobStatusOptions } from './data.js'
+import realtime from '@/utils/realtime'
+import { getJobCategoryText, getJobStatusTagType, getJobStatusText, jobStatusOptions } from './data'
+
+/** 任务进度实时事件载荷 */
+interface JobRealtimePayload {
+  jobId?: number | string
+  progress?: number
+  total?: number
+  succeeded?: number
+  failed?: number
+}
 
 /*
   页面：任务列表（普通列表）
   规范：PageContainer + SearchForm（Inline）+ ProTable（工具栏靠右）
 */
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy!
 const { t } = useI18n()
 const jobApi = createApi(JobApi)
 
 const { p, setFromHeaders } = usePagination(10)
-const { fetchApiList } = useListHelpers(proxy.$api)
+const { fetchApiList } = useListHelpers<Job>(proxy.$api)
 
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  listData: Job[]
+  searchParam: { keyword: string, category: string, status: number | string | null, startedRange: DateRangeValue }
+  orderBy: string
+}>({
   loading: false,
   listData: [],
   // 筛选项
@@ -35,8 +53,14 @@ const datas = reactive({
   orderBy: '-CreatedTime',
 })
 
+/** SearchForm 的 modelValue 类型约束为标量，日期区间运行期为数组，此处做一次收窄包装（v-model 语义不变） */
+const searchParamModel = computed<SearchFormModel>({
+  get: () => datas.searchParam as unknown as SearchFormModel,
+  set: (val) => { datas.searchParam = val as unknown as typeof datas.searchParam },
+})
+
 // 搜索栏配置（4 个条件 → Inline 单行）
-const searchColumns = computed(() => [
+const searchColumns = computed<SearchFormColumn[]>(() => [
   { prop: 'keyword', label: t('jobs.keywords'), placeholder: t('jobs.keywords') },
   { prop: 'category', label: t('jobs.categoryPlaceholder'), placeholder: t('jobs.categoryPlaceholder') },
   {
@@ -51,14 +75,16 @@ const searchColumns = computed(() => [
 
 async function initData() {
   const sp = datas.searchParam
-  const params = {
+  const params: Record<string, unknown> = {
     keyword: sp.keyword,
     category: sp.category,
     status: sp.status === null || sp.status === '' ? undefined : sp.status,
     orderBy: datas.orderBy,
   }
-  if (Array.isArray(sp.startedRange) && sp.startedRange.length === 2) {
-    const [start, end] = sp.startedRange
+  // 日期区间运行期为数组，此处按运行期形状收窄
+  const startedRange = sp.startedRange as unknown as string[]
+  if (Array.isArray(startedRange) && startedRange.length === 2) {
+    const [start, end] = startedRange
     if (start)
       params.startedAtStart = start
     if (end)
@@ -66,24 +92,27 @@ async function initData() {
   }
 
   await fetchApiList({
-    apiMethod: q => jobApi.apiAdminSystemJobsGet(
-      q.category,
-      q.startedAtStart,
-      q.startedAtEnd,
-      q.keyword,
-      q.status,
-      q.orderBy,
-      undefined,
-      undefined,
-      q.pageIndex,
-      q.pageSize,
-    ),
+    apiMethod: (raw) => {
+      const q = raw as { category?: string, startedAtStart?: string, startedAtEnd?: string, keyword?: string, status?: number, orderBy?: string, pageIndex?: number, pageSize?: number }
+      return jobApi.apiAdminSystemJobsGet(
+        q.category,
+        q.startedAtStart,
+        q.startedAtEnd,
+        q.keyword,
+        q.status,
+        q.orderBy,
+        undefined,
+        undefined,
+        q.pageIndex,
+        q.pageSize,
+      )
+    },
     params,
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
     onSuccess: ({ items, headers }) => {
       datas.listData = items || []
-      setFromHeaders(headers && headers['x-pagination'])
+      setFromHeaders((headers && headers['x-pagination']) as string | undefined)
     },
     onError: () => { datas.listData = [] },
     onFinally: () => { datas.loading = false },
@@ -103,7 +132,7 @@ function resetSearch() {
   initData()
 }
 
-function onSortChange({ prop, order }) {
+function onSortChange({ prop, order }: SortChange) {
   const orderBy = buildOrderByFromSort(
     { prop, order },
     {
@@ -125,7 +154,7 @@ function onSortChange({ prop, order }) {
   initData()
 }
 
-function openDetail(id) {
+function openDetail(id: number) {
   // Navigate to the generic task detail page
   proxy.$common.linkUrl(`/system/jobs/item/${id}`)
 }
@@ -133,25 +162,27 @@ function openDetail(id) {
 initData()
 
 // 实时通知处理
-function handleJobProgress(data) {
-  if (!data || !data.jobId)
+function handleJobProgress(data: unknown) {
+  const d = (data || {}) as JobRealtimePayload
+  if (!d.jobId)
     return
-  const job = datas.listData.find(j => j.id == data.jobId)
+  const job = datas.listData.find(j => j.id == d.jobId)
   if (job) {
-    if (data.progress !== undefined)
-      job.progress = data.progress
-    if (data.total !== undefined)
-      job.total = data.total
-    if (data.succeeded !== undefined)
-      job.succeeded = data.succeeded
-    if (data.failed !== undefined)
-      job.failed = data.failed
+    if (d.progress !== undefined)
+      job.progress = d.progress
+    if (d.total !== undefined)
+      job.total = d.total
+    if (d.succeeded !== undefined)
+      job.succeeded = d.succeeded
+    if (d.failed !== undefined)
+      job.failed = d.failed
   }
 }
 
-function handleJobStatusChange(data) {
+function handleJobStatusChange(data: unknown) {
   // 任务完成或失败，刷新列表以获取最新状态和统计
-  if (data && data.jobId) {
+  const d = (data || {}) as JobRealtimePayload
+  if (d.jobId) {
     initData()
   }
 }
@@ -175,7 +206,7 @@ onUnmounted(() => {
     <!-- 搜索区域 -->
     <el-card shadow="never" class="search-card">
       <SearchForm
-        v-model="datas.searchParam"
+        v-model="searchParamModel"
         :columns="searchColumns"
         @search="onFiltersChanged"
         @reset="resetSearch"

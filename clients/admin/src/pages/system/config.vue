@@ -1,4 +1,7 @@
-<script setup>
+<script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus'
+import type { ComponentPublicInstance } from 'vue'
+import type { AccountRegisterConfig, EmailConfig, SiteBaseConfig, StorageConfig } from '@/api/generated/system'
 import { getCurrentInstance, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { ConfigApi } from '@/api/generated/system'
@@ -6,12 +9,25 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import UploadText from '@/components/upload/UploadText.vue'
 
-const { proxy } = getCurrentInstance()
+/** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
+type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
+
+/** 系统设置表单模型：四个配置 DTO 的并集 + 页面自定义标记位与积分字段 */
+type ConfigModel = Partial<SiteBaseConfig & EmailConfig & StorageConfig & AccountRegisterConfig> & {
+  emailHasPassword?: boolean
+  storageHasSecret?: boolean
+  /** 现金兑换比例（注册配置 DTO 未声明，沿用页面既有字段） */
+  pointCashRate?: string | number | null
+  /** 每天登录积分（注册配置 DTO 未声明，沿用页面既有字段） */
+  pointLoginNum?: number | null
+}
+
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
 const configApi = createApi(ConfigApi)
-const editFormRef = ref(null)
+const editFormRef = ref<FormInstance | null>(null)
 
 // 定义校验规则
-const rules = {
+const rules: FormRules = {
   webName: [{ required: true, message: '请填写主站名称', trigger: 'blur' }],
   webUrl: [{ required: true, message: '请填写主站域名', trigger: 'blur' }],
   webVersion: [{ required: true, message: '请填写系统版本号', trigger: 'blur' }],
@@ -24,7 +40,11 @@ const rules = {
   // 更多校验规则可按需添加
 }
 
-const datas = reactive({
+const datas = reactive<{
+  activeTab: string
+  loading: boolean
+  model: ConfigModel
+}>({
   activeTab: 'info',
   loading: false,
   model: {
@@ -53,21 +73,21 @@ async function initData() {
       configApi.apiAdminSystemConfigRegisterGet(),
     ])
 
-    // 合并数据到 model
-    Object.assign(datas.model, siteRes.data || {})
+    // 合并数据到 model（生成客户端 returnRaw 模式返回原始 AxiosResponse，这里按响应体形状收窄，运行期不变）
+    Object.assign(datas.model, (siteRes.data as unknown as SiteBaseConfig) || {})
 
     // Email Map
-    const emailData = emailRes.data || {}
+    const emailData = (emailRes.data as unknown as EmailConfig) || {}
     Object.assign(datas.model, emailData)
     datas.model.emailHasPassword = emailData.hasPassword
 
     // Storage Map
-    const storageData = storageRes.data || {}
+    const storageData = (storageRes.data as unknown as StorageConfig) || {}
     Object.assign(datas.model, storageData)
     datas.model.storageHasSecret = storageData.hasSecret
 
     // Member Map
-    const memberData = memberRes.data || {}
+    const memberData = (memberRes.data as unknown as AccountRegisterConfig) || {}
     Object.assign(datas.model, memberData)
   }
   catch (e) {
@@ -79,10 +99,10 @@ async function initData() {
 }
 
 // 保存当前 Tab
-async function saveTab(tabName) {
+async function saveTab(tabName: string) {
   datas.loading = true
   try {
-    let res = null
+    let res: unknown = null
     if (tabName === 'info') {
       // 提取 SiteBaseConfig 字段
       const payload = {
@@ -99,7 +119,7 @@ async function saveTab(tabName) {
         webStatus: datas.model.webStatus,
         webCloseReason: datas.model.webCloseReason,
       }
-      res = await configApi.apiAdminSystemConfigSiteBasePost(payload)
+      res = await configApi.apiAdminSystemConfigSiteBasePost(payload as SiteBaseConfig)
     }
     else if (tabName === 'email') {
       const payload = {
@@ -129,7 +149,7 @@ async function saveTab(tabName) {
         pointCashRate: datas.model.pointCashRate,
         pointLoginNum: datas.model.pointLoginNum,
       }
-      res = await configApi.apiAdminSystemConfigRegisterPost(payload)
+      res = await configApi.apiAdminSystemConfigRegisterPost(payload as AccountRegisterConfig)
     }
     else if (tabName === 'upload') {
       // 提取 StorageConfig 字段
@@ -534,7 +554,7 @@ initData()
                   </el-radio-button>
                 </el-radio-group>
               </el-form-item>
-              <el-form-item v-if="datas.model.regMsgStatus > 0" label="消息内容">
+              <el-form-item v-if="(datas.model.regMsgStatus ?? 0) > 0" label="消息内容">
                 <el-input v-model="datas.model.regMsgTxt" type="textarea" :rows="3" placeholder="欢迎消息内容" />
               </el-form-item>
 

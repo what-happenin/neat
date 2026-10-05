@@ -1,4 +1,7 @@
-<script setup>
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
+import type { SortChange } from '@/composables/useListHelpers'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
@@ -9,25 +12,54 @@ import ProTable from '@/components/table/ProTable.vue'
 import { buildOrderByFromSort, useListHelpers, usePagination } from '@/composables/useListHelpers'
 import Detail from './detail.vue'
 
+/** 补上 element-plus 的全局属性 $message / $confirm 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
+type ProxyWithMessage = ComponentPublicInstance & {
+  $message: typeof import('element-plus')['ElMessage']
+  $confirm: typeof import('element-plus')['ElMessageBox']['confirm']
+}
+
+/** 请求日志行（后端 audit-logs 返回，生成模型未提供 DTO） */
+interface AuditLogRow {
+  id: number
+  userName?: string
+  ip?: string
+  controllerName?: string
+  actionName?: string
+  method?: string
+  path?: string
+  browserInfo?: string
+  osInfo?: string
+  duration?: number
+  statusCode?: number
+  createdTime?: string
+}
+
 // 获取全局属性
-const { proxy } = getCurrentInstance()
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
 const { t } = useI18n()
-const proTableRef = ref(null)
+const proTableRef = ref<{ clearSelection: () => void }>()
 const auditLogApi = createApi(AuditLogApi)
 
 // 分页与列表助手
 const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
-const { fetchApiList } = useListHelpers(proxy.$api)
+const { fetchApiList } = useListHelpers<AuditLogRow>(proxy.$api)
 
 // 定义属性
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  searchParam: SearchFormModel
+  listData: AuditLogRow[]
+  orderBy: string
+  detailVisible: boolean
+  detailId: number
+}>({
   loading: false,
   searchParam: {
     keyword: '',
     timeRange: [], // 时间范围
     status: '', // 状态
     method: '', // 请求方式
-  },
+  } as unknown as SearchFormModel,
   listData: [],
   orderBy: '-CreatedTime',
   detailVisible: false,
@@ -35,7 +67,7 @@ const datas = reactive({
 })
 
 // 搜索栏配置
-const searchColumns = computed(() => [
+const searchColumns = computed<SearchFormColumn[]>(() => [
   { prop: 'keyword', label: t('common.keyword') || '关键字', placeholder: '用户名/IP/控制器/动作' },
   {
     prop: 'timeRange',
@@ -75,22 +107,23 @@ const searchColumns = computed(() => [
 ])
 
 // 格式化时间
-function formatTime(time) {
+function formatTime(time?: string | null) {
   return time || '-'
 }
 
 // 构建查询参数
-function buildListParams() {
-  const query = {
+function buildListParams(): Record<string, unknown> {
+  const query: Record<string, unknown> = {
     keyword: datas.searchParam.keyword,
     logStatus: datas.searchParam.status,
     method: datas.searchParam.method,
     orderBy: datas.orderBy,
   }
-  // 处理时间范围
-  if (datas.searchParam.timeRange && datas.searchParam.timeRange.length === 2) {
-    query.startTime = datas.searchParam.timeRange[0]
-    query.endTime = datas.searchParam.timeRange[1]
+  // 处理时间范围（日期区间运行期为数组，SearchForm 的类型约束为标量，此处按运行期形状收窄）
+  const timeRange = datas.searchParam.timeRange as unknown as string[]
+  if (timeRange && timeRange.length === 2) {
+    query.startTime = timeRange[0]
+    query.endTime = timeRange[1]
   }
   return query
 }
@@ -98,13 +131,16 @@ function buildListParams() {
 // 初始化数据
 async function initData() {
   await fetchApiList({
-    apiMethod: params => auditLogApi.apiAdminSystemAuditLogsGet(undefined, params.startTime, params.endTime, params.logStatus, undefined, undefined, undefined, params.method, undefined, params.keyword, undefined, params.orderBy, undefined, undefined, params.pageIndex, params.pageSize),
+    apiMethod: (params) => {
+      const q = params as { startTime?: string, endTime?: string, logStatus?: string, method?: string, keyword?: string, orderBy?: string, pageIndex?: number, pageSize?: number }
+      return auditLogApi.apiAdminSystemAuditLogsGet(undefined, q.startTime, q.endTime, q.logStatus, undefined, undefined, undefined, q.method, undefined, q.keyword, undefined, q.orderBy, undefined, undefined, q.pageIndex, q.pageSize)
+    },
     params: buildListParams(),
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
     onSuccess: ({ items, headers }) => {
       datas.listData = items || []
-      setFromHeaders(headers && headers['x-pagination'])
+      setFromHeaders((headers && headers['x-pagination']) as string | undefined)
     },
     onError: () => { datas.listData = [] },
     onFinally: () => { datas.loading = false },
@@ -118,12 +154,12 @@ function resetSearch() {
     timeRange: [],
     status: '',
     method: '',
-  }
+  } as unknown as SearchFormModel
   initData()
 }
 
 // 表头排序
-function onSortChange({ prop, order }) {
+function onSortChange({ prop, order }: SortChange) {
   const orderBy = buildOrderByFromSort(
     { prop, order },
     {
@@ -155,7 +191,7 @@ function deleteCheckAll() {
 }
 
 // 打开详情
-function openDetail(id) {
+function openDetail(id: number) {
   datas.detailId = id
   datas.detailVisible = true
 }

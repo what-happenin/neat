@@ -1,4 +1,5 @@
-<script setup>
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import { reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
@@ -8,19 +9,29 @@ import PageForm from '@/components/layout/PageForm.vue'
 import { useUserStore } from '@/stores/user'
 import { Validators } from '@/utils/shared'
 
+/** 异步验证器回调（与 element-plus / async-validator 兼容） */
+type ValidateCallback = (error?: string | Error) => void
+
+/** 改密表单模型 */
+interface PasswordModel {
+  password: string | null
+  newPassword: string | null
+  confirmPassword: string | null
+}
+
 const identityUserApi = createApi(IdentityUserApi)
 const userStore = useUserStore()
 // Ref对象
-const editFormRef = ref(null)
+const editFormRef = ref<FormInstance>()
 
-const model = reactive({
+const model = reactive<PasswordModel>({
   password: null,
   newPassword: null,
   confirmPassword: null,
 })
 
 // 自定义表单验证，必须放在datas之前
-function validatePass(rule, value, callback) {
+function validatePass(_rule: unknown, value: unknown, callback: ValidateCallback) {
   if (!value) {
     callback(new Error('请输入确认密码'))
   }
@@ -52,16 +63,17 @@ const datas = reactive({
 
 // 提交表单
 function submitForm() {
-  // 调用组件验证表单
-  editFormRef.value.validate(async (valid) => {
+  // 调用组件验证表单（setup 阶段组件实例必然存在，断言仅为通过类型检查，运行期不变）
+  editFormRef.value!.validate(async (valid) => {
     if (!valid)
       return
     datas.loading = true
     try {
       await identityUserApi.apiAdminIdentityAccountPasswordPut({
-        password: datas.model.password,
-        newPassword: datas.model.newPassword,
-        confirmPassword: datas.model.confirmPassword,
+        // PasswordDto 三个字段为必填 string，运行期进入提交前已完成表单必填校验，断言不改运行期值
+        password: datas.model.password as string,
+        newPassword: datas.model.newPassword as string,
+        confirmPassword: datas.model.confirmPassword as string,
       })
       ElMessage.success('修改密码成功，请使用新密码重新登录')
       // 后端改密后会写踢出时间戳使旧令牌失效，前端配合登出

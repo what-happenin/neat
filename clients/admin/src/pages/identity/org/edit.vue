@@ -1,10 +1,32 @@
-<script setup>
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+import type { ComponentPublicInstance, PropType } from 'vue'
+import type { OrgReqDto } from '@/api/generated/system'
+import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
 import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { OrgApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import { DIALOG_WIDTH } from '@/constants/layout'
+
+/** 补上 element-plus 的全局属性 $message 类型（运行期由 ElementPlus 安装注入） */
+type PageProxy = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
+
+/** 组织编辑表单模型 */
+interface OrgFormModel {
+  id: number
+  parentId: number | null // 0 表示无父级
+  name: string
+  code: string
+  type: number // 默认部门
+  leader: string
+  phone: string
+  address: string
+  sortOrder: number
+  isActive: boolean
+  description: string
+}
 
 /*
   组件：组织编辑（弹窗）
@@ -14,11 +36,12 @@ const props = defineProps({
   modelValue: { type: Boolean, default: false },
   asDialog: { type: Boolean, default: true },
   id: { type: Number, default: 0 },
-  parentId: { type: [Number, String], default: null },
+  // 允许 null：父级为空时上层传 null，运行期默认值不变
+  parentId: { type: [Number, String] as PropType<number | string | null>, default: null },
 })
 const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
-const { proxy } = getCurrentInstance()
-const editFormRef = ref(null)
+const proxy = getCurrentInstance()!.proxy as PageProxy
+const editFormRef = ref<FormInstance>()
 const orgApi = createApi(OrgApi)
 
 const dialogVisible = computed({
@@ -30,7 +53,7 @@ const currentId = computed(() => props.id || 0)
 const dialogTitle = computed(() => (currentId.value > 0 ? '编辑组织' : '新增组织'))
 
 // 默认模型
-function createDefaultModel(id = 0, parentId = null) {
+function createDefaultModel(id = 0, parentId: number | null = null): OrgFormModel {
   return {
     id,
     parentId: parentId || 0, // 0 表示无父级
@@ -46,7 +69,12 @@ function createDefaultModel(id = 0, parentId = null) {
   }
 }
 
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  parentList: DropdownSelectNode[]
+  model: OrgFormModel
+  rules: Record<string, unknown>
+}>({
   loading: false,
   parentList: [],
   model: createDefaultModel(),
@@ -58,7 +86,9 @@ const datas = reactive({
 
 // 加载上级组织树（仅启用项作为父级候选）
 async function loadParentList() {
-  const res = await orgApi.apiAdminIdentityOrgOptionsGet(undefined, undefined, true).then(res => res.data)
+  // 生成客户端把返回体标注为 void，运行期实际为列表体，按运行期形状收窄（不改运行期值）
+  const res = await orgApi.apiAdminIdentityOrgOptionsGet(undefined, undefined, true)
+    .then(r => r.data as unknown as { items?: DropdownSelectNode[] })
   datas.parentList = res.items || []
 }
 
@@ -69,7 +99,8 @@ async function initData() {
   if (currentId.value > 0) {
     datas.loading = true
     try {
-      const res = await orgApi.apiAdminIdentityOrgIdGet(currentId.value).then(res => res.data)
+      const res = await orgApi.apiAdminIdentityOrgIdGet(currentId.value)
+        .then(r => r.data as unknown as OrgFormModel)
       datas.model = res
       // 修正 null 为 0 以适配 DropdownSelect
       if (!datas.model.parentId)
@@ -84,7 +115,7 @@ async function initData() {
   }
 }
 
-watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
+watch(() => [props.id, props.modelValue], async ([_nid, vis]) => {
   if (props.asDialog && vis) {
     await initData()
   }
@@ -106,7 +137,8 @@ function handleClosed() {
 }
 
 async function submitForm() {
-  const valid = await editFormRef.value.validate().catch(() => false)
+  // setup 阶段组件实例必然存在，断言仅为通过类型检查，运行期不变
+  const valid = await editFormRef.value!.validate().catch(() => false)
   if (!valid)
     return
 
@@ -120,12 +152,13 @@ async function submitForm() {
     if (payload.parentId === 0)
       payload.parentId = null // 后端用 null 表示根节点
 
+    // 表单模型与生成 DTO 形状一致（type 为数字枚举），断言仅用于通过类型检查，发送内容不变
     if (currentId.value > 0) {
-      await orgApi.apiAdminIdentityOrgIdPut(currentId.value, payload)
+      await orgApi.apiAdminIdentityOrgIdPut(currentId.value, payload as unknown as OrgReqDto)
       proxy.$message.success('修改成功')
     }
     else {
-      await orgApi.apiAdminIdentityOrgPost(payload)
+      await orgApi.apiAdminIdentityOrgPost(payload as unknown as OrgReqDto)
       proxy.$message.success('新增成功')
     }
     emits('saved')

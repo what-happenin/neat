@@ -6,16 +6,15 @@
   - 显示系统版本与环境信息
   - 响应式列表展示
 -->
-<script setup>
-defineProps({
-  user: {
-    type: Object,
-    default: () => ({}),
-  },
-  config: {
-    type: Object,
-    default: () => ({}),
-  },
+<script setup lang="ts">
+import type { DashboardConfig, DashboardUser } from '../dashboard.vue'
+
+withDefaults(defineProps<{
+  user?: DashboardUser
+  config?: DashboardConfig
+}>(), {
+  user: () => ({}),
+  config: () => ({}),
 })
 </script>
 

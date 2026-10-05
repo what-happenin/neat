@@ -1,4 +1,7 @@
-<script setup>
+<script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus'
+import type { ComponentPublicInstance } from 'vue'
+import type { OAuthProvidersEditDto } from '@/api/generated/system'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { OAuthProviderApi } from '@/api/generated/system'
@@ -6,21 +9,36 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import UploadImage from '@/components/upload/UploadImage.vue'
 
+/** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
+type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
+
+/** 授权平台表单模型：生成 DTO（字段可空）+ 页面既有的 id / createdBy / createdTime；文本字段允许 null（页面默认值） */
+type OAuthFormModel = Omit<Partial<OAuthProvidersEditDto>, 'title' | 'clientId' | 'clientSecret'> & {
+  id: number
+  title: string | null
+  clientId: string | null
+  clientSecret: string | null
+  createdBy: string | null
+  createdTime: string | null
+}
+
 /*
   页面：授权平台编辑（独立页）
   说明：含图标上传且字段较多，保留独立页形态（见《需求-前端新骨架定稿与组件标准化》D-1）。
 */
-const props = defineProps({
-  id: { type: [Number, String], default: 0 },
+const props = withDefaults(defineProps<{
+  id?: number | string
+}>(), {
+  id: 0,
 })
-const { proxy } = getCurrentInstance()
-const editFormRef = ref(null)
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const editFormRef = ref<FormInstance | null>(null)
 const oauthApi = createApi(OAuthProviderApi)
 
 const pageTitle = computed(() => (Number(props.id) > 0 ? '编辑授权' : '新增授权'))
 
 // 默认模型工厂
-function createDefaultModel(id = 0) {
+function createDefaultModel(id = 0): OAuthFormModel {
   return {
     id,
     provider: 'qq',
@@ -36,9 +54,13 @@ function createDefaultModel(id = 0) {
   }
 }
 
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  model: OAuthFormModel
+  rules: FormRules
+}>({
   loading: false,
-  model: createDefaultModel(props.id),
+  model: createDefaultModel(props.id as number),
   rules: {
     provider: [
       { required: true, message: '请选择接入平台', trigger: 'change' },
@@ -68,7 +90,8 @@ async function initData() {
 
   datas.loading = true
   try {
-    const res = await oauthApi.apiAdminOauthProvidersIdGet(Number(props.id)).then(res => res.data)
+    // 生成客户端 returnRaw 模式返回原始 AxiosResponse，这里按响应体形状收窄（运行期不变）
+    const res = await oauthApi.apiAdminOauthProvidersIdGet(Number(props.id)).then(res => res.data as unknown as OAuthFormModel)
     Object.assign(datas.model, res)
   }
   finally {
@@ -78,20 +101,20 @@ async function initData() {
 
 // 提交表单
 function submitForm() {
-  editFormRef.value.validate(async (valid) => {
+  editFormRef.value?.validate(async (valid) => {
     if (!valid)
       return
     datas.loading = true
     try {
       if (datas.model.id > 0) {
-        await oauthApi.apiAdminOauthProvidersIdPut(datas.model.id, datas.model)
+        await oauthApi.apiAdminOauthProvidersIdPut(datas.model.id, datas.model as unknown as OAuthProvidersEditDto)
         proxy.$message.success('修改授权平台已成功')
         proxy.$common.linkUrl('/system/oauth/list')
       }
       else {
-        await oauthApi.apiAdminOauthProvidersPost(datas.model)
+        await oauthApi.apiAdminOauthProvidersPost(datas.model as unknown as OAuthProvidersEditDto)
         proxy.$message.success('新增授权平台已成功')
-        editFormRef.value.resetFields()
+        editFormRef.value?.resetFields()
       }
     }
     catch (e) {

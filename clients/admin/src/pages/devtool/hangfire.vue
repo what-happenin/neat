@@ -1,9 +1,13 @@
-<script setup>
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import { getCurrentInstance } from 'vue'
-import { useUserStore } from '../../stores/user.js'
+import { useUserStore } from '../../stores/user'
 import config from '/public/config.js'
 
-const { proxy } = getCurrentInstance()
+/** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
+type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
+
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
 const userStore = useUserStore()
 
 function goHangfire() {

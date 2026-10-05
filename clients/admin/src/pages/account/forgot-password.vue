@@ -1,4 +1,5 @@
-<script setup>
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -6,18 +7,21 @@ import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
 import { Validators } from '@/utils/shared'
 
+/** 异步验证器回调（与 element-plus / async-validator 兼容） */
+type ValidateCallback = (error?: string | Error) => void
+
 const route = useRoute()
 const router = useRouter()
 const identityUserApi = createApi(IdentityUserApi)
 
-const emailFormRef = ref(null)
-const resetFormRef = ref(null)
+const emailFormRef = ref<FormInstance>()
+const resetFormRef = ref<FormInstance>()
 const sending = ref(false)
 const resetting = ref(false)
 const showPwd = ref(false)
 const showConfirm = ref(false)
 const countdown = ref(0)
-let timer = null
+let timer: ReturnType<typeof setInterval> | null = null
 
 const queryEmail = ref('')
 const queryToken = ref('')
@@ -40,7 +44,8 @@ function startCountdown(sec = 60) {
   timer = setInterval(() => {
     countdown.value--
     if (countdown.value <= 0) {
-      clearInterval(timer)
+      // 回调执行时 timer 必然已由下方 setInterval 赋值，断言仅为通过类型检查，运行期不变
+      clearInterval(timer!)
       timer = null
     }
   }, 1000)
@@ -76,7 +81,7 @@ const resetRules = {
   ],
   confirmPassword: [
     { required: true, message: '请再次输入新密码', trigger: 'blur' },
-    { validator: (rule, val, cb) => {
+    { validator: (_rule: unknown, val: unknown, cb: ValidateCallback) => {
       if (val === resetModel.newPassword)
         return cb()
       cb(new Error('两次输入的密码不一致'))

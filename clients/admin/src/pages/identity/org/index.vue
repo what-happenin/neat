@@ -1,4 +1,8 @@
-<script setup>
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
+import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
+import type { ConfirmDeleteProxy } from '@/composables/useListHelpers'
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { OrgApi } from '@/api/generated/system'
@@ -9,18 +13,47 @@ import ProTreeTable from '@/components/table/ProTreeTable.vue'
 import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'
 import EditPage from './edit.vue'
 
+/** 补上 element-plus 的全局属性 $message/$confirm 类型（运行期由 ElementPlus 安装注入） */
+type PageProxy = ComponentPublicInstance & {
+  $message: typeof import('element-plus')['ElMessage']
+  $confirm: ConfirmDeleteProxy['$confirm']
+}
+
+/** 组织树表行数据 */
+interface OrgRow {
+  id: number
+  parentId?: number | null
+  name: string
+  code?: string | null
+  type?: number
+  leader?: string | null
+  phone?: string | null
+  sortOrder?: number
+  isActive?: boolean
+  children?: OrgRow[]
+}
+
 /*
   页面：组织架构（树列表）
   规范：PageContainer + SearchForm（Inline，搜索与操作同行）+ ProTreeTable（树表，默认全展开）
 */
-const { proxy } = getCurrentInstance()
-const tableRef = ref(null)
+const proxy = getCurrentInstance()!.proxy as PageProxy
+const tableRef = ref<{ clearSelection: () => void }>()
 const orgApi = createApi(OrgApi)
 
 const { confirmDelete } = useConfirmDelete(proxy)
-const { fetchApiList } = useListHelpers(proxy.$api)
+const { fetchApiList } = useListHelpers<OrgRow>(proxy.$api)
 
-const datas = reactive({
+const datas = reactive<{
+  loading: boolean
+  searchParam: { keyword: string, parentId: number | null, isActive: boolean | null }
+  listData: OrgRow[]
+  multipleSelection: OrgRow[]
+  parentList: DropdownSelectNode[] // 用于筛选下拉
+  dialogVisible: boolean
+  editId: number
+  parentId: number | null
+}>({
   loading: false,
   searchParam: {
     keyword: '',
@@ -35,10 +68,14 @@ const datas = reactive({
   parentId: null,
 })
 
-const { patchField } = usePatchField((id, patch) => orgApi.apiAdminIdentityOrgIdPatch(id, patch), (val) => { datas.loading = val })
+const { patchField } = usePatchField(
+  // PatchApiMethod 的 id 为 number | string，组织接口要求 number；运行期始终为 number
+  (id, patch) => orgApi.apiAdminIdentityOrgIdPatch(id as number, patch),
+  (val) => { datas.loading = val },
+)
 
 // 搜索栏配置（3 个条件 → Inline 单行）
-const searchColumns = [
+const searchColumns: SearchFormColumn[] = [
   { prop: 'keyword', label: '关键字', placeholder: '组织名称/编码' },
   { prop: 'parentId', label: '上级组织', slot: 'parentId', placeholder: '上级组织', width: 140 },
   {
@@ -55,7 +92,9 @@ const searchColumns = [
 
 // 加载筛选用的组织树
 async function loadParentList() {
-  const res = await orgApi.apiAdminIdentityOrgOptionsGet(undefined, undefined, true).then(res => res.data)
+  // 生成客户端把返回体标注为 void，运行期实际为列表体，按运行期形状收窄（不改运行期值）
+  const res = await orgApi.apiAdminIdentityOrgOptionsGet(undefined, undefined, true)
+    .then(r => r.data as unknown as { items?: DropdownSelectNode[] })
   datas.parentList = res.items || []
 }
 
@@ -69,7 +108,11 @@ async function initData() {
     pId = null
 
   await fetchApiList({
-    apiMethod: params => orgApi.apiAdminIdentityOrgTreeGet(params.keyword, params.isActive, params.parentId),
+    apiMethod: params => orgApi.apiAdminIdentityOrgTreeGet(
+      params.keyword as string | undefined,
+      params.isActive as boolean | undefined,
+      params.parentId as number | undefined,
+    ),
     params: {
       keyword: datas.searchParam.keyword,
       isActive: datas.searchParam.isActive,
@@ -89,7 +132,7 @@ function resetSearch() {
 }
 
 // 局部更新
-async function updateField(id, path, val) {
+async function updateField(id: number, path: string, val: unknown) {
   await patchField(id, path, val)
   // 排序变更可能影响树结构，刷新
   if (path === '/sortOrder') {
@@ -98,7 +141,7 @@ async function updateField(id, path, val) {
 }
 
 // 单个删除
-function deleteItem(id) {
+function deleteItem(id: number) {
   confirmDelete({
     apiMethod: () => orgApi.apiAdminIdentityOrgIdDelete(id),
     successMsg: '已删除成功',
@@ -125,17 +168,17 @@ function deleteCheckAll() {
   deleteItem(ids[0])
 }
 
-function handleSelectionChange(val) {
+function handleSelectionChange(val: OrgRow[]) {
   datas.multipleSelection = val
 }
 
-function openEdit(id) {
+function openEdit(id: number) {
   datas.editId = id
   datas.parentId = null
   datas.dialogVisible = true
 }
 
-function openAddChild(parentId) {
+function openAddChild(parentId: number | null) {
   datas.editId = 0
   datas.parentId = parentId
   datas.dialogVisible = true
@@ -156,8 +199,10 @@ onMounted(() => {
   <PageContainer :breadcrumbs="[{ title: '系统管理' }, { title: '组织架构' }]">
     <!-- 搜索区域（搜索与操作同行） -->
     <el-card shadow="never" class="search-card">
+      <!-- SearchForm 仅在内部就地修改 modelValue 且不会 emit update:modelValue，
+           这里用单向绑定 + 断言兼容含 boolean 的搜索模型（运行期行为与 v-model 一致） -->
       <SearchForm
-        v-model="datas.searchParam"
+        :model-value="datas.searchParam as unknown as SearchFormModel"
         :columns="searchColumns"
         @search="initData"
         @reset="resetSearch"
