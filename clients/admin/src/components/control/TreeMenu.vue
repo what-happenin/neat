@@ -1,5 +1,6 @@
 <script setup>
-import { ElCollapseTransition } from 'element-plus'
+import { ArrowDown } from '@element-plus/icons-vue'
+import { ElCollapseTransition, ElIcon } from 'element-plus'
 import { h, reactive, resolveComponent, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getItem, getJson, setItem, setJson, STORAGE_KEYS } from '../../utils/storage.js'
@@ -103,9 +104,9 @@ function TreeNode(props) {
       renderNodeIcon(),
       h('span', item.text),
       hasChildren
-        ? h(resolveComponent('ArrowDown'), {
+        ? h(ElIcon, {
             class: ['menu-arrow', item.isExpand ? 'is-expand' : ''],
-          })
+          }, { default: () => h(ArrowDown) })
         : null,
     ]),
     hasChildren
@@ -369,13 +370,13 @@ watch(() => route.path, () => {
         <h2 @click="onRootClick(item, index)">
           <component :is="iconFor(item)" class="menu-icon" />
           <span>{{ item.text }}</span>
-          <el-icon
+          <ElIcon
             v-if="item.children && item.children.some(c => !c.isHidden)"
             class="menu-arrow"
             :style="{ transform: item.isExpand ? 'rotate(180deg)' : 'rotate(0deg)' }"
           >
             <ArrowDown />
-          </el-icon>
+          </ElIcon>
         </h2>
 
         <ElCollapseTransition>
@@ -452,6 +453,8 @@ watch(() => route.path, () => {
 
             .menu-arrow {
                 flex: 0 0 auto;
+                width: 1em;
+                height: 1em;
                 font-size: 12px;
                 color: var(--menu-text-secondary);
                 transition: transform .3s;
@@ -510,6 +513,8 @@ watch(() => route.path, () => {
                     /* 展开指示器：与一级菜单统一为同一个箭头图标 */
                     .menu-arrow {
                         flex: 0 0 auto;
+                        width: 1em;
+                        height: 1em;
                         font-size: 12px;
                         color: var(--menu-text-secondary);
                         transition: transform .3s;

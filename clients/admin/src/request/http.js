@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Configuration as AuthConfiguration, AuthorizeApi } from '../api/generated/auth'
+import { AUTH_API_PATHS } from '../constants/api.js'
 import { useUserStore } from '../stores/user.js'
 import { getToken, setToken } from '../utils/auth.js'
 import { getItem, STORAGE_KEYS } from '../utils/storage.js'
@@ -84,7 +85,7 @@ service.interceptors.response.use(
     }
 
     // --- 场景 2: 网络层面的特定 URL 忽略 (Logout/Retoken 失败不重试) ---
-    if (error.config && (error.config.url.includes('/api/auth/v1/auth/logout') || error.config.url.includes('/api/auth/v1/auth/retoken'))) {
+    if (error.config && (error.config.url.includes(AUTH_API_PATHS.logout) || error.config.url.includes(AUTH_API_PATHS.retoken))) {
       return Promise.reject(error)
     }
 

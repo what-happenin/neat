@@ -17,6 +17,25 @@ import { Configuration as SystemConfiguration } from './generated/system'
 
 type ApiCtor<T> = new (configuration: any, basePath?: string, axios?: any) => T
 
+/**
+ * 生成客户端用 `URLSearchParams` 拼接查询串，会把 `null` 序列化成字面量 "null"；
+ * 而后端（如 `bool? isActive`、`int? roleId`、`long? parentId`）收到 "null" 会绑定失败并返回 422。
+ * 这里在发出请求前统一剔除值为 "null" 的查询参数，避免各页面逐个做空值防御。
+ */
+function stripNullQueryParams(url: string): string {
+  const index = url.indexOf('?')
+  if (index < 0)
+    return url
+  const path = url.slice(0, index)
+  const search = new URLSearchParams(url.slice(index + 1))
+  for (const key of [...search.keys()]) {
+    if (search.get(key) === 'null')
+      search.delete(key)
+  }
+  const query = search.toString()
+  return query ? `${path}?${query}` : path
+}
+
 function createInstance<T>(ApiClass: ApiCtor<T>, ConfigurationClass: any): T {
   // basePath 刻意留空：前缀统一由 http.js 的 axios baseURL 提供（详见上方说明）
   const config = new ConfigurationClass({ basePath: '' })
@@ -28,6 +47,8 @@ function createInstance<T>(ApiClass: ApiCtor<T>, ConfigurationClass: any): T {
       if (prop === 'request') {
         return (reqConfig: any) => {
           reqConfig.returnRaw = true
+          if (typeof reqConfig.url === 'string')
+            reqConfig.url = stripNullQueryParams(reqConfig.url)
           return target.request(reqConfig)
         }
       }

@@ -1,9 +1,10 @@
 // 账号模块页面样式（登录/注册/找回密码）
 // 依赖 utils/_variables.scss 中的变量
+@use "../utils/variables" as *;
 
 .account-body {
     min-height: 100vh;
-    background: linear-gradient(135deg, $brand-1 0%, $brand-2 60%, $brand-3 100%);
+    background: linear-gradient(135deg, $login-bg-start 0%, $login-bg-mid 60%, $login-bg-end 100%);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -92,7 +93,7 @@
             transition: color .2s ease, text-decoration-color .2s ease;
 
             &:hover {
-                color: $brand-2;
+                color: $login-bg-mid;
                 text-decoration: underline;
                 text-underline-offset: 2px;
             }

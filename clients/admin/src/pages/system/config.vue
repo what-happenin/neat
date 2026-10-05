@@ -302,10 +302,10 @@ initData()
             <div class="tab-content">
               <el-form-item prop="provider" label="文件服务器">
                 <el-radio-group v-model="datas.model.provider">
-                  <el-radio-button label="Local">
+                  <el-radio-button value="Local">
                     本地存储
                   </el-radio-button>
-                  <el-radio-button label="AliyunOss">
+                  <el-radio-button value="AliyunOss">
                     阿里云 OSS
                   </el-radio-button>
                 </el-radio-group>
@@ -340,10 +340,10 @@ initData()
               </el-form-item>
               <el-form-item label="编辑器图片">
                 <el-radio-group v-model="datas.model.fileRemote">
-                  <el-radio-button :label="0">
+                  <el-radio-button :value="0">
                     禁止下载
                   </el-radio-button>
-                  <el-radio-button :label="1">
+                  <el-radio-button :value="1">
                     自动下载
                   </el-radio-button>
                 </el-radio-group>
@@ -423,10 +423,10 @@ initData()
               </el-form-item>
               <el-form-item prop="thumbnailMode" label="缩略图生成方式">
                 <el-radio-group v-model="datas.model.thumbnailMode">
-                  <el-radio-button label="Cut">
+                  <el-radio-button value="Cut">
                     中心裁剪
                   </el-radio-button>
-                  <el-radio-button label="HW">
+                  <el-radio-button value="HW">
                     两边补白
                   </el-radio-button>
                 </el-radio-group>
@@ -435,13 +435,13 @@ initData()
               <!-- 水印设置暂略，保持原样但绑定到 model 即可 -->
               <el-form-item prop="watermarkType" label="图片水印类型">
                 <el-radio-group v-model="datas.model.watermarkType">
-                  <el-radio-button :label="0">
+                  <el-radio-button :value="0">
                     不启用
                   </el-radio-button>
-                  <el-radio-button :label="1">
+                  <el-radio-button :value="1">
                     文字水印
                   </el-radio-button>
-                  <el-radio-button :label="2">
+                  <el-radio-button :value="2">
                     图片水印
                   </el-radio-button>
                 </el-radio-group>
@@ -458,20 +458,20 @@ initData()
             <div class="tab-content">
               <el-form-item label="注册设置">
                 <el-radio-group v-model="datas.model.regStatus">
-                  <el-radio-button :label="0">
+                  <el-radio-button :value="0">
                     开放注册
                   </el-radio-button>
-                  <el-radio-button :label="1">
+                  <el-radio-button :value="1">
                     关闭注册
                   </el-radio-button>
                 </el-radio-group>
               </el-form-item>
               <el-form-item label="注册审核">
                 <el-radio-group v-model="datas.model.regVerify">
-                  <el-radio-button :label="0">
+                  <el-radio-button :value="0">
                     不需要
                   </el-radio-button>
-                  <el-radio-button :label="1">
+                  <el-radio-button :value="1">
                     人工审核
                   </el-radio-button>
                 </el-radio-group>
@@ -520,16 +520,16 @@ initData()
               </el-divider>
               <el-form-item label="发送方式">
                 <el-radio-group v-model="datas.model.regMsgStatus">
-                  <el-radio-button :label="0">
+                  <el-radio-button :value="0">
                     不发送
                   </el-radio-button>
-                  <el-radio-button :label="1">
+                  <el-radio-button :value="1">
                     站内信
                   </el-radio-button>
-                  <el-radio-button :label="2">
+                  <el-radio-button :value="2">
                     邮件
                   </el-radio-button>
-                  <el-radio-button :label="3">
+                  <el-radio-button :value="3">
                     短信
                   </el-radio-button>
                 </el-radio-group>

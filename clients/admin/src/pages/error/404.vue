@@ -30,7 +30,7 @@ function backHome() {
   </div>
 </template>
 
-<style lang="scss">
+<style lang="scss" scoped>
 	.exception {
 		border-radius: 4px;
 		display: flex;

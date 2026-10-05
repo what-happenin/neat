@@ -40,7 +40,7 @@ function getMonths() {
 }
 
 function getData(count) {
-  return Array.from({ length: count }, () => Math.floor(Math.random() * 200) + 50)
+  return Array.from({ length: count }).fill(Math.floor(Math.random() * 200) + 50)
 }
 
 function updateChartData() {
@@ -136,13 +136,13 @@ onUnmounted(() => {
       <div class="card-header">
         <span>{{ title }}</span>
         <el-radio-group v-model="dateRange" size="small" @change="handleDateChange">
-          <el-radio-button label="7d">
+          <el-radio-button value="7d">
             近7日
           </el-radio-button>
-          <el-radio-button label="30d">
+          <el-radio-button value="30d">
             近30日
           </el-radio-button>
-          <el-radio-button label="1y">
+          <el-radio-button value="1y">
             近一年
           </el-radio-button>
         </el-radio-group>

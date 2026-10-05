@@ -1,14 +1,14 @@
 <script setup>
 import { reactive, ref } from 'vue'
+// Chart
+import ChartLine from '@/components/chart/ChartLine.vue'
+import ChartPie from '@/components/chart/ChartPie.vue'
+import ChartRadar from '@/components/chart/ChartRadar.vue'
 // Control
 import DateRangePicker from '@/components/control/DateRangePicker.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import Editor from '@/components/control/Editor.vue'
 import TagInput from '@/components/control/TagInput.vue'
-// Chart
-import ChartLine from '@/components/echart/ChartLine.vue'
-import ChartPie from '@/components/echart/ChartPie.vue'
-import ChartRadar from '@/components/echart/ChartRadar.vue'
 import ImportDialog from '@/components/import/ImportDialog.vue'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import UploadAlbum from '@/components/upload/UploadAlbum.vue'

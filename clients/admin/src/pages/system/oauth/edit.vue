@@ -126,17 +126,17 @@ onMounted(() => {
             </el-form-item>
             <el-form-item prop="provider" label="开放平台">
               <el-radio-group v-model="datas.model.provider">
-                <el-radio-button label="qq">
+                <el-radio-button value="qq">
                   QQ互联
                 </el-radio-button>
-                <el-radio-button label="wechat">
+                <el-radio-button value="wechat">
                   微信
                 </el-radio-button>
               </el-radio-group>
             </el-form-item>
             <el-form-item prop="type" label="应用类型">
               <el-radio-group v-model="datas.model.type">
-                <el-radio-button label="web">
+                <el-radio-button value="web">
                   网页
                 </el-radio-button>
               </el-radio-group>

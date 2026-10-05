@@ -6,19 +6,19 @@
 
 /* 1. 工具层: 变量、Mixins、函数 */
 /* 注意：Tokens 定义了基础设计语言，Variables 包含项目特定的覆盖 */
-@import "utils/tokens";
-@import "utils/variables";
+@use "utils/tokens" as *;
+@use "utils/variables" as *;
 
 /* 2. 基础层: 重置、排版、全局默认值 */
-@import "base/reset";
+@use "base/reset" as *;
 
 /* 3. 组件层: 按钮、表单、特定挂件 */
-@import "components/element";
-@import "components/business";
+@use "components/element" as *;
+@use "components/business" as *;
 
 /* 4. 布局层: 结构、网格、页眉、页脚 */
-@import "layout/content";
-@import "layout/footer";
+@use "layout/content" as *;
+@use "layout/footer" as *;
 
 /* 5. 页面层: 特定页面样式 */
-@import "pages/account";
+@use "pages/account" as *;
