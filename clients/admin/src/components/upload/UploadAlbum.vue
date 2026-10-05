@@ -407,7 +407,7 @@ watchEffect(() => {
 				left: 0;
 				background-color: rgba(0, 0, 0, 0.3);
 				.el-progress__text {
-					color: #409EFF;
+					color: var(--el-color-primary);
 				}
 			}
 			.img-box {

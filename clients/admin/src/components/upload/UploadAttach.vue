@@ -513,7 +513,7 @@ watchEffect(() => {
 								margin: 0 5px;
 								cursor: pointer;
 								&:hover {
-									color: #409EFF;
+									color: var(--el-color-primary);
 								}
 							}
 						}
@@ -529,7 +529,7 @@ watchEffect(() => {
 					border-radius: 40px;
 					color: #fff;
 					font-size: 16px;
-					background: #409EFF;
+					background: var(--el-color-primary);
 					cursor: pointer;
 					overflow: hidden;
 					&:hover {

@@ -8,15 +8,17 @@ import i18n from './locales/index.js'
 import http from './request/index.js'
 import router from './router/index.js'
 import store from './stores/index.js'
+import { useThemeStore } from './stores/theme.js'
 import common from './utils/common.js'
 import 'element-plus/dist/index.css'
-import 'element-plus/theme-chalk/dark/css-vars.css'
 import './assets/iconfont/iconfont.css'
 import './assets/scss/style.scss'
 import 'vue3-json-viewer/dist/vue3-json-viewer.css'
 
 const app = createApp(App)
 app.use(store)
+// 应用已保存的颜色主题（须在挂载前，避免首屏闪烁；默认主题不会写入任何属性）
+useThemeStore().init()
 app.use(router)
 app.use(JsonViewer)
 // 全局引入El图标

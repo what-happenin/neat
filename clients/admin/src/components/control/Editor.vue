@@ -183,46 +183,4 @@ watchEffect(() => {
 			white-space: pre-wrap;
 		}
 	}
-
-	/* 暗夜模式适配 */
-	html.dark .editor-container {
-		/* 工具栏背景 */
-		:deep(.w-e-toolbar) {
-			background-color: var(--el-bg-color-overlay) !important;
-			color: var(--el-text-color-primary) !important;
-		}
-
-		/* 工具栏图标颜色 */
-		:deep(.w-e-toolbar .w-e-menu svg) {
-			fill: var(--el-text-color-primary) !important;
-		}
-
-		/* 悬停/激活状态背景 */
-		:deep(.w-e-toolbar .w-e-menu:hover) {
-			background-color: var(--el-fill-color-light) !important;
-		}
-		:deep(.w-e-toolbar .w-e-menu.w-e-active) {
-			background-color: var(--el-fill-color) !important;
-			color: var(--el-color-primary) !important;
-		}
-		:deep(.w-e-toolbar .w-e-menu.w-e-active svg) {
-			fill: var(--el-color-primary) !important;
-		}
-
-		/* 编辑区域背景 */
-		:deep(.w-e-text-container) {
-			background-color: var(--el-bg-color) !important;
-			color: var(--el-text-color-primary) !important;
-		}
-
-		/* 编辑器内部文字 */
-		:deep(.w-e-text) {
-			color: var(--el-text-color-primary) !important;
-		}
-
-		/* 占位符颜色 */
-		:deep(.w-e-text-placeholder) {
-			color: var(--el-text-color-placeholder) !important;
-		}
-	}
 </style>

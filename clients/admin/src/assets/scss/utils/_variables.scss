@@ -13,12 +13,12 @@
   - _tokens.scss: 负责 "骨架" (Space, Size, Radius, Z-Index)
 */
 
-/* ========== Element Plus 主题变量覆盖 (Element Plus Overrides) ========== */
+/* ========== 默认主题：经典黑 (Element Plus Overrides) ========== */
 :root {
   /* 主色调 - 黑色系 (更深的黑色) */
   --el-color-primary: #1c1c1c;
   
-  /* 衍生色 - 基于 #111111 计算，用于 Hover/Active 状态 */
+  /* 衍生色 - 基于 #1c1c1c 计算，用于 Hover/Active 状态 */
   --el-color-primary-light-3: #585858;
   --el-color-primary-light-5: #888888;
   --el-color-primary-light-7: #b8b8b8;
@@ -43,36 +43,62 @@
   --menu-text-secondary: #606266; /* 次要文字颜色 */
 }
 
-/* ========== 暗夜模式配置 (Dark Mode) ========== */
-html.dark {
-  /* 主色调 - 保持灰蓝，适配深色背景 */
-  --el-color-primary: #777a7d;
-  
-  /* 衍生色 */
-  --el-color-primary-light-3: #5a7085;
-  --el-color-primary-light-5: #3a536b;
-  --el-color-primary-light-7: #2f3031;
-  --el-color-primary-light-8: #252627;
-  --el-color-primary-light-9: #1d1e1f;
-  --el-color-primary-dark-2: #a5b7c8;
-  
-  /* 菜单配色 */
-  --menu-bg-color: #141414;
-  --menu-primary-color: #cfd3dc;
-  --menu-active-bg: #262727;
-  --menu-active-text: #839bb2;
-  --menu-hover-bg: #1d1e1f;
-  --menu-icon-color: #909399;
-  --menu-text-color: #cfd3dc;
-  --menu-text-secondary: #606266;
+/* ========== 可选主题色阶 (Theme Color Presets) ==========
+   切换方式：改根元素属性 <html data-theme="element-blue">，由 src/stores/theme.js 写入。
+   说明：
+   1. 每个主题必须给出一整套色阶 —— 只改 --el-color-primary 会让 hover/disabled 状态仍停留在旧色。
+   2. light-3/5/7/8/9 与 dark-2 按 Element Plus 混色规则预计算，取值与 Element Plus 官方标准色一致。
+   3. 菜单变量在 :root 中已是 var(--el-color-primary*) 派生引用，这里无需重写即可自动跟随。
+   4. "经典黑" 是默认主题，直接复用上面的 :root 定义，不写属性。
+*/
+html[data-theme='element-blue'] {
+  --el-color-primary: #409EFF;
+  --el-color-primary-light-3: #79BBFF;
+  --el-color-primary-light-5: #A0CFFF;
+  --el-color-primary-light-7: #C6E2FF;
+  --el-color-primary-light-8: #D9ECFF;
+  --el-color-primary-light-9: #ECF5FF;
+  --el-color-primary-dark-2: #337ECC;
+}
 
-  /* 基础背景色覆盖 */
-  --el-bg-color: #262525;
-  --el-bg-color-overlay: #1d1e1f;
-  --el-text-color-primary: #E5EAF3;
-  --el-text-color-regular: #CFD3DC;
-  --el-border-color: #4C4D4F;
-  --el-bg-color-page: #0a0a0a;
+html[data-theme='element-green'] {
+  --el-color-primary: #67C23A;
+  --el-color-primary-light-3: #95D475;
+  --el-color-primary-light-5: #B3E19D;
+  --el-color-primary-light-7: #D1EDC4;
+  --el-color-primary-light-8: #E1F3D8;
+  --el-color-primary-light-9: #F0F9EB;
+  --el-color-primary-dark-2: #529B2E;
+}
+
+html[data-theme='element-orange'] {
+  --el-color-primary: #E6A23C;
+  --el-color-primary-light-3: #EEBE77;
+  --el-color-primary-light-5: #F3D19E;
+  --el-color-primary-light-7: #F8E3C5;
+  --el-color-primary-light-8: #FAECD8;
+  --el-color-primary-light-9: #FDF6EC;
+  --el-color-primary-dark-2: #B88230;
+}
+
+html[data-theme='element-red'] {
+  --el-color-primary: #F56C6C;
+  --el-color-primary-light-3: #F89898;
+  --el-color-primary-light-5: #FAB6B6;
+  --el-color-primary-light-7: #FCD3D3;
+  --el-color-primary-light-8: #FDE2E2;
+  --el-color-primary-light-9: #FEF0F0;
+  --el-color-primary-dark-2: #C45656;
+}
+
+html[data-theme='element-gray'] {
+  --el-color-primary: #909399;
+  --el-color-primary-light-3: #B1B3B8;
+  --el-color-primary-light-5: #C8C9CC;
+  --el-color-primary-light-7: #DEDFE0;
+  --el-color-primary-light-8: #E9E9EB;
+  --el-color-primary-light-9: #F4F4F5;
+  --el-color-primary-dark-2: #73767A;
 }
 
 /* ========== SCSS 变量 (Legacy/Custom) ========== */

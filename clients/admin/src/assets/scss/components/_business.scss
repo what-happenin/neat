@@ -290,7 +290,7 @@
                 }
                 &.selected {
                     color: #fff;
-                    background: #409EFF;
+                    background: var(--el-color-primary);
                 }
                 &:first-child {
                     margin-left: -2px;
@@ -308,10 +308,10 @@
                     line-height: 46px;
                     cursor: pointer;
                     &.selected {
-                        border-color: #409EFF;
+                        border-color: var(--el-color-primary);
                         background: #fff;
                         .text {
-                            color: #409EFF;
+                            color: var(--el-color-primary);
                         }
                     }
                 }
@@ -361,7 +361,7 @@
 			height: 100%;
 			box-sizing: border-box;
 			&:hover {
-				border: 5px solid #409EFF;
+				border: 5px solid var(--el-color-primary);
 			}
 			&.selected {
 				border: 5px solid #67C23A;
@@ -482,5 +482,5 @@
   line-height: 1;
 }
 .qtip:hover {
-  color: #409EFF;
+  color: var(--el-color-primary);
 }

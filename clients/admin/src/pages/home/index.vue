@@ -1,17 +1,18 @@
 <script setup>
-import { Moon, Sunny } from '@element-plus/icons-vue'
-import { useDark, useWindowSize } from '@vueuse/core'
+import { useWindowSize } from '@vueuse/core'
 import { computed, getCurrentInstance, onMounted, reactive, watch } from 'vue'
 import LangSwitch from '@/components/common/LangSwitch.vue'
 import TreeMenu from '../../components/control/TreeMenu.vue'
 import router from '../../router'
 import { usePermissionStore } from '../../stores/permission.js'
+import { THEME_PRESETS, useThemeStore } from '../../stores/theme.js'
 import { useUserStore } from '../../stores/user.js'
 
 const { proxy } = getCurrentInstance()
 const userStore = useUserStore()
 const permissionStore = usePermissionStore()
-const isDark = useDark()
+const themeStore = useThemeStore()
+const themePresets = THEME_PRESETS
 const { width } = useWindowSize()
 
 const datas = reactive({
@@ -54,6 +55,11 @@ watch(() => permissionStore.menuList, (val) => {
     datas.listData = val
   }
 })
+
+// 切换主题色（写入根元素属性并持久化）
+function handleThemeChange(key) {
+  themeStore.setTheme(key)
+}
 
 // 加载目录
 async function loadMenu() {
@@ -152,13 +158,27 @@ onMounted(() => {
                 <LangSwitch style="padding: 0 10px;" />
               </li>
               <li>
-                <el-switch
-                  v-model="isDark"
-                  inline-prompt
-                  :active-icon="Moon"
-                  :inactive-icon="Sunny"
-                  style="margin: 8px 10px 0 0;"
-                />
+                <el-dropdown trigger="click" @command="handleThemeChange">
+                  <span class="el-dropdown-link theme-trigger" :title="$t('theme.label')">
+                    <span class="theme-dot" :style="{ backgroundColor: themeStore.activeColor }" />
+                  </span>
+                  <template #dropdown>
+                    <el-dropdown-menu class="theme-menu">
+                      <el-dropdown-item
+                        v-for="item in themePresets"
+                        :key="item.key"
+                        :command="item.key"
+                        :class="{ 'is-active': item.key === themeStore.current }"
+                      >
+                        <span class="theme-dot" :style="{ backgroundColor: item.color }" />
+                        <span>{{ $t(item.i18nKey) }}</span>
+                        <el-icon v-if="item.key === themeStore.current" class="theme-check">
+                          <Check />
+                        </el-icon>
+                      </el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
               </li>
               <li>
                 <div class="avatar">
@@ -214,6 +234,31 @@ onMounted(() => {
 		width: 100%;
 		height: 100%;
 		overflow: hidden;
+	}
+	/* ========== 主题色取色入口 (Theme Color Picker) ========== */
+	.theme-dot {
+		display: inline-block;
+		width: 14px;
+		height: 14px;
+		box-sizing: border-box;
+		border: 1px solid var(--el-border-color);
+		border-radius: 50%;
+		vertical-align: middle;
+	}
+	.theme-menu {
+		min-width: 150px;
+		.el-dropdown-menu__item {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			&.is-active {
+				color: var(--el-color-primary);
+				font-weight: 600;
+			}
+			.theme-check {
+				margin-left: auto;
+			}
+		}
 	}
 	.main-container {
 		height: 100%;
@@ -292,6 +337,10 @@ onMounted(() => {
 		}
 		.head-nav-right {
 			flex-shrink: 0;
+			.theme-trigger .theme-dot {
+				width: 18px;
+				height: 18px;
+			}
 			li {
 				float: left;
 				h3 {

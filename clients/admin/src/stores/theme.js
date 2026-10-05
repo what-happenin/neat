@@ -1,0 +1,65 @@
+import { defineStore } from 'pinia'
+
+/** 持久化键名（index.html 的首屏防闪烁脚本也用这个键，改名需同步） */
+export const THEME_STORAGE_KEY = 'neat_admin_theme_color'
+
+/** 默认主题：不写 data-theme 属性，直接复用 _variables.scss 的 :root 定义 */
+export const DEFAULT_THEME = 'classic-black'
+
+/**
+ * 可选主题色。
+ * 这里只放界面色板需要的信息；完整色阶（primary + light-3/5/7/8/9 + dark-2）
+ * 定义在 src/assets/scss/utils/_variables.scss 的 html[data-theme='xxx'] 中。
+ */
+export const THEME_PRESETS = [
+  { key: 'classic-black', i18nKey: 'theme.classicBlack', color: '#1c1c1c' },
+  { key: 'element-blue', i18nKey: 'theme.elementBlue', color: '#409EFF' },
+  { key: 'element-green', i18nKey: 'theme.elementGreen', color: '#67C23A' },
+  { key: 'element-orange', i18nKey: 'theme.elementOrange', color: '#E6A23C' },
+  { key: 'element-red', i18nKey: 'theme.elementRed', color: '#F56C6C' },
+  { key: 'element-gray', i18nKey: 'theme.elementGray', color: '#909399' },
+]
+
+const VALID_KEYS = THEME_PRESETS.map(item => item.key)
+
+/** 读取本地保存的主题，非法值回退默认 */
+function readSavedTheme() {
+  const saved = localStorage.getItem(THEME_STORAGE_KEY)
+  return VALID_KEYS.includes(saved) ? saved : DEFAULT_THEME
+}
+
+/** 把主题写到根元素，返回实际生效的主题 key */
+function applyToDocument(key) {
+  const themeKey = VALID_KEYS.includes(key) ? key : DEFAULT_THEME
+  if (themeKey === DEFAULT_THEME) {
+    document.documentElement.removeAttribute('data-theme')
+  }
+  else {
+    document.documentElement.setAttribute('data-theme', themeKey)
+  }
+  return themeKey
+}
+
+export const useThemeStore = defineStore('theme', {
+  state: () => ({
+    current: DEFAULT_THEME,
+  }),
+  getters: {
+    activeColor: (state) => {
+      const hit = THEME_PRESETS.find(item => item.key === state.current)
+      return (hit || THEME_PRESETS[0]).color
+    },
+  },
+  actions: {
+    /** 应用本地偏好，须在 app.mount 之前调用，避免首屏跳动 */
+    init() {
+      this.current = applyToDocument(readSavedTheme())
+    },
+
+    /** 切换主题并持久化 */
+    setTheme(key) {
+      this.current = applyToDocument(key)
+      localStorage.setItem(THEME_STORAGE_KEY, this.current)
+    },
+  },
+})

@@ -308,7 +308,7 @@ function handleClose() {
 }
 
 .el-upload__text em {
-  color: #409EFF;
+  color: var(--el-color-primary);
   font-style: normal;
 }
 
