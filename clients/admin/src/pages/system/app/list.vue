@@ -60,11 +60,11 @@ function updateField(id, field, value) {
 
 // 搜索栏配置 (计算属性，支持多语言切换)
 const searchColumns = computed(() => [
-  { prop: 'keyword', label: t('setting.app.name'), placeholder: t('common.placeholder.input') }, // 关键词搜索
-  { prop: 'isActive', label: t('setting.app.isActive'), type: 'select', options: activeStatusOptions.value, placeholder: t('common.placeholder.select') }, // 状态筛选
+  { prop: 'keyword', label: t('system.app.name'), placeholder: t('common.placeholder.input') }, // 关键词搜索
+  { prop: 'isActive', label: t('system.app.isActive'), type: 'select', options: activeStatusOptions.value, placeholder: t('common.placeholder.select') }, // 状态筛选
   // {
   //   prop: 'createTimeRange',
-  //   label: t('setting.app.createdTime'),
+  //   label: t('system.app.createdTime'),
   //   type: 'date-picker',
   //   props: { type: 'daterange', startPlaceholder: '开始日期', endPlaceholder: '结束日期' }
   // },
@@ -199,7 +199,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统设置' }, { title: $t('setting.app.title') }]">
+  <PageContainer :breadcrumbs="[{ title: '系统设置' }, { title: $t('system.app.title') }]">
     <!-- 搜索区域 -->
     <el-card shadow="never" class="search-card">
       <SearchForm
@@ -242,14 +242,14 @@ onMounted(() => {
             <span class="grey">{{ scope.row.id }}</span>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('setting.app.name')" prop="name" min-width="180" />
-        <el-table-column :label="$t('setting.app.appKey')" prop="appKey" min-width="180" />
-        <el-table-column :label="$t('setting.app.permissions')" min-width="200" show-overflow-tooltip>
+        <el-table-column :label="$t('system.app.name')" prop="name" min-width="180" />
+        <el-table-column :label="$t('system.app.appKey')" prop="appKey" min-width="180" />
+        <el-table-column :label="$t('system.app.permissions')" min-width="200" show-overflow-tooltip>
           <template #default="scope">
             <span class="grey">{{ scope.row.permissions }}</span>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('setting.app.rateLimit')" width="160" prop="rateLimitPerMinute">
+        <el-table-column :label="$t('system.app.rateLimit')" width="160" prop="rateLimitPerMinute">
           <template #default="scope">
             <el-input-number
               v-model="scope.row.rateLimitPerMinute"
@@ -260,7 +260,7 @@ onMounted(() => {
             />
           </template>
         </el-table-column>
-        <el-table-column :label="$t('setting.app.isActive')" width="100" align="center">
+        <el-table-column :label="$t('system.app.isActive')" width="100" align="center">
           <template #default="scope">
             <el-switch
               v-model="scope.row.isActive"
@@ -270,7 +270,7 @@ onMounted(() => {
             />
           </template>
         </el-table-column>
-        <el-table-column :label="$t('setting.app.sortOrder')" width="160" prop="sortOrder" sortable="custom">
+        <el-table-column :label="$t('system.app.sortOrder')" width="160" prop="sortOrder" sortable="custom">
           <template #default="scope">
             <el-input-number
               v-model="scope.row.sortOrder"
@@ -281,7 +281,7 @@ onMounted(() => {
             />
           </template>
         </el-table-column>
-        <el-table-column prop="createdTime" :label="$t('setting.app.createdTime')" width="180" sortable="custom" />
+        <el-table-column prop="createdTime" :label="$t('system.app.createdTime')" width="180" sortable="custom" />
         <el-table-column fixed="right" :label="$t('common.operator')" width="120">
           <template #default="scope">
             <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />

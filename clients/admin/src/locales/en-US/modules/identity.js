@@ -1,5 +1,5 @@
 export default {
-  moduleName: 'System Management',
+  moduleName: 'Identity Management',
   role: {
     title: 'Role List',
     editTitle: 'Edit Role',

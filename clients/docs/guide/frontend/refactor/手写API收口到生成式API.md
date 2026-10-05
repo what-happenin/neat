@@ -16,7 +16,7 @@ summary: "结束 Admin 前端 API 双轨：页面 / store / 公共逻辑统一�
 
 ## 1. 现状与目标
 
-问题不是「文档上双轨」，而是代码里真在双轨：`stores/permission`、`pages/manager/**`、`pages/setting/config`、`pages/setting/file`、`pages/devtool/codegen` 等仍直接依赖手写 API。
+问题不是「文档上双轨」，而是代码里真在双轨：`stores/permission`、`pages/identity/**`、`pages/system/config`、`pages/system/file`、`pages/devtool/codegen` 等仍直接依赖手写 API。
 
 目标是让接口调用的主线明确为：**直接调用 `generated/system`，或调用基于它的薄 TS 包装层**；旧手写 JS API 逐步退出主线。
 
@@ -35,8 +35,8 @@ summary: "结束 Admin 前端 API 双轨：页面 / store / 公共逻辑统一�
 ## 3. 迁移顺序
 
 1. **先稳定统一客户端工厂** `src/api/client-factory.ts`：把生成式 API 的实例化方式统一好（`Configuration`、basePath、token 注入、请求实例），让页面迁移时不必每页重拼。
-2. **先迁 `manager` 整条链路**：`stores/permission`、`pages/manager/**`——引用最集中、与底座公开范围强相关。目标替代物优先参考 `generated/system/api/manager-api.ts`、`manager-menu-api.ts`、`manager-role-api.ts`、`sys-org-api.ts`。
-3. **再迁 `setting/config` 与 `setting/file`**：目标替代物优先参考 `config-api.ts`、`file-asset-api.ts`。
+2. **先迁 `identity` 整条链路**：`stores/permission`、`pages/identity/**`——引用最集中、与底座公开范围强相关。目标替代物优先参考 `generated/system/api/identity-user-api.ts`、`menu-api.ts`、`role-api.ts`、`org-api.ts`。
+3. **再迁 `system/config` 与 `system/file`**：目标替代物优先参考 `config-api.ts`、`file-asset-api.ts`。
 4. **再迁 `devtool/codegen`**：目标替代物优先参考 `code-gen-api.ts`。
 5. **最后处理旧手写 API 文件**：已无引用直接删除；仍需少量适配的改造成薄 TS 包装层；不属于本轮主线的保持不动，留待对应业务重构。
 

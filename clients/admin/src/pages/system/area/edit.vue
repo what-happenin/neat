@@ -82,7 +82,7 @@ function submitForm() {
       success() {
         // 修改后回列表；新增后留在当前页继续录入
         if (isUpdate) {
-          proxy.$common.linkUrl('/setting/area/list')
+          proxy.$common.linkUrl('/system/area/list')
         }
         else {
           editFormRef.value.form.resetFields()

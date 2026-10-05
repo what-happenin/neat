@@ -80,7 +80,7 @@ function onSortChange({ prop, order }) {
 
 function openDetail(id) {
   // Navigate to the generic task detail page
-  proxy.$common.linkUrl(`/setting/jobs/item/${id}`)
+  proxy.$common.linkUrl(`/system/jobs/item/${id}`)
 }
 
 const handleSizeChange = val => onSizeChange(val, initData)

@@ -88,9 +88,9 @@ export default {
           },
         },
         {
-          path: 'manager/password',
-          name: 'ManagerPassword',
-          component: () => import('../pages/manager/password.vue'),
+          path: 'identity/password',
+          name: 'IdentityPassword',
+          component: () => import('../pages/identity/password.vue'),
           meta: {
             title: '修改密码',
             requiresAuth: true,

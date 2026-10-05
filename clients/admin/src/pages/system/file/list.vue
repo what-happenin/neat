@@ -157,7 +157,7 @@ const handleCurrentChange = val => onCurrentChange(val, initData)
 
 <template>
   <div class="mainbody">
-    <location-bar :data="[{ title: '系统设置' }, { title: $t('setting.file.title') }]" />
+    <location-bar :data="[{ title: '系统设置' }, { title: $t('system.file.title') }]" />
 
     <ToolbarBox>
       <template #default>
@@ -166,7 +166,7 @@ const handleCurrentChange = val => onCurrentChange(val, initData)
             <el-input
               v-model="datas.keyword"
               class="w-240"
-              :placeholder="$t('setting.file.placeholder.name')"
+              :placeholder="$t('system.file.placeholder.name')"
               clearable
               @clear="onSearch"
               @keyup.enter="onSearch"
@@ -177,7 +177,7 @@ const handleCurrentChange = val => onCurrentChange(val, initData)
           </div>
           <div class="actions-row">
             <el-button type="primary" icon="Upload" @click="openUpload">
-              {{ $t('setting.file.upload.clickToUpload') }}
+              {{ $t('system.file.upload.clickToUpload') }}
             </el-button>
             <el-button type="danger" plain icon="Delete" style="margin-left: 10px;" @click="deleteCheckAll">
               {{ $t('common.delete') }}
@@ -205,18 +205,18 @@ const handleCurrentChange = val => onCurrentChange(val, initData)
               <span class="grey">{{ scope.row.id }}</span>
             </template>
           </el-table-column>
-          <el-table-column :label="$t('setting.file.originalName')" prop="originalName" min-width="200" show-overflow-tooltip />
-          <el-table-column :label="$t('setting.file.extension')" prop="fileExtension" width="100" />
-          <el-table-column :label="$t('setting.file.size')" width="120" prop="size">
+          <el-table-column :label="$t('system.file.originalName')" prop="originalName" min-width="200" show-overflow-tooltip />
+          <el-table-column :label="$t('system.file.extension')" prop="fileExtension" width="100" />
+          <el-table-column :label="$t('system.file.size')" width="120" prop="size">
             <template #default="scope">
               {{ formatFileSize(scope.row.size) }}
             </template>
           </el-table-column>
-          <el-table-column :label="$t('setting.file.storageProvider')" prop="storageProvider" width="120" />
-          <el-table-column prop="createdTime" :label="$t('setting.file.createdTime')" width="160" sortable="custom" />
+          <el-table-column :label="$t('system.file.storageProvider')" prop="storageProvider" width="120" />
+          <el-table-column prop="createdTime" :label="$t('system.file.createdTime')" width="160" sortable="custom" />
           <el-table-column fixed="right" :label="$t('common.operator')" width="140">
             <template #default="scope">
-              <el-button size="small" icon="View" :title="$t('setting.file.dialog.detail')" @click="openDetail(scope.row)" />
+              <el-button size="small" icon="View" :title="$t('system.file.dialog.detail')" @click="openDetail(scope.row)" />
               <el-button
                 size="small"
                 plain
@@ -240,7 +240,7 @@ const handleCurrentChange = val => onCurrentChange(val, initData)
     </div>
 
     <!-- Detail Dialog -->
-    <el-dialog v-model="datas.detailVisible" :title="$t('setting.file.dialog.detail')" width="800px" append-to-body>
+    <el-dialog v-model="datas.detailVisible" :title="$t('system.file.dialog.detail')" width="800px" append-to-body>
       <Detail :data="datas.currentDetail" />
       <template #footer>
         <span class="dialog-footer">
@@ -250,7 +250,7 @@ const handleCurrentChange = val => onCurrentChange(val, initData)
     </el-dialog>
 
     <!-- Upload Dialog -->
-    <el-dialog v-model="datas.uploadVisible" :title="$t('setting.file.upload.clickToUpload')" width="800px" append-to-body @close="closeUpload">
+    <el-dialog v-model="datas.uploadVisible" :title="$t('system.file.upload.clickToUpload')" width="800px" append-to-body @close="closeUpload">
       <el-upload
         ref="uploadRef"
         v-model:file-list="datas.uploadList"
@@ -274,7 +274,7 @@ const handleCurrentChange = val => onCurrentChange(val, initData)
         <span class="dialog-footer">
           <el-button @click="closeUpload">{{ $t('common.cancel') }}</el-button>
           <el-button type="primary" :loading="datas.uploading" @click="submitUpload">
-            {{ $t('setting.file.upload.start') }}
+            {{ $t('system.file.upload.start') }}
           </el-button>
         </span>
       </template>

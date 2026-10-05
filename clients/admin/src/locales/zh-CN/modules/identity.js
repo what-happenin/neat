@@ -1,5 +1,5 @@
 export default {
-  moduleName: '系统管理',
+  moduleName: '身份管理',
   role: {
     title: '角色列表',
     editTitle: '编辑角色',

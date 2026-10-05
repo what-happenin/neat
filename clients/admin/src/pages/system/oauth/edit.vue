@@ -80,7 +80,7 @@ function submitForm() {
           },
           success(res) {
             // 跳转列表页
-            proxy.$common.linkUrl('/setting/oauth/list')
+            proxy.$common.linkUrl('/system/oauth/list')
           },
           complete() {
             datas.loading = false

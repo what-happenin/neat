@@ -56,26 +56,26 @@ const datas = reactive({
   model: createDefaultModel(props.id), // 表单数据模型
   rules: { // 表单验证规则
     name: [
-      { required: true, message: t('setting.app.validate.nameRequired'), trigger: 'blur' },
-      { max: 200, message: t('setting.app.validate.nameMax'), trigger: 'blur' },
+      { required: true, message: t('system.app.validate.nameRequired'), trigger: 'blur' },
+      { max: 200, message: t('system.app.validate.nameMax'), trigger: 'blur' },
     ],
     appKey: [
-      { required: true, message: t('setting.app.validate.appKeyRequired'), trigger: 'blur' },
-      { max: 200, message: t('setting.app.validate.appKeyMax'), trigger: 'blur' },
+      { required: true, message: t('system.app.validate.appKeyRequired'), trigger: 'blur' },
+      { max: 200, message: t('system.app.validate.appKeyMax'), trigger: 'blur' },
     ],
     sortOrder: [
-      { required: true, message: t('setting.app.validate.sortRequired'), trigger: 'blur' },
-      { pattern: /^\+?(\d+)$/, message: t('setting.app.validate.sortPattern'), trigger: 'blur' },
+      { required: true, message: t('system.app.validate.sortRequired'), trigger: 'blur' },
+      { pattern: /^\+?(\d+)$/, message: t('system.app.validate.sortPattern'), trigger: 'blur' },
     ],
     rateLimitPerMinute: [
-      { pattern: /^\+?(\d+)$/, message: t('setting.app.validate.rateLimitPattern'), trigger: 'blur' },
+      { pattern: /^\+?(\d+)$/, message: t('system.app.validate.rateLimitPattern'), trigger: 'blur' },
     ],
   },
 })
 
 // 弹窗标题 (根据 ID 判断新增还是编辑)
 const dialogTitle = computed(() =>
-  datas.model.id > 0 ? t('setting.app.dialog.edit') : t('setting.app.dialog.add'),
+  datas.model.id > 0 ? t('system.app.dialog.edit') : t('system.app.dialog.add'),
 )
 
 const currentId = computed(() => props.id || 0)
@@ -175,13 +175,13 @@ onMounted(async () => {
                   <el-form-item prop="name">
                     <template #label>
                       <span>
-                        {{ $t('setting.app.name') }}
-                        <el-tooltip :content="$t('setting.app.placeholder.inputName')">
+                        {{ $t('system.app.name') }}
+                        <el-tooltip :content="$t('system.app.placeholder.inputName')">
                           <el-icon class="qtip"><QuestionFilled /></el-icon>
                         </el-tooltip>
                       </span>
                     </template>
-                    <el-input v-model="datas.model.name" :placeholder="$t('setting.app.placeholder.inputName')" />
+                    <el-input v-model="datas.model.name" :placeholder="$t('system.app.placeholder.inputName')" />
                   </el-form-item>
 
                   <!-- 2. AppKey 和 AppSecret 同一行，并防止自动填充 -->
@@ -190,15 +190,15 @@ onMounted(async () => {
                       <el-form-item prop="appKey">
                         <template #label>
                           <span>
-                            {{ $t('setting.app.appKey') }}
-                            <el-tooltip :content="$t('setting.app.placeholder.inputAppKey')">
+                            {{ $t('system.app.appKey') }}
+                            <el-tooltip :content="$t('system.app.placeholder.inputAppKey')">
                               <el-icon class="qtip"><QuestionFilled /></el-icon>
                             </el-tooltip>
                           </span>
                         </template>
                         <el-input
                           v-model="datas.model.appKey"
-                          :placeholder="$t('setting.app.placeholder.inputAppKey')"
+                          :placeholder="$t('system.app.placeholder.inputAppKey')"
                           autocomplete="off"
                         />
                       </el-form-item>
@@ -207,8 +207,8 @@ onMounted(async () => {
                       <el-form-item prop="appSecret">
                         <template #label>
                           <span>
-                            {{ $t('setting.app.appSecret') }}
-                            <el-tooltip :content="$t('setting.app.placeholder.inputAppSecret')">
+                            {{ $t('system.app.appSecret') }}
+                            <el-tooltip :content="$t('system.app.placeholder.inputAppSecret')">
                               <el-icon class="qtip"><QuestionFilled /></el-icon>
                             </el-tooltip>
                           </span>
@@ -216,7 +216,7 @@ onMounted(async () => {
                         <el-input
                           v-model="datas.model.appSecret"
                           show-password
-                          :placeholder="$t('setting.app.placeholder.inputAppSecret')"
+                          :placeholder="$t('system.app.placeholder.inputAppSecret')"
                           autocomplete="new-password"
                         />
                       </el-form-item>
@@ -227,21 +227,21 @@ onMounted(async () => {
                   <el-form-item prop="permissions">
                     <template #label>
                       <span>
-                        {{ $t('setting.app.permissions') }}
-                        <el-tooltip :content="$t('setting.app.placeholder.inputPermissions')">
+                        {{ $t('system.app.permissions') }}
+                        <el-tooltip :content="$t('system.app.placeholder.inputPermissions')">
                           <el-icon class="qtip"><QuestionFilled /></el-icon>
                         </el-tooltip>
                       </span>
                     </template>
                     <el-input
                       v-model="datas.model.permissions"
-                      :placeholder="$t('setting.app.placeholder.inputPermissions')"
+                      :placeholder="$t('system.app.placeholder.inputPermissions')"
                     />
                   </el-form-item>
 
                   <el-row :gutter="20">
                     <el-col :span="12">
-                      <el-form-item prop="callbackUrl" :label="$t('setting.app.callbackUrl')">
+                      <el-form-item prop="callbackUrl" :label="$t('system.app.callbackUrl')">
                         <el-input v-model="datas.model.callbackUrl" :placeholder="$t('common.placeholder.input')" />
                       </el-form-item>
                     </el-col>
@@ -249,8 +249,8 @@ onMounted(async () => {
                       <el-form-item prop="rateLimitPerMinute">
                         <template #label>
                           <span>
-                            {{ $t('setting.app.rateLimit') }}
-                            <el-tooltip :content="$t('setting.app.placeholder.inputRateLimit')">
+                            {{ $t('system.app.rateLimit') }}
+                            <el-tooltip :content="$t('system.app.placeholder.inputRateLimit')">
                               <el-icon class="qtip"><QuestionFilled /></el-icon>
                             </el-tooltip>
                           </span>
@@ -261,7 +261,7 @@ onMounted(async () => {
                           :max="99999999"
                           :step="1"
                           :precision="0"
-                          :placeholder="$t('setting.app.placeholder.inputRateLimit')"
+                          :placeholder="$t('system.app.placeholder.inputRateLimit')"
                           style="width:100%"
                         />
                       </el-form-item>
@@ -270,30 +270,30 @@ onMounted(async () => {
 
                   <el-row :gutter="20">
                     <el-col :span="12">
-                      <el-form-item prop="sortOrder" :label="$t('setting.app.sortOrder')">
+                      <el-form-item prop="sortOrder" :label="$t('system.app.sortOrder')">
                         <el-input-number
                           v-model="datas.model.sortOrder"
                           :min="0"
                           :max="99999999"
                           :step="1"
                           :precision="0"
-                          :placeholder="$t('setting.app.placeholder.inputSort')"
+                          :placeholder="$t('system.app.placeholder.inputSort')"
                           style="width:100%"
                         />
                       </el-form-item>
                     </el-col>
                     <el-col :span="12">
-                      <el-form-item prop="isActive" :label="$t('setting.app.isActive')">
+                      <el-form-item prop="isActive" :label="$t('system.app.isActive')">
                         <el-switch v-model="datas.model.isActive" />
                       </el-form-item>
                     </el-col>
                   </el-row>
 
-                  <el-form-item prop="description" :label="$t('setting.app.description')">
+                  <el-form-item prop="description" :label="$t('system.app.description')">
                     <el-input
                       v-model="datas.model.description"
                       type="textarea"
-                      :placeholder="$t('setting.app.placeholder.inputDesc')"
+                      :placeholder="$t('system.app.placeholder.inputDesc')"
                       :rows="3"
                     />
                   </el-form-item>

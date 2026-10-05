@@ -37,8 +37,8 @@ const datas = reactive({
   loading: false,
   model: createDefaultModel(props.id),
   rules: computed(() => ({
-    name: [{ required: true, message: t('manager.role.tips.inputName'), trigger: 'blur' }],
-    title: [{ required: true, message: t('manager.role.tips.inputDisplayName'), trigger: 'blur' }],
+    name: [{ required: true, message: t('identity.role.tips.inputName'), trigger: 'blur' }],
+    title: [{ required: true, message: t('identity.role.tips.inputDisplayName'), trigger: 'blur' }],
   })),
 })
 
@@ -47,7 +47,7 @@ const dialogVisible = computed({
   set: val => emits('update:modelValue', val),
 })
 
-const dialogTitle = computed(() => datas.model.id > 0 ? t('manager.role.editTitle') : t('manager.role.title'))
+const dialogTitle = computed(() => datas.model.id > 0 ? t('identity.role.editTitle') : t('identity.role.title'))
 
 // Watch for dialog open to init data
 watch(() => [props.id, props.modelValue], async ([nid, vis]) => {
@@ -94,11 +94,11 @@ async function submitForm() {
   try {
     if (datas.model.id > 0) {
       await roleApi.apiAdminIdentityRolesIdPut(datas.model.id, datas.model)
-      proxy.$message.success(t('manager.role.tips.saveSuccess'))
+      proxy.$message.success(t('identity.role.tips.saveSuccess'))
     }
     else {
       await roleApi.apiAdminIdentityRolesPost(datas.model)
-      proxy.$message.success(t('manager.role.tips.addSuccess'))
+      proxy.$message.success(t('identity.role.tips.addSuccess'))
     }
     emits('saved')
     nextTick(() => {
@@ -134,7 +134,7 @@ onMounted(async () => {
       <PageForm pure>
         <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="150px" @submit.prevent>
           <el-tabs v-model="activeTab" class="pure-tabs">
-            <el-tab-pane :label="$t('manager.role.basicInfo')" name="info">
+            <el-tab-pane :label="$t('identity.role.basicInfo')" name="info">
               <div class="tab-content">
                 <div class="form-wrapper" style="width:100%">
                   <el-row :gutter="20">
@@ -142,30 +142,30 @@ onMounted(async () => {
                       <el-form-item prop="name">
                         <template #label>
                           <span class="label-help">
-                            <span>{{ $t('manager.role.name') }}</span>
-                            <el-tooltip placement="top" effect="dark" :content="$t('manager.role.namePlaceholder')">
+                            <span>{{ $t('identity.role.name') }}</span>
+                            <el-tooltip placement="top" effect="dark" :content="$t('identity.role.namePlaceholder')">
                               <el-icon class="qtip"><QuestionFilled /></el-icon>
                             </el-tooltip>
                           </span>
                         </template>
-                        <el-input v-model="datas.model.name" :placeholder="$t('manager.role.namePlaceholder')" :disabled="datas.model.isSystem === 1" />
+                        <el-input v-model="datas.model.name" :placeholder="$t('identity.role.namePlaceholder')" :disabled="datas.model.isSystem === 1" />
                       </el-form-item>
                     </el-col>
                     <el-col :span="12">
-                      <el-form-item prop="title" :label="$t('manager.role.displayName')">
-                        <el-input v-model="datas.model.title" :placeholder="$t('manager.role.displayNamePlaceholder')" :disabled="datas.model.isSystem === 1" />
+                      <el-form-item prop="title" :label="$t('identity.role.displayName')">
+                        <el-input v-model="datas.model.title" :placeholder="$t('identity.role.displayNamePlaceholder')" :disabled="datas.model.isSystem === 1" />
                       </el-form-item>
                     </el-col>
                   </el-row>
 
                   <el-row :gutter="20">
                     <el-col :span="12">
-                      <el-form-item prop="isActive" :label="$t('manager.role.isActive')">
+                      <el-form-item prop="isActive" :label="$t('identity.role.isActive')">
                         <el-switch v-model="datas.model.isActive" />
                       </el-form-item>
                     </el-col>
                     <el-col :span="12">
-                      <el-form-item prop="sortOrder" :label="$t('manager.role.sortOrder')">
+                      <el-form-item prop="sortOrder" :label="$t('identity.role.sortOrder')">
                         <el-input-number
                           v-model="datas.model.sortOrder"
                           :min="0"
@@ -178,8 +178,8 @@ onMounted(async () => {
                     </el-col>
                   </el-row>
 
-                  <el-form-item prop="description" :label="$t('manager.role.description')">
-                    <el-input v-model="datas.model.description" type="textarea" :rows="3" :placeholder="$t('manager.role.descriptionPlaceholder')" />
+                  <el-form-item prop="description" :label="$t('identity.role.description')">
+                    <el-input v-model="datas.model.description" type="textarea" :rows="3" :placeholder="$t('identity.role.descriptionPlaceholder')" />
                   </el-form-item>
                 </div>
               </div>

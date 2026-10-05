@@ -135,7 +135,7 @@ initData()
         <div class="list-box">
           <div class="l-list">
             <el-button-group>
-              <el-button icon="Plus" @click="$common.linkUrl('/setting/area/edit')">
+              <el-button icon="Plus" @click="$common.linkUrl('/system/area/edit')">
                 新增
               </el-button>
               <el-button icon="CopyDocument" @click="datas.showImportDialog = true">
@@ -179,8 +179,8 @@ initData()
                   size="small"
                   @change="updateField(data.id, '/sortOrder', data.sortOrder)"
                 />
-                <el-button size="small" icon="Edit" @click="$common.linkUrl(`/setting/area/edit/${data.id}`)" />
-                <el-button size="small" icon="Plus" @click="$common.linkUrl('/setting/area/edit', { parentId: data.id })" />
+                <el-button size="small" icon="Edit" @click="$common.linkUrl(`/system/area/edit/${data.id}`)" />
+                <el-button size="small" icon="Plus" @click="$common.linkUrl('/system/area/edit', { parentId: data.id })" />
                 <el-button size="small" type="danger" icon="Delete" @click="deleteItem(data.id)" />
               </div>
             </div>

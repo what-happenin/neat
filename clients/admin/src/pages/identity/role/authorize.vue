@@ -43,7 +43,7 @@ const datas = reactive({
   }),
 
   rules: computed(() => ({
-    dataScope: [{ required: true, message: t('manager.role.tips.selectDataScope'), trigger: 'change' }],
+    dataScope: [{ required: true, message: t('identity.role.tips.selectDataScope'), trigger: 'change' }],
   })),
 })
 
@@ -223,22 +223,22 @@ onMounted(() => {
 
 <template>
   <div class="mainbody">
-    <location-bar :data="[{ title: $t('manager.moduleName') }, { title: $t('manager.role.title'), url: '/manager/role/list' }, { title: $t('manager.role.authorizeTitle') }]" />
+    <location-bar :data="[{ title: $t('identity.moduleName') }, { title: $t('identity.role.title'), url: '/identity/role/list' }, { title: $t('identity.role.authorizeTitle') }]" />
     <div class="content-box">
       <FormBox ref="formRef" v-model="datas.model" :rules="datas.rules" active-name="permission" label-width="150px">
-        <el-tab-pane :label="$t('manager.role.menuPermission')" name="permission">
+        <el-tab-pane :label="$t('identity.role.menuPermission')" name="permission">
           <div class="tab-content">
-            <el-form-item :label="$t('manager.role.displayName')">
+            <el-form-item :label="$t('identity.role.displayName')">
               <el-input v-model="datas.roleName" disabled />
             </el-form-item>
 
-            <el-form-item prop="dataScope" :label="$t('manager.role.dataScope')">
-              <el-select v-model="datas.model.dataScope" :placeholder="$t('manager.role.tips.selectDataScope')">
+            <el-form-item prop="dataScope" :label="$t('identity.role.dataScope')">
+              <el-select v-model="datas.model.dataScope" :placeholder="$t('identity.role.tips.selectDataScope')">
                 <el-option v-for="item in datas.dataScopeOptions" :key="item.value" :label="item.label" :value="item.value" />
               </el-select>
             </el-form-item>
 
-            <el-form-item :label="$t('manager.role.menuPermission')">
+            <el-form-item :label="$t('identity.role.menuPermission')">
               <div class="tree-toolbar">
                 <el-button-group size="small">
                   <el-button plain @click="handleSelectAll">

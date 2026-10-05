@@ -185,7 +185,7 @@ onMounted(() => {
                         </el-link>
                       </el-dropdown-item>
                       <el-dropdown-item>
-                        <el-link :underline="false" icon="Lock" @click="$common.linkUrl('/manager/password')">
+                        <el-link :underline="false" icon="Lock" @click="$common.linkUrl('/identity/password')">
                           {{ $t('menu.password') }}
                         </el-link>
                       </el-dropdown-item>

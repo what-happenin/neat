@@ -133,7 +133,7 @@ function submitForm() {
         if (isEdit) {
           await identityUserApi.apiAdminIdentityIdentityUsersIdPut(payload.id, payload)
           proxy.$message.success('修改成功')
-          proxy.$common.linkUrl('/manager/list')
+          proxy.$common.linkUrl('/identity/user/list')
         }
         else {
           await identityUserApi.apiAdminIdentityIdentityUsersPost(payload)

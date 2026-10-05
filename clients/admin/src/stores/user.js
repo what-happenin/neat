@@ -26,7 +26,7 @@ export const useUserStore = defineStore('userStore', {
       http.setToken(token.accessToken, token.refreshToken, extra)
 
       if (token.forceChangePassword) {
-        router.push({ path: '/manager/password' })
+        router.push({ path: '/identity/password' })
       }
       else {
         router.push({ path: '/' })

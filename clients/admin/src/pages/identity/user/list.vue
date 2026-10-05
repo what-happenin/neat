@@ -312,7 +312,7 @@ function getStatusType(val) {
             </el-button>
           </div>
           <div class="actions-row">
-            <el-button type="primary" icon="Plus" @click="$common.linkUrl('/manager/edit')">
+            <el-button type="primary" icon="Plus" @click="$common.linkUrl('/identity/user/edit')">
               新增
             </el-button>
             <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
@@ -481,7 +481,7 @@ function getStatusType(val) {
           </el-table-column>
           <el-table-column fixed="right" label="操作" width="160" align="center">
             <template #default="scope">
-              <el-button size="small" icon="Edit" title="编辑" @click="$common.linkUrl(`/manager/edit/${scope.row.id}`)" />
+              <el-button size="small" icon="Edit" title="编辑" @click="$common.linkUrl(`/identity/user/edit/${scope.row.id}`)" />
               <el-button
                 v-if="isLocked(scope.row)"
                 size="small"

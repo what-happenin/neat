@@ -42,7 +42,7 @@ const searchColumns = computed(() => [
   { prop: 'keyword', label: t('common.keyword'), placeholder: t('common.placeholder.input') },
   {
     prop: 'isActive',
-    label: t('manager.role.isActive'),
+    label: t('identity.role.isActive'),
     type: 'select',
     options: [
       { label: t('common.status.enable'), value: true },
@@ -153,7 +153,7 @@ function deleteItem(id) {
 // 批量删除
 function deleteCheckAll() {
   if (datas.multipleSelection.length == 0) {
-    proxy.$message.error(t('manager.role.tips.selectDelete'))
+    proxy.$message.error(t('identity.role.tips.selectDelete'))
     return
   }
   const ids = datas.multipleSelection.map(item => item.id)
@@ -174,7 +174,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: $t('manager.moduleName') }, { title: $t('manager.role.title') }]">
+  <PageContainer :breadcrumbs="[{ title: $t('identity.moduleName') }, { title: $t('identity.role.title') }]">
     <!-- 搜索区域 -->
     <el-card shadow="never" class="search-card">
       <SearchForm
@@ -213,18 +213,18 @@ onMounted(async () => {
         <!-- 列定义 -->
         <el-table-column type="selection" width="50" :selectable="selectableRow" />
         <el-table-column prop="id" label="ID" width="80" align="center" sortable="custom" />
-        <el-table-column prop="name" :label="$t('manager.role.name')" min-width="120" />
-        <el-table-column prop="title" :label="$t('manager.role.displayName')" min-width="150" />
-        <el-table-column prop="dataScope" :label="$t('manager.role.dataScope')" min-width="150">
+        <el-table-column prop="name" :label="$t('identity.role.name')" min-width="120" />
+        <el-table-column prop="title" :label="$t('identity.role.displayName')" min-width="150" />
+        <el-table-column prop="dataScope" :label="$t('identity.role.dataScope')" min-width="150">
           <template #default="scope">
             <el-tag type="info">
               {{ formatDataScope(scope.row.dataScope) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="sortOrder" :label="$t('manager.role.sortOrder')" width="120" align="center" sortable="custom" />
+        <el-table-column prop="sortOrder" :label="$t('identity.role.sortOrder')" width="120" align="center" sortable="custom" />
         <el-table-column prop="createdTime" :label="$t('common.createdTime')" width="160" sortable="custom" />
-        <el-table-column prop="isActive" :label="$t('manager.role.isActive')" width="100" align="center">
+        <el-table-column prop="isActive" :label="$t('identity.role.isActive')" width="100" align="center">
           <template #default="scope">
             <el-switch
               v-model="scope.row.isActive"
@@ -234,27 +234,27 @@ onMounted(async () => {
             />
           </template>
         </el-table-column>
-        <el-table-column prop="isSystem" :label="$t('manager.role.isSystem')" width="100" align="center">
+        <el-table-column prop="isSystem" :label="$t('identity.role.isSystem')" width="100" align="center">
           <template #default="scope">
             <el-tag v-if="scope.row.isSystem == 1" type="warning" effect="plain">
-              {{ $t('manager.role.isSystemTrue') }}
+              {{ $t('identity.role.isSystemTrue') }}
             </el-tag>
             <el-tag v-else effect="plain">
-              {{ $t('manager.role.isSystemFalse') }}
+              {{ $t('identity.role.isSystemFalse') }}
             </el-tag>
           </template>
         </el-table-column>
 
         <el-table-column fixed="right" :label="$t('common.operator')" width="160" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Key" :title="$t('manager.role.authorize')" :disabled="scope.row.name == 'SuperAdmin'" @click="$router.push(`/manager/role/authorize/${scope.row.id}`)" />
+            <el-button size="small" icon="Key" :title="$t('identity.role.authorize')" :disabled="scope.row.name == 'SuperAdmin'" @click="$router.push(`/identity/role/authorize/${scope.row.id}`)" />
             <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
             <el-button
               size="small"
               type="danger"
               plain
               icon="Delete"
-              :title="$t('manager.role.tips.systemRoleDelete')"
+              :title="$t('identity.role.tips.systemRoleDelete')"
               :disabled="scope.row.isSystem == 1"
               @click="deleteItem(scope.row.id)"
             />

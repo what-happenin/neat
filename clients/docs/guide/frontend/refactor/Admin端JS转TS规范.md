@@ -20,7 +20,7 @@ summary: "只针对底座剪裁后仍会保留的 Admin 前端代码做 JS→TS 
 
 - **底座公共运行层**：`src/main.js`、`src/request/*`、`src/router/*`、`src/stores/*`、`src/utils/*`、`src/composables/*`。
 - **底座 API 接入层**：`src/api/generated/system/**`、`src/api/client-factory.ts`，以及仍被页面直接引用、短期无法立即替换的手写 API 文件（优先切换调用方，而非原样翻译）。
-- **与保留域强相关的前端常量 / 数据文件**：如 `src/pages/setting/jobs/data.js`。
+- **与保留域强相关的前端常量 / 数据文件**：如 `src/pages/system/jobs/data.js`。
 - **必要配置文件**：如改造需要可同步调整 `vite.config.js` / `eslint.config.js`，但目的必须是支撑 TS 迁移。
 
 ### 1.2 不纳入范围
@@ -35,7 +35,7 @@ summary: "只针对底座剪裁后仍会保留的 Admin 前端代码做 JS→TS 
 
 1. **先公共运行层**：`request / router / stores / utils / composables / main`——这一层完成后，Admin 底座运行骨架才真正稳定。
 2. **再底座 API 接入层**：以生成式 TS API 为主线，页面尽量转向生成式 API 或其 TS 包装层。
-3. **最后按需处理保留页辅助数据**：如 `src/pages/setting/jobs/data.js`。
+3. **最后按需处理保留页辅助数据**：如 `src/pages/system/jobs/data.js`。
 
 不要反过来先扫页面级碎文件。
 

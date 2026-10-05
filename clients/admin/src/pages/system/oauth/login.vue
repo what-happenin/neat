@@ -19,7 +19,7 @@ const datas = reactive({
 
 // 初始化数据
 async function initData() {
-  let sendUrl = `/api/admin/oauth/providers?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
+  let sendUrl = `/api/admin/oauth/login-records?pageSize=${datas.pageSize}&pageIndex=${datas.pageIndex}`
   if (datas.keyword.length > 0) {
     sendUrl += `&keyword=${encodeURI(datas.keyword)}`
   }
@@ -62,7 +62,7 @@ function deleteCheckAll() {
     const ids = list.map(obj => obj.id)
     proxy.$api.request({
       method: 'delete',
-      url: `/api/admin/oauth/providers?ids=${ids.toString()}`,
+      url: `/api/admin/oauth/login-records?ids=${ids.toString()}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -82,7 +82,7 @@ function deleteItem(val) {
   }).then(() => {
     proxy.$api.request({
       method: 'delete',
-      url: `/api/admin/oauth/providers/${val}`,
+      url: `/api/admin/oauth/login-records/${val}`,
       loading: true,
       successMsg: '已删除成功',
       success(res) {
@@ -90,15 +90,6 @@ function deleteItem(val) {
       },
     })
   }).catch(() => { })
-}
-// 修改部分字段
-function updateField(id, path, val) {
-  proxy.$api.request({
-    method: 'patch',
-    url: `/api/admin/oauth/providers/${id}`,
-    data: [{ op: 'replace', path, value: val }],
-    success(res) { },
-  })
 }
 // 选中第几行
 function handleSelectionChange(val) {
@@ -125,20 +116,17 @@ initData()
 
 <template>
   <div class="mainbody">
-    <location-bar :data="[{ title: '系统功能' }, { title: '授权平台' }]" />
+    <location-bar :data="[{ title: '系统功能' }, { title: '授权绑定' }]" />
     <ToolbarBox>
       <template #default>
         <div class="list-box">
           <div class="l-list">
             <el-button-group>
-              <el-button icon="Plus" @click="$common.linkUrl('/setting/oauth/edit')">
-                新增
+              <el-button icon="Back" @click="$common.linkUrl('/system/oauth/list')">
+                返回
               </el-button>
               <el-button icon="Delete" @click="deleteCheckAll">
                 删除
-              </el-button>
-              <el-button icon="User" @click="$common.linkUrl('/setting/oauth/login')">
-                授权记录
               </el-button>
             </el-button-group>
           </div>
@@ -167,47 +155,12 @@ initData()
         >
           <el-table-column type="selection" width="45" />
           <el-table-column prop="id" label="序号" width="80" />
-          <el-table-column prop="title" label="应用标题" min-width="120" />
-          <el-table-column label="应用类型" width="120">
-            <template #default="scope">
-              <el-tag v-if="scope.row.type == 'web'" size="small" effect="dark">
-                网页
-              </el-tag>
-              <el-tag v-else size="small" type="info" effect="dark">
-                未知
-              </el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column label="所属站点" width="150">
-            <template #default="scope">
-              <span class="nowrap">{{ scope.row.site.title }}</span>
-            </template>
-          </el-table-column>
-          <el-table-column prop="createdTime" label="创建时间" width="160" />
-          <el-table-column label="排序" width="120">
-            <template #default="scope">
-              <el-input-number
-                v-model="scope.row.sortOrder"
-                size="small"
-                :min="-99999999"
-                :max="99999999"
-                @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)"
-              />
-            </template>
-          </el-table-column>
-          <el-table-column label="启用" width="90" align="center">
-            <template #default="scope">
-              <el-switch
-                v-model="scope.row.status"
-                :active-value="0"
-                :inactive-value="1"
-                @change="updateField(scope.row.id, '/status', scope.row.status)"
-              />
-            </template>
-          </el-table-column>
+          <el-table-column prop="oAuthTitle" label="授权平台" width="150" />
+          <el-table-column prop="userName" label="用户名" width="150" />
+          <el-table-column prop="openId" label="绑定值" min-width="120" />
+          <el-table-column prop="createdTime" label="绑定时间" width="160" />
           <el-table-column fixed="right" label="操作" width="90">
             <template #default="scope">
-              <el-button size="small" icon="Edit" @click="$common.linkUrl(`/setting/oauth/edit/${scope.row.id}`)" />
               <el-button size="small" type="danger" icon="Delete" @click="deleteItem(scope.row.id)" />
             </template>
           </el-table-column>
