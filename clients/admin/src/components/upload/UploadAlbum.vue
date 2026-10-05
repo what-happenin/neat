@@ -1,70 +1,88 @@
-<script setup>
+<script setup lang="ts">
+import type { AxiosProgressEvent } from 'axios'
+import type { UploadFile, UploadInstance, UploadRawFile, UploadRequestOptions } from 'element-plus'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getCurrentInstance, onMounted, reactive, ref, watchEffect } from 'vue'
 import service from '@/request/http'
 
+/** 相册图片项 */
+export interface UploadAlbumItem {
+  id: number
+  url: string
+  thumbPath: string
+  originalPath: string
+  remark: string
+  sortId: number
+  progressFlag: boolean
+  progressPercent: number
+  [key: string]: unknown
+}
+
+/** 上传接口返回的图片信息 */
+export interface UploadAlbumResult {
+  thumbPath: string[]
+  filePath: string
+}
+
+/** UploadAlbum 属性 */
+export interface UploadAlbumProps {
+  /** 绑定的图片数组 */
+  modelValue?: UploadAlbumItem[]
+  /** 上传地址 */
+  action?: string
+  /** 上传大小 单位KB 默认5120KB */
+  size?: number
+  /** 最大允许上传个数，0不限制 */
+  limit?: number
+  /** 是否加水印 1加0不加 默认1 */
+  water?: number
+  /** 生成缩略图 1生成0不生成 默认1 */
+  thumb?: number
+  /** 生成缩略图宽度 */
+  twidth?: number
+  /** 生成缩略图高度 */
+  theight?: number
+}
+
+/** UploadAlbum 事件 */
+export interface UploadAlbumEmits {
+  'update:modelValue': [val: UploadAlbumItem[]]
+}
+
 // 接收props传值
-/*
-	 * modelValue 绑定的数组
-	 * action 上传地址
-	 * limit 最大允许上传个数，0不限制
-	 * size 上传大小 单位KB 默认5120KB
-	 * water 是否加水印 1加0不加 默认1
-	 * thumb 生成缩略图 1生成0不生成 默认1
-	 * exts 允许上传的类型 多个类型用逗号分开，例如 jpg,png,gif
-	 * twidth 生成缩略图宽度
-	 * theight 生成缩略图高度
-	 */
-const props = defineProps({
-  modelValue: {
-    type: Array,
-    default: [],
-  },
-  action: {
-    type: String,
-    default: '/upload',
-  },
-  size: {
-    type: Number,
-    default: 5120,
-  },
-  limit: {
-    type: Number,
-    default: 0,
-  },
-  water: {
-    type: Number,
-    default: 1,
-  },
-  thumb: {
-    type: Number,
-    default: 1,
-  },
-  twidth: {
-    type: Number,
-    default: 0,
-  },
-  theight: {
-    type: Number,
-    default: 0,
-  },
+const props = withDefaults(defineProps<UploadAlbumProps>(), {
+  modelValue: () => [],
+  action: '/upload',
+  size: 5120,
+  limit: 0,
+  water: 1,
+  thumb: 1,
+  twidth: 0,
+  theight: 0,
 })
 
 // 通知父组件响应
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits<UploadAlbumEmits>()
 
 // 图片 MIME 校验正则（提到模块作用域，避免每次调用重复编译）
 const imageTypeRegex = /^image\/\w+$/i
 
-// 获取全局属性
-const { proxy } = getCurrentInstance()
+// 获取全局属性（setup 阶段组件实例与公共实例必然存在，断言仅为通过类型检查，运行期不变）
+const proxy = getCurrentInstance()!.proxy!
 // ref定义
-const uploadRef = ref(null)
+const uploadRef = ref<UploadInstance>()
 // 定义组件属性
-const datas = reactive({
+const datas = reactive<{
+  listData: UploadAlbumItem[]
+  showImgDialog: boolean
+  showImgUrl?: string
+  showSizeDialog: boolean
+  fullDialog: boolean
+  options: { width: number, height: number, remark: string }
+}>({
   listData: [],
   showImgDialog: false,
-  showImgUrl: null,
+  showImgUrl: undefined,
   showSizeDialog: false,
   fullDialog: false,
   options: {
@@ -75,13 +93,13 @@ const datas = reactive({
 })
 
 // 上传前检查
-function handleBefore(file) {
+function handleBefore(file: UploadRawFile) {
   const isImg = imageTypeRegex.test(file.type)
   if (!isImg) {
     ElMessage.error('只能上传 JPG、PNG、GIF 格式')
     return false
   }
-  const fileSize = Number.parseFloat(file.size / 1024) // 字节转为KB
+  const fileSize = Number.parseFloat(String(file.size / 1024)) // 字节转为KB
   if (fileSize > props.size) {
     ElMessage.error(`图片大小不能超过${props.size}KB`)
     return false
@@ -89,7 +107,7 @@ function handleBefore(file) {
   return true
 }
 // 选取文件后
-function handleChange(file) {
+function handleChange(file: UploadFile) {
   // 打开设置Dialog
   datas.showSizeDialog = true
 }
@@ -97,15 +115,15 @@ function handleChange(file) {
 function handleSubmit() {
   // 关闭设置Dialog
   datas.showSizeDialog = false
-  uploadRef.value.submit()
+  uploadRef.value!.submit()
 }
 // 上传文件
-function handleUpload(data) {
+function handleUpload(data: UploadRequestOptions) {
   const formData = new FormData()
   formData.append('file', data.file)
 
   // 添加到列表
-  const itemObj = reactive({
+  const itemObj = reactive<UploadAlbumItem>({
     id: 0,
     url: window.URL.createObjectURL(data.file),
     thumbPath: '',
@@ -121,7 +139,7 @@ function handleUpload(data) {
   if (datas.options.width && datas.options.height) {
     sendUrl += `&twidth=${datas.options.width}&theight=${datas.options.height}`
   }
-  service({
+  service<unknown, UploadAlbumResult[]>({
     method: 'post',
     url: sendUrl,
     data: formData,
@@ -141,15 +159,16 @@ function handleUpload(data) {
       itemObj.progressFlag = false
       itemObj.progressPercent = 0
       // 清空上传控制文件列表
-      uploadRef.value.clearFiles()
+      uploadRef.value!.clearFiles()
     })
 }
 // 上传进度
-function handleProcess(event, item) {
-  item.progressPercent = Math.abs((event.loaded / event.total * 100).toFixed(0))
+function handleProcess(event: AxiosProgressEvent, item: UploadAlbumItem) {
+  // 浏览器端上传进度事件始终带 total，断言仅为通过类型检查；run time 不变
+  item.progressPercent = Math.abs(Number((event.loaded / event.total! * 100).toFixed(0)))
 }
 // 上传成功
-function handleSuccess(data, item) {
+function handleSuccess(data: UploadAlbumResult[], item: UploadAlbumItem) {
   item.url = proxy.$api.loadFile(data[0].thumbPath[0])
   item.thumbPath = data[0].thumbPath[0]
   item.originalPath = data[0].filePath
@@ -157,23 +176,23 @@ function handleSuccess(data, item) {
   emit('update:modelValue', datas.listData)
 }
 // 超出限制
-function handleExceed(files, fileList) {
+function handleExceed(files: File[], fileList: UploadFile[]) {
   // 清空上传控制文件列表
-  uploadRef.value.clearFiles()
+  uploadRef.value!.clearFiles()
   ElMessage.error('错误：超出上传最大限制数量')
 }
 // 上传失败
-function handleError(err, file, fileList) {
+function handleError(err: Error, file: UploadFile, fileList: UploadFile[]) {
   ElMessage.error(`错误：${err}`)
 }
 // 取消上传
 function handCancel() {
   // 清空上传控制文件列表
-  uploadRef.value.clearFiles()
+  uploadRef.value!.clearFiles()
   datas.showSizeDialog = false
 }
 // 删除文件
-function handleRemove(item) {
+function handleRemove(item: UploadAlbumItem) {
   ElMessageBox.confirm('确认要删除该图片吗？', '提示', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -186,7 +205,7 @@ function handleRemove(item) {
   }).catch(() => {})
 }
 // 修改备注
-function handleRemark(item) {
+function handleRemark(item: UploadAlbumItem) {
   ElMessageBox.prompt('请输入备注：', '图片描述', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
@@ -198,26 +217,27 @@ function handleRemark(item) {
   }).catch(() => {})
 }
 // 查看图片
-function handlePreview(item) {
+function handlePreview(item: UploadAlbumItem) {
   datas.showImgUrl = proxy.$api.loadFile(item.originalPath)
   datas.showImgDialog = true
 }
 // 设置拖拽的数据（图片的索引）
-function dragImageStart(index) {
-  event.dataTransfer.setData('index', index)
+function dragImageStart(index: number) {
+  // dragstart 阶段全局 event 即当前 DragEvent，按运行期形状断言；setData 会把数值隐式转字符串
+  (event as DragEvent).dataTransfer!.setData('index', String(index))
 }
 // 阻止默认的拖拽行为
-function dragImageOver(event) {
+function dragImageOver(event: DragEvent) {
   event.preventDefault()
 }
 // 获取拖拽的数据
-function dropImage(event) {
-  // 图片的索引
-  const oldIndex = event.dataTransfer.getData('index')
-  const newIndex = event.target.getAttribute('key')
+function dropImage(event: DragEvent) {
+  // 图片的索引（splice 会把字符串隐式转为整数，Number 结果一致）
+  const oldIndex = event.dataTransfer!.getData('index')
+  const newIndex = (event.target as HTMLElement).getAttribute('key')
   // 重新排序图片数组
-  const movedImage = datas.listData.splice(oldIndex, 1)[0]
-  datas.listData.splice(newIndex, 0, movedImage)
+  const movedImage = datas.listData.splice(Number(oldIndex), 1)[0]
+  datas.listData.splice(Number(newIndex), 0, movedImage)
   datas.listData.forEach((item, i) => item.sortId = i)
 }
 
@@ -233,7 +253,8 @@ watchEffect(() => {
   if (props.modelValue.length > 0 && datas.listData.length == 0) {
     datas.listData = props.modelValue
     datas.listData.forEach((item) => {
-      if (item.url && !item.url.indexOf('http') == 0 && !item.url.indexOf('blob:http') == 0) {
+      // 等价改写：`!url.indexOf(x) == 0` 在运行期等价于 `url.indexOf(x) !== 0`（非 http/blob 开头的相对地址才加载）
+      if (item.url && item.url.indexOf('http') !== 0 && item.url.indexOf('blob:http') !== 0) {
         item.url = proxy.$api.loadFile(item.url)
       }
     })

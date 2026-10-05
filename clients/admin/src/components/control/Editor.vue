@@ -1,49 +1,69 @@
-<script setup>
+<script setup lang="ts">
+import type { IDomEditor, IEditorConfig, IToolbarConfig } from '@wangeditor/editor'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
 import { ElLoading } from 'element-plus'
 import { getCurrentInstance, onBeforeUnmount, reactive, shallowRef, watchEffect } from 'vue'
 import service from '@/request/http'
 import '@wangeditor/editor/dist/css/style.css'
+
+/** 编辑器上传图片回调（wangeditor 约定的插入函数） */
+export type EditorInsertImageFn = (url: string, alt: string, href: string) => void
+
+/** 编辑器上传视频回调 */
+export type EditorInsertVideoFn = (url: string, poster: string) => void
+
+/** 上传接口返回的文件信息 */
+export interface EditorUploadedFile {
+  filePath: string
+  fileName: string
+}
+
+/** Editor 属性 */
+export interface EditorProps {
+  /** 简洁模式 */
+  mini?: boolean
+  /** 绑定值（HTML 字符串） */
+  modelValue?: string
+  /** 占位文案 */
+  placeholder?: string
+}
+
+/** Editor 事件 */
+export interface EditorEmits {
+  'update:modelValue': [val: string]
+}
+
 // 接收props传值
-const props = defineProps({
-  mini: {
-    type: Boolean,
-    default: false,
-  },
-  modelValue: {
-    type: String,
-    default: '',
-  },
-  placeholder: {
-    type: String,
-    default: '',
-  },
+const props = withDefaults(defineProps<EditorProps>(), {
+  mini: false,
+  modelValue: '',
+  placeholder: '',
 })
 // 通知父组件响应
-const emits = defineEmits(['update:modelValue'])
+const emits = defineEmits<EditorEmits>()
 // 引入 css
 
-// 获取全局属性
-const { proxy } = getCurrentInstance()
+// 获取全局属性（setup 阶段组件实例与公共实例必然存在，断言仅为通过类型检查，运行期不变）
+const proxy = getCurrentInstance()!.proxy!
 // 编辑器实例，必须用 shallowRef
-const editorRef = shallowRef()
+const editorRef = shallowRef<IDomEditor>()
 // 定义组件变量
-const datas = reactive({
+const datas = reactive<{ isload: boolean, content: string, mode: string }>({
   isload: false,
   content: '',
   mode: props.mini ? 'simple' : 'default',
 })
 
 // 创建编辑器
-function handleCreated(editor) {
+function handleCreated(editor: IDomEditor) {
   editorRef.value = editor // 记录 editor 实例，重要！
   // 如果动态加载时有问题，加上下面这些代码
   if (props.modelValue) {
-    editorRef.value.setHtml(datas.content)
+    editorRef.value!.setHtml(datas.content)
   }
 }
 // 编辑器响应
-function handleChange(editor) {
+function handleChange(editor: IDomEditor) {
   const html = editor.getHtml()
   // 替换图片成相对路径
   const newContent = proxy.$api.replaceEditor(html)
@@ -51,12 +71,12 @@ function handleChange(editor) {
   emits('update:modelValue', newContent)
 }
 // 上传图片
-function handleUploadImage(file, insertFn) {
+function handleUploadImage(file: File, insertFn: EditorInsertImageFn) {
   const formData = new FormData()
   formData.append('file', file)
   // 开始上传
   const loadingInstance = ElLoading.service({ body: true, lock: true })
-  service({
+  service<unknown, EditorUploadedFile[]>({
     method: 'post',
     url: '/upload',
     data: formData,
@@ -73,12 +93,12 @@ function handleUploadImage(file, insertFn) {
     .finally(() => loadingInstance.close())
 }
 // 上传视频
-function handleUploadVideo(file, insertFn) {
+function handleUploadVideo(file: File, insertFn: EditorInsertVideoFn) {
   const formData = new FormData()
   formData.append('file', file)
   // 开始上传
   const loadingInstance = ElLoading.service({ body: true, lock: true })
-  service({
+  service<unknown, EditorUploadedFile[]>({
     method: 'post',
     url: '/upload',
     data: formData,
@@ -95,8 +115,8 @@ function handleUploadVideo(file, insertFn) {
 }
 
 // 编辑器工具栏配置
-const toolbarConfig = { }
-const editorConfig = {
+const toolbarConfig: Partial<IToolbarConfig> = { }
+const editorConfig: Partial<IEditorConfig> = {
   placeholder: props.placeholder,
   MENU_CONF: {
     // 配置上传图片

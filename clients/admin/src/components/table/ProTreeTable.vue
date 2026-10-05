@@ -1,4 +1,7 @@
-<script setup>
+<script setup lang="ts" generic="T = Record<string, unknown>">
+import type { TableInstance } from 'element-plus'
+import type { VNode } from 'vue'
+import type { SortChange } from '@/composables/useListHelpers'
 import { computed, ref } from 'vue'
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/constants/layout'
 
@@ -11,91 +14,123 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/constants/layout'
   3. 工具栏统一靠右（toolbar-right 插槽）。
 */
 
-const props = defineProps({
-  data: {
-    type: Array,
-    default: () => [],
-  },
-  rowKey: {
-    type: String,
-    default: 'id',
-  },
+/** 树行数据的默认形状（页面可传入具体实体类型覆盖） */
+export type ProTreeTableRow = Record<string, unknown>
+
+/** el-table 的 tree-props 配置 */
+export interface ProTreeTableTreeProps {
+  /** 子节点字段名 */
+  children?: string
+  /** 是否有子节点字段名 */
+  hasChildren?: string
+}
+
+/** 展开行的 key 类型 */
+export type ProTreeTableRowKey = string | number
+
+/** ProTreeTable 属性 */
+export interface ProTreeTableProps<T = ProTreeTableRow> {
+  /** 树形数据源 */
+  data?: T[]
+  /** 行唯一标识字段名 */
+  rowKey?: string
+  /** 树字段约定：children / hasChildren */
+  treeProps?: ProTreeTableTreeProps
+  /** 加载状态 */
+  loading?: boolean
+  /** 树深 ≤ 该值 → 默认全展开；否则默认收起 */
+  autoExpandMaxDepth?: number
+  /** 强制全展开 */
+  defaultExpandAll?: boolean
+  /** 是否显示顶部工具栏 */
+  showToolbar?: boolean
+  /** 是否显示表格边框 */
+  border?: boolean
+  /** 是否显示斑马纹 */
+  stripe?: boolean
+  /** 分页（树列表通常不分页，默认关闭） */
+  pagination?: boolean
+  /** 数据总条数 */
+  total?: number
+  /** 分页页码 */
+  page?: number
+  /** 分页大小 */
+  pageSize?: number
+}
+
+/** ProTreeTable 事件 */
+export interface ProTreeTableEmits<T = ProTreeTableRow> {
+  'refresh': []
+  'selection-change': [val: T[]]
+  'sort-change': [val: SortChange]
+  'update:page': [val: number]
+  'update:pageSize': [val: number]
+}
+
+/** ProTreeTable 插槽 */
+export interface ProTreeTableSlots {
+  /** 默认插槽：放置 el-table-column */
+  'default'?: () => VNode[]
+  /** 工具栏右侧操作区 */
+  'toolbar-right'?: () => VNode[]
+}
+
+const props = withDefaults(defineProps<ProTreeTableProps<T>>(), {
+  data: () => [],
+  rowKey: 'id',
   // 树字段约定：children / hasChildren
-  treeProps: {
-    type: Object,
-    default: () => ({ children: 'children', hasChildren: 'hasChildren' }),
-  },
-  loading: {
-    type: Boolean,
-    default: false,
-  },
+  treeProps: () => ({ children: 'children', hasChildren: 'hasChildren' }),
+  loading: false,
   // 树深 ≤ 该值 → 默认全展开；否则默认收起
-  autoExpandMaxDepth: {
-    type: Number,
-    default: 2,
-  },
+  autoExpandMaxDepth: 2,
   // 强制全展开
-  defaultExpandAll: {
-    type: Boolean,
-    default: false,
-  },
-  showToolbar: {
-    type: Boolean,
-    default: true,
-  },
-  border: {
-    type: Boolean,
-    default: true,
-  },
-  stripe: {
-    type: Boolean,
-    default: true,
-  },
+  defaultExpandAll: false,
+  showToolbar: true,
+  border: true,
+  stripe: true,
   // 分页（树列表通常不分页，默认关闭）
-  pagination: {
-    type: Boolean,
-    default: false,
-  },
-  total: {
-    type: Number,
-    default: 0,
-  },
-  page: {
-    type: Number,
-    default: 1,
-  },
-  pageSize: {
-    type: Number,
-    default: DEFAULT_PAGE_SIZE,
-  },
+  pagination: false,
+  total: 0,
+  page: 1,
+  pageSize: DEFAULT_PAGE_SIZE,
 })
 
-const emit = defineEmits(['refresh', 'selection-change', 'sort-change', 'update:page', 'update:pageSize'])
+const emit = defineEmits<ProTreeTableEmits<T>>()
 
-const tableRef = ref(null)
+defineSlots<ProTreeTableSlots>()
+
+const tableRef = ref<TableInstance>()
 
 const childField = computed(() => props.treeProps?.children || 'children')
 
+/**
+ * 读取节点上的动态字段值。
+ * 泛型 T 不保证索引签名，这里按运行期形状收窄为 Record 后取值（不影响运行期）。
+ */
+function readField(node: T, key: string): unknown {
+  return (node as Record<string, unknown>)[key]
+}
+
 /** 计算树的最大深度 */
-function maxDepth(nodes, depth = 1) {
+function maxDepth(nodes: T[], depth = 1): number {
   if (!Array.isArray(nodes) || nodes.length === 0)
     return depth - 1
   return nodes.reduce((max, node) => {
-    const children = node?.[childField.value]
+    const children = node == null ? undefined : readField(node, childField.value)
     const childDepth = Array.isArray(children) && children.length
-      ? maxDepth(children, depth + 1)
+      ? maxDepth(children as T[], depth + 1)
       : depth
     return Math.max(max, childDepth)
   }, depth)
 }
 
 /** 收集全部有子节点的 key */
-function collectExpandableKeys(nodes, acc = []) {
+function collectExpandableKeys(nodes: T[], acc: ProTreeTableRowKey[] = []): ProTreeTableRowKey[] {
   (nodes || []).forEach((node) => {
-    const children = node?.[childField.value]
+    const children = node == null ? undefined : readField(node, childField.value)
     if (Array.isArray(children) && children.length) {
-      acc.push(node[props.rowKey])
-      collectExpandableKeys(children, acc)
+      acc.push(readField(node, props.rowKey) as ProTreeTableRowKey)
+      collectExpandableKeys(children as T[], acc)
     }
   })
   return acc
@@ -110,16 +145,20 @@ const expandRowKeys = computed(() => {
     : []
 })
 
-function handleSelectionChange(val) {
+function handleSelectionChange(val: T[]) {
   emit('selection-change', val)
 }
 
-function handleSizeChange(val) {
+function handleSortChange(val: SortChange) {
+  emit('sort-change', val)
+}
+
+function handleSizeChange(val: number) {
   emit('update:pageSize', val)
   emit('refresh')
 }
 
-function handleCurrentChange(val) {
+function handleCurrentChange(val: number) {
   emit('update:page', val)
   emit('refresh')
 }
@@ -153,7 +192,7 @@ defineExpose({
       :stripe="stripe"
       style="width: 100%"
       @selection-change="handleSelectionChange"
-      @sort-change="(val) => emit('sort-change', val)"
+      @sort-change="handleSortChange"
     >
       <slot />
     </el-table>

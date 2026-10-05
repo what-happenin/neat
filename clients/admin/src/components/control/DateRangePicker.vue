@@ -1,34 +1,50 @@
-<script setup>
+<script setup lang="ts">
 import { computed, ref } from 'vue'
 
-const props = defineProps({
-  modelValue: {
-    type: [Array, String],
-    default: () => [],
-  },
-  startPlaceholder: {
-    type: String,
-    default: '开始时间',
-  },
-  endPlaceholder: {
-    type: String,
-    default: '结束时间',
-  },
+/** 日期区间取值：数组（日期对）或字符串（value-format 后的区间结果） */
+export type DateRangeValue = Date[] | string
+
+/** 快捷选项 */
+export interface DateRangeShortcut {
+  text: string
+  value: () => [Date, Date]
+}
+
+/** DateRangePicker 属性 */
+export interface DateRangePickerProps {
+  /** 绑定值 */
+  modelValue?: DateRangeValue
+  /** 开始时间占位文案 */
+  startPlaceholder?: string
+  /** 结束时间占位文案 */
+  endPlaceholder?: string
+}
+
+/** DateRangePicker 事件 */
+export interface DateRangePickerEmits {
+  'update:modelValue': [val: DateRangeValue]
+  'change': [val: DateRangeValue]
+}
+
+const props = withDefaults(defineProps<DateRangePickerProps>(), {
+  modelValue: () => [],
+  startPlaceholder: '开始时间',
+  endPlaceholder: '结束时间',
 })
 
-const emit = defineEmits(['update:modelValue', 'change'])
+const emit = defineEmits<DateRangePickerEmits>()
 
-const modelValue = computed({
+const modelValue = computed<DateRangeValue>({
   get: () => props.modelValue,
   set: val => emit('update:modelValue', val || []),
 })
 
-const defaultTime = ref([
+const defaultTime = ref<[Date, Date]>([
   new Date(2000, 1, 1, 0, 0, 0),
   new Date(2000, 2, 1, 23, 59, 59),
 ])
 
-const shortcuts = [
+const shortcuts: DateRangeShortcut[] = [
   {
     text: '最近一周',
     value: () => {
@@ -80,7 +96,7 @@ const shortcuts = [
   // }
 ]
 
-function handleChange(val) {
+function handleChange(val: DateRangeValue) {
   emit('change', val)
 }
 </script>

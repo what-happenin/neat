@@ -1,7 +1,67 @@
-<script setup>
+<script setup lang="ts">
+import type { UploadFile, UploadInstance } from 'element-plus'
+import type { ComponentPublicInstance } from 'vue'
 import { UploadFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, ref, watch } from 'vue'
 import { exportFile, importFile } from '@/utils/file'
+
+/** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
+type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
+
+/** 单条导入错误 */
+export interface ImportErrorItem {
+  /** 行号 */
+  rowNumber: number | string
+  /** 字段名 */
+  fieldName?: string
+  /** 错误信息 */
+  errorMessage?: string
+}
+
+/** 导入结果（与后端导入接口返回结构一致） */
+export interface ImportResult {
+  /** 是否存在错误 */
+  hasErrors: boolean
+  /** 结果提示 */
+  message: string
+  /** 总条数 */
+  totalCount: number
+  /** 成功条数 */
+  successCount: number
+  /** 失败条数 */
+  failureCount: number
+  /** 错误明细 */
+  errors?: ImportErrorItem[]
+}
+
+/** ImportDialog 属性 */
+export interface ImportDialogProps {
+  /** 是否显示对话框（v-model） */
+  modelValue?: boolean
+  /** 对话框标题 */
+  title?: string
+  /** 导入接口地址（必填） */
+  importUrl: string
+  /** 模板下载地址 */
+  templateUrl?: string
+  /** 允许的文件类型（逗号分隔） */
+  accept?: string
+  /** 文件大小上限（字节） */
+  maxSize?: number
+  /** 对话框宽度 */
+  width?: string
+  /** 错误明细最多显示条数 */
+  maxErrorDisplay?: number
+  /** 附加的表单数据 */
+  extraData?: Record<string, unknown>
+}
+
+/** ImportDialog 事件 */
+export interface ImportDialogEmits {
+  'update:modelValue': [val: boolean]
+  'success': [result: ImportResult]
+  'error': [error: unknown]
+}
 
 /**
  * 通用文件导入对话框组件
@@ -17,67 +77,43 @@ import { exportFile, importFile } from '@/utils/file'
  * />
  */
 
-const props = defineProps({
-  modelValue: {
-    type: Boolean,
-    default: false,
-  },
-  title: {
-    type: String,
-    default: '导入数据',
-  },
-  importUrl: {
-    type: String,
-    required: true,
-  },
-  templateUrl: {
-    type: String,
-    default: '',
-  },
-  accept: {
-    type: String,
-    default: '.xlsx,.xls',
-  },
-  maxSize: {
-    type: Number,
-    default: 10 * 1024 * 1024, // 10MB
-  },
-  width: {
-    type: String,
-    default: '800px',
-  },
-  maxErrorDisplay: {
-    type: Number,
-    default: 20,
-  },
-  extraData: {
-    type: Object,
-    default: () => ({}),
-  },
+const props = withDefaults(defineProps<ImportDialogProps>(), {
+  modelValue: false,
+  title: '导入数据',
+  templateUrl: '',
+  accept: '.xlsx,.xls',
+  // 10MB
+  maxSize: 10 * 1024 * 1024,
+  width: '800px',
+  maxErrorDisplay: 20,
+  extraData: () => ({}),
 })
+const emit = defineEmits<ImportDialogEmits>()
+// 静态正则提到模块作用域，避免每次调用重复编译
+const DOT_RE = /\./g
+const COMMA_RE = /,/g
 
-const emit = defineEmits(['update:modelValue', 'success', 'error'])
+// 获取全局属性（setup 阶段组件实例与公共实例必然存在，断言仅为通过类型检查，运行期不变）
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
 
-const { proxy } = getCurrentInstance()
-
-const uploadRef = ref(null)
+const uploadRef = ref<UploadInstance>()
 const importing = ref(false)
-const importResult = ref(null)
-const selectedFile = ref(null)
-const view = ref('upload') // 'upload' | 'result'
+const importResult = ref<ImportResult | null>(null)
+const selectedFile = ref<File | null>(null)
+const view = ref<'upload' | 'result'>('upload')
 
-const visible = computed({
+const visible = computed<boolean>({
   get: () => props.modelValue,
   set: val => emit('update:modelValue', val),
 })
 
 // 从 accept prop 动态计算支持的模板格式
-const templateFormats = computed(() => {
+const templateFormats = computed<string[]>(() => {
   return props.accept.split(',').map(ext => ext.trim().replace('.', ''))
 })
 
 const acceptText = computed(() => {
-  return props.accept.replace(/\./g, '').replace(/,/g, ' 和 ').toUpperCase()
+  return props.accept.replace(DOT_RE, '').replace(COMMA_RE, ' 和 ').toUpperCase()
 })
 
 const maxSizeText = computed(() => {
@@ -108,7 +144,7 @@ function goBackToUpload() {
   resetState()
 }
 
-async function handleDownloadTemplate(format) {
+async function handleDownloadTemplate(format: string) {
   if (!props.templateUrl) {
     proxy.$message.warning('未配置模板下载地址')
     return
@@ -125,15 +161,15 @@ async function handleDownloadTemplate(format) {
   })
 }
 
-function handleFileChange(file) {
-  selectedFile.value = file.raw
+function handleFileChange(file: UploadFile) {
+  selectedFile.value = file.raw ?? null
 }
 
 function handleExceed() {
   proxy.$message.warning('只能选择一个文件')
 }
 
-function validateFile() {
+function validateFile(): boolean {
   if (!selectedFile.value) {
     proxy.$message.warning('请先选择要导入的文件')
     return false
@@ -163,13 +199,15 @@ async function handleImport() {
 
   await importFile({
     url: props.importUrl,
-    file: selectedFile.value,
+    // validateFile 已确保非空
+    file: selectedFile.value!,
     extraData: props.extraData,
     onBefore: () => { importing.value = true },
     onSuccess: (result) => {
-      importResult.value = result
+      // importFile 的回调参数声明为 unknown，此处按约定的导入结果结构收窄（运行期不变）
+      importResult.value = result as ImportResult
       view.value = 'result' // 切换到结果视图
-      emit('success', result)
+      emit('success', result as ImportResult)
       // 不再在这里显示全局消息，因为结果视图已经足够清晰
     },
     onError: (error) => {
@@ -264,7 +302,7 @@ function handleClose() {
         </el-alert>
 
         <!-- 错误详情 -->
-        <div v-if="importResult.hasErrors && importResult.errors?.length > 0" style="margin-top: 15px;">
+        <div v-if="importResult.hasErrors && importResult.errors && importResult.errors.length > 0" style="margin-top: 15px;">
           <el-divider content-position="left">
             错误详情（最多显示前 {{ maxErrorDisplay }} 条）
           </el-divider>

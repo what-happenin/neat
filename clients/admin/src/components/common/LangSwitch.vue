@@ -1,20 +1,23 @@
-<script setup>
+<script setup lang="ts">
 import { ArrowDown } from '@element-plus/icons-vue'
 import { useI18n } from 'vue-i18n'
-import { useEnumStore } from '../../stores/enums.js'
-import { setItem, STORAGE_KEYS } from '../../utils/storage.js'
+import { useEnumStore } from '../../stores/enums'
+import { setItem, STORAGE_KEYS } from '../../utils/storage'
 
-const props = defineProps({
-  colorClass: {
-    type: String,
-    default: '',
-  },
+/** LangSwitch 属性 */
+export interface LangSwitchProps {
+  /** 额外类名（用于控制文字颜色等） */
+  colorClass?: string
+}
+
+const props = withDefaults(defineProps<LangSwitchProps>(), {
+  colorClass: '',
 })
 
 const { locale } = useI18n()
 const enumStore = useEnumStore()
 
-function handleLangChange(lang) {
+function handleLangChange(lang: string) {
   locale.value = lang
   setItem(STORAGE_KEYS.lang, lang)
   enumStore.clear()

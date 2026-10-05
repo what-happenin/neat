@@ -1,24 +1,57 @@
-<script setup>
+<script setup lang="ts">
+import type { VNode } from 'vue'
+import type { TreeNode as SharedTreeNode } from '../../utils/shared/tree'
 import { ArrowDown } from '@element-plus/icons-vue'
 import { ElCollapseTransition, ElIcon } from 'element-plus'
 import { h, reactive, resolveComponent, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { getItem, getJson, setItem, setJson, STORAGE_KEYS } from '../../utils/storage.js'
+import { getItem, getJson, setItem, setJson, STORAGE_KEYS } from '../../utils/storage'
 
-const props = defineProps({
-  mini: { type: Boolean, default: false },
-  data: { type: Array, default: () => [] },
+/** 菜单节点：在通用树节点基础上补充菜单字段（复用 utils/shared/tree 的 TreeNode） */
+export interface MenuNode extends SharedTreeNode {
+  id: number
+  text: string
+  href?: string
+  channelId?: number
+  parentId?: number
+  icon?: string
+  isHidden?: boolean
+  isExpand?: boolean
+  isSelected?: boolean
+  isAncestorOfSelected?: boolean
+  children?: MenuNode[]
+}
+
+/** TreeMenu 属性 */
+export interface TreeMenuProps {
+  /** Mini 模式 */
+  mini?: boolean
+  /** 菜单树数据 */
+  data?: MenuNode[]
+}
+
+/** 递归树节点组件的 props */
+export interface TreeNodeComponentProps {
+  item: MenuNode
+  rootItem?: MenuNode
+  siblings?: MenuNode[]
+  [key: string]: unknown
+}
+
+const props = withDefaults(defineProps<TreeMenuProps>(), {
+  mini: false,
+  data: () => [],
 })
 
 const router = useRouter()
 const route = useRoute()
-const datas = reactive({
+const datas = reactive<{ listData: MenuNode[] }>({
   listData: [],
 })
 
 // 菜单图标统一走 Element Plus 图标组件：Icon 字段存组件名（如 User / Setting），
 // 未配置时按“有无可见子项”给出文件夹 / 文档
-function iconFor(item) {
+function iconFor(item: MenuNode | null | undefined): string {
   if (item && item.icon)
     return item.icon
   const visibleChildren = item && item.children ? item.children.filter(c => !c.isHidden) : []
@@ -33,13 +66,13 @@ const CHANNEL_ID_RE = /:channelId(\(.*\))?/
 const ID_PARAM_RE = /:id(\(.*\))?/
 
 // 辅助函数：获取展开的菜单ID列表
-function getExpandedIds() {
-  const ids = getJson(EXPAND_STATE_KEY, [])
+function getExpandedIds(): number[] {
+  const ids = getJson<number[]>(EXPAND_STATE_KEY, [])
   return Array.isArray(ids) ? ids : []
 }
 
 // 辅助函数：保存展开状态
-function saveExpandState(id, isExpand) {
+function saveExpandState(id: number, isExpand: boolean) {
   const ids = getExpandedIds()
   const index = ids.indexOf(id)
 
@@ -56,11 +89,12 @@ function saveExpandState(id, isExpand) {
 }
 
 // 递归树节点组件
-function TreeNode(props) {
+function TreeNode(nodeProps: TreeNodeComponentProps): VNode {
   // 处理 props (支持 rootItem 的驼峰和短横线命名)
-  const item = props.item
-  const rootItem = props.rootItem || props['root-item']
-  const siblings = props.siblings || []
+  const item = nodeProps.item
+  // 短横线命名兜底：props 无索引签名约束，按运行期形状取值（运行期不变）
+  const rootItem = nodeProps.rootItem ?? (nodeProps as Record<string, unknown>)['root-item'] as MenuNode
+  const siblings = nodeProps.siblings || []
 
   const visibleChildren = item.children ? item.children.filter(c => !c.isHidden) : []
   const hasChildren = visibleChildren.length > 0
@@ -78,7 +112,7 @@ function TreeNode(props) {
         // 有子项的节点位于“当前选中项”的祖先链上时，走弱高亮（加粗 + 主色文字，不加底色）
         'is-ancestor': hasChildren && item.isAncestorOfSelected,
       },
-      onClick: (e) => {
+      onClick: (e: MouseEvent) => {
         e.stopPropagation()
         if (!hasChildren) {
           onSelect(rootItem, item)
@@ -125,7 +159,7 @@ function TreeNode(props) {
 }
 
 // 事件处理
-function onRootClick(item, index) {
+function onRootClick(item: MenuNode, index: number) {
   const visibleChildren = item.children ? item.children.filter(c => !c.isHidden) : []
   // 如果没有可见子菜单，直接跳转
   if (visibleChildren.length === 0) {
@@ -151,12 +185,12 @@ function onRootClick(item, index) {
         saveExpandState(other.id, false)
       }
     })
-    // 保存当前激活的根节点 ID
-    setItem(STORAGE_KEYS.activeRootMenuId, item.id)
+    // 保存当前激活的根节点 ID（localStorage 只能存字符串，String(id) 与隐式转换结果一致）
+    setItem(STORAGE_KEYS.activeRootMenuId, String(item.id))
   }
 }
 
-function onSelect(rootItem, item) {
+function onSelect(rootItem: MenuNode, item: MenuNode) {
   // 清除所有选中状态
   clearSelection(datas.listData)
 
@@ -168,11 +202,11 @@ function onSelect(rootItem, item) {
 
   // 构建 URL
   let linkUrl = item.href
-  if (linkUrl && item.channelId > 0) {
-    // 智能替换参数或追加ID
+  if (linkUrl && item.channelId && item.channelId > 0) {
+    // 智能替换参数或追加ID（replace 第二参数为数字时会隐式转字符串，String() 结果一致）
     if (linkUrl.includes(':channelId') || linkUrl.includes(':id')) {
-      linkUrl = linkUrl.replace(CHANNEL_ID_RE, item.channelId)
-        .replace(ID_PARAM_RE, item.channelId)
+      linkUrl = linkUrl.replace(CHANNEL_ID_RE, String(item.channelId))
+        .replace(ID_PARAM_RE, String(item.channelId))
     }
     else {
       linkUrl += `/${item.channelId}`
@@ -186,7 +220,7 @@ function onSelect(rootItem, item) {
   }
 }
 
-function clearSelection(list) {
+function clearSelection(list: MenuNode[]) {
   list.forEach((item) => {
     item.isSelected = false
     item.isAncestorOfSelected = false
@@ -196,7 +230,7 @@ function clearSelection(list) {
 }
 
 // 查找目标节点在树中的完整路径（含自身），找不到返回 null
-function findPath(nodes, target, path = []) {
+function findPath(nodes: MenuNode[], target: MenuNode, path: MenuNode[] = []): MenuNode[] | null {
   for (const node of nodes) {
     if (node === target)
       return [...path, node]
@@ -210,7 +244,7 @@ function findPath(nodes, target, path = []) {
 }
 
 // 标记 target 的所有祖先（含一级分组），供父菜单“含选中后代”的高亮使用
-function markAncestors(list, target) {
+function markAncestors(list: MenuNode[], target: MenuNode) {
   const path = findPath(list, target)
   if (!path)
     return
@@ -221,20 +255,20 @@ function markAncestors(list, target) {
 }
 
 // 归一化路径：去 query、去末尾斜杠、转小写
-function normalizePath(url) {
+function normalizePath(url?: string): string {
   if (!url)
     return ''
   return url.split('?')[0].toLowerCase().replace(TRAILING_SLASH_RE, '')
 }
 
 // 精确匹配：菜单 URL 与当前路由 path 完全一致
-function isExactMatch(linkUrl, targetPath) {
+function isExactMatch(linkUrl: string | undefined, targetPath: string): boolean {
   return !!linkUrl && normalizePath(linkUrl) === targetPath
 }
 
 // 模块匹配：列表菜单（以 /list 结尾）下的子页面（编辑/详情/授权等）本身不在菜单里，
 // 用「去掉末尾 list 的模块前缀」做段级前缀匹配，保证进入子页面时对应菜单与上级仍高亮。
-function isModuleMatch(linkUrl, targetPath) {
+function isModuleMatch(linkUrl: string | undefined, targetPath: string): boolean {
   const menuPath = normalizePath(linkUrl)
   if (!menuPath.endsWith('/list'))
     return false
@@ -246,10 +280,10 @@ function isModuleMatch(linkUrl, targetPath) {
 }
 
 // 按给定规则在菜单树中查找并选中（回溯时标记祖先链）
-function matchUrl(list, targetPath, predicate) {
+function matchUrl(list: MenuNode[], targetPath: string, predicate: (linkUrl: string | undefined, targetPath: string) => boolean): boolean {
   for (const item of list) {
     let linkUrl = item.href
-    if (linkUrl && item.channelId > 0)
+    if (linkUrl && item.channelId && item.channelId > 0)
       linkUrl += `/${item.channelId}`
 
     if (predicate(linkUrl, targetPath)) {
@@ -267,14 +301,14 @@ function matchUrl(list, targetPath, predicate) {
 }
 
 // 根据 URL 选中逻辑：先精确匹配；未命中再按“模块前缀”匹配子页面
-function selectUrl(list, href) {
+function selectUrl(list: MenuNode[], href: string): boolean {
   const targetPath = normalizePath(href)
   if (!targetPath && href !== '/')
     return false
   return matchUrl(list, targetPath, isExactMatch) || matchUrl(list, targetPath, isModuleMatch)
 }
 
-function expandParents(list, targetItem) {
+function expandParents(list: MenuNode[], targetItem: MenuNode) {
   const path = findPath(list, targetItem)
   if (path) {
     path.forEach((node) => {
@@ -284,9 +318,9 @@ function expandParents(list, targetItem) {
       if (node.parentId === 0)
         node.isSelected = true
     })
-    // 保存当前激活的根节点 ID
+    // 保存当前激活的根节点 ID（localStorage 只能存字符串，String(id) 与隐式转换结果一致）
     if (path.length > 0) {
-      setItem(STORAGE_KEYS.activeRootMenuId, path[0].id)
+      setItem(STORAGE_KEYS.activeRootMenuId, String(path[0].id))
     }
 
     // 关闭相邻的顶级节点
@@ -306,7 +340,7 @@ function expandParents(list, targetItem) {
 function initData() {
   // 1. 尝试恢复展开状态 (从 LocalStorage)
   const expandedIds = getExpandedIds()
-  const restoreExpand = (nodes) => {
+  const restoreExpand = (nodes: MenuNode[]) => {
     nodes.forEach((node) => {
       // 如果ID在展开列表中，设置为展开
       if (expandedIds.includes(node.id)) {
@@ -319,7 +353,7 @@ function initData() {
   restoreExpand(datas.listData)
 
   // 优先使用当前路由 path
-  let href = route.path
+  let href: string | null = route.path
   if (!href || href === '/') {
     // 如果当前是根路径，尝试从本地缓存获取（可选，或者是默认首页）
     href = getItem(STORAGE_KEYS.menuUrl)

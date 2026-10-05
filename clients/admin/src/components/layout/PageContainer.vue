@@ -1,12 +1,33 @@
-<script setup>
+<script setup lang="ts">
+import type { VNode } from 'vue'
+import type { RouteLocationRaw } from 'vue-router'
 import { HomeFilled } from '@element-plus/icons-vue'
 
-defineProps({
-  breadcrumbs: {
-    type: Array,
-    default: () => [],
-  },
+/** 面包屑项 */
+export interface PageBreadcrumbItem {
+  /** 显示文本 */
+  title: string
+  /** 可选的跳转地址（透传给 el-breadcrumb-item 的 to） */
+  to?: RouteLocationRaw
+}
+
+/** PageContainer 属性 */
+export interface PageContainerProps {
+  /** 面包屑列表，为空则不渲染面包屑区域 */
+  breadcrumbs?: PageBreadcrumbItem[]
+}
+
+/** PageContainer 插槽 */
+export interface PageContainerSlots {
+  /** 页面主体内容 */
+  default?: () => VNode[]
+}
+
+withDefaults(defineProps<PageContainerProps>(), {
+  breadcrumbs: () => [],
 })
+
+defineSlots<PageContainerSlots>()
 </script>
 
 <template>

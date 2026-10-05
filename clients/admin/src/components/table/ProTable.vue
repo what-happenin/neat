@@ -1,4 +1,7 @@
-<script setup>
+<script setup lang="ts" generic="T = Record<string, unknown>">
+import type { TableInstance } from 'element-plus'
+import type { VNode } from 'vue'
+import type { SortChange } from '@/composables/useListHelpers'
 import { reactive, ref, watch } from 'vue'
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/constants/layout'
 
@@ -11,64 +14,113 @@ import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/constants/layout'
   3. 统一 Loading 状态展示。
 */
 
-const props = defineProps({
+/** 表格行数据的默认形状（页面可传入具体实体类型覆盖） */
+export type ProTableRow = Record<string, unknown>
+
+/** 列定义：供页面层复用的列项类型（本组件通过默认插槽渲染 el-table-column） */
+export interface ProTableColumn<T = ProTableRow> {
+  /** 字段名 */
+  prop?: keyof T & string
+  /** 列标题 */
+  label?: string
+  /** 固定宽度 */
+  width?: number | string
+  /** 最小宽度 */
+  minWidth?: number | string
+  /** 固定列 */
+  fixed?: boolean | 'left' | 'right'
+  /** 对齐方式 */
+  align?: 'left' | 'center' | 'right'
+  /** 是否可排序（'custom' 表示后端排序） */
+  sortable?: boolean | 'custom'
+  /** 内容过长时是否显示 tooltip */
+  showOverflowTooltip?: boolean
+  /** 自定义插槽名（默认插槽内使用） */
+  slot?: string
+  /** 格式化函数 */
+  formatter?: (row: T, column?: unknown, cellValue?: unknown, index?: number) => string
+  /** 透传给 el-table-column 的额外属性 */
+  props?: Record<string, unknown>
+}
+
+/** 分页对象：配合 v-model:page / v-model:pageSize 使用 */
+export interface ProTablePagination {
+  page: number
+  pageSize: number
+  total: number
+}
+
+/** ProTable 属性 */
+export interface ProTableProps<T = ProTableRow> {
+  /** 表格数据源 */
+  data?: T[]
+  /** 分页页码 */
+  page?: number
+  /** 分页大小 */
+  pageSize?: number
+  /** 加载状态 (Loading) */
+  loading?: boolean
+  /** 数据总条数 (用于分页) */
+  total?: number
+  /** 是否显示分页组件 */
+  pagination?: boolean
+  /** 是否显示顶部工具栏 */
+  showToolbar?: boolean
+  /** 是否显示导出按钮 (默认关闭) */
+  showExport?: boolean
+  /** 是否显示表格边框 */
+  border?: boolean
+  /** 是否显示斑马纹 */
+  stripe?: boolean
+}
+
+/** ProTable 事件 */
+export interface ProTableEmits<T = ProTableRow> {
+  'update:page': [val: number]
+  'update:pageSize': [val: number]
+  'refresh': []
+  'selection-change': [val: T[]]
+  'sort-change': [val: SortChange]
+}
+
+/** ProTable 插槽 */
+export interface ProTableSlots {
+  /** 默认插槽：放置 el-table-column */
+  'default'?: () => VNode[]
+  /** 工具栏右侧操作区 */
+  'toolbar-right'?: () => VNode[]
+}
+
+const props = withDefaults(defineProps<ProTableProps<T>>(), {
   // 表格数据源
-  data: {
-    type: Array,
-    default: () => [],
-  },
+  data: () => [],
   // 分页页码
-  page: {
-    type: Number,
-    default: 1,
-  },
+  page: 1,
   // 分页大小
-  pageSize: {
-    type: Number,
-    default: DEFAULT_PAGE_SIZE,
-  },
+  pageSize: DEFAULT_PAGE_SIZE,
   // 加载状态 (Loading)
-  loading: {
-    type: Boolean,
-    default: false,
-  },
+  loading: false,
   // 数据总条数 (用于分页)
-  total: {
-    type: Number,
-    default: 0,
-  },
+  total: 0,
   // 是否显示分页组件
-  pagination: {
-    type: Boolean,
-    default: true,
-  },
+  pagination: true,
   // 是否显示顶部工具栏
-  showToolbar: {
-    type: Boolean,
-    default: true,
-  },
+  showToolbar: true,
   // 是否显示导出按钮 (默认关闭)
-  showExport: {
-    type: Boolean,
-    default: false,
-  },
+  showExport: false,
   // 是否显示表格边框
-  border: {
-    type: Boolean,
-    default: true,
-  },
+  border: true,
   // 是否显示斑马纹
-  stripe: {
-    type: Boolean,
-    default: true,
-  },
+  stripe: true,
 })
 
 // 定义事件
-const emit = defineEmits(['update:page', 'update:pageSize', 'refresh', 'selection-change', 'sort-change'])
+const emit = defineEmits<ProTableEmits<T>>()
+
+defineSlots<ProTableSlots>()
 
 // 分页信息模型
-const pageInfo = reactive({
+const pageInfo = reactive<{ pageIndex: number, pageSize: number }>({
   pageIndex: props.page,
   pageSize: props.pageSize,
 })
@@ -78,24 +130,29 @@ watch(() => props.page, val => pageInfo.pageIndex = val)
 watch(() => props.pageSize, val => pageInfo.pageSize = val)
 
 // 处理每页条数变化 (Page Size Change)
-function handleSizeChange(val) {
+function handleSizeChange(val: number) {
   emit('update:pageSize', val)
   emit('refresh') // 触发刷新
 }
 
 // 处理页码变化 (Current Page Change)
-function handleCurrentChange(val) {
+function handleCurrentChange(val: number) {
   emit('update:page', val)
   emit('refresh') // 触发刷新
 }
 
 // 处理多选框变化 (Selection Change)
-function handleSelectionChange(val) {
+function handleSelectionChange(val: T[]) {
   emit('selection-change', val)
 }
 
+// 处理排序变化 (Sort Change)
+function handleSortChange(val: SortChange) {
+  emit('sort-change', val)
+}
+
 // 暴露 Table 实例方法 (Expose Table Methods)
-const tableRef = ref(null)
+const tableRef = ref<TableInstance>()
 
 // 清除选中
 function clearSelection() {
@@ -130,7 +187,7 @@ defineExpose({
       :stripe="stripe"
       style="width: 100%"
       @selection-change="handleSelectionChange"
-      @sort-change="(val) => emit('sort-change', val)"
+      @sort-change="handleSortChange"
     >
       <slot />
     </el-table>
