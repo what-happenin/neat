@@ -267,15 +267,15 @@ FakesAssemblies/
 node_modules/
 npm-debug.log
 yarn-error.log
-# 注意：pnpm-lock.yaml 必须入库，它是 monorepo 依赖可复现的唯一保证，不要在此忽略。
-# 本仓库统一使用 pnpm（见根 package.json 的 packageManager 与 pnpm-workspace.yaml），
+# 注意：各前端项目的 pnpm-lock.yaml 必须入库，它是依赖可复现的唯一保证，不要在此忽略。
+# 本仓库前端统一使用 pnpm（admin / docs 各自目录安装），
 # 不要提交 npm/yarn 产生的 package-lock.json 或 yarn.lock，避免双锁漂移。
 pnpm-debug.log
 .pnpm-store
 package-lock.json
 yarn.lock
 
-# Monorepo / Clients——前端三端的构建产物
+# Clients——前端的构建产物
 # 注意：旧布局曾叫 apps/，已改名 clients/，不要再写 apps/* 规则
 clients/*/dist
 clients/*/.output
