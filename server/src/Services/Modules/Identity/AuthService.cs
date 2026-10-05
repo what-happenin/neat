@@ -32,6 +32,7 @@ namespace Services.Modules.Identity
         private readonly IConfiguration _configuration = configuration;
         private readonly IWebHostEnvironment _env = env;
 
+        /// <summary>用户名/邮箱/手机号 + 密码登录：校验验证码、校验账号状态与密码，颁发访问令牌</summary>
         public async Task<Tokens> LoginAsync(LoginDto loginDto)
         {
             if (!IsVerificationBypassed())
@@ -60,6 +61,7 @@ namespace Services.Modules.Identity
             return await _tokenService.CreateTokenAsync(user.Id);
         }
 
+        /// <summary>短信验证码直接登录：校验验证码后按手机号定位用户并颁发访问令牌</summary>
         public async Task<Tokens> PhoneAsync(LoginPhoneDto modelDto)
         {
             var cacheObj = await _cacheService.GetAsync<string>(modelDto.CodeKey ?? string.Empty) ?? throw new ResponseException("验证码已过期，请重试");
@@ -78,6 +80,7 @@ namespace Services.Modules.Identity
             return await _tokenService.CreateTokenAsync(user.Id);
         }
 
+        /// <summary>三方授权换令牌：按外部平台用户标识找到本系统用户并颁发访问令牌</summary>
         public async Task<Tokens> OAuthAsync(int userId)
         {
             var user = await _userManager.FindByIdAsync(userId.ToString())
@@ -86,6 +89,7 @@ namespace Services.Modules.Identity
             return await _tokenService.CreateTokenAsync(user.Id);
         }
 
+        /// <summary>通过手机或邮箱验证码重设登录密码</summary>
         public async Task<bool> ResetAsync(PasswordResetDto modelDto)
         {
             var cacheObj = await _cacheService.GetAsync<string>(modelDto.CodeKey ?? string.Empty) ?? throw new ResponseException("验证码已过期，请重新获取");
@@ -120,6 +124,7 @@ namespace Services.Modules.Identity
             return true;
         }
 
+        /// <summary>开发/本地/测试环境是否跳过图形验证码校验（受 SecuritySettings:BypassVerificationCode 覆盖）</summary>
         private bool IsVerificationBypassed()
         {
             var bypass = _configuration.GetValue<bool?>("SecuritySettings:BypassVerificationCode");
@@ -128,6 +133,7 @@ namespace Services.Modules.Identity
             return _env.IsDevelopment() || _env.IsEnvironment("Local") || _env.IsEnvironment("Test");
         }
 
+        /// <summary>按用户名/邮箱/手机号任一标识定位账号，不存在则抛异常</summary>
         private async Task<ApplicationUser> FindUserForPasswordLoginAsync(LoginDto loginDto)
         {
             return await _userManager.Users
@@ -135,6 +141,7 @@ namespace Services.Modules.Identity
                 ?? throw new ResponseException("用户不存在或已删除");
         }
 
+        /// <summary>校验账号状态：未验证/待审核/禁用时禁止登录</summary>
         private static void EnsureUserStatusValid(ApplicationUser user)
         {
             if (user.Status == UserAccountStatus.PendingVerification) throw new ResponseException("账户未验证，请验证通过后登录");

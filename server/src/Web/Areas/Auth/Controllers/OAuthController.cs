@@ -6,12 +6,12 @@ using Contracts.Identity;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 
-namespace Web.Areas.Client.Controllers.OAuth
+namespace Web.Areas.Auth.Controllers
 {
     /// <summary>
-    /// 第三方授权接口 - 负责跳转链接生成与授权回调换令牌
+    /// 第三方授权接口（前后台共用） - 负责跳转链接生成与授权回调换令牌
     /// </summary>
-    [Area("Client")]
+    [Area("Auth")]
     [Route($"api/auth/{ApiRouteVersions.V1}/oauth")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "auth")]

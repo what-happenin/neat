@@ -6,12 +6,12 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
-namespace Web.Areas.Client.Controllers.Auth
+namespace Web.Areas.Auth.Controllers
 {
     /// <summary>
-    /// 登录与令牌接口 - 只做请求转发，认证逻辑集中在 ITokenService
+    /// 登录与令牌接口（前后台共用） - 只做请求转发，认证逻辑集中在 IAuthService / ITokenService
     /// </summary>
-    [Area("Client")]
+    [Area("Auth")]
     [Route($"api/auth/{ApiRouteVersions.V1}/auth")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "auth")]

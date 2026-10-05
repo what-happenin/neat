@@ -1,4 +1,4 @@
-using Domain.Dtos.Dev;
+using Domain.Dtos.System;
 
 namespace Contracts
 {
