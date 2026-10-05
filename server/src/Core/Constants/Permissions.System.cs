@@ -117,14 +117,6 @@ namespace Core.Constants
                 public const string CodeGen = "system:devtool:codegen";
             }
 
-            public static class Payment
-            {
-                public const string View = "system:payment:view";
-                public const string Add = "system:payment:add";
-                public const string Edit = "system:payment:edit";
-                public const string Delete = "system:payment:delete";
-            }
-
             public static class OAuth
             {
                 public const string View = "system:oauth:view";

@@ -41,10 +41,6 @@ namespace DataAccess.Seeders.System
                 SortOrder = 30,
                 IsSystem = true
             };
-            var payment = new MenuNode(831, "支付方式", "payment", Permissions.System.Payment.View, "/payment/list", "", "payment/list.vue", "/payment/list", "Payment", "show,view,add,edit,delete") { SortOrder = 20 };
-            payment.AddChild(new MenuNode(8311, "支付编辑", "payment_edit", Permissions.System.Payment.Edit, "/payment/edit/:id?", "", "payment/edit.vue", "/payment/edit/:id?", "Payment", "view,edit,add") { IsHidden = true, SortOrder = 10 });
-            features.AddChild(payment);
-
             var oauth = new MenuNode(832, "授权管理", "oauth", Permissions.System.OAuth.View, "/setting/oauth/list", "", "setting/oauth/list.vue", "/setting/oauth/list", "OAuth", "show,view,add,edit,delete") { SortOrder = 40 };
             oauth.AddChild(new MenuNode(8321, "授权编辑", "oauth_edit", Permissions.System.OAuth.Edit, "/setting/oauth/edit/:id?", "", "setting/oauth/edit.vue", "/setting/oauth/edit/:id?", "OAuth", "view,edit,add") { IsHidden = true, SortOrder = 10 });
             features.AddChild(oauth);

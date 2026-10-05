@@ -63,11 +63,6 @@ namespace Core.Enums
         [Display(Name = "作废")]
         Invalid,
         /// <summary>
-        /// 支付
-        /// </summary>
-        [Display(Name = "付款")]
-        Payment,
-        /// <summary>
         /// 退款
         /// </summary>
         [Display(Name = "退款")]
