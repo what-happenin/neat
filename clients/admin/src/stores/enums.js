@@ -25,7 +25,9 @@ export const useEnumStore = defineStore('enums', {
 
       return new Promise((resolve) => {
         http.request({
-          url: `/api/admin/system/enums/${enumName}`,
+          // 路由归属 CommonController（api/admin/system/common），路径必须带 common 段，
+          // 与生成客户端 common-api.ts 保持一致；漏写会 404 导致所有枚举下拉为空。
+          url: `/api/admin/system/common/enums/${enumName}`,
           success: (res) => {
             const list = res.data || []
             this.dict[enumName] = list
@@ -53,7 +55,7 @@ export const useEnumStore = defineStore('enums', {
 
       return new Promise((resolve) => {
         http.request({
-          url: `/api/admin/system/enums/batch?names=${missing.join(',')}`,
+          url: `/api/admin/system/common/enums/batch?names=${missing.join(',')}`,
           success: (res) => {
             const data = res.data || {}
             // 处理后端返回可能的大小写问题 (e.g. questionType vs QuestionType)

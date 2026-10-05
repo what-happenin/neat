@@ -49,7 +49,7 @@ const datas = reactive({
 
 // 快速编辑字段 (用于列表中的 Switch 和 InputNumber 直接更新)
 const { patchField } = usePatchField(
-  (id, patch) => sysAppApi.apiSystemSysAppsIdPatch(id, patch),
+  (id, patch) => sysAppApi.apiAdminSystemSysAppsIdPatch(id, patch),
   (val) => { datas.loading = val },
 )
 
@@ -93,7 +93,7 @@ async function initData() {
 
   // 调用通用列表获取方法
   await fetchApiList({
-    apiMethod: p => sysAppApi.apiSystemSysAppsGet(
+    apiMethod: p => sysAppApi.apiAdminSystemSysAppsGet(
       p.isActive, // isActive
       undefined, // ownerUserId
       undefined, // limit
@@ -153,7 +153,7 @@ function handleSelectionChange(val) {
 // 删除单个
 function deleteItem(id) {
   confirmDelete({
-    apiMethod: () => sysAppApi.apiSystemSysAppsIdDelete(id),
+    apiMethod: () => sysAppApi.apiAdminSystemSysAppsIdDelete(id),
     onSuccess: () => initData(),
   })
 }
@@ -166,7 +166,7 @@ function deleteCheckAll() {
     return
   }
   confirmDelete({
-    apiMethod: () => sysAppApi.apiSystemSysAppsDelete(ids.join(',')),
+    apiMethod: () => sysAppApi.apiAdminSystemSysAppsDelete(ids.join(',')),
     onSuccess: () => {
       proTableRef.value?.clearSelection()
       initData()

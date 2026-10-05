@@ -8,14 +8,12 @@ import UploadText from '@/components/upload/UploadText.vue'
 const { proxy } = getCurrentInstance()
 const configApi = createApi(ConfigApi)
 const editFormRef = ref(null)
-const sendFormRef = ref(null)
 
 // 定义校验规则
 const rules = {
   webName: [{ required: true, message: '请填写主站名称', trigger: 'blur' }],
   webUrl: [{ required: true, message: '请填写主站域名', trigger: 'blur' }],
   webVersion: [{ required: true, message: '请填写系统版本号', trigger: 'blur' }],
-  smsSignTxt: [{ required: true, message: '请填写短信签名', trigger: 'blur' }],
   emailSmtp: [{ required: true, message: '请填写SMTP服务器', trigger: 'blur' }],
   emailPort: [{ required: true, message: '请填写SMTP端口', trigger: 'blur' }],
   emailFrom: [{ required: true, message: '请填写发件人地址', trigger: 'blur' }],
@@ -28,29 +26,15 @@ const rules = {
 const datas = reactive({
   activeTab: 'info',
   loading: false,
-  smsloading: false,
-  smsShowDialog: false,
-  smsModel: {
-    phoneNumbers: null,
-    templateId: null,
-    templateParam: null,
-  },
-  smsRules: {
-    phoneNumbers: [{ required: true, message: '请填写手机号码', trigger: 'blur' }],
-    templateId: [{ required: true, message: '请填写模板标识', trigger: 'blur' }],
-    templateParam: [{ required: true, message: '请填写模板变量', trigger: 'blur' }],
-  },
   model: {
     // 初始化默认值，防止 undefined
     webStatus: 0,
-    smsProvider: 1,
     emailSSL: 0,
     fileSave: 2,
     fileRemote: 0,
     watermarkType: 0,
     provider: 'Local',
     // Flags
-    smsHasSecret: false,
     emailHasPassword: false,
     storageHasSecret: false,
   },
@@ -61,9 +45,8 @@ async function initData() {
   datas.loading = true
   try {
     // 并行加载所有配置
-    const [siteRes, smsRes, emailRes, storageRes, memberRes] = await Promise.all([
+    const [siteRes, emailRes, storageRes, memberRes] = await Promise.all([
       configApi.apiAdminSystemConfigSiteBaseGet(),
-      configApi.apiAdminSystemConfigSmsGet(),
       configApi.apiAdminSystemConfigEmailGet(),
       configApi.apiAdminSystemConfigStorageGet(),
       configApi.apiAdminSystemConfigRegisterGet(),
@@ -71,12 +54,6 @@ async function initData() {
 
     // 合并数据到 model
     Object.assign(datas.model, siteRes.data || {})
-
-    // SMS Map
-    const smsData = smsRes.data || {}
-    datas.model.smsProvider = smsData.smsProvider
-    datas.model.smsSignTxt = smsData.smsSignTxt
-    datas.model.smsHasSecret = smsData.hasSecret
 
     // Email Map
     const emailData = emailRes.data || {}
@@ -122,13 +99,6 @@ async function saveTab(tabName) {
         webCloseReason: datas.model.webCloseReason,
       }
       res = await configApi.apiAdminSystemConfigSiteBasePost(payload)
-    }
-    else if (tabName === 'sms') {
-      const payload = {
-        smsProvider: datas.model.smsProvider,
-        smsSignTxt: datas.model.smsSignTxt,
-      }
-      res = await configApi.apiAdminSystemConfigSmsPost(payload)
     }
     else if (tabName === 'email') {
       const payload = {
@@ -232,37 +202,8 @@ async function saveTab(tabName) {
   }
 }
 
-// 发送测试短信 (保持原有逻辑，URL可能需要调整？)
-// 原 URL: /admin/setting/sms/account/test -> 应该是 ConfigController 里的 TestSms?
-// 检查 ConfigController 是否有 Test 接口
-// ConfigController 似乎没有 Test 接口？ 需要确认。
-// 如果没有，暂时保留原 URL 或注释掉。
-// 假设 SettingController 还有 Test 接口，或者 ConfigController 应该有。
-// 暂时保留原 URL: /admin/setting/sms/account/test 如果 SettingController 还在的话。
-// SettingController 是 Obsolete 但还在。
-function sendSmsMessage() {
-  if (!sendFormRef.value.form)
-    return
-  sendFormRef.value.form.validate((valid) => {
-    if (valid) {
-      proxy.$api.request({
-        method: 'post',
-        url: '/api/admin/system/settings/sms/account/test',
-        data: datas.smsModel,
-        successMsg: '短信已提交成功',
-        beforeSend() {
-          datas.smsloading = true
-        },
-        success(res) {
-          datas.smsShowDialog = false
-        },
-        complete() {
-          datas.smsloading = false
-        },
-      })
-    }
-  })
-}
+// 短信平台配置与"发送测试短信"已随后端重构（清理 SmsService）一并移除：
+// ConfigController 不再提供 sms 端点与 SmsConfig 契约，相关入口不再展示。
 
 initData()
 </script>
@@ -310,48 +251,6 @@ initData()
             </el-form-item>
             <el-form-item label="网站关闭原因">
               <el-input v-model="datas.model.webCloseReason" type="textarea" :rows="3" maxlength="512" show-word-limit />
-            </el-form-item>
-          </div>
-        </el-tab-pane>
-
-        <!-- 短信服务配置 -->
-        <el-tab-pane label="短信平台" name="sms">
-          <div class="tab-content">
-            <el-form-item prop="smsProvider" label="短信服务商">
-              <el-radio-group v-model="datas.model.smsProvider">
-                <el-radio-button :label="1">
-                  阿里云
-                </el-radio-button>
-                <el-radio-button :label="2">
-                  腾讯云
-                </el-radio-button>
-              </el-radio-group>
-            </el-form-item>
-            <el-form-item label="密钥配置">
-              <el-tag v-if="datas.model.smsHasSecret" type="success">
-                ✅ 密钥已通过环境变量配置
-              </el-tag>
-              <el-tag v-else type="danger">
-                ❌ 未检测到环境变量密钥 (AccessKey/Secret)
-              </el-tag>
-              <div class="form-tip">
-                请在服务器环境变量或 appsettings.json 中配置 Aliyun:Sms 或 Tencent:Sms 节点
-              </div>
-            </el-form-item>
-            <el-form-item prop="smsSignTxt" label="短信签名">
-              <el-input v-model="datas.model.smsSignTxt" placeholder="已报备通过的短信签名" />
-            </el-form-item>
-            <el-form-item label="短信测试">
-              <el-button :loading="datas.smsloading" :disabled="!datas.model.smsHasSecret" @click="datas.smsShowDialog = true">
-                发送测试短信
-              </el-button>
-            </el-form-item>
-            <el-form-item label="填写说明">
-              <div class="remark">
-                短信服务商的不同，模板的格式不同，请注意修改系统通知模板；<br>
-                短信的签名、模板，请在相关的平台设置和获取，审核后才可使用；<br>
-                环境变量配置示例：Aliyun__AccessKeyId, Aliyun__AccessKeySecret
-              </div>
             </el-form-item>
           </div>
         </el-tab-pane>
@@ -671,35 +570,6 @@ initData()
       </div>
     </div>
 
-    <el-dialog v-model="datas.smsShowDialog" title="发送测试短信" destroy-on-close append-to-body>
-      <div class="dialog-box">
-        <FormBox ref="sendFormRef" v-model="datas.smsModel" :rules="datas.smsRules" active-name="info">
-          <el-tab-pane label="字段信息" name="info">
-            <div class="tab-content">
-              <el-form-item prop="phoneNumbers" label="手机号码">
-                <el-input v-model="datas.smsModel.phoneNumbers" placeholder="多个手机号以英文逗号分隔" />
-              </el-form-item>
-              <el-form-item prop="templateId" label="模板标识">
-                <el-input v-model="datas.smsModel.templateId" placeholder="已报备的模板标识" />
-              </el-form-item>
-              <el-form-item prop="templateParam" label="模板变量">
-                <el-input v-model="datas.smsModel.templateParam" placeholder="阿里云是JSON格式,腾讯云以逗号分隔" />
-              </el-form-item>
-            </div>
-          </el-tab-pane>
-        </FormBox>
-      </div>
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" icon="Finished" @click="sendSmsMessage">
-            确认发送
-          </el-button>
-          <el-button type="warning" @click="datas.smsShowDialog = false">
-            关闭
-          </el-button>
-        </div>
-      </template>
-    </el-dialog>
   </div>
 </template>
 

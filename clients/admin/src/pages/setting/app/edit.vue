@@ -85,7 +85,7 @@ async function initData() {
   if (currentId.value) {
     datas.loading = true
     try {
-      const res = await sysAppApi.apiSystemSysAppsIdGet(currentId.value)
+      const res = await sysAppApi.apiAdminSystemSysAppsIdGet(currentId.value)
       datas.model = res.data
     }
     finally {
@@ -109,10 +109,10 @@ async function submitForm() {
   datas.loading = true
   try {
     if (isEdit) {
-      await sysAppApi.apiSystemSysAppsIdPut(targetId, payload)
+      await sysAppApi.apiAdminSystemSysAppsIdPut(targetId, payload)
     }
     else {
-      const res = await sysAppApi.apiSystemSysAppsPost(payload)
+      const res = await sysAppApi.apiAdminSystemSysAppsPost(payload)
       datas.model = res.data // 更新为返回的新数据
     }
     proxy.$message.success(t('common.success'))
