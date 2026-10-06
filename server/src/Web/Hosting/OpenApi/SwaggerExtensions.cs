@@ -4,7 +4,7 @@ using Swashbuckle.AspNetCore.SwaggerUI;
 using System.Reflection;
 using System.Text.RegularExpressions;
 
-namespace Web.Extensions
+namespace Web.Hosting.OpenApi
 {
     public static class SwaggerExtensions
     {

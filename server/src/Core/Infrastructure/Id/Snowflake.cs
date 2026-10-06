@@ -7,8 +7,16 @@ namespace Core.Infrastructure.Id
     /// </summary>
     public static class Snowflake
     {
-        // 默认机器ID为0，分布式部署时应从配置读取
-        private static readonly IdGenerator _generator = new IdGenerator(0, new IdGeneratorOptions
+        /// <summary>
+        /// 机器号（0-1023）：优先取环境变量 SNOWFLAKE_MACHINE_ID，未设置则回退 0。
+        /// 分布式多实例部署时须为每个实例设置不同机器号，避免生成重复 ID。
+        /// </summary>
+        private static readonly int MachineId =
+            int.TryParse(Environment.GetEnvironmentVariable("SNOWFLAKE_MACHINE_ID"), out var id) && id is >= 0 and <= 1023
+                ? id
+                : 0;
+
+        private static readonly IdGenerator _generator = new IdGenerator(MachineId, new IdGeneratorOptions
         {
             // 使用默认配置：41位时间戳 + 10位机器ID + 12位序列号
             // 适合单机或固定少量节点的集群

@@ -1,7 +1,7 @@
 using Core.Enums;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using Core.Abstractions.Auth;
+using Core.Infrastructure.Security.Context;
 using DataAccess.Database;
 using Contracts;
 using Contracts.Auth;

@@ -21,7 +21,7 @@ using Microsoft.Extensions.Configuration;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using System.Net;
 using System.Security.Claims;
-using Core.Abstractions.Auth;
+using Core.Infrastructure.Security.Context;
 using Core.Models;
 
 namespace Services.Modules.Identity

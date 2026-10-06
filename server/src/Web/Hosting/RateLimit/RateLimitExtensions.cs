@@ -1,6 +1,6 @@
 using System.Threading.RateLimiting;
 
-namespace Web.Extensions
+namespace Web.Hosting.RateLimit
 {
     public static class RateLimitExtensions
     {

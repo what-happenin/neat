@@ -1,6 +1,6 @@
 using Serilog;
 
-namespace Web.Extensions
+namespace Web.Hosting.Trace
 {
     public static class SerilogExtensions
     {

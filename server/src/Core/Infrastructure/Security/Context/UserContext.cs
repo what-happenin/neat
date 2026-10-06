@@ -1,8 +1,7 @@
-using Core.Abstractions.Auth;
 using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
 
-namespace Core.Infrastructure.Auth
+namespace Core.Infrastructure.Security.Context
 {
     /// <summary>
     /// 当前用户上下文实现

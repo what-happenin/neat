@@ -1,7 +1,6 @@
 using Contracts.Auth;
 using Contracts.Notification;
-using Core.Abstractions.Auth;
-using Core.Infrastructure.Auth;
+using Core.Infrastructure.Security.Context;
 using DataAccess.Repositories;
 using Services.Modules.Auth;
 using System.Reflection;

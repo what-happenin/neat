@@ -1,4 +1,4 @@
-namespace Web.Extensions
+namespace Web.Hosting.Cors
 {
     public static class CorsExtensions
     {
