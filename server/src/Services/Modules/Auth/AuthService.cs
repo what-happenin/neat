@@ -90,8 +90,8 @@ namespace Services.Modules.Auth
             // 4. 同一 IP 的注册间隔限制
             await EnsureRegisterIntervalAsync(registerConfig);
 
-            // 5. 解析默认注册角色（配置 IdentitySettings:Register:DefaultRole，缺省为普通用户）
-            var role = await ResolveRegisterRoleAsync();
+            // 5. 解析默认注册角色（优先 DB 注册配置，其次配置 IdentitySettings:Register:DefaultRole，缺省普通用户）
+            var role = await ResolveRegisterRoleAsync(registerConfig);
 
             // 6. 账号落库交由身份模块（静态账号数据管理），密码复杂度由 AddAsync 内部校验
             var created = await _identityUserService.AddAsync(new IdentityUsersEditDto
@@ -345,17 +345,21 @@ namespace Services.Modules.Auth
             return string.IsNullOrWhiteSpace(ip) ? null : ip;
         }
 
-        /// <summary>解析默认注册角色：取配置 IdentitySettings:Register:DefaultRole，缺省为普通用户</summary>
-        private async Task<ApplicationRole> ResolveRegisterRoleAsync()
+        /// <summary>解析默认注册角色：优先 DB 注册配置，其次 appsettings，最后普通用户</summary>
+        private async Task<ApplicationRole> ResolveRegisterRoleAsync(AccountRegisterConfig? registerConfig)
         {
-            var roleName = _configuration["IdentitySettings:Register:DefaultRole"];
+            var roleName = registerConfig?.DefaultRole;
+            if (string.IsNullOrWhiteSpace(roleName))
+            {
+                roleName = _configuration["IdentitySettings:Register:DefaultRole"];
+            }
             if (string.IsNullOrWhiteSpace(roleName))
             {
                 roleName = RoleNames.Member;
             }
 
             return await _roleManager.FindByNameAsync(roleName)
-                ?? throw new ResponseException($"默认注册角色「{roleName}」不存在，请先在角色管理中创建该角色，或调整配置 IdentitySettings:Register:DefaultRole");
+                ?? throw new ResponseException($"默认注册角色「{roleName}」不存在，请先在角色管理中创建该角色，或在系统设置中调整默认注册角色");
         }
 
         /// <summary>按用户名/邮箱/手机号任一标识定位账号，未找到返回 null</summary>

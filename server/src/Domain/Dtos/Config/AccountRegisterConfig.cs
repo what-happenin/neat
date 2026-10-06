@@ -91,5 +91,11 @@ namespace Domain.Dtos.Config
         /// 许可协议内容
         /// </summary>
         public string? RegRulesTxt { get; set; }
+
+        /// <summary>
+        /// 默认注册角色（角色名，空则回退 appsettings IdentitySettings:Register:DefaultRole、再回退 Member）
+        /// </summary>
+        [Display(Name = "默认注册角色")]
+        public string? DefaultRole { get; set; }
     }
 }

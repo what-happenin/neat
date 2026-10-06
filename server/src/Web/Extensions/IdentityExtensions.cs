@@ -21,37 +21,32 @@ namespace Web.Extensions
             // HMACSHA256 要求密钥至少 256 位（32 字节）。
             ValidateJwtSecret(configuration);
 
-            // IdentityUser配置
-            services.Configure<IdentityOptions>(options =>
+            // IdentityUser / 账号安全策略：改由 DB（SysConfig:SecurityPolicy）驱动，后台可改；IOptions 单例 → 改动需重启生效。
+            services.AddOptions<IdentityOptions>().Configure<IConfigService>((options, configService) =>
             {
-                var identitySettings = configuration.GetSection("IdentitySettings");
+                var policy = configService.GetAsync<SecurityPolicyConfig>().GetAwaiter().GetResult();
 
                 options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+中文";
 
                 // 密码策略
-                var passwordSettings = identitySettings.GetSection("Password");
-                options.Password.RequiredLength = passwordSettings.GetValue("RequiredLength", 6);
-                options.Password.RequireNonAlphanumeric = passwordSettings.GetValue("RequireNonAlphanumeric", false);
-                options.Password.RequireUppercase = passwordSettings.GetValue("RequireUppercase", false);
-                options.Password.RequireLowercase = passwordSettings.GetValue("RequireLowercase", false);
+                options.Password.RequiredLength = policy.PasswordRequiredLength;
+                options.Password.RequireNonAlphanumeric = policy.PasswordRequireNonAlphanumeric;
+                options.Password.RequireUppercase = policy.PasswordRequireUppercase;
+                options.Password.RequireLowercase = policy.PasswordRequireLowercase;
 
                 // 账户锁定策略
-                var lockoutSettings = identitySettings.GetSection("Lockout");
-                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(lockoutSettings.GetValue<double>("DefaultLockoutTimeSpan", 15));
-                options.Lockout.MaxFailedAccessAttempts = lockoutSettings.GetValue("MaxFailedAccessAttempts", 5);
-                options.Lockout.AllowedForNewUsers = lockoutSettings.GetValue("AllowedForNewUsers", true);
+                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(policy.LockoutDefaultLockoutMinutes);
+                options.Lockout.MaxFailedAccessAttempts = policy.LockoutMaxFailedAccessAttempts;
+                options.Lockout.AllowedForNewUsers = policy.LockoutAllowedForNewUsers;
             });
 
-            // 账号安全策略（防爆破阈值/锁定时长/最大会话数）
-            // 阈值与 Identity 内置锁定策略同源，避免"两套阈值打架"导致提示与实际锁定不一致。
-            services.Configure<AccountSecurityOptions>(options =>
+            // 账号安全策略（防爆破阈值/锁定时长/最大会话数）：与 Identity 内置锁定策略同源（同一 DB 配置）
+            services.AddOptions<AccountSecurityOptions>().Configure<IConfigService>((options, configService) =>
             {
-                var identitySettings = configuration.GetSection("IdentitySettings");
-                var lockoutSettings = identitySettings.GetSection("Lockout");
-
-                options.MaxFailedAttempts = lockoutSettings.GetValue("MaxFailedAccessAttempts", 5);
-                options.LockMinutes = (int)lockoutSettings.GetValue("DefaultLockoutTimeSpan", 15d);
-                options.MaxSessions = identitySettings.GetSection("Security").GetValue("MaxSessions", 20);
+                var policy = configService.GetAsync<SecurityPolicyConfig>().GetAwaiter().GetResult();
+                options.MaxFailedAttempts = policy.LockoutMaxFailedAccessAttempts;
+                options.LockMinutes = policy.LockoutDefaultLockoutMinutes;
+                options.MaxSessions = policy.MaxSessions;
             });
 
             // 注册Identity服务

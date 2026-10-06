@@ -146,6 +146,7 @@ async function saveTab(tabName: string) {
         regEmailExpired: datas.model.regEmailExpired,
         regRules: datas.model.regRules,
         regRulesTxt: datas.model.regRulesTxt,
+        defaultRole: datas.model.defaultRole,
         pointCashRate: datas.model.pointCashRate,
         pointLoginNum: datas.model.pointLoginNum,
       }
@@ -495,6 +496,9 @@ initData()
                     人工审核
                   </el-radio-button>
                 </el-radio-group>
+              </el-form-item>
+              <el-form-item label="默认注册角色">
+                <el-input v-model="datas.model.defaultRole" placeholder="注册用户默认角色名（如 Member）" />
               </el-form-item>
               <el-form-item label="注册间隔限制">
                 <el-input v-model="datas.model.regCtrl" placeholder="IP注册间隔限制(小时)，0不限制">
