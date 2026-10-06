@@ -51,9 +51,10 @@
     <Compile Remove="Models\Testing\Race.cs" />
   </ItemGroup>
 
+  <!-- 版本统一由 server/Directory.Packages.props（中央包管理）维护，此处只声明引用 -->
   <ItemGroup>
-    <PackageReference Include="AutoMapper" Version="16.2.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.0" />
+    <PackageReference Include="AutoMapper" />
+    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
   </ItemGroup>
 
   <ItemGroup>

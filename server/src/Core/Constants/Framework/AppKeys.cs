@@ -1,6 +1,6 @@
 namespace Core.Constants
 {
-    public class AppKeys
+    public static class AppKeys
     {
         //系统版本===================================================
         /// <summary>

@@ -2,7 +2,7 @@ using SkiaSharp;
 
 namespace Core.Helpers
 {
-    public class ImageHelper
+    public static class ImageHelper
     {
         /// <summary>
 		/// 计算新尺寸

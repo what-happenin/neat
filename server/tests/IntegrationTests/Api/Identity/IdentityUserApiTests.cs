@@ -271,11 +271,11 @@ namespace IntegrationTests.Api.Identity
         {
             await Auth.LoginAsSuperAdminAsync();
 
-            var info = await Client.GetAsync("/account/manager/info");
+            var info = await Client.GetAsync("/api/admin/identity/account/info");
             info.StatusCode.Should().Be(HttpStatusCode.OK);
             (await info.ReadAsJsonAsync()).GetStringOrNull("userName").Should().Be(TestAuth.SuperAdminUser);
 
-            var menu = await Client.GetAsync("/account/manager/menu");
+            var menu = await Client.GetAsync("/api/admin/identity/account/menu");
             menu.StatusCode.Should().Be(HttpStatusCode.OK);
             (await menu.ReadAsJsonAsync()).ValueKind.Should().Be(JsonValueKind.Array);
         }

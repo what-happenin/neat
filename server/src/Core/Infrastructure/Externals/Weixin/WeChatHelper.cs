@@ -7,7 +7,7 @@ namespace Core.Infrastructure.External.Weixin
     /// <summary>
     /// 微信解密帮助类
     /// </summary>
-    public class WeChatHelper
+    public static class WeChatHelper
     {
         /// <summary>
         /// 加密微信数据

@@ -20,13 +20,14 @@
     <None Remove="_Share\**" />
   </ItemGroup>
 
+  <!-- 版本统一由 server/Directory.Packages.props（中央包管理）维护，此处只声明引用 -->
   <ItemGroup>
-    <PackageReference Include="HtmlAgilityPack" Version="1.11.57" />
+    <PackageReference Include="HtmlAgilityPack" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <!-- Scriban 模板引擎（代码生成器 CodeGenService 使用） -->
-    <PackageReference Include="Scriban" Version="7.5.0" />
+    <PackageReference Include="Scriban" />
     <!-- Hangfire 核心 API（用于 IRecurringJobManager 等类型） -->
-    <PackageReference Include="Hangfire.Core" Version="1.8.15" />
+    <PackageReference Include="Hangfire.Core" />
   </ItemGroup>
 
   <ItemGroup>

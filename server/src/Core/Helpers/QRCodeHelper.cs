@@ -7,7 +7,7 @@ namespace Core.Helpers
     /// <summary>
     /// 有关二维码的帮助类
     /// </summary>
-    public class QRCodeHelper
+    public static class QRCodeHelper
     {
         /// <summary>
         /// 根据字符串生成二维码

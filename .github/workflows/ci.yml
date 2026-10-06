@@ -1,0 +1,128 @@
+# =============================================================================
+# NEAT 持续集成（GitHub Actions 示例）
+# =============================================================================
+# 定位：本文件是「CI 示例/模板」，**真正的校验逻辑都在仓库脚本里**：
+#   · 后端 + 前端 + 文档：scripts/ci/run-all-checks.ps1（本地与 CI 共用同一份）
+#   · 后端冒烟子集      ：scripts/test/run-smoke.ps1（被上面那个脚本复用）
+# 这样做的原因：CI 平台会换（GitHub/GitLab/Jenkins），但"门禁内容"不应该跟着平台重写一遍。
+#   换平台时只需把本文件翻译成对应平台的 YAML，脚本原样复用。
+#
+# 两个作业（job）拆开的原因：
+#   · backend 需要 SQL Server（集成测试用真实关系库，见 tests/IntegrationTests/Setup/TestDatabase.cs）+ .NET SDK；
+#   · frontend 需要 Node/pnpm。
+#   两者依赖不同、可并行，拆开后任一失败都能立刻定位到是哪一侧，且省去互相等待。
+# =============================================================================
+
+name: CI
+
+on:
+  push:
+    branches: [develop, main, master]
+  pull_request:
+    branches: [develop, main, master]
+  # 允许在 Actions 页面手动触发（排查问题时很方便）
+  workflow_dispatch:
+
+# 同一分支的重复推送只保留最新一次运行，避免排队浪费额度
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # 后端：编译 + 冒烟测试（含架构围栏测试）
+  # ---------------------------------------------------------------------------
+  backend:
+    name: 后端 (build + 冒烟测试)
+    runs-on: ubuntu-latest
+
+    # 集成测试刻意使用「真实 SQL Server」而不是内存库：
+    # 只有真实关系库才支持事务回滚、迁移、外键约束，以及 AppDbContext 上的数据权限全局查询过滤器。
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: Y
+          MSSQL_SA_PASSWORD: Neat_Test#2026
+        ports:
+          - 1433:1433
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      # SDK 版本由 server/global.json 固定（当前 10.0.401）；这里读 global.json 保证与本地一致
+      - name: 安装 .NET SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: server/global.json
+
+      # 依赖缓存：NuGet 包按 lock 文件无关的内容寻址缓存，命中后 restore 明显加速
+      - name: 缓存 NuGet 包
+        uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('server/**/*.csproj', 'server/Directory.Packages.props') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      # 容器端口打开不等于已能接受登录，这里显式轮询，避免"迁移偶发失败"的假红
+      - name: 等待 SQL Server 就绪
+        run: |
+          for i in $(seq 1 60); do
+            if (echo > /dev/tcp/127.0.0.1/1433) >/dev/null 2>&1; then
+              echo "SQL Server 端口已就绪"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "SQL Server 未在预期时间内就绪" >&2
+          exit 1
+
+      # 复用同一个门禁脚本：本地怎么跑，CI 就怎么跑（这里只关掉前端/文档两个闸门，它们在另一个作业里跑）
+      - name: 执行后端门禁（编译 + 冒烟测试）
+        shell: pwsh
+        run: |
+          ./scripts/ci/run-all-checks.ps1 `
+            -SkipFrontend `
+            -SkipDocs `
+            -TestDb "Server=127.0.0.1,1433;Database=Neat_Test;User Id=sa;Password=Neat_Test#2026;TrustServerCertificate=True;"
+
+  # ---------------------------------------------------------------------------
+  # 前端 + 文档：ESLint / 类型检查 / 文档站死链门禁
+  # ---------------------------------------------------------------------------
+  frontend:
+    name: 前端与文档 (lint + type-check + docs)
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: 检出代码
+        uses: actions/checkout@v4
+
+      - name: 安装 pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10
+
+      - name: 安装 Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          # 两个前端包各有自己的 lock 文件，都要纳入缓存键
+          cache: pnpm
+          cache-dependency-path: |
+            clients/admin/pnpm-lock.yaml
+            clients/docs/pnpm-lock.yaml
+
+      # --frozen-lockfile：lock 与 package.json 不一致时直接失败，防止"悄悄改依赖版本"
+      - name: 安装前端依赖
+        working-directory: clients/admin
+        run: pnpm install --frozen-lockfile
+
+      # pnpm check = eslint 全量 + vue-tsc 类型检查（见 clients/admin/package.json）
+      - name: 前端校验（lint + 类型检查）
+        working-directory: clients/admin
+        run: pnpm check
+
+      # 文档站门禁：死链与一级/二级目录 index.md，同时是 VitePress 构建的前置步骤
+      - name: 文档站校验
+        run: node scripts/build/check-docs.mjs

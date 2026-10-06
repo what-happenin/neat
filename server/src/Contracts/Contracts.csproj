@@ -14,8 +14,9 @@
 	<Description>Contracts 数据访问层接口类库</Description>
   </PropertyGroup>
 
+  <!-- 版本统一由 server/Directory.Packages.props（中央包管理）维护，此处只声明引用 -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.JsonPatch" Version="10.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.JsonPatch" />
   </ItemGroup>
 
   <ItemGroup>

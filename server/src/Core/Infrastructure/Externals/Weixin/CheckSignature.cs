@@ -9,7 +9,7 @@ namespace Core.Infrastructure.External.Weixin
     /// </summary>
     [SuppressMessage("Security", "CA5350:Do Not Use Weak Cryptographic Algorithms",
         Justification = "SHA1 是微信公众平台服务器签名校验协议(timestamp/nonce/token)的强制要求，属协议兼容而非安全算法选择。")]
-    public class CheckSignature
+    public static class CheckSignature
     {
         /// <summary>
         /// 在网站没有提供Token（或传入为null）的情况下的默认Token，建议在网站中进行配置。

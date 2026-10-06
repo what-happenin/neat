@@ -14,7 +14,8 @@
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "type-check": "vue-tsc --noEmit",
-    "check": "pnpm lint && pnpm type-check"
+    "check": "pnpm lint && pnpm type-check",
+    "prepare": "node scripts/install-git-hooks.mjs"
   },
   "dependencies": {
     "@element-plus/icons-vue": "^2.3.1",

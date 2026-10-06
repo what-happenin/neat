@@ -1,19 +1,48 @@
 <Project>
   <PropertyGroup>
-    <!-- 代码分析配置 -->
+    <!-- ============================================================
+         代码分析配置（本方案所有项目的统一入口）
+         ============================================================ -->
+
+    <!-- 采用 .NET 最新分析规则集 -->
     <AnalysisLevel>latest</AnalysisLevel>
-    <EnforceCodeStyleInBuild>false</EnforceCodeStyleInBuild>
 
-    <!-- 忽略常见警告 -->
-    <!-- NU1608: Pomelo 9.0.0 依赖 EF Core 9，而本项目已升到 EF Core 10；待 Pomelo 发布 EF Core 10 版后移除本抑制 -->
-    <NoWarn>$(NoWarn);CS1591;CS0108;CS9113;CS0618;CA1031;NU1608</NoWarn>
-    <!-- CS1591: 缺少 XML 文档注释 -->
-    <!-- CS0108: 成员隐藏继承成员（主构造函数参数与基类字段同名） -->
-    <!-- CS9113: 主构造函数参数未读（用于依赖注入传递） -->
-    <!-- CS0618: 使用已过时成员（迁移期间允许） -->
-    <!-- CA1031: 不捕获常规异常类型 (应用层通常需要捕获 Exception 以记录日志) -->
+    <!--
+      EnforceCodeStyleInBuild：把「代码风格」（IDE 系列规则）纳入构建告警。
+      为什么开：此前为 false，等于 AnalysisLevel=latest 形同虚设——风格类规则一条都不生效，
+                规范只能靠人肉记忆。开启后，格式/风格问题会在构建时以警告形式暴露。
+      注意事项：本项只产生「警告」，不会让构建失败；要让构建失败需另行设置 TreatWarningsAsErrors，
+                那属于后续独立议题（见 clients/docs 的工程化基建使用指南）。
+    -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
 
-    <!-- 可空引用类型相关警告（根据项目需要调整）-->
+    <!-- ============================================================
+         NoWarn：逐条抑制必须写明「为什么抑制」与「什么条件下解除」
+         ============================================================ -->
+    <NoWarn>$(NoWarn);CS1591;CS0108;CS9113;CA1031;NU1608</NoWarn>
+    <!-- CS1591: 缺少 XML 文档注释（公共 API 注释另行通过 code review 把关，不做编译期强制） -->
+    <!-- CS0108: 成员隐藏继承成员（主构造函数参数与基类字段同名，是本方案既有写法） -->
+    <!-- CS9113: 主构造函数参数未读（用于依赖注入传递，参数本身不会被方法体引用） -->
+    <!-- CA1031: 不捕获常规异常类型（应用层需要捕获 Exception 以记录日志/降级，属有意为之） -->
+    <!-- NU1608: Pomelo 9.0.0 声明依赖 EF Core 9，而本项目已升到 EF Core 10；
+               解除条件：Pomelo 发布 EF Core 10 版本后升级并删除本条（同时改 Directory.Packages.props） -->
+    <!-- CS0618（使用过时成员）此前也被抑制，已在本批次解除；若再出现相关告警，说明确有代码在用过时成员，
+         应逐个迁移而不是重新压制。 -->
+
+    <!-- 可空引用类型相关警告（与 server/.globalconfig 保持一致） -->
     <!-- <Nullable>enable</Nullable> -->
   </PropertyGroup>
+
+  <!--
+    静态分析器：统一在这里为所有项目启用，避免逐个项目文件重复声明。
+    PrivateAssets=all + IncludeAssets 只含 analyzers：分析器只在「编译期」参与检查，
+    不会进入产物、也不会传递给引用方，属于纯开发期依赖。
+    版本由 server/Directory.Packages.props 中央管理。
+  -->
+  <ItemGroup>
+    <PackageReference Include="Roslynator.Analyzers">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+  </ItemGroup>
 </Project>

@@ -6,7 +6,10 @@ is_global = true
 dotnet_diagnostic.CS1591.severity = none
 dotnet_diagnostic.CS0108.severity = none
 dotnet_diagnostic.CS9113.severity = none
-dotnet_diagnostic.CS0618.severity = none
+
+# CS0618（使用过时成员）曾在此关闭，已解除：它掩盖了「代码在用 [Obsolete] 成员」这一真实技术债。
+# 此前 BaseService 的过时方法群已删除；若后续再出现该告警，应逐个迁移调用点，不要重新压制。
+
 
 # 可空引用类型警告（保持与 .editorconfig 一致）
 dotnet_diagnostic.CS8602.severity = none
@@ -107,6 +110,11 @@ dotnet_diagnostic.CA1311.severity = none
 # EF Core 不支持翻译带 StringComparison 的 Equals 重载（运行时抛 InvalidOperationException），
 # 该修复在查询表达式场景下会引入缺陷，故关闭此建议
 dotnet_diagnostic.CA1309.severity = none
+
+# Roslynator RCS1155（字符串比较应显式指定 StringComparison）：与 CA1309 同因——
+# 该建议在 EF Core 查询表达式里无法翻译，套用会把可执行的查询变成运行时异常。
+# 非查询场景的字符串比较仍由 code review 把关（确有需要的用例可局部 #pragma 开启）。
+dotnet_diagnostic.RCS1155.severity = none
 
 # 缓存/邮件/短信等历史代码统一抛出通用 Exception，由全局异常中间件统一处理；
 # 改为具体异常类型会影响既有 catch 语义
