@@ -1,7 +1,7 @@
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.OAuth.QQ;
+using Core.Infrastructure.Externals.QQ;
 using Domain.Enums.System;
 using Core.Infrastructure.Http;
 

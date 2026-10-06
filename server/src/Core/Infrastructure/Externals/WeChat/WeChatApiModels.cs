@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace Domain.OAuth.WeChat
+namespace Core.Infrastructure.Externals.WeChat
 {
     /// <summary>
     /// 获取AccessToken返回参数

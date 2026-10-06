@@ -1,6 +1,6 @@
 using Newtonsoft.Json;
 
-namespace Domain.OAuth.QQ
+namespace Core.Infrastructure.Externals.QQ
 {
     /// <summary>
     /// 获取AccessToken返回参数

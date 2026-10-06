@@ -1,5 +1,7 @@
+using Core.Options;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Options;
 
 namespace Core.Infrastructure.Urls
 {
@@ -9,18 +11,20 @@ namespace Core.Infrastructure.Urls
     /// - 空值：返回 null
     /// - 绝对URL（http/https/blob/data）：原样返回
     /// - 其他：
-    ///   * 若 FileServer=aliyun-oss 且配置了 Oss:PublicDomain，则返回 PublicDomain + "/" + key
+    ///   * 若 FileServer=aliyun-oss 且配置了 OSS 公网域名，则返回 公网域名 + "/" + key
     ///   * 否则尽量使用 HttpContext 组装站点基址返回 baseUrl + "/" + key；若不可用则返回 "/" + key
     /// </summary>
     public sealed class FileUrlProvider : IFileUrlProvider
     {
         private readonly IConfiguration _config;
         private readonly IHttpContextAccessor _http;
+        private readonly AliyunOptions _aliyun;
 
-        public FileUrlProvider(IConfiguration configuration, IHttpContextAccessor httpContextAccessor)
+        public FileUrlProvider(IConfiguration configuration, IHttpContextAccessor httpContextAccessor, IOptions<AliyunOptions> aliyunOptions)
         {
             _config = configuration;
             _http = httpContextAccessor;
+            _aliyun = aliyunOptions.Value;
         }
 
         public string? ToPublicUrl(string? pathOrKey, HttpContext? httpContext = null)
@@ -42,7 +46,7 @@ namespace Core.Infrastructure.Urls
 
             // 尝试使用OSS自定义域名
             var provider = (_config["FileServer"] ?? "localhost").Trim().ToLowerInvariant();
-            var publicDomain = _config["Aliyun:Oss:PublicDomain"] ?? _config["Oss:PublicDomain"];
+            var publicDomain = _aliyun.Oss.PublicDomain;
             if (provider == "aliyun-oss" && !string.IsNullOrWhiteSpace(publicDomain))
             {
                 return $"{publicDomain.Trim().TrimEnd('/')}/{key}";

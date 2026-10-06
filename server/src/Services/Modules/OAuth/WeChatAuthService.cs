@@ -1,7 +1,7 @@
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Domain.OAuth.WeChat;
+using Core.Infrastructure.Externals.WeChat;
 using Domain.Enums.System;
 using Core.Infrastructure.Http;
 

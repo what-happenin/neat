@@ -63,12 +63,12 @@ namespace Web.Areas.Auth.Controllers
         private IEnumerable<ProviderEndpoint> SupportedEndpoints()
         {
             yield return new ProviderEndpoint(
-                Domain.OAuth.QQ.QQConfig.Provider,
+                Core.Infrastructure.Externals.QQ.QQConfig.Provider,
                 (clientType, encodedUri) => _qqAuthExecute.OAuth2UrlAsync(clientType, encodedUri),
                 (clientType, code, redirectUri) => _qqAuthExecute.OAuth2SignInAsync(clientType, code, redirectUri));
 
             yield return new ProviderEndpoint(
-                Domain.OAuth.WeChat.WeChatConfig.Provider,
+                Core.Infrastructure.Externals.WeChat.WeChatConfig.Provider,
                 (clientType, encodedUri) => _wechatAuthExecute.OAuth2UrlAsync(clientType, encodedUri),
                 (clientType, code, _) => _wechatAuthExecute.OAuth2SignInAsync(clientType, code));
         }

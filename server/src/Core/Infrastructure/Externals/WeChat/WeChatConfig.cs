@@ -1,4 +1,4 @@
-namespace Domain.OAuth.WeChat
+namespace Core.Infrastructure.Externals.WeChat
 {
     /// <summary>
     /// 微信登录常量定义

@@ -21,20 +21,14 @@ namespace Web.Extensions
 
                 if (fileServerProvider == "aliyun-oss")
                 {
-                    // 优先读取 Aliyun 节点下的配置
+                    // 单一来源：全部取自 AliyunOptions（凭证可选回退到 Aliyun 全局）
                     var oss = aliyunOptions.Oss;
-                    // 兼容旧配置（如果有）
-                    var ossEndpoint = !string.IsNullOrEmpty(oss.Endpoint) ? oss.Endpoint : config["Oss:Endpoint"];
-                    var ossBucket = !string.IsNullOrEmpty(oss.Bucket) ? oss.Bucket : config["Oss:Bucket"];
-                    var ossPublicDomain = !string.IsNullOrEmpty(oss.PublicDomain) ? oss.PublicDomain : config["Oss:PublicDomain"];
+                    var ossEndpoint = oss.Endpoint;
+                    var ossBucket = oss.Bucket;
+                    var ossPublicDomain = oss.PublicDomain;
 
-                    // AccessKey 优先使用 Oss 下的，其次使用 Aliyun 全局的，最后尝试旧配置
-                    var ossAccessKeyId = !string.IsNullOrEmpty(oss.AccessKeyId) ? oss.AccessKeyId :
-                                         !string.IsNullOrEmpty(aliyunOptions.AccessKeyId) ? aliyunOptions.AccessKeyId :
-                                         config["Oss:AccessKeyId"];
-                    var ossAccessKeySecret = !string.IsNullOrEmpty(oss.AccessKeySecret) ? oss.AccessKeySecret :
-                                             !string.IsNullOrEmpty(aliyunOptions.AccessKeySecret) ? aliyunOptions.AccessKeySecret :
-                                             config["Oss:AccessKeySecret"];
+                    var ossAccessKeyId = !string.IsNullOrEmpty(oss.AccessKeyId) ? oss.AccessKeyId : aliyunOptions.AccessKeyId;
+                    var ossAccessKeySecret = !string.IsNullOrEmpty(oss.AccessKeySecret) ? oss.AccessKeySecret : aliyunOptions.AccessKeySecret;
 
                     if (string.IsNullOrWhiteSpace(ossEndpoint) ||
                         string.IsNullOrWhiteSpace(ossBucket) ||

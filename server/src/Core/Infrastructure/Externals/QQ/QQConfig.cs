@@ -1,4 +1,4 @@
-namespace Domain.OAuth.QQ
+namespace Core.Infrastructure.Externals.QQ
 {
     /// <summary>
     /// QQ登录常量定义
