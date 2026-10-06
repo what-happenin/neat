@@ -2,7 +2,7 @@ using System.Linq.Expressions;
 using Microsoft.AspNetCore.JsonPatch;
 using Core.Models;
 
-namespace Contracts.System
+namespace Contracts.Modules.System
 {
     /// <summary>
     /// 三方应用服务接口

@@ -3,7 +3,7 @@ using Core.Extensions;
 using Core.Exceptions;
 using DataAccess.Database;
 using DataAccess.Extensions;
-using Contracts.System;
+using Contracts.Modules.System;
 using Microsoft.EntityFrameworkCore;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using System.Linq.Expressions;

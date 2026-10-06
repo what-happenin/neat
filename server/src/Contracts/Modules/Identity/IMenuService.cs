@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 
-namespace Contracts
+namespace Contracts.Modules.Identity
 {
     /// <summary>
     /// 导航菜单接口

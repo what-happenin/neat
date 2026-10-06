@@ -1,7 +1,7 @@
 ﻿using System.Linq.Expressions;
 using Core.Models;
 
-namespace Contracts.Identity
+namespace Contracts.Modules.Identity
 {
     /// <summary>
     /// 管理员角色接口

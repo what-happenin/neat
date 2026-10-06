@@ -2,7 +2,7 @@ using Core.Constants;
 using Core.Exceptions;
 using Core.Extensions;
 using Contracts;
-using Contracts.Auth;
+using Contracts.Modules.Auth;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 

@@ -1,5 +1,5 @@
-using Contracts.Auth;
-using Contracts.Notification;
+using Contracts.Modules.Auth;
+using Contracts.Modules.Notification;
 using Core.Infrastructure.Security.Context;
 using DataAccess.Repositories;
 using Services.Platform.Auth;

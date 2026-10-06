@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
 
-namespace Contracts
+namespace Contracts.Modules.System
 {
     /// <summary>
     /// 全国省市区接口

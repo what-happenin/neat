@@ -1,4 +1,4 @@
-using Contracts.Auth;
+using Contracts.Modules.Auth;
 using Core.Exceptions;
 using Microsoft.Extensions.Configuration;
 

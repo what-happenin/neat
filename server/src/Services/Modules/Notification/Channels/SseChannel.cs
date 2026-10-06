@@ -1,4 +1,4 @@
-using Contracts.Notification;
+using Contracts.Modules.Notification;
 using Core.Infrastructure.Realtime.Abstractions;
 using Domain.Dtos.Notification;
 

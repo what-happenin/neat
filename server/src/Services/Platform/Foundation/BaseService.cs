@@ -1,5 +1,5 @@
 using DataAccess.Database;
-using Contracts.Foundation;
+using Contracts.Platform.Foundation;
 using Core.Infrastructure.Cache;
 using System.Diagnostics.CodeAnalysis;
 using System.Linq.Expressions;

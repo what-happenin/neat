@@ -1,6 +1,6 @@
 using AutoMapper;
 using DataAccess.Database;
-using Contracts.Identity;
+using Contracts.Modules.Identity;
 using Core.Infrastructure.Cache;
 using Core.Helpers;
 using Core.Exceptions;

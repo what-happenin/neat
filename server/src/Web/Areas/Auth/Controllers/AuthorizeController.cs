@@ -1,6 +1,6 @@
 using Core.Constants;
 using Contracts;
-using Contracts.Auth;
+using Contracts.Modules.Auth;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;

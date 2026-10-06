@@ -3,7 +3,7 @@ using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Contracts.Identity;
+using Contracts.Modules.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.JsonPatch;
 using Core.Constants;

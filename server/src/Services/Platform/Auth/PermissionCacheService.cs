@@ -1,6 +1,6 @@
 using Core.Constants;
 using Core.Infrastructure.Cache;
-using Contracts.Auth;
+using Contracts.Modules.Auth;
 using DataAccess.Database;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;

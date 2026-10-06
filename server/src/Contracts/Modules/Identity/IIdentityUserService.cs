@@ -1,7 +1,7 @@
 using Core.Infrastructure.IO.Models;
 using Core.Models;
 
-namespace Contracts
+namespace Contracts.Modules.Identity
 {
     /// <summary>
     /// 用户信息接口

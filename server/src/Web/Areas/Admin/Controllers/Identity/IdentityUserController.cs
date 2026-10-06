@@ -4,7 +4,7 @@ using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
-using Contracts.Auth;
+using Contracts.Modules.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;

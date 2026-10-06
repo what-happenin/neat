@@ -1,6 +1,6 @@
 using Domain.Dtos.OpenApi;
 
-namespace Contracts.Auth
+namespace Contracts.Modules.Auth
 {
     /// <summary>
     /// 身份认证服务接口（登录、令牌、三方授权、密码重置统一入口）

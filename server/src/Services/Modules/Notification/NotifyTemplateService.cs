@@ -2,7 +2,7 @@ using AutoMapper;
 using Core.Extensions;
 using Core.Exceptions;
 using DataAccess.Database;
-using Contracts.Notification;
+using Contracts.Modules.Notification;
 using Microsoft.EntityFrameworkCore;
 using Domain.Entities.Notification;
 using Domain.Dtos.Notification;

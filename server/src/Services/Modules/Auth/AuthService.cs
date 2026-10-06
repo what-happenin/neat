@@ -5,7 +5,7 @@ using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Infrastructure.Security.Hash;
 using Contracts;
-using Contracts.Auth;
+using Contracts.Modules.Auth;
 using Domain.Dtos.OpenApi;
 using Domain.Enums.System;
 using Microsoft.AspNetCore.Hosting;

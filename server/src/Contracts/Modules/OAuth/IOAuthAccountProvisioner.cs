@@ -1,6 +1,6 @@
 using Domain.Dtos.OAuth;
 
-namespace Contracts
+namespace Contracts.Modules.OAuth
 {
     /// <summary>
     /// 第三方登录账号开通扩展点

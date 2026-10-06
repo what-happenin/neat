@@ -1,6 +1,6 @@
 using Domain.Dtos.Notification;
 
-namespace Contracts.Notification
+namespace Contracts.Modules.Notification
 {
     /// <summary>
     /// 通知通道接口

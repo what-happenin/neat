@@ -4,7 +4,7 @@ using Core.Extensions;
 using Core.Infrastructure.Cache;
 using Core.Constants;
 using DataAccess.Database;
-using Contracts.Auth;
+using Contracts.Modules.Auth;
 using Domain.Enums.System;
 using Domain.Dtos.OpenApi;
 using Microsoft.AspNetCore.Http;

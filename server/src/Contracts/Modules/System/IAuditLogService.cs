@@ -1,6 +1,6 @@
 ﻿using Core.Models;
 
-namespace Contracts
+namespace Contracts.Modules.System
 {
     /// <summary>
     /// 管理日志接口

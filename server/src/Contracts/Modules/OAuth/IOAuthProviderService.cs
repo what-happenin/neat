@@ -1,4 +1,4 @@
-namespace Contracts
+namespace Contracts.Modules.OAuth
 {
     /// <summary>
     /// 第三方开放平台接口

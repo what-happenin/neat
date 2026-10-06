@@ -1,7 +1,7 @@
 using AutoMapper;
 using Web.Filters;
 using Core.Extensions;
-using Contracts.Notification;
+using Contracts.Modules.Notification;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;

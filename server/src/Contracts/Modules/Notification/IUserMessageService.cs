@@ -4,7 +4,7 @@ using System.Linq.Expressions;
 using Microsoft.AspNetCore.JsonPatch;
 using Core.Models;
 
-namespace Contracts.Notification
+namespace Contracts.Modules.Notification
 {
     /// <summary>
     /// 站内信服务接口

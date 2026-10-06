@@ -1,4 +1,4 @@
-namespace Contracts.Identity
+namespace Contracts.Modules.Identity
 {
     /// <summary>
     /// 组织架构服务接口

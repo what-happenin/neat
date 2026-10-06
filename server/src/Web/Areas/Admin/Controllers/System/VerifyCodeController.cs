@@ -8,7 +8,7 @@ using Core.Infrastructure.Security.Hash;
 using Contracts;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.RegularExpressions;
-using Contracts.Notification;
+using Contracts.Modules.Notification;
 using Domain.Entities.Notification;
 
 namespace Web.Areas.Admin.Controllers.System

@@ -1,4 +1,4 @@
-using Contracts.Notification;
+using Contracts.Modules.Notification;
 using Core.Infrastructure.Email;
 using DataAccess.Database;
 using Domain.Dtos.Notification;

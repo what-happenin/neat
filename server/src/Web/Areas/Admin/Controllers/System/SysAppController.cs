@@ -1,6 +1,6 @@
 using Web.Filters;
 using Core.Extensions;
-using Contracts.System;
+using Contracts.Modules.System;
 using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
 using Core.Helpers;

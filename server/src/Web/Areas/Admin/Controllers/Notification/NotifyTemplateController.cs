@@ -3,7 +3,7 @@ using Web.Filters;
 using Core.Extensions;
 using Core.Helpers;
 using Core.Exceptions;
-using Contracts.Notification;
+using Contracts.Modules.Notification;
 using Domain.Entities.Notification;
 using Domain.Dtos.Notification;
 using Microsoft.AspNetCore.JsonPatch;

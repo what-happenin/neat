@@ -1,6 +1,6 @@
 using Domain.Dtos.System;
 
-namespace Contracts
+namespace Contracts.Modules.System
 {
     /// <summary>
     /// 代码生成服务接口

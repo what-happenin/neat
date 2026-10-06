@@ -1,8 +1,8 @@
 using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Contracts;
-using Contracts.Auth;
-using Contracts.Notification;
+using Contracts.Modules.Auth;
+using Contracts.Modules.Notification;
 using Core.Constants;
 using Core.Enums;
 using Core.Exceptions;

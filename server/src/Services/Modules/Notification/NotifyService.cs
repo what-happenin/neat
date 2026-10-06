@@ -1,5 +1,5 @@
 using AutoMapper;
-using Contracts.Notification;
+using Contracts.Modules.Notification;
 using Domain.Dtos.Notification;
 using Domain.Enums.Notification;
 

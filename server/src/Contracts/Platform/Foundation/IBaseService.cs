@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using Core.Models;
 
-namespace Contracts.Foundation
+namespace Contracts.Platform.Foundation
 {
     public interface IBaseService
     {

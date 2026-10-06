@@ -1,6 +1,6 @@
 using Core.Models;
 
-namespace Contracts
+namespace Contracts.Modules.System
 {
     /// <summary>
     /// 登录审计日志服务接口
