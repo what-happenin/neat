@@ -6,7 +6,7 @@ lastUpdated: true
 
 # Ubuntu 部署与更新指南
 
-本指南用于在 Ubuntu 服务器上部署和更新一个全栈系统（Vue 管理端、Nuxt 用户端、.NET 8 API）。
+本指南用于在 Ubuntu 服务器上部署和更新一个全栈系统（Vue 管理端、.NET 10 API）。
 采用 `docker compose` 全栈容器化部署，配合 `update_app.sh` 脚本实现一键更新。
 
 ## 1. 目录结构

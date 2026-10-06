@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: "简序 · Neat"
-  text: "企业级 .NET 8 + Vue 3 全栈开发底座"
+  text: "企业级 .NET 10 + Vue 3 全栈开发底座"
   tagline: "底座可复用 · 外壳可运营 · 稳定 · 安全"
   actions:
     - theme: brand

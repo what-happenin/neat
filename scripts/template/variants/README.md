@@ -1,6 +1,6 @@
 # 简序 · Neat 底座模板
 
-> **一套 .NET 8 + Vue 3 的企业级全栈开发底座：系统与权限内核，开箱即用。**
+> **一套 .NET 10 + Vue 3 的企业级全栈开发底座：系统与权限内核，开箱即用。**
 
 本仓库是由 **Neat** 主项目通过裁剪脚本单向导出的**精简快照**，只保留系统/权限内核，用于快速启动新项目。
 
@@ -28,31 +28,31 @@ neat/
 ├─ clients/                 # 前端应用（各自独立安装与启动）
 │  ├─ admin/                # 管理后台：Vue 3 + Vite + Element Plus + Pinia
 │  └─ docs/                 # 文档中心：VitePress
-├─ server/                  # 后端：.NET 8 Clean Architecture
-│  ├─ Web/                  # 启动项目与 API（Controller / Filters / Extensions）
-│  ├─ Services/             # 服务实现
-│  ├─ Domain/               # 领域实体与 DTO
-│  ├─ DataAccess/           # AppDbContext + 仓储/UoW + Migrations + Seeders
-│  ├─ Contracts/            # 接口契约
-│  ├─ Core/                 # 常量 / 助手 / 权限码 / 基础设施
+├─ server/                  # 后端：.NET 10 Clean Architecture
+│  ├─ src/                  # 六个项目：Core / Domain / DataAccess / Contracts / Services / Web
+│  │  └─ Web/               # 启动项目与 API（Controller / Filters / Extensions）
 │  ├─ tests/                # UnitTests + IntegrationTests
 │  └─ Neat.sln
 ├─ database/                # SQL 脚本
 ├─ deploy/                  # Nginx 配置、example.env、部署脚本
-├─ docker-compose.yml       # sqlserver + seq + api + gateway 编排
+├─ scripts/                 # 仓库级工具脚本（构建门禁 / CI 门禁 / 文档维护 / 模板剪裁）
+├─ .github/workflows/       # CI 门禁
+└─ docker-compose.yml       # sqlserver + seq + redis + api + gateway 编排
 ```
 
 ---
 
 ## 技术栈
 
+> **本表是全仓版本与组件的唯一事实源（SSOT）**。其它文档（含 `clients/docs` 与规则文件）提及版本时，必须与本表对齐——发现不一致时改文档，不要改这里去迁就文档。
+
 | 领域 | 技术 |
 | :--- | :--- |
-| **后端** | .NET 8 / ASP.NET Core Web API、EF Core、Autofac、Hangfire、Serilog + Seq、AspNetCoreRateLimit |
+| **后端** | .NET 10 / ASP.NET Core Web API、EF Core 10、原生 Microsoft DI、Hangfire、Serilog + Seq、内置限流（`System.Threading.RateLimiting`） |
 | **管理端** | Vue 3、Vite、Pinia、Element Plus、vue-i18n |
 | **文档站** | VitePress |
 | **数据库** | SQL Server 2019（Docker），读写分离（WriteConnection + ReadConnectionList） |
-| **工程化** | pnpm、ESLint（@antfu/eslint-config） |
+| **工程化** | pnpm、ESLint（@antfu/eslint-config）、husky + lint-staged 提交钩子、Roslynator 分析器、NuGet 中央包管理、GitHub Actions 门禁 |
 
 ---
 
@@ -60,8 +60,8 @@ neat/
 
 ### 环境要求
 
-- **.NET SDK** 8.0+
-- **Node.js** 18+ 与 **pnpm** 9+
+- **.NET SDK** 10.0.x（精确版本见 `server/global.json`，当前 `10.0.401`）
+- **Node.js** 20+ 与 **pnpm** 10（CI 使用 Node 22 + pnpm 10）
 - **Docker Desktop**（用于 SQL Server 与 Seq）
 
 ### 1. 安装依赖
@@ -69,7 +69,7 @@ neat/
 admin 与 docs 各自独立安装：
 
 ```bash
-cd clients/admin && pnpm install   # 管理后台
+cd clients/admin && pnpm install   # 管理后台（会自动注册 Git 提交钩子）
 cd clients/docs && pnpm install    # 文档中心
 ```
 
@@ -92,7 +92,7 @@ dotnet ef database update -p server/src/DataAccess -s server/src/Web -c AppDbCon
 ### 4. 启动后端
 
 ```bash
-dotnet run --project server/Web
+dotnet run --project server/src/Web
 ```
 
 后端默认监听 <http://localhost:5200>，Swagger 分组文档在 <http://localhost:5200/swagger>。
@@ -112,11 +112,23 @@ cd clients/docs && pnpm dev     # 文档中心 → http://localhost:5184
 
 ---
 
+## 提交与合并前自查
+
+提交钩子只会对「暂存的前端文件」跑 ESLint（保证提交足够快），完整校验请手动或交给 CI：
+
+```powershell
+powershell -File scripts/ci/run-all-checks.ps1   # 后端编译 + 后端测试 + 前端校验 + 文档站校验
+```
+
+排障与配置说明见 [工程化基建使用指南](./clients/docs/ops/ci-cd/工程化基建使用指南.md)。
+
+---
+
 ## 从模板启动一个新项目
 
 1. **重命名**：全局替换 `Neat` → `MyProject`，改 `server/src/Web/appsettings.json` 连接串
 2. **初始化**：`cd clients/admin && pnpm install` → `dotnet restore` → `dotnet ef database update -p server/src/DataAccess -s server/src/Web -c AppDbContext`
-3. **开发**：在此之上新增业务域（遵守 `clients/docs/architecture/standards/domain-module-convention.md` 的域与模块裁剪约定，将来也能被干净移除）
+3. **开发**：在此之上新增业务域（遵守 [域与模块裁剪约定](./clients/docs/architecture/standards/域与模块裁剪约定.md) 的域与模块裁剪约定，将来也能被干净移除）
 
 ---
 

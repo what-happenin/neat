@@ -8,13 +8,13 @@ tags: [neat, dotnet, vue3, sql-server, deployment]
 
 # Neat 项目部署指南
 
-> **目标**: 部署 Neat (Clean Architecture .NET 8 + Vue 3) 全栈项目。
+> **目标**: 部署 Neat (Clean Architecture .NET 10 + Vue 3) 全栈项目。
 > **路径**: `/srv/app/neat`
 
 ## 1. 项目架构
 
-* **Frontend**: Vue 3 + Nuxt 3 (Admin / Web)
-* **Backend**: .NET 8 Web API
+* **Frontend**: Vue 3（Admin；Nuxt 3 Web 端已废弃）
+* **Backend**: .NET 10 Web API
 * **Database**: SQL Server 2022 (Docker)
 * **Cache**: Redis
 

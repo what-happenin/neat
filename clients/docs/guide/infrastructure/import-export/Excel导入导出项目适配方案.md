@@ -1041,7 +1041,7 @@ edua/Server/
 ### 已完成的工作
 
 - [x] 所有代码已开发完成
-- [x] 服务已注册（Autofac）
+- [x] 服务已注册（原生 DI）
 - [x] MiniExcel 已添加到 Common.csproj
 - [x] 配置类已创建（QuestionDto.cs 末尾）
 
@@ -1057,7 +1057,7 @@ edua/Server/
 
 - 命名空间：`Common.Infrastructure.IO.Excel`（实际多了 IO 层）
 - 配置位置：QuestionDto.cs 文件末尾（更简洁）
-- 注册方式：Autofac（项目标准）
+- 注册方式：原生 DI（项目标准）
 
 ---
 

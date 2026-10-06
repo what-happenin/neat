@@ -8,9 +8,9 @@
 	<Company>soft</Company>
 	<Authors>WhatHappenin</Authors>
 	<Copyright>Copyright 2009 - 2024  All Rights Reserved.</Copyright>
-	<AssemblyVersion>8.0.0.0</AssemblyVersion>
-	<FileVersion>8.0.0.0</FileVersion>
-	<Version>8.0.0</Version>
+	<AssemblyVersion>10.0.0.0</AssemblyVersion>
+	<FileVersion>10.0.0.0</FileVersion>
+	<Version>10.0.0</Version>
 	<Description>Web RESTful API接口项目</Description>
     <InvariantGlobalization>false</InvariantGlobalization>
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
