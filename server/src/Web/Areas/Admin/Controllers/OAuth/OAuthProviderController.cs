@@ -8,7 +8,6 @@ using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
 using Domain.Enums.System;
-using System.Linq.Expressions;
 
 namespace Web.Areas.Admin.Controllers.OAuth
 {
@@ -48,10 +47,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
             EnsureOrderValid(searchParam, trimLeadingDashOnly: false);
             EnsureFieldsValid(searchParam);
 
-            var list = await _oAuthService.QueryListAsync<OAuthProviders>(top,
-                BuildKeywordFilter(searchParam.Keyword),
-                null,
-                searchParam.OrderBy ?? "SortOrder,Id");
+            var list = await _oAuthService.GetListAsync(searchParam.Keyword, top, searchParam.OrderBy ?? "SortOrder,Id");
             return Ok(_mapper.Map<IEnumerable<OAuthProvidersDto>>(list).ShapeData(searchParam.Fields));
         }
 
@@ -66,12 +62,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
             EnsureOrderValid(searchParam, trimLeadingDashOnly: true);
             EnsureFieldsValid(searchParam);
 
-            var page = await _oAuthService.QueryPageAsync<OAuthProviders>(
-                pageParam.PageSize,
-                pageParam.PageIndex,
-                BuildKeywordFilter(searchParam.Keyword),
-                null,
-                searchParam.OrderBy ?? "SortOrder,Id");
+            var page = await _oAuthService.GetPageAsync(pageParam, searchParam.Keyword, searchParam.OrderBy ?? "SortOrder,Id");
 
             AttachPaginationHeader(page.TotalCount, page.PageSize, page.PageIndex, page.TotalPages);
             return Ok(_mapper.Map<IEnumerable<OAuthProvidersDto>>(page.Items).ShapeData(searchParam.Fields));
@@ -100,7 +91,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         {
             var model = await RequireProviderAsync(id);
             _mapper.Map(modelDto, model);
-            await SaveWithCacheClearAsync();
+            await _oAuthService.SaveWithCacheAsync();
             return NoContent();
         }
 
@@ -123,7 +114,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
             }
 
             _mapper.Map(patched, model);
-            await SaveWithCacheClearAsync();
+            await _oAuthService.SaveWithCacheAsync();
             return NoContent();
         }
 
@@ -135,7 +126,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         [PermissionAuthorize(Permissions.System.OAuth.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            var removed = await _oAuthService.DeleteAsync<OAuthProviders>(x => x.Id == id);
+            var removed = await _oAuthService.DeleteAsync(id);
             return removed ? NoContent() : throw new ResponseException($"数据[{id}]不存在或已删除");
         }
 
@@ -152,7 +143,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
                 throw new ResponseException("传输参数不可为空");
             }
             var providerIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("传输参数不符合规范");
-            await _oAuthService.DeleteAsync<OAuthProviders>(x => providerIds.Contains(x.Id));
+            await _oAuthService.DeleteByIdsAsync(providerIds);
             return NoContent();
         }
 
@@ -168,30 +159,13 @@ namespace Web.Areas.Admin.Controllers.OAuth
 
             // 接口类型以逗号分隔传入，需先拆成集合再参与过滤
             var listTypes = searchParam.Types.ToIEnumerable<string>();
-            var list = await _oAuthService.QueryListAsync<OAuthProviders>(BuildCacheKey(), top,
-                x => x.Status == EnableStatus.Enabled
-                     && (listTypes == null || listTypes.Contains(x.Type))
-                     && (string.IsNullOrWhiteSpace(searchParam.Keyword) || (x.Title != null && x.Title.Contains(searchParam.Keyword))),
-                null,
-                searchParam.OrderBy ?? "SortOrder,Id");
+            var list = await _oAuthService.GetClientListAsync(BuildCacheKey(), top, listTypes, searchParam.Keyword, searchParam.OrderBy ?? "SortOrder,Id");
             return Ok(_mapper.Map<IEnumerable<OAuthProvidersDto>>(list).ShapeData(searchParam.Fields));
         }
 
         private async Task<OAuthProviders> RequireProviderAsync(int id)
-            => await _oAuthService.QueryAsync<OAuthProviders>(x => x.Id == id)
+            => await _oAuthService.GetEntityAsync(id)
                ?? throw new ResponseException($"数据[{id}]不存在或已删除");
-
-        /// <summary>提交变更并失效开放平台缓存（服务层未走带缓存的方法，需手动清理）</summary>
-        private async Task SaveWithCacheClearAsync()
-        {
-            if (await _oAuthService.SaveAsync())
-            {
-                await _oAuthService.RemoveCacheAsync<OAuthProviders>(true);
-            }
-        }
-
-        private static Expression<Func<OAuthProviders, bool>> BuildKeywordFilter(string? keyword)
-            => x => string.IsNullOrWhiteSpace(keyword) || (x.Title != null && x.Title.Contains(keyword));
 
         private void AttachPaginationHeader(int totalCount, int pageSize, int pageIndex, int totalPages)
             => Response.Headers.Append("x-pagination", JsonHelper.ToJson(new

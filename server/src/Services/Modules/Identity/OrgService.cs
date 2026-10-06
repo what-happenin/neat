@@ -252,6 +252,10 @@ namespace Services.Modules.Identity
             return await SaveAsync();
         }
 
+        /// <inheritdoc />
+        public async Task<OrgUnit?> GetEntityAsync(long id)
+            => await _repository.QueryAsync<OrgUnit>(x => x.Id == id);
+
         #region 私有辅助方法
 
         /// <summary>

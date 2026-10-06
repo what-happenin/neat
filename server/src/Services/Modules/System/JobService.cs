@@ -244,7 +244,7 @@ namespace Services.Modules.System
                 PayloadJson = p,
                 CreatedTime = now
             }).ToList();
-            await _repository.AddAsync(list, autoSave: false);
+            await _repository.AddRangeAsync(list, autoSave: false);
             await SaveAsync();
             return list;
         }

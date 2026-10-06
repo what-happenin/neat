@@ -155,7 +155,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         private async Task EnsureIdentifierAvailableAsync(string? name)
         {
             var identifier = (name ?? string.Empty).ToLower();
-            if (await _MenuService.ExistsAsync<Menus>(x => x.Code != null && x.Code.ToLower() == identifier))
+            if (await _MenuService.ExistsByCodeAsync(identifier))
             {
                 throw new ResponseException($"菜单名称[{name}]已存在，请更换后重试", ErrorCode.RepeatField);
             }

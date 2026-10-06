@@ -38,8 +38,7 @@ namespace Services.Modules.OAuth
             var token = await ExchangeTokenAsync(provider, code);
 
             // 已授权过的账号直接复用，避免重复开户
-            var record = await _oAuthLoginService.QueryAsync<OAuthLoginRecords>(
-                x => x.Provider == WeChatConfig.Provider && x.OpenId == token.OpenId);
+            var record = await _oAuthLoginService.GetByOpenIdAsync(WeChatConfig.Provider, token.OpenId);
             if (record != null)
             {
                 return record.UserId ?? 0;
@@ -50,8 +49,7 @@ namespace Services.Modules.OAuth
 
         /// <summary>取当前启用的微信开放平台配置</summary>
         private async Task<OAuthProviders> RequireProviderAsync(string? type)
-            => await _oAuthService.QueryAsync<OAuthProviders>(
-                   x => x.Provider == WeChatConfig.Provider && x.Type == type && x.Status == EnableStatus.Enabled)
+            => await _oAuthService.GetEnabledAsync(WeChatConfig.Provider, type)
                ?? throw new ResponseException("授权平台设置有误，请联系客服");
 
         /// <summary>第一步：用授权 code 换取 AccessToken（微信在令牌响应里一并返回 OpenId）</summary>

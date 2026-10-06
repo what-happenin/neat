@@ -39,6 +39,11 @@ namespace Contracts.Modules.Identity
         /// 删除组织
         /// </summary>
         Task<bool> DeleteAsync(long id);
+
+        /// <summary>
+        /// 按 ID 取组织实体
+        /// </summary>
+        Task<OrgUnit?> GetEntityAsync(long id);
     }
 }
 

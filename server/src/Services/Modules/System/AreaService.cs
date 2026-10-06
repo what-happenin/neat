@@ -1,4 +1,5 @@
 using Core.Extensions;
+using Core.Exceptions;
 using Core.Infrastructure.Cache;
 using DataAccess.Repositories;
 using Contracts;
@@ -35,6 +36,50 @@ namespace Services.Modules.System
         }
 
         /// <inheritdoc />
+        public async Task<IEnumerable<Areas>> GetChildrenAsync(int parentId, int top, string? orderBy)
+            => await _repository.QueryListAsync<Areas>(top, x => x.ParentId == parentId, null, orderBy);
+
+        /// <inheritdoc />
+        public async Task<IEnumerable<Areas>> GetChildrenAsync(string cacheKey, int parentId, int top, string? orderBy)
+            => await _repository.QueryListAsync<Areas>(cacheKey, top, x => x.ParentId == parentId, null, orderBy);
+
+        /// <inheritdoc />
+        public async Task<Areas?> GetEntityAsync(int id)
+            => await _repository.QueryAsync<Areas>(x => x.Id == id);
+
+        /// <inheritdoc />
+        public async Task<Areas?> GetByExactNameAsync(string name)
+            => await _repository.QueryAsync<Areas>(x => x.Name != null && x.Name.Equals(name));
+
+        /// <inheritdoc />
+        public async Task<Areas?> GetByKeywordAsync(string keyword)
+            => await _repository.QueryAsync<Areas>(x => x.Name != null && x.Name.Contains(keyword));
+
+        /// <inheritdoc />
+        public async Task<Areas> CreateAsync(Areas entity)
+        {
+            await _repository.AddAsync(entity); // 落库并回填自增主键
+            return entity;
+        }
+
+        /// <inheritdoc />
+        public async Task ApplyPathAsync(Areas entity)
+        {
+            var parentId = entity.ParentId ?? 0;
+            if (parentId <= 0)
+            {
+                entity.Level = 1;
+                entity.Path = $"/{entity.Id}/";
+                return;
+            }
+
+            var parent = await _repository.QueryAsync<Areas>(x => x.Id == parentId)
+                ?? throw new ResponseException($"父级地区[{parentId}]不存在");
+            entity.Level = parent.Level + 1;
+            entity.Path = $"{parent.Path}{entity.Id}/";
+        }
+
+        /// <inheritdoc />
         public async Task<bool> DeleteAsync(Expression<Func<Areas, bool>> funcWhere)
         {
             var all = await LoadAllAsync();
@@ -47,7 +92,7 @@ namespace Services.Modules.System
             foreach (var target in targets)
             {
                 // 命中节点连同其全部后代一起移除，避免先查存在再逐层删
-                await _repository.DeleteAsync(CollectSubtree(byParent, target), autoSave: false);
+                await _repository.DeleteRangeAsync(CollectSubtree(byParent, target), autoSave: false);
             }
             return await SaveWithCacheAsync();
         }
@@ -131,13 +176,13 @@ namespace Services.Modules.System
             }
         }
 
-        /// <summary>提交变更，成功则同步清空地区缓存</summary>
-        private async Task<bool> SaveWithCacheAsync()
+        /// <inheritdoc />
+        public async Task<bool> SaveWithCacheAsync()
         {
             var saved = await SaveAsync();
             if (saved)
             {
-                await _repository.RemoveCacheAsync<Areas>();
+                await _repository.RemoveCacheAsync<Areas>(true);
             }
             return saved;
         }

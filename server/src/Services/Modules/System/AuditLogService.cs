@@ -108,6 +108,12 @@ namespace Services.Modules.System
         }
 
         /// <summary>
+        /// 写入一条审计日志
+        /// </summary>
+        public async Task<AuditLogs> AddAsync(AuditLogs entity)
+            => await _repository.AddAsync(entity);
+
+        /// <summary>
         /// 清理旧日志
         /// </summary>
         public async Task<int> CleanupLogsAsync(int daysAgo = 30)

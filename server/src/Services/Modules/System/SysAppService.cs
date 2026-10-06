@@ -181,7 +181,7 @@ namespace Services.Modules.System
                 return false;
             }
 
-            await _repository.DeleteAsync(list, autoSave: false);
+            await _repository.DeleteRangeAsync(list, autoSave: false);
             var result = await _repository.SaveAsync();
             if (result)
             {

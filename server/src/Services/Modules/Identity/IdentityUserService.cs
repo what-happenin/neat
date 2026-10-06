@@ -123,6 +123,30 @@ namespace Services.Modules.Identity
             return await query.ProjectTo<IdentityUsersDto>(_mapper.ConfigurationProvider).ToListAsync();
         }
 
+        /// <summary>
+        /// 按 ID 取用户实体（可选加载角色及角色详情）
+        /// </summary>
+        public async Task<ApplicationUser?> GetEntityAsync(int id, bool includeRoles = false)
+        {
+            if (!includeRoles)
+            {
+                return await _repository.QueryAsync<ApplicationUser>(x => x.Id == id);
+            }
+
+#pragma warning disable CS8620 // 参数类型的引用类型可为 null 性存在差异
+            return await _repository.Query<ApplicationUser>()
+                .Include(x => x.UserRoles)
+                .ThenInclude(ur => ur.Role)
+                .FirstOrDefaultAsync(x => x.Id == id);
+#pragma warning restore CS8620
+        }
+
+        /// <summary>
+        /// 持久化已有用户实体的变更
+        /// </summary>
+        public async Task<bool> UpdateEntityAsync(ApplicationUser entity)
+            => await _repository.UpdateAsync(entity);
+
         #endregion
 
         #region 编辑与状态 (Edit & Status)
@@ -430,10 +454,10 @@ namespace Services.Modules.Identity
                 return;
             }
 
-            await _repository.DeleteAsync(roleBindings, autoSave: false);
-            await _repository.DeleteAsync(claims, autoSave: false);
-            await _repository.DeleteAsync(logins, autoSave: false);
-            await _repository.DeleteAsync(tokens, autoSave: false);
+            await _repository.DeleteRangeAsync(roleBindings, autoSave: false);
+            await _repository.DeleteRangeAsync(claims, autoSave: false);
+            await _repository.DeleteRangeAsync(logins, autoSave: false);
+            await _repository.DeleteRangeAsync(tokens, autoSave: false);
             await SaveAsync();
         }
 
@@ -656,10 +680,7 @@ namespace Services.Modules.Identity
             string subject;
             string body;
 
-            var template = await _notifyTemplateService.QueryAsync<Domain.Entities.Notification.NotifyTemplate>(
-                static x => x.Type == 1
-                     && x.CallIndex != null
-                     && EF.Functions.Like(x.CallIndex, "manager_forgot_password"));
+            var template = await _notifyTemplateService.GetByCallIndexAsync(1, "manager_forgot_password");
 
             var tokens = new Dictionary<string, string>(StringComparer.InvariantCultureIgnoreCase)
             {

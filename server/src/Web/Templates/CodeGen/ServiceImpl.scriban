@@ -4,7 +4,6 @@ using Core.Extensions;
 using Core.Helpers;
 using Core.Models;
 using Core.Exceptions;
-using DataAccess.Database;
 using DataAccess.Extensions;
 using DataAccess.Repositories;
 using Contracts;
@@ -32,13 +31,11 @@ namespace Services.{{ ModuleName }}
     {
         private readonly IMapper _mapper;
         private readonly ITextProvider _textProvider;
-        private readonly AppDbContext _context;
         private readonly Repository _repository;
         private const string DefaultSortOrder = "SortOrder,-Id";
 
-        public {{ FeatureName }}Service(AppDbContext context, IMapper mapper, ITextProvider textProvider, Repository repository)
+        public {{ FeatureName }}Service(IMapper mapper, ITextProvider textProvider, Repository repository)
         {
-            _context = context;
             _mapper = mapper;
             _textProvider = textProvider;
             _repository = repository;
@@ -49,7 +46,7 @@ namespace Services.{{ ModuleName }}
         /// </summary>
         public async Task<IEnumerable<{{ FeatureName }}Dto>> GetListAsync({{ FeatureName }}Parameter searchParam)
         {
-            var query = _context.Set<{{ EntityName }}>().ApplyFilters(searchParam);
+            var query = _repository.Query<{{ EntityName }}>().ApplyFilters(searchParam);
 
             // 默认排序
             query = LinqExtensions.OrderByBatch<{{ EntityName }}>(query, DefaultSortOrder);
@@ -63,7 +60,7 @@ namespace Services.{{ ModuleName }}
         /// </summary>
         public async Task<PaginationList<{{ FeatureName }}Dto>> GetPageAsync(PageParameter pageParam, {{ FeatureName }}Parameter searchParam)
         {
-            var query = _context.Set<{{ EntityName }}>().ApplyFilters(searchParam);
+            var query = _repository.Query<{{ EntityName }}>().ApplyFilters(searchParam);
 
             // 排序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : DefaultSortOrder;
@@ -79,7 +76,7 @@ namespace Services.{{ ModuleName }}
         /// </summary>
         public async Task<OptionsResult<OptionDto>> GetOptionsAsync({{ FeatureName }}Parameter searchParam)
         {
-            var q = _context.Set<{{ EntityName }}>().ApplyFilters(searchParam);
+            var q = _repository.Query<{{ EntityName }}>().ApplyFilters(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
             q = LinqExtensions.OrderByBatch<{{ EntityName }}>(q, DefaultSortOrder);

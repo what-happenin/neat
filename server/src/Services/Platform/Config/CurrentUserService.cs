@@ -109,6 +109,17 @@ namespace Services.Platform.Config
             return true;
         }
 
+        /// <inheritdoc />
+        public async Task<bool> ExistsByPhoneAsync(string phone)
+            => await _repository.ExistsAsync<ApplicationUser>(x => x.PhoneNumber == phone);
+
+        /// <inheritdoc />
+        public async Task<bool> ExistsByEmailAsync(string email)
+        {
+            var normalized = email.ToLower();
+            return await _repository.ExistsAsync<ApplicationUser>(x => x.Email != null && x.Email.ToLower() == normalized);
+        }
+
         /// <summary>读取当前请求令牌里的角色名（未回查角色表）</summary>
         private List<string> ReadRoleNames()
             => _userContext.GetClaims()

@@ -534,6 +534,13 @@ namespace Services.Modules.Identity
             return await SaveAsync();
         }
 
+        /// <inheritdoc />
+        public async Task<bool> ExistsByCodeAsync(string code)
+        {
+            var identifier = code.ToLower();
+            return await _repository.ExistsAsync<Menus>(x => x.Code != null && x.Code.ToLower() == identifier);
+        }
+
         #region 辅助私有方法
         /// <summary>
         /// 迭代循环删除

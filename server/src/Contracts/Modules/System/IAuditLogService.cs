@@ -23,6 +23,11 @@ namespace Contracts.Modules.System
         Task<AuditLogs?> GetDetailAsync(int id);
 
         /// <summary>
+        /// 写入一条审计日志
+        /// </summary>
+        Task<AuditLogs> AddAsync(AuditLogs entity);
+
+        /// <summary>
         /// 清理旧日志
         /// </summary>
         /// <param name="daysAgo"></param>

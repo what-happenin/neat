@@ -5,9 +5,7 @@ using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
 using Core.Constants;
-using System.Linq.Expressions;
 
 namespace Web.Areas.Admin.Controllers.OAuth
 {
@@ -33,12 +31,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         {
             EnsureSearchParamValid<OAuthLoginRecordsDto>(searchParam);
 
-            var page = await _loginRecordService.QueryPageAsync<OAuthLoginRecords>(
-                pageParam.PageSize,
-                pageParam.PageIndex,
-                BuildKeywordFilter(searchParam.Keyword),
-                query => query.Include(static o => o.User).Include(static o => o.OAuth),
-                searchParam.OrderBy ?? "Id");
+            var page = await _loginRecordService.GetPageAsync(pageParam, searchParam.Keyword, searchParam.OrderBy ?? "Id");
 
             AttachPaginationHeader(page.TotalCount, page.PageSize, page.PageIndex, page.TotalPages);
 
@@ -55,7 +48,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             // 删除语句自带条件判断，未命中即为记录不存在，无需先查一次
-            var removed = await _loginRecordService.DeleteAsync<OAuthLoginRecords>(x => x.Id == id);
+            var removed = await _loginRecordService.DeleteAsync(id);
             return removed ? NoContent() : throw new ResponseException($"数据{id}不存在或已删除");
         }
 
@@ -72,7 +65,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
                 throw new ResponseException("传输参数不可为空");
             }
             var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("传输参数不符合规范");
-            await _loginRecordService.DeleteAsync<OAuthLoginRecords>(x => listIds.Contains(x.Id));
+            await _loginRecordService.DeleteByIdsAsync(listIds);
             return NoContent();
         }
 
@@ -88,11 +81,6 @@ namespace Web.Areas.Admin.Controllers.OAuth
                 throw new ResponseException("请输入正确的属性参数");
             }
         }
-
-        private static Expression<Func<OAuthLoginRecords, bool>> BuildKeywordFilter(string? keyword)
-            => x => string.IsNullOrWhiteSpace(keyword)
-                || (x.Provider != null && x.Provider.Contains(keyword))
-                || (x.User != null && x.User.UserName != null && x.User.UserName.Contains(keyword));
 
         private void AttachPaginationHeader(int totalCount, int pageSize, int pageIndex, int totalPages)
             => Response.Headers.Append("x-pagination", JsonHelper.ToJson(new

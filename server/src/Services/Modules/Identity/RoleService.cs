@@ -300,13 +300,13 @@ namespace Services.Modules.Identity
             // 批量删除旧 Claims
             if (oldClaims.Any())
             {
-                await _repository.DeleteAsync(oldClaims, autoSave: false);
+                await _repository.DeleteRangeAsync(oldClaims, autoSave: false);
             }
 
             // 批量添加新 Claims
             if (newClaims.Any())
             {
-                await _repository.AddAsync(newClaims, autoSave: false);
+                await _repository.AddRangeAsync(newClaims, autoSave: false);
             }
 
             // 保存更改

@@ -36,7 +36,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         [PermissionAuthorize(Permissions.System.Announcement.View)]
         public async Task<IActionResult> GetById([FromRoute] long id)
         {
-            var entity = await _announcementService.QueryAsync<Announcement>(q => q.Id == id)
+            var entity = await _announcementService.GetEntityAsync(id)
                      ?? throw new ResponseException(_textProvider.Get("Notification.Announcement.NotFound", id));
             var result = _mapper.Map<AnnouncementDto>(entity);
             return Ok(result);

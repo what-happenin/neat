@@ -61,7 +61,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         [PermissionAuthorize(Permissions.System.NotifyTemplate.View)]
         public async Task<IActionResult> GetById([FromRoute] int id)
         {
-            var model = await _notifyTemplateService.QueryAsync<NotifyTemplate>(x => x.Id == id);
+            var model = await _notifyTemplateService.GetEntityAsync(id);
             if (model == null)
             {
                 throw new ResponseException(_textProvider.Get("Common.DataNotFound", id));
@@ -77,10 +77,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         [PermissionAuthorize(Permissions.System.NotifyTemplate.View)]
         public async Task<IActionResult> GetCallIndex([FromRoute] int type, [FromRoute] string callIndex)
         {
-            var model = await _notifyTemplateService.QueryAsync<NotifyTemplate>(
-                x => x.Type == (byte)type
-                && x.CallIndex != null
-                && x.CallIndex == callIndex);
+            var model = await _notifyTemplateService.GetByCallIndexAsync(type, callIndex);
 
             if (model == null)
             {
@@ -145,7 +142,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         [PermissionAuthorize(Permissions.System.NotifyTemplate.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
-            var entity = await _notifyTemplateService.QueryAsync<NotifyTemplate>(x => x.Id == id);
+            var entity = await _notifyTemplateService.GetEntityAsync(id);
             if (entity == null)
             {
                 throw new ResponseException(_textProvider.Get("Common.DataNotFound", id));

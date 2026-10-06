@@ -36,8 +36,7 @@ namespace Services.Modules.OAuth
             var openId = await ResolveOpenIdAsync(accessToken);
 
             // 已授权过的账号直接复用，避免重复开户
-            var record = await _oAuthLoginService.QueryAsync<OAuthLoginRecords>(
-                x => x.Provider == QQConfig.Provider && x.OpenId == openId);
+            var record = await _oAuthLoginService.GetByOpenIdAsync(QQConfig.Provider, openId);
             if (record != null)
             {
                 return record.UserId ?? 0;
@@ -48,8 +47,7 @@ namespace Services.Modules.OAuth
 
         /// <summary>取当前启用的 QQ 开放平台配置</summary>
         private async Task<OAuthProviders> RequireProviderAsync(string? type)
-            => await _oAuthService.QueryAsync<OAuthProviders>(
-                   x => x.Provider == QQConfig.Provider && x.Type == type && x.Status == EnableStatus.Enabled)
+            => await _oAuthService.GetEnabledAsync(QQConfig.Provider, type)
                ?? throw new ResponseException("授权平台设置有误，请联系客服");
 
         /// <summary>第一步：用授权 code 换取 AccessToken</summary>

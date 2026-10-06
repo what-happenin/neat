@@ -288,7 +288,7 @@ namespace DataAccess.Repositories
         /// <summary>
         /// 新增多条数据(带事务)
         /// </summary>
-        public virtual async Task<IEnumerable<T>> AddAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class
+        public virtual async Task<IEnumerable<T>> AddRangeAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class
         {
             // 注意：数据权限字段(CreateId)和审计字段(CreatedBy/Time)
             // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
@@ -329,7 +329,7 @@ namespace DataAccess.Repositories
         /// <summary>
         /// 修改多条数据(带事务)
         /// </summary>
-        public virtual async Task<bool> UpdateAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class
+        public virtual async Task<bool> UpdateRangeAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class
         {
             // 注意：审计字段(ModifiedBy/Time)
             // 已由 AuditInterceptor 在 SaveChanges 时自动处理，此处无需手动设置。
@@ -409,7 +409,7 @@ namespace DataAccess.Repositories
         /// <summary>
         /// 删除多条数据(带事务)
         /// </summary>
-        public virtual async Task<bool> DeleteAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class
+        public virtual async Task<bool> DeleteRangeAsync<T>(IEnumerable<T> tList, bool autoSave = true) where T : class
         {
             foreach (var t in tList)
             {

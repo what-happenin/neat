@@ -36,5 +36,15 @@ namespace Contracts.Platform.Config
         /// 修改用户密码
         /// </summary>
         Task<bool> UpdatePasswordAsync(PasswordDto modelDto);
+
+        /// <summary>
+        /// 判断手机号是否已被注册
+        /// </summary>
+        Task<bool> ExistsByPhoneAsync(string phone);
+
+        /// <summary>
+        /// 判断邮箱是否已被注册
+        /// </summary>
+        Task<bool> ExistsByEmailAsync(string email);
     }
 }

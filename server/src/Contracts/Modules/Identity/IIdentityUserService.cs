@@ -20,6 +20,16 @@ namespace Contracts.Modules.Identity
         /// </summary>
         Task<List<IdentityUsersDto>> GetAllForExportAsync(UserParameter searchParam);
 
+        /// <summary>
+        /// 按 ID 取用户实体（可选加载角色及角色详情）
+        /// </summary>
+        Task<ApplicationUser?> GetEntityAsync(int id, bool includeRoles = false);
+
+        /// <summary>
+        /// 持久化已有用户实体的变更
+        /// </summary>
+        Task<bool> UpdateEntityAsync(ApplicationUser entity);
+
         #endregion
 
         #region 编辑与状态 (Edit & Status)

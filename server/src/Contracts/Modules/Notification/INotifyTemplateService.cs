@@ -40,5 +40,15 @@ namespace Contracts.Modules.Notification
         /// 删除
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<NotifyTemplate, bool>> funcWhere);
+
+        /// <summary>
+        /// 按 ID 取模板实体
+        /// </summary>
+        Task<NotifyTemplate?> GetEntityAsync(int id);
+
+        /// <summary>
+        /// 按模板类型与调用标识取模板（调用标识忽略大小写）
+        /// </summary>
+        Task<NotifyTemplate?> GetByCallIndexAsync(int type, string callIndex);
     }
 }

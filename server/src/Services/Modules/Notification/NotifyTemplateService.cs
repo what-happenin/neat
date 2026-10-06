@@ -148,13 +148,25 @@ namespace Services.Modules.Notification
                 return false;
             }
 
-            await _repository.DeleteAsync(entities, autoSave: false);
+            await _repository.DeleteRangeAsync(entities, autoSave: false);
             var result = await _repository.SaveChangesAsync() > 0;
             if (result)
             {
                 await _repository.RemoveCacheAsync<NotifyTemplate>(true);
             }
             return result;
+        }
+
+        /// <inheritdoc />
+        public async Task<NotifyTemplate?> GetEntityAsync(int id)
+            => await _repository.QueryAsync<NotifyTemplate>(x => x.Id == id);
+
+        /// <inheritdoc />
+        public async Task<NotifyTemplate?> GetByCallIndexAsync(int type, string callIndex)
+        {
+            var index = callIndex.ToLower();
+            return await _repository.QueryAsync<NotifyTemplate>(
+                x => x.Type == (byte)type && x.CallIndex != null && x.CallIndex.ToLower() == index);
         }
     }
 }

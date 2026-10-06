@@ -42,5 +42,10 @@ namespace Contracts.Modules.Identity
         /// 更新菜单 (自动处理Path变更)
         /// </summary>
         Task<bool> UpdateAsync(Menus menu);
+
+        /// <summary>
+        /// 判断菜单标识(Code)是否已存在（忽略大小写）
+        /// </summary>
+        Task<bool> ExistsByCodeAsync(string code);
     }
 }

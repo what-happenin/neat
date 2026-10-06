@@ -49,10 +49,7 @@ namespace Web.Areas.Admin.Controllers.System
             EnsureFieldsValid(searchParam);
 
             var parentId = await ResolveExactParentIdAsync(searchParam.Keyword);
-            var list = await _areaService.QueryListAsync<AreaEntity>(top,
-                x => x.ParentId == parentId,
-                null,
-                searchParam.OrderBy ?? "SortOrder,Id");
+            var list = await _areaService.GetChildrenAsync(parentId, top, searchParam.OrderBy ?? "SortOrder,Id");
             return Ok(_mapper.Map<IEnumerable<AreasDto>>(list).ShapeData(searchParam.Fields));
         }
 
@@ -80,10 +77,9 @@ namespace Web.Areas.Admin.Controllers.System
         {
             var model = _mapper.Map<AreaEntity>(modelDto);
             // 路径依赖自增主键，需先落库拿到 Id 再回填层级与路径
-            await _areaService.AddAsync(model);
-            await _areaService.SaveAsync();
-            await ApplyAreaPathAsync(model);
-            await _areaService.SaveAsync();
+            await _areaService.CreateAsync(model);
+            await _areaService.ApplyPathAsync(model);
+            await _areaService.SaveWithCacheAsync();
             return Ok(_mapper.Map<AreasDto>(model));
         }
 
@@ -100,9 +96,9 @@ namespace Web.Areas.Admin.Controllers.System
             _mapper.Map(modelDto, model);
             if ((model.ParentId ?? 0) != previousParentId)
             {
-                await ApplyAreaPathAsync(model);
+                await _areaService.ApplyPathAsync(model);
             }
-            await SaveWithCacheClearAsync();
+            await _areaService.SaveWithCacheAsync();
             return NoContent();
         }
 
@@ -128,9 +124,9 @@ namespace Web.Areas.Admin.Controllers.System
             _mapper.Map(patched, model);
             if ((model.ParentId ?? 0) != previousParentId)
             {
-                await ApplyAreaPathAsync(model);
+                await _areaService.ApplyPathAsync(model);
             }
-            await SaveWithCacheClearAsync();
+            await _areaService.SaveWithCacheAsync();
             return NoContent();
         }
 
@@ -188,10 +184,7 @@ namespace Web.Areas.Admin.Controllers.System
             EnsureFieldsValid(searchParam);
 
             var parentId = await ResolveExactParentIdAsync(searchParam.Keyword);
-            var list = await _areaService.QueryListAsync<AreaEntity>(BuildCacheKey(), top,
-                x => x.ParentId == parentId,
-                null,
-                searchParam.OrderBy ?? "SortOrder,Id");
+            var list = await _areaService.GetChildrenAsync(BuildCacheKey(), parentId, top, searchParam.OrderBy ?? "SortOrder,Id");
             return Ok(_mapper.Map<IEnumerable<AreasDto>>(list).ShapeData(searchParam.Fields));
         }
 
@@ -208,24 +201,8 @@ namespace Web.Areas.Admin.Controllers.System
             return Ok(tree.AsEnumerable().ShapeData(param.Fields));
         }
 
-        /// <summary>按父级地区重算层级与路径（格式：/1/2/3/）</summary>
-        private async Task ApplyAreaPathAsync(AreaEntity model)
-        {
-            var parentId = model.ParentId ?? 0;
-            if (parentId <= 0)
-            {
-                model.Level = 1;
-                model.Path = $"/{model.Id}/";
-                return;
-            }
-            var parent = await _areaService.QueryAsync<AreaEntity>(x => x.Id == parentId, null)
-                ?? throw new ResponseException($"父级地区[{parentId}]不存在");
-            model.Level = parent.Level + 1;
-            model.Path = $"{parent.Path}{model.Id}/";
-        }
-
         private async Task<AreaEntity> RequireAreaAsync(int areaId, string message)
-            => await _areaService.QueryAsync<AreaEntity>(x => x.Id == areaId, null) ?? throw new ResponseException(message);
+            => await _areaService.GetEntityAsync(areaId) ?? throw new ResponseException(message);
 
         /// <summary>关键字精确匹配地区；未命中返回 -1，表示查不出任何下级</summary>
         private async Task<int> ResolveExactParentIdAsync(string? keyword)
@@ -234,7 +211,7 @@ namespace Web.Areas.Admin.Controllers.System
             {
                 return 0;
             }
-            var matched = await _areaService.QueryAsync<AreaEntity>(x => x.Name != null && x.Name.Equals(keyword));
+            var matched = await _areaService.GetByExactNameAsync(keyword);
             return matched?.Id ?? -1;
         }
 
@@ -245,18 +222,9 @@ namespace Web.Areas.Admin.Controllers.System
             {
                 return 0;
             }
-            var matched = await _areaService.QueryAsync<AreaEntity>(x => x.Name != null && x.Name.Contains(keyword))
+            var matched = await _areaService.GetByKeywordAsync(keyword)
                 ?? throw new ResponseException("暂无查询记录");
             return matched.Id;
-        }
-
-        /// <summary>提交变更并失效地区缓存（服务层未走带缓存的方法，需手动清理）</summary>
-        private async Task SaveWithCacheClearAsync()
-        {
-            if (await _areaService.SaveAsync())
-            {
-                await _areaService.RemoveCacheAsync<AreaEntity>(true);
-            }
         }
 
         private string BuildCacheKey()

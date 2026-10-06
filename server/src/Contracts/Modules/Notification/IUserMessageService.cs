@@ -55,5 +55,10 @@ namespace Contracts.Modules.Notification
         /// 获取我的未读消息数量
         /// </summary>
         Task<int> GetUnreadCountAsync(int userId);
+
+        /// <summary>
+        /// 按 ID 取站内信实体
+        /// </summary>
+        Task<UserMessage?> GetEntityAsync(long id);
     }
 }

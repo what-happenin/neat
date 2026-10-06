@@ -36,7 +36,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         [PermissionAuthorize(Permissions.System.UserMessage.View)]
         public async Task<IActionResult> GetById([FromRoute] long id)
         {
-            var entity = await _userMessageService.QueryAsync<UserMessage>(q => q.Id == id)
+            var entity = await _userMessageService.GetEntityAsync(id)
                      ?? throw new ResponseException(_textProvider.Get("Notification.UserMessage.NotFound", id));
             var result = _mapper.Map<UserMessageDto>(entity);
             return Ok(result);
@@ -216,7 +216,7 @@ namespace Web.Areas.Admin.Controllers.Notification
             var userId = GetCurrentUserId();
 
             // 安全检查：只能标记自己的消息
-            var entity = await _userMessageService.QueryAsync<UserMessage>(x => x.Id == id);
+            var entity = await _userMessageService.GetEntityAsync(id);
             if (entity == null)
             {
                 throw new ResponseException(_textProvider.Get("Notification.UserMessage.NotFound", id));

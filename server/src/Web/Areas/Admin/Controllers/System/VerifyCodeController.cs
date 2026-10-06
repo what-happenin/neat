@@ -89,7 +89,7 @@ namespace Web.Areas.Admin.Controllers.System
                 throw new ResponseException("请求频繁，请稍候重试");
             }
 
-            if (check > 0 && !await _currentUserService.ExistsAsync<ApplicationUser>(x => x.PhoneNumber == mobile))
+            if (check > 0 && !await _currentUserService.ExistsByPhoneAsync(mobile))
             {
                 throw new ResponseException("手机账户不存在，请重试");
             }
@@ -124,7 +124,7 @@ namespace Web.Areas.Admin.Controllers.System
                 throw new ResponseException("邮箱格式有误");
             }
 
-            if (check > 0 && !await _currentUserService.ExistsAsync<ApplicationUser>(x => x.Email != null && x.Email.ToLower() == email.ToLower()))
+            if (check > 0 && !await _currentUserService.ExistsByEmailAsync(email))
             {
                 throw new ResponseException("邮箱账户不存在，请重试");
             }
@@ -178,8 +178,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// <summary>按模板类型取出验证码通知模板</summary>
         private async Task<NotifyTemplate> RequireTemplateAsync(int templateType, string failureMessage)
         {
-            var template = await _notifyTemplateService.QueryAsync<NotifyTemplate>(
-                x => x.Type == templateType && x.CallIndex != null && x.CallIndex.ToLower().Equals(UserCodeTemplate));
+            var template = await _notifyTemplateService.GetByCallIndexAsync(templateType, UserCodeTemplate);
             if (template == null || template.Content == null)
             {
                 throw new ResponseException(failureMessage);

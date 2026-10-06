@@ -52,10 +52,8 @@ namespace Web.Areas.Admin.Controllers.Identity
                 throw new ResponseException("请输入正确的属性参数");
             }
             //查询数据库获取实体
-#pragma warning disable CS8620 // 由于引用类型的可为 null 性差异，实参不能用于形参
-            var model = await _IdentityUserService.QueryAsync<ApplicationUser>(x => x.Id == id, query => query.Include(x => x.UserRoles).ThenInclude(ur => ur.Role))
+            var model = await _IdentityUserService.GetEntityAsync(id, includeRoles: true)
                 ?? throw new ResponseException($"数据{id}不存在或已删除");
-#pragma warning restore CS8620 // 由于引用类型的可为 null 性差异，实参不能用于形参
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var result = _mapper.Map<IdentityUsersDto>(model).ShapeData(param.Fields);
@@ -130,7 +128,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         [PermissionAuthorize(Permissions.System.User.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<IdentityUsersDto> patchDocument)
         {
-            var model = await _IdentityUserService.QueryAsync<ApplicationUser>(x => x.Id == id, null)
+            var model = await _IdentityUserService.GetEntityAsync(id)
                 ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
             var modelToPatch = _mapper.Map<IdentityUsersDto>(model);
@@ -142,7 +140,7 @@ namespace Web.Areas.Admin.Controllers.Identity
             }
             //更新操作AutoMapper替我们完成，只需要调用保存即可
             _mapper.Map(modelToPatch, model);
-            await _IdentityUserService.SaveAsync();
+            await _IdentityUserService.UpdateEntityAsync(model);
             return NoContent();
         }
 
@@ -343,7 +341,7 @@ namespace Web.Areas.Admin.Controllers.Identity
             }
             //查询数据库获取实体
             int userId = _currentUserService.GetUserId();
-            var model = await _IdentityUserService.QueryAsync<ApplicationUser>(x => x.Id == userId, query => query.Include(x => x.UserRoles))
+            var model = await _IdentityUserService.GetEntityAsync(userId, includeRoles: true)
                 ?? throw new ResponseException("用户不存在或已删除，请重试");
 
             //根据字段进行塑形

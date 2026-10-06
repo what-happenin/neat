@@ -134,7 +134,7 @@ namespace Services.Modules.Notification
             var list = await _repository.Query<UserMessage>().Where(funcWhere).ToListAsync();
             if (list.Any())
             {
-                await _repository.DeleteAsync(list, autoSave: false);
+                await _repository.DeleteRangeAsync(list, autoSave: false);
                 return await _repository.SaveChangesAsync() > 0;
             }
             return false;
@@ -190,5 +190,9 @@ namespace Services.Modules.Notification
         {
             return await _repository.CountAsync<UserMessage>(x => x.UserId == userId && !x.IsRead);
         }
+
+        /// <inheritdoc />
+        public async Task<UserMessage?> GetEntityAsync(long id)
+            => await _repository.QueryAsync<UserMessage>(x => x.Id == id);
     }
 }
