@@ -91,7 +91,7 @@ jobs:
   # 前端 + 文档：ESLint / 类型检查 / 文档站死链门禁
   # ---------------------------------------------------------------------------
   frontend:
-    name: 前端与文档 (lint + type-check + docs)
+    name: 前端与文档 (lint + type-check + test + docs)
     runs-on: ubuntu-latest
 
     steps:
@@ -118,10 +118,13 @@ jobs:
         working-directory: clients/admin
         run: pnpm install --frozen-lockfile
 
-      # pnpm check = eslint 全量 + vue-tsc 类型检查（见 clients/admin/package.json）
-      - name: 前端校验（lint + 类型检查）
+      # pnpm verify = eslint 全量 + vue-tsc 类型检查 + vitest 单测（见 clients/admin/package.json）
+      # 刻意不用 pnpm check：单测是前端唯一的回归网，必须与 lint/类型检查同属一道门禁。
+      # 注意：脚本名不叫 ci——「ci」是 pnpm 保留命令（pnpm ci 会报 ERR_PNPM_CI_NOT_IMPLEMENTED，
+      # 且将来 pnpm 实现它时会静默变成"装依赖"，与"跑校验"的语义冲突）。
+      - name: 前端校验（lint + 类型检查 + 单测）
         working-directory: clients/admin
-        run: pnpm check
+        run: pnpm verify
 
       # 文档站门禁：死链与一级/二级目录 index.md，同时是 VitePress 构建的前置步骤
       - name: 文档站校验

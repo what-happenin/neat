@@ -15,7 +15,7 @@
     四道闸门分别拦什么：
       1. 后端编译      —— 编译不过连部署都免谈（含 Roslynator 分析器告警，见 server/Directory.Build.props）；
       2. 后端测试      —— 冒烟主链路 + 架构围栏（围栏测试保证分层/依赖方向不被回退）；
-      3. 前端校验      —— ESLint + vue-tsc 类型检查（clients/admin）；
+      3. 前端校验      —— ESLint + vue-tsc 类型检查 + 单测（clients/admin，pnpm ci）；
       4. 文档站校验    —— 死链与 index.md 缺失（scripts/build/check-docs.mjs）。
 
     脚本实现上的一个刻意取舍：
@@ -28,7 +28,7 @@
     建议：CI 用默认（快）；本地合并前、或每日定时任务用 -FullTests。
 
 .PARAMETER SkipFrontend
-    跳过前端校验（例如只改了后端，或本机没装前端依赖时临时使用）。
+    跳过前端校验与前端单测（例如只改了后端，或本机没装前端依赖时临时使用）。
 
 .PARAMETER SkipDocs
     跳过文档站校验。
@@ -139,12 +139,13 @@ else {
 Complete-Gate '后端测试' $sw $testExit
 
 # ---------------------------------------------------------------------------
-# 闸门 3：前端校验（ESLint + vue-tsc 类型检查）
+# 闸门 3：前端校验（ESLint + vue-tsc 类型检查 + vitest 单测）
 # 与提交钩子（clients/admin/.husky/pre-commit）互补：
-# 钩子只检查暂存文件、只跑能自动修的规则；这里是全量 + 类型检查，作为合并前的阻塞项。
+# 钩子只检查暂存文件、只跑能自动修的规则；这里是全量 + 类型检查 + 单测，作为合并前的阻塞项。
+# 单测是前端唯一的回归网（后端有集成测试兜底，前端此前为零），故与 lint 同属一道闸门，不作为可选项。
 # ---------------------------------------------------------------------------
 if (-not $SkipFrontend) {
-    $sw = Start-Gate '前端校验' 'ESLint 全量规则 + vue-tsc 类型检查（pnpm check）'
+    $sw = Start-Gate '前端校验' 'ESLint 全量规则 + vue-tsc 类型检查 + vitest 单测（pnpm verify）'
     if (-not (Test-Path (Join-Path $adminDir 'node_modules'))) {
         Write-Host "[gate] 前端依赖未安装：$adminDir/node_modules" -ForegroundColor Red
         $frontendExit = 1
@@ -153,7 +154,7 @@ if (-not $SkipFrontend) {
         # Push/Pop 保证不改变调用者的当前目录（本地连续执行多条命令时很重要）
         Push-Location $adminDir
         try {
-            pnpm check
+            pnpm verify
             $frontendExit = $LASTEXITCODE
         }
         finally {
