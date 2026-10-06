@@ -70,7 +70,7 @@ DATAACCESS_PROJ = f"{SERVER_DIR}/DataAccess"
 CONTRACTS_PROJ = f"{SERVER_DIR}/Contracts"
 SERVICES_PROJ = f"{SERVER_DIR}/Services"
 SERVICES_MODULES_DIR = f"{SERVICES_PROJ}/Modules"  # 1003 后业务模块收口到 Services/Modules/
-SERVICES_SHARED_DIR = f"{SERVICES_PROJ}/Shared"    # 1003 后共享能力收口到 Services/Shared/
+SERVICES_PLATFORM_DIR = f"{SERVICES_PROJ}/Platform"  # 1006 后共享能力收口到 Services/Platform（原 Shared）
 WEB_PROJ = f"{SERVER_DIR}/Web"
 CONTROLLERS_DIR = f"{WEB_PROJ}/Areas/Admin/Controllers"  # 1007 已落地：非底座域控制器收口到 Admin
 CLIENT_CONTROLLERS_DIR = f"{WEB_PROJ}/Areas/Client/Controllers"
@@ -127,13 +127,13 @@ NON_DOMAIN = {
 
 # 每个被删域还要顺带清理的“次级位置”（{D} 为域名）
 SECONDARY_DIR_PATTERNS = [
-    f"{SERVICES_SHARED_DIR}/BackgroundJobs/Jobs/{{D}}",
+    f"{SERVICES_PLATFORM_DIR}/BackgroundJobs/Jobs/{{D}}",
 ]
 
 # 某些共享目录名与域名不一致，需要额外显式清理
 DOMAIN_EXTRA_DROP_DIRS = {
-    "Article": [f"{SERVICES_SHARED_DIR}/BackgroundJobs/Jobs/Content"],
-    "Member": [f"{SERVICES_SHARED_DIR}/BackgroundJobs/Jobs/Member"],
+    "Article": [f"{SERVICES_PLATFORM_DIR}/BackgroundJobs/Jobs/Content"],
+    "Member": [f"{SERVICES_PLATFORM_DIR}/BackgroundJobs/Jobs/Member"],
 }
 DOMAIN_EXTRA_DROP_FILES = {
     "Article": [f"{DATAACCESS_PROJ}/Seeders/System/MenuSeeder.Content.cs"],
@@ -710,7 +710,7 @@ def scrub_module_markers(root, domains, dry):
     """清理 `// Module: {D}` 模块标记行，以及标记后紧跟的 using 行。
 
     标记行是给剪裁用的“待清扫”信号：有些位置（如 HangfireJobRegistrar 里
-    `// Module: Article` + `using Services.Shared.BackgroundJobs.Jobs.Content;`）的命名空间段
+    `// Module: Article` + `using Services.Platform.BackgroundJobs.Jobs.Content;`）的命名空间段
     与域名并不一致（Content vs Article），纯 using 规则扫不到，必须靠标记清扫。
     标记自身也不该留在公开产物里。"""
     import glob as _glob

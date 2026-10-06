@@ -2,13 +2,13 @@ using Contracts.Auth;
 using Core.Exceptions;
 using Microsoft.Extensions.Configuration;
 
-namespace Services.Modules.Auth
+namespace Services.Platform.Auth
 {
     /// <summary>
     /// 密码复杂度校验器实现（四档：NONE / LOW / MEDIUM / HIGH）
     /// </summary>
     /// <remarks>
-    /// [L0 系统管理服务]
+    /// [L0 基础服务]
     /// 档位规则：
     /// 1. NONE：不校验（仅供兼容存量弱口令场景，不建议生产使用）
     /// 2. LOW：长度 ≥ 6

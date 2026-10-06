@@ -5,13 +5,13 @@ using DataAccess.Database;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace Services.Modules.Auth
+namespace Services.Platform.Auth
 {
     /// <summary>
     /// 权限缓存服务实现：权限码从角色声明回源，落缓存 auth:perms:{userId}
     /// </summary>
     /// <remarks>
-    /// [L0 系统管理服务]
+    /// [L0 基础服务]
     /// 1. 令牌瘦身：权限不再写入 JWT，靠本服务在鉴权时按用户读取
     /// 2. 权限为空的用户也写空列表，避免每次请求都回源数据库（缓存穿透）
     /// 3. 归属 Auth 模块：权限读取与鉴权链路同属动态授权能力

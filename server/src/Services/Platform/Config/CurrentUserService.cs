@@ -8,7 +8,7 @@ using Contracts.Auth;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 
-namespace Services.Modules.System
+namespace Services.Platform.Config
 {
     /// <summary>
     /// 当前登录用户上下文服务 - 只回答三件事：当前请求是谁、拥有什么权限、凭据如何变更

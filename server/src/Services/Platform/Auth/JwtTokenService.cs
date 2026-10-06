@@ -17,7 +17,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Services.Modules.Auth
+namespace Services.Platform.Auth
 {
     /// <summary>
     /// JWT服务实现
@@ -150,10 +150,8 @@ namespace Services.Modules.Auth
         /// <summary>
         /// 组装签发令牌所需的声明：用户标识 + JWT 时间戳（含 iat/jti）+ 角色名
         /// </summary>
-        /// <remarks>
-        /// 令牌瘦身：权限码不再写入 JWT，改由 <c>IPermissionCacheService</c> 在鉴权时按用户读取；
-        /// iat/jti 用于支撑"全局踢出时间戳"与"会话级踢出"。
-        /// </remarks>
+        /// <remarks>令牌瘦身：权限码不再写入 JWT，改由 <c>IPermissionCacheService</c> 在鉴权时按用户读取；
+        /// iat/jti 用于支撑"全局踢出时间戳"与"会话级踢出"。</remarks>
         private async Task<IList<Claim>> BuildClaimsAsync(ApplicationUser user)
         {
             var issuedAt = DateTimeOffset.Now.ToUnixTimeSeconds();

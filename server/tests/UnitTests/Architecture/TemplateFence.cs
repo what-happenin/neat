@@ -45,7 +45,7 @@ namespace UnitTests.Architecture
         public static readonly string[] InfraModules =
         {
             "Database", "Identity", "Controllers", "Cors", "Http", "Storage", "Ai",
-            "Cache", "Hangfire", "IO", "Parsing", "Swagger", "HealthCheck",
+            "Cache", "Hangfire", "IO", "Parsing", "Swagger", "HealthCheck", "Web",
         };
 
         /// <summary>禁止出现在模板出口的版权痕迹（DTcms 旧系统标识）。</summary>

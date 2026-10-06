@@ -2,7 +2,7 @@ using Web.Filters;
 using Core.Infrastructure.BackgroundJobs;
 using Hangfire;
 using Hangfire.SqlServer;
-using Services.Shared.BackgroundJobs.Scheduling;
+using Services.Platform.BackgroundJobs.Scheduling;
 
 namespace Web.Extensions
 {

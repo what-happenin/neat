@@ -5,7 +5,7 @@ using Core.Infrastructure.Cache;
 using Microsoft.EntityFrameworkCore;
 using Core.Helpers;
 
-namespace Services.Modules.System
+namespace Services.Platform.Config
 {
     /// <summary>
     /// 系统配置接口实现

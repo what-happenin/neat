@@ -26,4 +26,4 @@ global using Domain.Dtos.System;
 
 
 
-global using Services.Shared.Foundation;
+global using Services.Platform.Foundation;

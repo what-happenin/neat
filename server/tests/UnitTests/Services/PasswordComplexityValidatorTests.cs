@@ -1,7 +1,7 @@
 using Core.Exceptions;
 using FluentAssertions;
 using Microsoft.Extensions.Configuration;
-using Services.Modules.Auth;
+using Services.Platform.Auth;
 
 namespace UnitTests.Services
 {

@@ -16,12 +16,12 @@ namespace UnitTests.Architecture
 
         [Fact]
         [Trait("Category", "TemplateFence")]
-        public void Services_ShouldHave_ModulesAndShared()
+        public void Services_ShouldHave_ModulesAndPlatform()
         {
             Directory.Exists(Path.Combine(ServicesDir, "Modules"))
                 .Should().BeTrue("Services/Modules 必须存在");
-            Directory.Exists(Path.Combine(ServicesDir, "Shared"))
-                .Should().BeTrue("Services/Shared 必须存在");
+            Directory.Exists(Path.Combine(ServicesDir, "Platform"))
+                .Should().BeTrue("Services/Platform 必须存在");
         }
 
         [Fact]
@@ -30,19 +30,19 @@ namespace UnitTests.Architecture
         {
             var rootDirs = Directory.GetDirectories(ServicesDir)
                 .Select(d => Path.GetFileName(d) ?? string.Empty)
-                .Where(d => d != "Modules" && d != "Shared" && d != "bin" && d != "obj")
+                .Where(d => d != "Modules" && d != "Platform" && d != "Shared" && d != "bin" && d != "obj")
                 .ToArray();
 
             rootDirs.Should().BeEmpty(
-                $"Services 根下不应直接放业务模块目录，只允许 Modules/Shared（实际多出：{string.Join(", ", rootDirs)}）");
+                $"Services 根下不应直接放业务模块目录，只允许 Modules/Platform（Shared 为历史空目录，容忍；实际多出：{string.Join(", ", rootDirs)}）");
         }
 
         [Fact]
         [Trait("Category", "TemplateFence")]
-        public void BackgroundJobs_ShouldOnlyLive_UnderShared()
+        public void BackgroundJobs_ShouldOnlyLive_UnderPlatform()
         {
-            Directory.Exists(Path.Combine(ServicesDir, "Shared", "BackgroundJobs"))
-                .Should().BeTrue("BackgroundJobs 应位于 Services/Shared/BackgroundJobs");
+            Directory.Exists(Path.Combine(ServicesDir, "Platform", "BackgroundJobs"))
+                .Should().BeTrue("BackgroundJobs 应位于 Services/Platform/BackgroundJobs");
 
             Directory.Exists(Path.Combine(ServicesDir, "BackgroundJobs"))
                 .Should().BeFalse("BackgroundJobs 不应回到 Services 根下");

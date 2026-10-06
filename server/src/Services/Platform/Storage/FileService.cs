@@ -8,7 +8,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 
-namespace Services.Modules.System
+namespace Services.Platform.Storage
 {
     /// <summary>
     /// 文件上传服务（单活 Provider：通过 DI 注入 IFileStorage）

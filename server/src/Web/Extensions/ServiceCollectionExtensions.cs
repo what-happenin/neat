@@ -2,7 +2,7 @@ using Contracts.Auth;
 using Contracts.Notification;
 using Core.Infrastructure.Security.Context;
 using DataAccess.Repositories;
-using Services.Modules.Auth;
+using Services.Platform.Auth;
 using System.Reflection;
 
 namespace Web.Extensions

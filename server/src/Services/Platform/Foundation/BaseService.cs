@@ -6,7 +6,7 @@ using System.Linq.Expressions;
 using DataAccess.Repositories;
 using Core.Models;
 
-namespace Services.Shared.Foundation
+namespace Services.Platform.Foundation
 {
     /// <summary>
     /// 构造函数

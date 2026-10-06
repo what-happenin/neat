@@ -1,7 +1,7 @@
 using Hangfire;
 using Microsoft.Extensions.Logging;
 
-namespace Services.Shared.BackgroundJobs.Jobs.System
+namespace Services.Platform.BackgroundJobs.Jobs.System
 {
     /// <summary>
     /// 系统日志清理任务：示例删除30天前日志（实际实现请调用日志服务/仓储）

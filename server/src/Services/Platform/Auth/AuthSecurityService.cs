@@ -7,13 +7,13 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Services.Modules.Auth
+namespace Services.Platform.Auth
 {
     /// <summary>
     /// 认证安全服务实现：全局踢出时间戳 + 在线会话 + 登录失败计数
     /// </summary>
     /// <remarks>
-    /// [L0 系统管理服务]
+    /// [L0 基础服务]
     /// 1. 踢出时间戳：auth:kickout:user:{userId}，鉴权链路比对令牌 iat，早于时间戳即判失效
     /// 2. 会话集合：auth:sessions:{userId}，承载"在线设备/踢出指定设备"
     /// 3. 会话级吊销：auth:revoked:session:{jti}，保证被踢设备的 access token 立即失效
