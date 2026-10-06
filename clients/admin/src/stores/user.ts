@@ -24,7 +24,7 @@ const getAuthApi = (): AuthorizeApi => authApi || (authApi = createAuthApi(Autho
 export const useUserStore = defineStore('userStore', {
   state: (): UserState => {
     return {
-      // getToken() 运行期始终返回对象（不会为 null），类型上放宽为可空，这里用空对象兜底
+      // 无令牌时 getToken() 返回 null，这里兜底为空对象（isLoggedIn 依据 accessToken 判断）
       token: http.getToken() ?? {},
     }
   },
@@ -69,6 +69,14 @@ export const useUserStore = defineStore('userStore', {
         // 这里不做额外操作，依赖 permissionStore 状态变化
       })
     },
+    /**
+     * 仅清理本地登录态：不发请求、不跳转。
+     * 场景：会话已失效时由路由守卫调用（守卫里不应做异步请求与跳转）
+     */
+    clearSession() {
+      this.token = {}
+      http.removeToken()
+    },
     async logout() {
       // 调用后端注销接口（生成客户端，禁止手写 URL）
       try {
@@ -77,8 +85,7 @@ export const useUserStore = defineStore('userStore', {
       catch (e) {
         console.error('Logout failed:', e)
       }
-      this.token = {}
-      http.removeToken()
+      this.clearSession()
       router.replace({ path: '/login' })
     },
   },

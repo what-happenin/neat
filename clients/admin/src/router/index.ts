@@ -27,7 +27,20 @@ router.beforeEach(async (to) => {
   // 已登录但动态路由尚未装载：先装载，再按 path 重新导航
   // （刷新时 to 可能已经匹配到 404，所以不能用 to.name）
   if (userStore.isLoggedIn && !permissionStore.routesLoaded) {
-    await permissionStore.loadRoutes()
+    const ok = await permissionStore.loadRoutes()
+
+    if (!ok) {
+      if (permissionStore.loadRoutesUnauthorized) {
+        // 会话已失效：清理本地登录态并回登录页。
+        // 关键：这里**不能**再对同一个 path 重定向，否则守卫会无限空转并卡死页面。
+        userStore.clearSession()
+        return '/login'
+      }
+      // 非鉴权类失败（网络抖动 / 5xx）：loadRoutes 已置 routesLoaded=true，
+      // 直接放行（应用降级为无动态菜单）。既不死循环，也不把"服务器抖动"误判成"未登录"。
+      return true
+    }
+
     return { path: to.path, query: to.query, hash: to.hash, replace: true }
   }
 

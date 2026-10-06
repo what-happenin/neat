@@ -38,16 +38,28 @@ export type DynamicRoute = RouteRecordRaw & { name: string }
 interface PermissionState {
   menuList: MenuTreeItem[]
   routesLoaded: boolean
+  /**
+   * 最近一次 loadRoutes 是否因会话失效（401/403）而失败。
+   * 供路由守卫决定「清理登录态并跳登录页」，而不是对同一路径反复重定向。
+   */
+  loadRoutesUnauthorized: boolean
 }
 
 // 惰性实例化：permission 在初始模块图中，直接 createApi 会触发循环依赖
 let menuApi: MenuApi | null = null
 const getMenuApi = (): MenuApi => menuApi || (menuApi = createApi(MenuApi))
 
+/** 判断异常是否为鉴权失效（401/403）：会话已无效，需要清理本地登录态 */
+function isUnauthorizedError(error: unknown): boolean {
+  const status = (error as { response?: { status?: number } } | undefined)?.response?.status
+  return status === 401 || status === 403
+}
+
 export const usePermissionStore = defineStore('permissionStore', {
   state: (): PermissionState => ({
     menuList: [], // 菜单列表
     routesLoaded: false, // 路由是否已加载
+    loadRoutesUnauthorized: false,
   }),
   actions: {
     /**
@@ -90,10 +102,24 @@ export const usePermissionStore = defineStore('permissionStore', {
 
         // 5. 标记为已加载
         this.routesLoaded = true
+        this.loadRoutesUnauthorized = false
         return true
       }
       catch (error) {
         console.error('加载动态路由失败:', error)
+
+        if (isUnauthorizedError(error)) {
+          // 会话已失效：不置 routesLoaded（重新登录后需要再次加载），
+          // 由路由守卫清理本地登录态并跳登录页。
+          this.loadRoutesUnauthorized = true
+          return false
+        }
+
+        // 非鉴权类失败（网络抖动 / 5xx）：本次会话不再重试，避免路由守卫
+        // 对同一路径反复重定向形成死循环；同时保留登录态，不把"服务器抖动"误判成"未登录"。
+        // 应用降级为「无动态菜单」，刷新页面即可重试。
+        this.loadRoutesUnauthorized = false
+        this.routesLoaded = true
         return false
       }
     },

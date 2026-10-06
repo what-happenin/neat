@@ -15,20 +15,23 @@ const TokenKey = STORAGE_KEYS.token
 
 /**
  * 获取 Token 对象
- * @returns {object} { accessToken: string, refreshToken: string, ... }
+ * @returns 令牌对；无令牌（未登录 / 已登出 / 解析失败）时返回 null
  */
 export function getToken(): TokenPair | null {
-  let tokenObj: TokenPair = {}
   try {
     const jsonStr = getItem(TokenKey)
-    if (jsonStr) {
-      tokenObj = JSON.parse(jsonStr)
+    if (!jsonStr) {
+      return null
     }
+    const tokenObj: TokenPair = JSON.parse(jsonStr)
+    // 约定：空对象视为"无令牌"，返回 null。
+    // （原实现返回 {}，导致调用方的判空形同虚设，契约不清）
+    return Object.keys(tokenObj).length > 0 ? tokenObj : null
   }
   catch (e) {
     console.error('Get token failed', e)
+    return null
   }
-  return tokenObj || {}
 }
 
 /**
