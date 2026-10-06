@@ -44,15 +44,6 @@ const showPlaceholder = computed(() => {
   return tagList.value.length === 0 && inputValue.value.trim() === ''
 })
 
-/*
-  说明：模板容器上已存在 `@click="focusInput"` 绑定，但原有实现遗漏了该函数，
-  Vue 对 undefined 的事件处理器不会挂载监听，因此运行期点击容器为空操作。
-  这里补一个空实现仅用于通过类型检查，保持运行期行为完全不变（不再触发未定义错误）。
-*/
-function focusInput() {
-  // 保持与既有运行期一致：不执行任何操作
-}
-
 // 添加标签
 function addTag() {
   const input = inputValue.value.trim().replace(TRAILING_COMMA_RE, '') // 移除末尾逗号
@@ -111,7 +102,7 @@ function handleKeydown(e: KeyboardEvent) {
 
 <template>
   <div class="tag-input-wrapper">
-    <div class="tag-input-container" @click="focusInput">
+    <div class="tag-input-container">
       <div class="tags-display">
         <el-tag
           v-for="(tag, index) in tagList"

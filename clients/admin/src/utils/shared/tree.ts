@@ -134,7 +134,7 @@ export interface FilterTreeOptions {
  * @param {object} options 配置项 { showCheckedOnly: Boolean, childrenKey: 'children', resourceKey: 'resource', titleKey: 'title' }
  * @returns {boolean} 是否匹配
  */
-export function filterTreeNode(value: string, data: TreeNode, node: ElTreeNode, options: FilterTreeOptions = {}) {
+export function filterTreeNode(value: string, data: TreeNode, node: ElTreeNode, options: FilterTreeOptions = {}): boolean {
   const {
     showCheckedOnly = false,
     childrenKey = 'children',
@@ -173,7 +173,9 @@ export function filterTreeNode(value: string, data: TreeNode, node: ElTreeNode, 
     passKeyword = node.childNodes.some((cn: ElTreeNode) => filterTreeNode(value, cn.data, cn, options))
   }
 
-  return passSelected && passKeyword
+  // selfMatch 的 titleMatch 在 title 缺失时会得到 undefined，故此处强制布尔化，
+  // 保证任何分支都返回严格 boolean（作为过滤条件时真值语义不变）。
+  return !!(passSelected && passKeyword)
 }
 
 /**

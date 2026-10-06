@@ -9,7 +9,7 @@
 <script setup lang="ts">
 import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
-import { onMounted, onUnmounted, ref } from 'vue'
+import { nextTick, onMounted, onUnmounted, ref } from 'vue'
 
 const props = defineProps<{
   title?: string
@@ -18,6 +18,7 @@ const props = defineProps<{
 const dateRange = ref('30d')
 const chartRef = ref<HTMLDivElement | null>(null)
 let chartInstance: echarts.ECharts | null = null
+let resizeObserver: ResizeObserver | null = null
 
 // Mock Data Generators
 function getDays(count: number): string[] {
@@ -117,19 +118,19 @@ function initChart() {
     return
   chartInstance = echarts.init(chartRef.value)
   updateChartData()
-  window.addEventListener('resize', resizeChart)
+  // 容器的 flex 高度需等布局完成才确定，用 ResizeObserver 在拿到真实尺寸时同步图表，
+  // 避免初始化时容器高度为 0 导致图表被压扁（侧边栏折叠、窗口缩放也会触发）。
+  resizeObserver = new ResizeObserver(() => chartInstance?.resize())
+  resizeObserver.observe(chartRef.value)
 }
 
-function resizeChart() {
-  chartInstance?.resize()
-}
-
-onMounted(() => {
+onMounted(async () => {
+  await nextTick()
   initChart()
 })
 
 onUnmounted(() => {
-  window.removeEventListener('resize', resizeChart)
+  resizeObserver?.disconnect()
   chartInstance?.dispose()
 })
 </script>
@@ -173,6 +174,7 @@ onUnmounted(() => {
 }
 :deep(.el-card__body) {
     flex: 1;
+    min-height: 0;
     overflow: hidden;
 }
 </style>

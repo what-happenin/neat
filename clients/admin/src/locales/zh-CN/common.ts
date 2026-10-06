@@ -30,14 +30,11 @@ export default {
     enable: '启用',
     disable: '禁用',
   },
-  // 说明：此处原有一条重复声明 `tips: '提示'`，JS 语义下由本对象覆盖（后者生效），
-  // 为保持运行期行为完全不变，TS 化时删除了被覆盖的那条（否则 TS1117 编译报错）。
-  // 已知缺陷：zh-CN 的 common.tips 是对象、en-US 的 common.tips 是字符串，
-  // 导致 `t('common.tips')` 与 `t('common.tips.saveSuccess')` 在不同语言下表现不一致，详见 note/ 记录。
-  tips: {
-    saveSuccess: '保存成功',
-    saveError: '保存失败',
-  },
+  // 已修复：common.tips 恢复为字符串（与 en-US 对齐，供提示消息/确认框标题使用）；
+  // 保存成功/失败提示挪到 common 下的独立键，避免对象覆盖字符串造成多语言解析不一致。
+  tips: '提示',
+  saveSuccess: '保存成功',
+  saveError: '保存失败',
   tabs: {
     info: '基本信息',
   },

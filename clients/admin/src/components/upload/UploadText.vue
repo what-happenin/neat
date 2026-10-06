@@ -80,8 +80,8 @@ function handleBefore(file: UploadRawFile) {
     ElMessage.error('错误：不支持的上传类型')
     return false
   }
-  // 计算文件大小
-  const fileSize = Number.parseFloat(String(props.size / 1024)) // 转换成KB
+  // 计算文件大小：file.size 单位为字节，props.size 为大小上限（单位 KB）
+  const fileSize = Number.parseFloat(String(file.size / 1024)) // 转换成KB
   if (fileSize > props.size) {
     ElMessage.error(`错误：文件大小不能超过${props.size}KB`)
     return false

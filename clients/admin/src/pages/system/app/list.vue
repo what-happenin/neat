@@ -121,12 +121,11 @@ async function initData() {
       const q = params as { isActive?: boolean | null, keyword?: string, orderBy?: string, pageIndex?: number, pageSize?: number }
       // 注意：生成客户端仅在参数 !== undefined 时才拼查询串。若传 null，会被序列化成 `IsActive=`（空串），
       // 后端 bool? 绑定空串即报 "The value '' is invalid."，故这里把 null 归一为 undefined。
-      // 本调用保留既有实参顺序与数量不变（时点：生成签名与调用存在错位，已在回报中说明）。
-      return (sysAppApi.apiAdminSystemSysAppsGet as unknown as (...args: unknown[]) => Promise<unknown>)(
+      // 实参按生成签名（isActive, ownerUserId, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize）对齐。
+      return sysAppApi.apiAdminSystemSysAppsGet(
         q.isActive ?? undefined, // isActive
         undefined, // ownerUserId
         undefined, // limit
-        undefined, // siteId
         q.keyword, // keyword
         undefined, // status
         q.orderBy, // orderBy

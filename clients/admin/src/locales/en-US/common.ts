@@ -12,6 +12,8 @@ export default {
   success: 'Operation Success',
   error: 'Operation Failed',
   tips: 'Tips',
+  saveSuccess: 'Save Success',
+  saveError: 'Save Failed',
   createdTime: 'Created Time',
   placeholder: {
     input: 'Please input',

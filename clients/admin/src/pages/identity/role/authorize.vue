@@ -250,7 +250,7 @@ async function submitForm() {
 
     // dataScope 运行期为枚举数值，与生成 DTO 的枚举联合类型不同，断言仅用于通过类型检查，发送内容不变
     await roleApi.apiAdminIdentityRolesIdAuthorizePut(datas.id, datas.model as unknown as RoleAuthorizeDto)
-    proxy.$message.success(t('common.tips.saveSuccess'))
+    proxy.$message.success(t('common.saveSuccess'))
     // proxy.$common.back()
   }
   catch (e) {
