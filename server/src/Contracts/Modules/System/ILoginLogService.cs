@@ -10,7 +10,7 @@ namespace Contracts.Modules.System
     /// 1. 与审计日志（AuditLogs）同属 System 模块，登录成功/失败均落库
     /// 2. 写日志失败不得影响登录主流程（调用方需容错）
     /// </remarks>
-    public interface ILoginLogService : IBaseService
+    public interface ILoginLogService
     {
         /// <summary>
         /// 记录一条登录日志

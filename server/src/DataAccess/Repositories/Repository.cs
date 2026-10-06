@@ -2,8 +2,10 @@ using Core.Extensions;
 using Core.Infrastructure.Cache;
 using System.Diagnostics.CodeAnalysis;
 using Core.Exceptions;
+using DataAccess.Abstractions;
 using DataAccess.Database;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Query;
 using System.Linq.Expressions;
 using Core.Models;
 
@@ -18,6 +20,52 @@ namespace DataAccess.Repositories
     {
         protected readonly AppDbContext _context = context;
         protected readonly ICacheService _cacheService = cacheService;
+
+        /// <summary>
+        /// 获取可组合查询（供复杂组合、投影、多表联接等语义化方法无法覆盖的场景使用）。
+        /// </summary>
+        /// <remarks>
+        /// 业务层应优先使用 <see cref="QueryAsync{T}"/> / <see cref="QueryPageAsync{T}"/> 等语义化方法；
+        /// 仅在需要动态拼接、投影或 <c>Include</c> 树时使用本方法，以保证不直接依赖 <c>AppDbContext</c>。
+        /// </remarks>
+        /// <param name="asNoTracking">是否禁用变更跟踪（只读查询建议开启）</param>
+        public virtual IQueryable<T> Query<T>(bool asNoTracking = false) where T : class
+        {
+            IQueryable<T> query = _context.Set<T>().AsQueryable();
+            return asNoTracking ? query.AsNoTracking() : query;
+        }
+
+        /// <summary>
+        /// 按主键查找实体（优先命中变更跟踪缓存，未命中则回源数据库）。
+        /// </summary>
+        public virtual async Task<T?> FindAsync<T>(object? id) where T : class
+        {
+            return id == null ? null : await _context.Set<T>().FindAsync(id);
+        }
+
+        /// <summary>
+        /// 批量更新（EF Core <c>ExecuteUpdate</c>，直接下发 UPDATE 语句，不经过变更跟踪与拦截器）。
+        /// </summary>
+        /// <remarks>注意：批量更新不会触发审计拦截器，调用方如需更新审计字段须在 <paramref name="setPropertyCalls"/> 中显式设置。</remarks>
+        public virtual async Task<int> ExecuteUpdateAsync<T>(Expression<Func<T, bool>> funcWhere,
+            Action<UpdateSettersBuilder<T>> setPropertyCalls) where T : class
+        {
+            return await _context.Set<T>().Where(funcWhere).ExecuteUpdateAsync(setPropertyCalls);
+        }
+
+        /// <summary>
+        /// 请求级绕过数据权限全局查询过滤器（幂等，等价于在 DbContext 上设置 BypassQueryFilters）。
+        /// </summary>
+        /// <remarks>
+        /// 与 <c>IgnoreQueryFilters()</c> 不同：本方法只放开数据权限维度，保留软删除等其它过滤条件。
+        /// </remarks>
+        public virtual void BypassQueryFilters(bool bypass = true)
+        {
+            if (_context is IDataPermissionContext dataPermissionContext)
+            {
+                dataPermissionContext.BypassQueryFilters = bypass;
+            }
+        }
 
         /// <summary>
         /// 检查记录是否存在
@@ -404,6 +452,14 @@ namespace DataAccess.Repositories
             }
 
             return await _context.SaveChangesAsync() >= 0;
+        }
+
+        /// <summary>
+        /// 提交更改并返回受影响的状态条目数（用于区分"无变更"与"已变更"）。
+        /// </summary>
+        public async Task<int> SaveChangesAsync()
+        {
+            return await _context.SaveChangesAsync();
         }
     }
 }

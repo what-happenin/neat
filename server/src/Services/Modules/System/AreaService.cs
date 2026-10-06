@@ -1,6 +1,6 @@
 using Core.Extensions;
 using Core.Infrastructure.Cache;
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Contracts;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -15,7 +15,7 @@ namespace Services.Modules.System
     /// 1. 只负责行政区划数据本身
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class AreaService(AppDbContext context, ICacheService cacheService) : BaseService(context, cacheService), IAreaService
+    public class AreaService(Repository repository, ICacheService cacheService) : BaseService(repository, cacheService), IAreaService
     {
         /// <inheritdoc />
         public async Task<IEnumerable<AreasDto>> QueryListAsync(string cacheKey, int parentId)
@@ -47,7 +47,7 @@ namespace Services.Modules.System
             foreach (var target in targets)
             {
                 // 命中节点连同其全部后代一起移除，避免先查存在再逐层删
-                _context.RemoveRange(CollectSubtree(byParent, target));
+                await _repository.DeleteAsync(CollectSubtree(byParent, target), autoSave: false);
             }
             return await SaveWithCacheAsync();
         }
@@ -56,14 +56,14 @@ namespace Services.Modules.System
         public async Task<bool> ImportAsync(List<AreasImportDto> listDto)
         {
             await ImportNodesAsync(listDto, parentId: 0, level: 1, parentPath: "/");
-            await RemoveCacheAsync<Areas>();
+            await _repository.RemoveCacheAsync<Areas>();
             return true;
         }
 
         private static string ListCacheKey(string scope) => $"{nameof(Areas)}:List:{scope}";
 
         private async Task<List<Areas>> LoadAllAsync()
-            => await _context.Set<Areas>().ToListAsync();
+            => await _repository.Query<Areas>().ToListAsync();
 
         /// <summary>按父级建立索引；ParentId 为空的历史数据不参与树形组织</summary>
         private static ILookup<int, Areas> IndexByParent(IEnumerable<Areas> all)
@@ -118,7 +118,7 @@ namespace Services.Modules.System
                     Level = level,
                     Path = parentPath
                 };
-                await _context.Set<Areas>().AddAsync(model);
+                await _repository.AddAsync(model, autoSave: false);
                 await SaveAsync();
 
                 model.Path = $"{parentPath}{model.Id}/";
@@ -137,7 +137,7 @@ namespace Services.Modules.System
             var saved = await SaveAsync();
             if (saved)
             {
-                await RemoveCacheAsync<Areas>();
+                await _repository.RemoveCacheAsync<Areas>();
             }
             return saved;
         }

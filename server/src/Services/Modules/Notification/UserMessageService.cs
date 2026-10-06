@@ -2,7 +2,7 @@ using AutoMapper;
 using Core.Extensions;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Contracts.Modules.Notification;
 using Microsoft.EntityFrameworkCore;
 using Domain.Entities.Notification;
@@ -28,8 +28,8 @@ namespace Services.Modules.Notification
         private readonly IMapper _mapper;
         private readonly ITextProvider _textProvider;
 
-        public UserMessageService(AppDbContext context, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
-            : base(context, cacheService)
+        public UserMessageService(Repository repository, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
+            : base(repository, cacheService)
         {
             _mapper = mapper;
             _textProvider = textProvider;
@@ -43,7 +43,7 @@ namespace Services.Modules.Notification
         /// <returns>消息列表 DTO</returns>
         public async Task<IEnumerable<UserMessageDto>> GetListAsync(UserMessageParameter searchParam)
         {
-            var query = _context.Set<UserMessage>().ApplyFilters(searchParam);
+            var query = _repository.Query<UserMessage>().ApplyFilters(searchParam);
 
             // 排序：默认按创建时间倒序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-CreatedTime";
@@ -68,7 +68,7 @@ namespace Services.Modules.Notification
         /// <returns>分页结果</returns>
         public async Task<PaginationList<UserMessageDto>> GetPageAsync(PageParameter pageParam, UserMessageParameter searchParam)
         {
-            var query = _context.Set<UserMessage>().ApplyFilters(searchParam);
+            var query = _repository.Query<UserMessage>().ApplyFilters(searchParam);
 
             // 排序：默认按创建时间倒序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-CreatedTime";
@@ -86,8 +86,8 @@ namespace Services.Modules.Notification
         public async Task<UserMessage> AddAsync(UserMessageReqDto reqDto)
         {
             var entity = _mapper.Map<UserMessage>(reqDto);
-            await _context.Set<UserMessage>().AddAsync(entity);
-            await _context.SaveChangesAsync();
+            await _repository.AddAsync(entity, autoSave: false);
+            await _repository.SaveChangesAsync();
             return entity;
         }
 
@@ -99,11 +99,11 @@ namespace Services.Modules.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> UpdateAsync(long id, UserMessageReqDto reqDto)
         {
-            var entity = await _context.Set<UserMessage>().FindAsync(id)
+            var entity = await _repository.FindAsync<UserMessage>(id)
                 ?? throw new ResponseException(_textProvider.Get("Notification.UserMessage.NotFound", id));
 
             _mapper.Map(reqDto, entity);
-            return await _context.SaveChangesAsync() > 0;
+            return await _repository.SaveChangesAsync() > 0;
         }
 
         /// <summary>
@@ -114,14 +114,14 @@ namespace Services.Modules.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> PatchAsync(long id, JsonPatchDocument<UserMessageReqDto> patchDoc)
         {
-            var entity = await _context.Set<UserMessage>().FindAsync(id)
+            var entity = await _repository.FindAsync<UserMessage>(id)
                 ?? throw new ResponseException(_textProvider.Get("Notification.UserMessage.NotFound", id));
 
             var dto = _mapper.Map<UserMessageReqDto>(entity);
             patchDoc.ApplyTo(dto);
 
             _mapper.Map(dto, entity);
-            return await _context.SaveChangesAsync() > 0;
+            return await _repository.SaveChangesAsync() > 0;
         }
 
         /// <summary>
@@ -131,11 +131,11 @@ namespace Services.Modules.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> DeleteAsync(Expression<Func<UserMessage, bool>> funcWhere)
         {
-            var list = await _context.Set<UserMessage>().Where(funcWhere).ToListAsync();
+            var list = await _repository.Query<UserMessage>().Where(funcWhere).ToListAsync();
             if (list.Any())
             {
-                _context.Set<UserMessage>().RemoveRange(list);
-                return await _context.SaveChangesAsync() > 0;
+                await _repository.DeleteAsync(list, autoSave: false);
+                return await _repository.SaveChangesAsync() > 0;
             }
             return false;
         }
@@ -147,14 +147,14 @@ namespace Services.Modules.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> MarkAsReadAsync(long id)
         {
-            var entity = await _context.Set<UserMessage>().FindAsync(id)
+            var entity = await _repository.FindAsync<UserMessage>(id)
                 ?? throw new ResponseException(_textProvider.Get("Notification.UserMessage.NotFound", id));
 
             if (!entity.IsRead)
             {
                 entity.IsRead = true;
                 entity.ReadTime = DateTime.Now;
-                return await _context.SaveChangesAsync() > 0;
+                return await _repository.SaveChangesAsync() > 0;
             }
             return true;
         }
@@ -172,9 +172,9 @@ namespace Services.Modules.Notification
             }
 
             // 批量更新：仅更新未读的消息
-            var count = await _context.Set<UserMessage>()
-                .Where(x => ids.Contains(x.Id) && !x.IsRead)
-                .ExecuteUpdateAsync(s => s
+            var count = await _repository.ExecuteUpdateAsync<UserMessage>(
+                x => ids.Contains(x.Id) && !x.IsRead,
+                s => s
                     .SetProperty(b => b.IsRead, true)
                     .SetProperty(b => b.ReadTime, DateTime.Now));
 
@@ -188,8 +188,7 @@ namespace Services.Modules.Notification
         /// <returns>未读数量</returns>
         public async Task<int> GetUnreadCountAsync(int userId)
         {
-            return await _context.Set<UserMessage>()
-                .CountAsync(x => x.UserId == userId && !x.IsRead);
+            return await _repository.CountAsync<UserMessage>(x => x.UserId == userId && !x.IsRead);
         }
     }
 }

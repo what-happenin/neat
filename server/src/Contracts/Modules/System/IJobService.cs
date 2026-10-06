@@ -6,7 +6,7 @@ namespace Contracts.Modules.System
     /// <summary>
     /// 通用任务服务（统一任务域）
     /// </summary>
-    public interface IJobService : IBaseService
+    public interface IJobService
     {
         /// <summary>
         /// 创建任务（最小化：仅创建记录，不做调度）

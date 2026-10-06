@@ -6,7 +6,7 @@ namespace Contracts.Modules.Identity
     /// <summary>
     /// 用户信息接口
     /// </summary>
-    public interface IIdentityUserService : IBaseService
+    public interface IIdentityUserService
     {
         #region 查询与列表 (Query & List)
 

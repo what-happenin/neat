@@ -5,7 +5,7 @@ namespace Contracts.Platform.Config
     /// <summary>
     /// 系统配置接口
     /// </summary>
-    public interface IConfigService : IBaseService
+    public interface IConfigService
     {
         /// <summary>
         /// 根据配置类型返回相应数据

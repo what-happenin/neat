@@ -2,7 +2,7 @@ using Core.Enums;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Core.Infrastructure.Security.Context;
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Contracts;
 using Contracts.Modules.Auth;
 using Microsoft.AspNetCore.Identity;
@@ -20,13 +20,13 @@ namespace Services.Platform.Config
     /// 3. 不在本类内承载业务规则（发卡、计息、积分等一律下沉到对应业务模块）
     /// 4. 仅需从令牌读取 ID / 用户名的场景请注入 IUserContext，需要回查数据/权限时注入本服务
     /// </remarks>
-    public class CurrentUserService(AppDbContext context,
+    public class CurrentUserService(Repository repository,
         UserManager<ApplicationUser> userManager,
         RoleManager<ApplicationRole> roleManager,
         IUserContext userContext,
         ICacheService cacheService,
         IPasswordComplexityValidator passwordComplexityValidator,
-        IAuthSecurityService authSecurityService) : BaseService(context, cacheService), ICurrentUserService
+        IAuthSecurityService authSecurityService) : BaseService(repository, cacheService), ICurrentUserService
     {
         /// <summary>超级管理员角色标识</summary>
         private const string SuperAdminRole = "SuperAdmin";

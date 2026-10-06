@@ -3,7 +3,7 @@ namespace Contracts.Modules.Identity
     /// <summary>
     /// 组织架构服务接口
     /// </summary>
-    public interface IOrgService : IBaseService
+    public interface IOrgService
     {
         /// <summary>
         /// 获取组织树列表

@@ -5,7 +5,7 @@ namespace Contracts.Platform.Config
     /// <summary>
     /// 当前登录用户上下文服务接口
     /// </summary>
-    public interface ICurrentUserService : IBaseService
+    public interface ICurrentUserService
     {
         /// <summary>
         /// 获取当前登录用户ID

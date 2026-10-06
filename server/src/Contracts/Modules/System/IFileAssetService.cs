@@ -5,7 +5,7 @@ namespace Contracts.Modules.System
     /// <summary>
     /// 文件资产服务接口
     /// </summary>
-    public interface IFileAssetService : IBaseService
+    public interface IFileAssetService
     {
         /// <summary>
         /// 按ID集合获取当前用户的文件资产

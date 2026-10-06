@@ -5,7 +5,7 @@ namespace Contracts.Modules.System
     /// <summary>
     /// 全国省市区接口
     /// </summary>
-    public interface IAreaService : IBaseService
+    public interface IAreaService
     {
         /// <summary>
         /// 从缓存中返回所有地区目录树

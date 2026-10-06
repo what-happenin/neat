@@ -1,8 +1,7 @@
 using Domain.Enums.System;
-using DataAccess.Database;
 using Contracts;
 using Core.Infrastructure.Cache;
-using Microsoft.EntityFrameworkCore;
+using DataAccess.Repositories;
 using Core.Helpers;
 
 namespace Services.Platform.Config
@@ -15,7 +14,7 @@ namespace Services.Platform.Config
     /// 1. 位于依赖最底层，禁止引用 User, File 等同层或上层服务
     /// 2. 严禁引用 L1 业务模块 (Learning, Member 等)
     /// </remarks>
-    public class ConfigService(AppDbContext context, ICacheService cacheService) : BaseService(context, cacheService), IConfigService
+    public class ConfigService(Repository repository, ICacheService cacheService) : BaseService(repository, cacheService), IConfigService
     {
         /// <summary>
         /// 根据配置类型返回相应数据
@@ -23,7 +22,7 @@ namespace Services.Platform.Config
         public async Task<SysConfig?> QueryByTypeAsync(ConfigType configType)
         {
             //连接数据库
-            return await _context.Set<SysConfig>().FirstOrDefaultAsync(x => x.Type == configType.ToString());
+            return await _repository.QueryAsync<SysConfig>(x => x.Type == configType.ToString());
         }
 
         /// <summary>
@@ -37,7 +36,7 @@ namespace Services.Platform.Config
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
                 //连接数据库
-                return await _context.Set<SysConfig>().FirstOrDefaultAsync(x => x.Type == configType.ToString());
+                return await _repository.QueryAsync<SysConfig>(x => x.Type == configType.ToString());
             });
         }
 
@@ -51,7 +50,7 @@ namespace Services.Platform.Config
 
             return await _cacheService.GetOrSetAsync(cacheKey, async () =>
             {
-                var entity = await _context.Set<SysConfig>().FirstOrDefaultAsync(x => x.Type == typeKey);
+                var entity = await _repository.QueryAsync<SysConfig>(x => x.Type == typeKey);
 
                 if (entity != null && !string.IsNullOrEmpty(entity.JsonData))
                 {
@@ -71,7 +70,7 @@ namespace Services.Platform.Config
             string jsonData = JsonHelper.ToJson(config);
             string cacheKey = $"SysConfig:{typeKey}";
 
-            var entity = await _context.Set<SysConfig>().FirstOrDefaultAsync(x => x.Type == typeKey);
+            var entity = await _repository.QueryAsync<SysConfig>(x => x.Type == typeKey);
 
             if (entity == null)
             {
@@ -80,15 +79,15 @@ namespace Services.Platform.Config
                     Type = typeKey,
                     JsonData = jsonData
                 };
-                await _context.Set<SysConfig>().AddAsync(entity);
+                await _repository.AddAsync(entity, autoSave: false);
             }
             else
             {
                 entity.JsonData = jsonData;
-                _context.Set<SysConfig>().Update(entity);
+                await _repository.UpdateAsync(entity, autoSave: false);
             }
 
-            await _context.SaveChangesAsync();
+            await _repository.SaveChangesAsync();
             await _cacheService.RemoveAsync(cacheKey);
         }
 

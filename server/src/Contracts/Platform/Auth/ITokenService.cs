@@ -10,7 +10,7 @@ namespace Contracts.Platform.Auth
     /// 1. 归属 Auth 模块：令牌签发属动态认证能力
     /// 2. 签发时写 iat/jti，并登记在线会话，供踢出机制比对
     /// </remarks>
-    public interface ITokenService : IBaseService
+    public interface ITokenService
     {
         /// <summary>
         /// 创建访问令牌

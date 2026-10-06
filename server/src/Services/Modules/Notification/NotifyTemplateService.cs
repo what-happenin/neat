@@ -1,7 +1,7 @@
 using AutoMapper;
 using Core.Extensions;
 using Core.Exceptions;
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Contracts.Modules.Notification;
 using Microsoft.EntityFrameworkCore;
 using Domain.Entities.Notification;
@@ -22,16 +22,15 @@ namespace Services.Modules.Notification
     /// 1. 负责管理通知内容的模板
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class NotifyTemplateService(AppDbContext context, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
-        : BaseService(context, cacheService), INotifyTemplateService
+    public class NotifyTemplateService(Repository repository, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
+        : BaseService(repository, cacheService), INotifyTemplateService
     {
         private readonly IMapper _mapper = mapper;
         private readonly ITextProvider _textProvider = textProvider;
 
         public async Task<IEnumerable<NotifyTemplateDto>> GetListAsync(NotifyTemplateParameter searchParam)
         {
-            var context = _context;
-            var query = context.Set<NotifyTemplate>().AsNoTracking();
+            var query = _repository.Query<NotifyTemplate>(asNoTracking: true);
 
             if (searchParam.Type.HasValue)
             {
@@ -59,8 +58,7 @@ namespace Services.Modules.Notification
 
         public async Task<PaginationList<NotifyTemplateDto>> GetPageAsync(PageParameter pageParam, NotifyTemplateParameter searchParam)
         {
-            var context = _context;
-            var query = context.Set<NotifyTemplate>().AsNoTracking();
+            var query = _repository.Query<NotifyTemplate>(asNoTracking: true);
 
             if (searchParam.Type.HasValue)
             {
@@ -98,31 +96,31 @@ namespace Services.Modules.Notification
 
             entity.UpdateTime = DateTime.Now;
 
-            await _context.Set<NotifyTemplate>().AddAsync(entity);
-            await _context.SaveChangesAsync();
+            await _repository.AddAsync(entity, autoSave: false);
+            await _repository.SaveChangesAsync();
 
             return entity;
         }
 
         public async Task<bool> UpdateAsync(int id, NotifyTemplateReqDto reqDto)
         {
-            var entity = await _context.Set<NotifyTemplate>().FindAsync(id)
+            var entity = await _repository.FindAsync<NotifyTemplate>(id)
                  ?? throw new ResponseException(_textProvider.Get("Common.DataNotFound", id));
 
             _mapper.Map(reqDto, entity);
             entity.UpdateTime = DateTime.Now;
 
-            var result = await _context.SaveChangesAsync() > 0;
+            var result = await _repository.SaveChangesAsync() > 0;
             if (result)
             {
-                await RemoveCacheAsync<NotifyTemplate>(true);
+                await _repository.RemoveCacheAsync<NotifyTemplate>(true);
             }
             return result;
         }
 
         public async Task<bool> PatchAsync(int id, JsonPatchDocument<NotifyTemplateReqDto> patchDoc)
         {
-            var entity = await _context.Set<NotifyTemplate>().FindAsync(id)
+            var entity = await _repository.FindAsync<NotifyTemplate>(id)
                  ?? throw new ResponseException(_textProvider.Get("Common.DataNotFound", id));
 
             var dto = _mapper.Map<NotifyTemplateReqDto>(entity);
@@ -134,27 +132,27 @@ namespace Services.Modules.Notification
             _mapper.Map(dto, entity);
             entity.UpdateTime = DateTime.Now;
 
-            var result = await _context.SaveChangesAsync() > 0;
+            var result = await _repository.SaveChangesAsync() > 0;
             if (result)
             {
-                await RemoveCacheAsync<NotifyTemplate>(true);
+                await _repository.RemoveCacheAsync<NotifyTemplate>(true);
             }
             return result;
         }
 
         public async Task<bool> DeleteAsync(Expression<Func<NotifyTemplate, bool>> funcWhere)
         {
-            var entities = await _context.Set<NotifyTemplate>().Where(funcWhere).ToListAsync();
+            var entities = await _repository.Query<NotifyTemplate>().Where(funcWhere).ToListAsync();
             if (!entities.Any())
             {
                 return false;
             }
 
-            _context.Set<NotifyTemplate>().RemoveRange(entities);
-            var result = await _context.SaveChangesAsync() > 0;
+            await _repository.DeleteAsync(entities, autoSave: false);
+            var result = await _repository.SaveChangesAsync() > 0;
             if (result)
             {
-                await RemoveCacheAsync<NotifyTemplate>(true);
+                await _repository.RemoveCacheAsync<NotifyTemplate>(true);
             }
             return result;
         }

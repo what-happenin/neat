@@ -5,7 +5,7 @@ namespace Contracts.Modules.System
     /// <summary>
     /// 管理日志接口
     /// </summary>
-    public interface IAuditLogService : IBaseService
+    public interface IAuditLogService
     {
         /// <summary>
         /// 分页查询日志

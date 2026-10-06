@@ -2,7 +2,7 @@
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Core.Extensions;
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Contracts.Modules.Auth;
 using Contracts.Modules.Identity;
 using Microsoft.AspNetCore.Identity;
@@ -25,10 +25,10 @@ namespace Services.Modules.Identity
     /// 1. 负责角色权限管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public partial class RoleService(AppDbContext context, ICacheService cacheService,
+    public partial class RoleService(Repository repository, ICacheService cacheService,
         RoleManager<ApplicationRole> roleManager, IMapper mapper, ITextProvider textProvider,
         IPermissionCacheService permissionCacheService)
-        : BaseService(context, cacheService), IRoleService
+        : BaseService(repository, cacheService), IRoleService
     {
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly IMapper _mapper = mapper;
@@ -43,7 +43,7 @@ namespace Services.Modules.Identity
             //连接数据库
 
             //获取角色信息
-            var role = await _context.Set<ApplicationRole>().FirstOrDefaultAsync(funcWhere)
+            var role = await _repository.QueryAsync<ApplicationRole>(funcWhere)
                 ?? throw new ResponseException(_textProvider.Get("System.ManagerRole.NotFound"));
 
             //映射成实体
@@ -56,7 +56,7 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<IEnumerable<RolesDto>> GetListAsync(RoleParameter searchParam)
         {
-            var query = _context.Set<ApplicationRole>().ApplyFilters(searchParam);
+            var query = _repository.Query<ApplicationRole>().ApplyFilters(searchParam);
 
             // 排序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-Id";
@@ -77,7 +77,7 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<PaginationList<RolesDto>> GetPageAsync(PageParameter pageParam, RoleParameter searchParam)
         {
-            var query = _context.Set<ApplicationRole>()
+            var query = _repository.Query<ApplicationRole>()
                 .Include(static r => r.RoleClaims)
                 .ApplyFilters(searchParam);
 
@@ -100,7 +100,7 @@ namespace Services.Modules.Identity
             //连接数据库
 
             //检查名称是否重复
-            if (await _context.Set<ApplicationRole>().AnyAsync(x => x.Name != null && x.Name.ToLower() == modelDto.Name.ToLower()))
+            if (await _repository.ExistsAsync<ApplicationRole>(x => x.Name != null && x.Name.ToLower() == modelDto.Name.ToLower()))
             {
                 throw new ResponseException(_textProvider.Get("System.ManagerRole.DuplicateName"));
             }
@@ -127,7 +127,7 @@ namespace Services.Modules.Identity
             var model = await _roleManager.FindByIdAsync(id.ToString()) ?? throw new ResponseException(_textProvider.Get("System.ManagerRole.NotFound"));
 
             //检查名称是否重复
-            if (await _context.Set<ApplicationRole>().AnyAsync(x => x.Name != null && x.Id != id && x.Name.ToLower() == modelDto.Name.ToLower()))
+            if (await _repository.ExistsAsync<ApplicationRole>(x => x.Name != null && x.Id != id && x.Name.ToLower() == modelDto.Name.ToLower()))
             {
                 throw new ResponseException(_textProvider.Get("System.ManagerRole.DuplicateName"));
             }
@@ -182,7 +182,7 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<ApplicationRole, bool>> funcWhere)
         {
-            var list = await _context.Set<ApplicationRole>().Where(funcWhere).ToListAsync();
+            var list = await _repository.Query<ApplicationRole>().Where(funcWhere).ToListAsync();
             if (!list.Any())
             {
                 return false;
@@ -196,7 +196,7 @@ namespace Services.Modules.Identity
 
             //检查该角色下是否有用户
             var roleIds = list.Select(x => x.Id).ToList();
-            if (await _context.Set<ApplicationUserRole>().AnyAsync(x => roleIds.Contains(x.RoleId)))
+            if (await _repository.ExistsAsync<ApplicationUserRole>(x => roleIds.Contains(x.RoleId)))
             {
                 throw new ResponseException(_textProvider.Get("System.ManagerRole.RoleHasUsers"));
             }
@@ -293,20 +293,20 @@ namespace Services.Modules.Identity
 
             // 3. 批量更新 Claims (优化：使用 RemoveRange / AddRange)
             // 获取旧的 Claims 实体
-            var oldClaims = await _context.Set<ApplicationRoleClaim>()
+            var oldClaims = await _repository.Query<ApplicationRoleClaim>()
                                           .Where(rc => rc.RoleId == role.Id)
                                           .ToListAsync();
 
             // 批量删除旧 Claims
             if (oldClaims.Any())
             {
-                _context.Set<ApplicationRoleClaim>().RemoveRange(oldClaims);
+                await _repository.DeleteAsync(oldClaims, autoSave: false);
             }
 
             // 批量添加新 Claims
             if (newClaims.Any())
             {
-                await _context.Set<ApplicationRoleClaim>().AddRangeAsync(newClaims);
+                await _repository.AddAsync(newClaims, autoSave: false);
             }
 
             // 保存更改

@@ -1,7 +1,7 @@
 using Core.Constants;
 using Core.Infrastructure.Cache;
 using Contracts.Modules.Auth;
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -17,10 +17,10 @@ namespace Services.Platform.Auth
     /// 3. 归属 Auth 模块：权限读取与鉴权链路同属动态授权能力
     /// </remarks>
     public class PermissionCacheService(
-        AppDbContext context,
+        Repository repository,
         ICacheService cacheService,
         UserManager<ApplicationUser> userManager,
-        RoleManager<ApplicationRole> roleManager) : BaseService(context, cacheService), IPermissionCacheService
+        RoleManager<ApplicationRole> roleManager) : BaseService(repository, cacheService), IPermissionCacheService
     {
         /// <summary>权限缓存时长（12 小时；角色/权限变更会主动清缓存，此处只做兜底）</summary>
         private static readonly TimeSpan CacheExpiry = TimeSpan.FromHours(12);
@@ -66,8 +66,7 @@ namespace Services.Platform.Auth
                 return;
             }
 
-            var userIds = await _context.Set<ApplicationUserRole>()
-                .AsNoTracking()
+            var userIds = await _repository.Query<ApplicationUserRole>(asNoTracking: true)
                 .Where(x => x.RoleId == roleId)
                 .Select(x => x.UserId)
                 .ToListAsync();

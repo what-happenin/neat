@@ -1,7 +1,7 @@
 using Core.Infrastructure.Cache;
 using Core.Models;
 using Contracts;
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 
@@ -16,9 +16,9 @@ namespace Services.Modules.System
     /// 2. 写库失败只记日志、不抛异常，避免审计影响登录主流程
     /// </remarks>
     public class LoginLogService(
-        AppDbContext context,
+        Repository repository,
         ICacheService cacheService,
-        ILogger<LoginLogService> logger) : BaseService(context, cacheService), ILoginLogService
+        ILogger<LoginLogService> logger) : BaseService(repository, cacheService), ILoginLogService
     {
         private readonly ILogger<LoginLogService> _logger = logger;
 
@@ -39,7 +39,7 @@ namespace Services.Modules.System
                     LoginTime = log.LoginTime == default ? DateTime.Now : log.LoginTime
                 };
 
-                _context.Set<LoginLog>().Add(entity);
+                await _repository.AddAsync(entity, autoSave: false);
                 await SaveAsync();
             }
             catch (Exception ex)
@@ -56,8 +56,7 @@ namespace Services.Modules.System
                 return PaginationList<LoginLogDto>.Create(pageParam.PageIndex, pageParam.PageSize, 0, []);
             }
 
-            var query = _context.Set<LoginLog>()
-                .AsNoTracking()
+            var query = _repository.Query<LoginLog>(asNoTracking: true)
                 .Where(x => x.UserId == userId)
                 .OrderByDescending(x => x.LoginTime)
                 .ThenByDescending(x => x.Id);
@@ -83,7 +82,7 @@ namespace Services.Modules.System
         /// <summary>后台分页查询登录日志（支持登录标识与结果筛选）</summary>
         public async Task<PaginationList<LoginLogDto>> GetPageAsync(PageParameter pageParam, string? userName, bool? isSuccess)
         {
-            var query = _context.Set<LoginLog>().AsNoTracking().AsQueryable();
+            var query = _repository.Query<LoginLog>(asNoTracking: true);
 
             if (!string.IsNullOrWhiteSpace(userName))
             {

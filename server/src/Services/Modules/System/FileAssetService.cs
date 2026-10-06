@@ -1,6 +1,6 @@
 using Core.Extensions;
-using DataAccess.Database;
 using DataAccess.Extensions;
+using DataAccess.Repositories;
 using Contracts;
 using Core.Infrastructure.Cache;
 using Microsoft.EntityFrameworkCore;
@@ -17,8 +17,8 @@ namespace Services.Modules.System
     /// 1. 负责文件元数据管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class FileAssetService(AppDbContext context, ICacheService cacheService)
-        : BaseService(context, cacheService), IFileAssetService
+    public class FileAssetService(Repository repository, ICacheService cacheService)
+        : BaseService(repository, cacheService), IFileAssetService
     {
         private static readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new();
         private const string DefaultSortOrder = "-Id";
@@ -28,7 +28,7 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<List<FileAsset>> GetByIdsAsync(IEnumerable<long> ids, int CreateId)
         {
-            var set = _context.Set<FileAsset>();
+            var set = _repository.Query<FileAsset>();
             var list = await set.Where(x => ids.Contains(x.Id) && x.CreateId == CreateId).ToListAsync();
             return list;
         }
@@ -38,7 +38,7 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<FileAsset?> GetByIdAsync(long id)
         {
-            return await _context.Set<FileAsset>().FirstOrDefaultAsync(x => x.Id == id);
+            return await _repository.QueryAsync<FileAsset>(x => x.Id == id);
         }
 
         /// <summary>
@@ -46,9 +46,8 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<long> AddAsync(FileAsset fileAsset)
         {
-            var set = _context.Set<FileAsset>();
-            await set.AddAsync(fileAsset);
-            await _context.SaveChangesAsync();
+            await _repository.AddAsync(fileAsset, autoSave: false);
+            await _repository.SaveChangesAsync();
             return fileAsset.Id;
         }
 
@@ -64,7 +63,7 @@ namespace Services.Modules.System
             try
             {
                 // 先查：hash 优先
-                var setRead = _context.Set<FileAsset>();
+                var setRead = _repository.Query<FileAsset>();
                 FileAsset? exists = null;
                 if (!string.IsNullOrWhiteSpace(input.Sha256))
                 {
@@ -80,9 +79,8 @@ namespace Services.Modules.System
                 }
 
                 // 写：真正创建
-                var setWrite = _context.Set<FileAsset>();
-                await setWrite.AddAsync(input);
-                await _context.SaveChangesAsync();
+                await _repository.AddAsync(input, autoSave: false);
+                await _repository.SaveChangesAsync();
                 return input;
             }
             finally
@@ -96,21 +94,20 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<bool> DeleteAsync(long id)
         {
-            var set = _context.Set<FileAsset>();
-            var entity = await set.FirstOrDefaultAsync(x => x.Id == id);
+            var entity = await _repository.QueryAsync<FileAsset>(x => x.Id == id);
             if (entity == null)
             {
                 return true;
             }
 
-            set.Remove(entity);
-            await _context.SaveChangesAsync();
+            await _repository.DeleteAsync(entity, autoSave: false);
+            await _repository.SaveChangesAsync();
             return true;
         }
 
         public async Task<PaginationList<FileAssetDto>> GetPageAsync(PageParameter pageParam, FileAssetParameter searchParam)
         {
-            var query = _context.Set<FileAsset>().AsQueryable();
+            var query = _repository.Query<FileAsset>();
 
             query = query.ApplyFilters(searchParam);
 

@@ -6,7 +6,7 @@ namespace Contracts.Modules.Identity
     /// <summary>
     /// 管理员角色接口
     /// </summary>
-    public interface IRoleService : IBaseService
+    public interface IRoleService
     {
         /// <summary>
         /// 查询一条记录

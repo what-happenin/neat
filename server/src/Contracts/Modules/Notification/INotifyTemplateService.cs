@@ -9,7 +9,7 @@ namespace Contracts.Modules.Notification
     /// <summary>
     /// 系统通知模板接口
     /// </summary>
-    public interface INotifyTemplateService : IBaseService
+    public interface INotifyTemplateService
     {
         /// <summary>
         /// 获取列表

@@ -1,7 +1,6 @@
 using AutoMapper;
 using Core.Extensions;
 using Core.Exceptions;
-using DataAccess.Database;
 using DataAccess.Extensions;
 using Contracts.Modules.System;
 using Microsoft.EntityFrameworkCore;
@@ -27,13 +26,11 @@ namespace Services.Modules.System
     {
         private readonly IMapper _mapper;
         private readonly ITextProvider _textProvider;
-        private readonly AppDbContext _context;
         private readonly Repository _repository;
         private const string DefaultSortOrder = "SortOrder,-Id";
 
-        public SysAppService(AppDbContext context, IMapper mapper, ITextProvider textProvider, Repository repository)
+        public SysAppService(IMapper mapper, ITextProvider textProvider, Repository repository)
         {
-            _context = context;
             _mapper = mapper;
             _textProvider = textProvider;
             _repository = repository;
@@ -44,7 +41,7 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<IEnumerable<SysAppDto>> GetListAsync(SysAppParameter searchParam)
         {
-            var query = _context.Set<SysApp>().ApplyFilters(searchParam);
+            var query = _repository.Query<SysApp>().ApplyFilters(searchParam);
 
             // 默认排序
             query = LinqExtensions.OrderByBatch(query, DefaultSortOrder);
@@ -58,7 +55,7 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<PaginationList<SysAppDto>> GetPageAsync(PageParameter pageParam, SysAppParameter searchParam)
         {
-            var query = _context.Set<SysApp>().ApplyFilters(searchParam);
+            var query = _repository.Query<SysApp>().ApplyFilters(searchParam);
 
             // 排序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : DefaultSortOrder;
@@ -74,7 +71,7 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<OptionsResult<OptionDto>> GetOptionsAsync(SysAppParameter searchParam)
         {
-            var q = _context.Set<SysApp>().ApplyFilters(searchParam);
+            var q = _repository.Query<SysApp>().ApplyFilters(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
             q = LinqExtensions.OrderByBatch(q, DefaultSortOrder);
@@ -111,7 +108,7 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<SysAppDto> AddAsync(SysAppReqDto reqDto)
         {
-            if (await _context.Set<SysApp>().AnyAsync(x => x.AppKey == reqDto.AppKey))
+            if (await _repository.ExistsAsync<SysApp>(x => x.AppKey == reqDto.AppKey))
             {
                 throw new ResponseException(_textProvider.Get("System.SysApp.AppKeyExists"));
             }
@@ -126,12 +123,12 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<bool> UpdateAsync(long id, SysAppReqDto reqDto)
         {
-            if (await _context.Set<SysApp>().AnyAsync(x => x.AppKey == reqDto.AppKey && x.Id != id))
+            if (await _repository.ExistsAsync<SysApp>(x => x.AppKey == reqDto.AppKey && x.Id != id))
             {
                 throw new ResponseException(_textProvider.Get("System.SysApp.AppKeyExists"));
             }
 
-            var model = await _context.Set<SysApp>().FirstOrDefaultAsync(q => q.Id == id)
+            var model = await _repository.QueryAsync<SysApp>(q => q.Id == id)
                         ?? throw new ResponseException(_textProvider.Get("System.SysApp.NotFound", id));
 
             _mapper.Map(reqDto, model);
@@ -148,7 +145,7 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<bool> PatchAsync(long id, JsonPatchDocument<SysAppReqDto> patchDoc)
         {
-            var model = await _context.Set<SysApp>().FirstOrDefaultAsync(q => q.Id == id)
+            var model = await _repository.QueryAsync<SysApp>(q => q.Id == id)
                      ?? throw new ResponseException(_textProvider.Get("System.SysApp.NotFound", id));
 
             var dtoToPatch = _mapper.Map<SysAppReqDto>(model);
@@ -178,13 +175,13 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<SysApp, bool>> funcWhere)
         {
-            var list = await _context.Set<SysApp>().Where(funcWhere).ToListAsync();
+            var list = await _repository.Query<SysApp>().Where(funcWhere).ToListAsync();
             if (!list.Any())
             {
                 return false;
             }
 
-            _context.Set<SysApp>().RemoveRange(list);
+            await _repository.DeleteAsync(list, autoSave: false);
             var result = await _repository.SaveAsync();
             if (result)
             {

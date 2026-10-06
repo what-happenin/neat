@@ -2,7 +2,7 @@ using AutoMapper;
 using Core.Extensions;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Contracts.Modules.Notification;
 using Microsoft.EntityFrameworkCore;
 using Domain.Entities.Notification;
@@ -29,8 +29,8 @@ namespace Services.Modules.Notification
         private readonly IMapper _mapper;
         private readonly ITextProvider _textProvider;
 
-        public AnnouncementService(AppDbContext context, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
-            : base(context, cacheService)
+        public AnnouncementService(Repository repository, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
+            : base(repository, cacheService)
         {
             _mapper = mapper;
             _textProvider = textProvider;
@@ -44,7 +44,7 @@ namespace Services.Modules.Notification
         /// <returns>公告列表DTO</returns>
         public async Task<IEnumerable<AnnouncementDto>> GetListAsync(AnnouncementParameter searchParam)
         {
-            var query = _context.Set<Announcement>().ApplyFilters(searchParam);
+            var query = _repository.Query<Announcement>().ApplyFilters(searchParam);
 
             // 排序：默认按创建时间倒序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-CreatedTime";
@@ -69,7 +69,7 @@ namespace Services.Modules.Notification
         /// <returns>分页结果</returns>
         public async Task<PaginationList<AnnouncementDto>> GetPageAsync(PageParameter pageParam, AnnouncementParameter searchParam)
         {
-            var query = _context.Set<Announcement>().ApplyFilters(searchParam);
+            var query = _repository.Query<Announcement>().ApplyFilters(searchParam);
 
             // 排序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-CreatedTime";
@@ -87,8 +87,8 @@ namespace Services.Modules.Notification
         public async Task<Announcement> AddAsync(AnnouncementReqDto reqDto)
         {
             var entity = _mapper.Map<Announcement>(reqDto);
-            await _context.Set<Announcement>().AddAsync(entity);
-            await _context.SaveChangesAsync();
+            await _repository.AddAsync(entity, autoSave: false);
+            await _repository.SaveChangesAsync();
             return entity;
         }
 
@@ -100,11 +100,11 @@ namespace Services.Modules.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> UpdateAsync(long id, AnnouncementReqDto reqDto)
         {
-            var entity = await _context.Set<Announcement>().FindAsync(id)
+            var entity = await _repository.FindAsync<Announcement>(id)
                 ?? throw new ResponseException(_textProvider.Get("Notification.Announcement.NotFound", id));
 
             _mapper.Map(reqDto, entity);
-            return await _context.SaveChangesAsync() > 0;
+            return await _repository.SaveChangesAsync() > 0;
         }
 
         /// <summary>
@@ -115,14 +115,14 @@ namespace Services.Modules.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> PatchAsync(long id, JsonPatchDocument<AnnouncementReqDto> patchDoc)
         {
-            var entity = await _context.Set<Announcement>().FindAsync(id)
+            var entity = await _repository.FindAsync<Announcement>(id)
                 ?? throw new ResponseException(_textProvider.Get("Notification.Announcement.NotFound", id));
 
             var dto = _mapper.Map<AnnouncementReqDto>(entity);
             patchDoc.ApplyTo(dto);
 
             _mapper.Map(dto, entity);
-            return await _context.SaveChangesAsync() > 0;
+            return await _repository.SaveChangesAsync() > 0;
         }
 
         /// <summary>
@@ -132,11 +132,11 @@ namespace Services.Modules.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> DeleteAsync(Expression<Func<Announcement, bool>> funcWhere)
         {
-            var list = await _context.Set<Announcement>().Where(funcWhere).ToListAsync();
+            var list = await _repository.Query<Announcement>().Where(funcWhere).ToListAsync();
             if (list.Any())
             {
-                _context.Set<Announcement>().RemoveRange(list);
-                return await _context.SaveChangesAsync() > 0;
+                await _repository.DeleteAsync(list, autoSave: false);
+                return await _repository.SaveChangesAsync() > 0;
             }
             return false;
         }
@@ -150,7 +150,7 @@ namespace Services.Modules.Notification
         /// <returns>是否成功</returns>
         public async Task<bool> ChangeStatusAsync(long id, AnnouncementStatus status)
         {
-            var entity = await _context.Set<Announcement>().FindAsync(id)
+            var entity = await _repository.FindAsync<Announcement>(id)
                 ?? throw new ResponseException(_textProvider.Get("Notification.Announcement.NotFound", id));
 
             entity.Status = status;
@@ -158,7 +158,7 @@ namespace Services.Modules.Notification
             {
                 entity.PubTime = DateTime.Now;
             }
-            return await _context.SaveChangesAsync() > 0;
+            return await _repository.SaveChangesAsync() > 0;
         }
 
         /// <summary>
@@ -170,15 +170,15 @@ namespace Services.Modules.Notification
         public async Task<bool> MarkAsReadAsync(long id, int userId)
         {
             // 检查公告是否存在
-            var exists = await _context.Set<Announcement>().AnyAsync(x => x.Id == id);
+            var exists = await _repository.ExistsAsync<Announcement>(x => x.Id == id);
             if (!exists)
             {
                 throw new ResponseException(_textProvider.Get("Notification.Announcement.NotFound", id));
             }
 
             // 检查是否已读
-            var readExists = await _context.Set<AnnouncementRead>()
-                .AnyAsync(x => x.AnnouncementId == id && x.UserId == userId);
+            var readExists = await _repository.ExistsAsync<AnnouncementRead>(
+                x => x.AnnouncementId == id && x.UserId == userId);
 
             if (readExists)
             {
@@ -193,8 +193,8 @@ namespace Services.Modules.Notification
                 ReadTime = DateTime.Now
             };
 
-            await _context.Set<AnnouncementRead>().AddAsync(readRecord);
-            return await _context.SaveChangesAsync() > 0;
+            await _repository.AddAsync(readRecord, autoSave: false);
+            return await _repository.SaveChangesAsync() > 0;
         }
     }
 }

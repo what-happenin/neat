@@ -1,16 +1,16 @@
 using Contracts.Modules.Notification;
 using Core.Infrastructure.Email;
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Domain.Dtos.Notification;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
 namespace Services.Modules.Notification.Channels
 {
-    public class EmailChannel(IEmailSender emailSender, AppDbContext context, IConfiguration configuration) : INotificationChannel
+    public class EmailChannel(IEmailSender emailSender, Repository repository, IConfiguration configuration) : INotificationChannel
     {
         private readonly IEmailSender _emailSender = emailSender;
-        private readonly AppDbContext _context = context;
+        private readonly Repository _repository = repository;
         private readonly IConfiguration _configuration = configuration;
 
         public string Name => "Email";
@@ -22,7 +22,7 @@ namespace Services.Modules.Notification.Channels
                 // 1. 获取用户邮箱
                 string? email = null;
                 // 仅查询需要的字段
-                var user = await _context.Set<ApplicationUser>()
+                var user = await _repository.Query<ApplicationUser>()
                     .Where(u => u.Id == message.UserId)
                     .Select(u => new { u.Email })
                     .FirstOrDefaultAsync();

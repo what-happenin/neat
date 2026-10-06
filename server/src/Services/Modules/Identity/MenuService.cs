@@ -4,7 +4,7 @@ using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Core.Extensions;
 using Core.Helpers;
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Contracts;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
@@ -26,8 +26,8 @@ namespace Services.Modules.Identity
     /// 1. 负责后台菜单管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class MenuService(AppDbContext context, ICacheService cacheService, ICurrentUserService currentUserService, IMapper mapper, ILogger<MenuService> logger, RoleManager<ApplicationRole> roleManager)
-        : BaseService(context, cacheService), IMenuService
+    public class MenuService(Repository repository, ICacheService cacheService, ICurrentUserService currentUserService, IMapper mapper, ILogger<MenuService> logger, RoleManager<ApplicationRole> roleManager)
+        : BaseService(repository, cacheService), IMenuService
     {
         private readonly ICurrentUserService _currentUserService = currentUserService;
         private readonly IMapper _mapper = mapper;
@@ -40,12 +40,9 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<Menus?> GetAsync(int id)
         {
-            if (_context is AppDbContext appDb)
-            {
-                appDb.BypassQueryFilters = true;
-            }
+            _repository.BypassQueryFilters();
 
-            return await _context.Set<Menus>().FindAsync(id);
+            return await _repository.FindAsync<Menus>(id);
         }
 
         /// <summary>
@@ -54,12 +51,9 @@ namespace Services.Modules.Identity
         public async Task<IEnumerable<MenusDto>> QueryListAsync(MenuParameter param)
         {
             //连接数据库
-            if (_context is AppDbContext appDb)
-            {
-                appDb.BypassQueryFilters = true;
-            }
+            _repository.BypassQueryFilters();
 
-            var query = _context.Set<Menus>()
+            var query = _repository.Query<Menus>()
                 .Where(x => !x.IsDeleted)
                 .AsQueryable();
 
@@ -67,7 +61,7 @@ namespace Services.Modules.Identity
             long? rootId = null;
             if (param.ParentId.HasValue && param.ParentId.Value > 0)
             {
-                var parent = await _context.Set<Menus>().FindAsync(param.ParentId.Value);
+                var parent = await _repository.FindAsync<Menus>(param.ParentId.Value);
                 if (parent != null)
                 {
                     query = query.Where(x => x.Path.StartsWith(parent.Path));
@@ -135,12 +129,9 @@ namespace Services.Modules.Identity
 
             // 2. 创建数据库上下文进行查询
             //连接数据库
-            if (_context is AppDbContext appDb)
-            {
-                appDb.BypassQueryFilters = true;
-            }
+            _repository.BypassQueryFilters();
 
-            var allList = await _context.Set<Menus>()
+            var allList = await _repository.Query<Menus>()
                 .Where(x => !x.IsDeleted && x.IsActive)
                 .OrderBy(x => x.SortOrder)
                 .ToListAsync();
@@ -206,10 +197,7 @@ namespace Services.Modules.Identity
         public async Task<IEnumerable<MenuRolesDto>> QueryListByRoleIdAsync(int roleId)
         {
             //连接数据库
-            if (_context is AppDbContext appDb)
-            {
-                appDb.BypassQueryFilters = true;
-            }
+            _repository.BypassQueryFilters();
 
             //获取角色的Claim
             List<Claim> claims = [];
@@ -223,7 +211,7 @@ namespace Services.Modules.Identity
                 }
             }
 
-            var allList = await _context.Set<Menus>()
+            var allList = await _repository.Query<Menus>()
 
                 .Where(x => !x.IsDeleted && !x.IsHidden)
                 .OrderBy(x => x.SortOrder)
@@ -342,16 +330,13 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<Menus> AddAsync(Menus menu)
         {
-            if (_context is AppDbContext appDb)
-            {
-                appDb.BypassQueryFilters = true;
-            }
+            _repository.BypassQueryFilters();
 
             // 1. 校验父节点
             Menus? parent = null;
             if (menu.ParentId > 0)
             {
-                parent = await _context.Set<Menus>().FindAsync(menu.ParentId)
+                parent = await _repository.FindAsync<Menus>(menu.ParentId)
                     ?? throw new ResponseException($"父级菜单[{menu.ParentId}]不存在");
             }
 
@@ -361,7 +346,7 @@ namespace Services.Modules.Identity
                 throw new ResponseException("菜单标识(Name/Code)不可为空");
             }
 
-            var exists = await _context.Set<Menus>().AnyAsync(x => x.Code == menu.Code);
+            var exists = await _repository.ExistsAsync<Menus>(x => x.Code == menu.Code);
             if (exists)
             {
                 throw new ResponseException($"菜单标识[{menu.Code}]已存在");
@@ -371,7 +356,7 @@ namespace Services.Modules.Identity
             menu.Level = (parent?.Level ?? 0) + 1;
 
             // 4. 保存获取 ID
-            await base.AddAsync(menu);
+            await _repository.AddAsync(menu);
 
             // 5. 计算并更新 Path
             // Path 格式: ,1,5,
@@ -387,13 +372,10 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<bool> UpdateAsync(Menus menu)
         {
-            if (_context is AppDbContext appDb)
-            {
-                appDb.BypassQueryFilters = true;
-            }
+            _repository.BypassQueryFilters();
 
             // 从当前上下文重新获取现有实体以确保跟踪和原始值
-            var existing = await _context.Set<Menus>().FindAsync(menu.Id)
+            var existing = await _repository.FindAsync<Menus>(menu.Id)
                 ?? throw new ResponseException($"菜单[{menu.Id}]不存在");
 
             // 检查系统菜单约束
@@ -431,7 +413,7 @@ namespace Services.Modules.Identity
             // 1. 校验标识重复 (如果修改了 Code)
             if (menu.Code != existing.Code)
             {
-                var exists = await _context.Set<Menus>().AnyAsync(x => x.Code == menu.Code && x.Id != menu.Id);
+                var exists = await _repository.ExistsAsync<Menus>(x => x.Code == menu.Code && x.Id != menu.Id);
                 if (exists)
                 {
                     throw new ResponseException($"菜单标识[{menu.Code}]已存在");
@@ -468,7 +450,7 @@ namespace Services.Modules.Identity
                 // 校验新父级不能是自己的子孙
                 if (menu.ParentId > 0)
                 {
-                    var newParent = await _context.Set<Menus>().FindAsync(menu.ParentId)
+                    var newParent = await _repository.FindAsync<Menus>(menu.ParentId)
                          ?? throw new ResponseException($"父级菜单[{menu.ParentId}]不存在");
 
                     if (newParent.Path != null && newParent.Path.StartsWith(oldPath ?? "UNKNOWN"))
@@ -494,7 +476,7 @@ namespace Services.Modules.Identity
             // 但 base.UpdateAsync 通常执行 _dbSet.Update(entity) + Save。
             // 这里应该直接调用 SaveAsync 或使用 base.UpdateAsync(existing)。
 
-            _context.Set<Menus>().Update(existing);
+            await _repository.UpdateAsync(existing, autoSave: false);
             return await SaveAsync();
         }
 
@@ -509,7 +491,7 @@ namespace Services.Modules.Identity
             }
 
             // 查找所有以 oldParentPath 开头的子孙节点（不含自己）
-            var children = await _context.Set<Menus>()
+            var children = await _repository.Query<Menus>()
                 .Where(x => x.Path != null && x.Path.StartsWith(oldParentPath) && x.Id != parentId)
                 .ToListAsync();
 
@@ -531,13 +513,10 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<bool> DeleteAsync(Expression<Func<Menus, bool>> funcWhere)
         {
-            if (_context is AppDbContext appDb)
-            {
-                appDb.BypassQueryFilters = true;
-            }
+            _repository.BypassQueryFilters();
 
-            var listData = await _context.Set<Menus>().Where(static x => !x.IsDeleted).ToListAsync();//查询所有数据
-            var list = await _context.Set<Menus>().Where(static x => !x.IsDeleted).Where(funcWhere).ToListAsync();
+            var listData = await _repository.Query<Menus>().Where(static x => !x.IsDeleted).ToListAsync();//查询所有数据
+            var list = await _repository.Query<Menus>().Where(static x => !x.IsDeleted).Where(funcWhere).ToListAsync();
             if (list == null || list.Count == 0)
             {
                 return false;
@@ -550,7 +529,7 @@ namespace Services.Modules.Identity
                     throw new ResponseException($"菜单[{modelt.Name}]是系统内置菜单，禁止删除");
                 }
                 await DeleteChilds(listData, modelt.Id);//删除子节点
-                _context.Remove(modelt);//删除当前节点
+                await _repository.DeleteAsync(modelt, autoSave: false);//删除当前节点
             }
             return await SaveAsync();
         }
@@ -561,16 +540,12 @@ namespace Services.Modules.Identity
         /// </summary>
         private async Task DeleteChilds(IEnumerable<Menus> listData, int parentId)
         {
-            if (_context == null)
-            {
-                throw new ResponseException("请先连接数据库");
-            }
             // 内存中: ParentId 被隐藏 (int)，所以有效。
             IEnumerable<Menus> models = listData.Where(x => x.ParentId == parentId);
             foreach (var modelt in models)
             {
                 await DeleteChilds(listData, modelt.Id);//迭代
-                _context.Remove(modelt);
+                await _repository.DeleteAsync(modelt, autoSave: false);
             }
         }
         #endregion

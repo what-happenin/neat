@@ -1,7 +1,7 @@
 using Core.Constants;
 using Core.Infrastructure.Cache;
 using Contracts.Modules.Auth;
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -19,13 +19,13 @@ namespace Services.Platform.Auth
     /// 3. 会话级吊销：auth:revoked:session:{jti}，保证被踢设备的 access token 立即失效
     /// </remarks>
     public class AuthSecurityService(
-        AppDbContext context,
+        Repository repository,
         ICacheService cacheService,
         IHttpContextAccessor httpContextAccessor,
         IPermissionCacheService permissionCacheService,
         IOptions<AccountSecurityOptions> securityOptions,
         IConfiguration configuration,
-        ILogger<AuthSecurityService> logger) : BaseService(context, cacheService), IAuthSecurityService
+        ILogger<AuthSecurityService> logger) : BaseService(repository, cacheService), IAuthSecurityService
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly IPermissionCacheService _permissionCacheService = permissionCacheService;

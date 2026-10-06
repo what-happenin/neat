@@ -5,7 +5,7 @@ namespace Contracts.Modules.Identity
     /// <summary>
     /// 导航菜单接口
     /// </summary>
-    public interface IMenuService : IBaseService
+    public interface IMenuService
     {
 
         /// <summary>

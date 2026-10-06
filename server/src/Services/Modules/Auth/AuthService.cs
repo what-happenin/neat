@@ -4,6 +4,7 @@ using Core.Exceptions;
 using Core.Helpers;
 using Core.Infrastructure.Cache;
 using Core.Infrastructure.Security.Hash;
+using DataAccess.Repositories;
 using Contracts;
 using Contracts.Modules.Auth;
 using Domain.Dtos.OpenApi;
@@ -32,6 +33,7 @@ namespace Services.Modules.Auth
         ITokenService tokenService,
         UserManager<ApplicationUser> userManager,
         SignInManager<ApplicationUser> signInManager,
+        Repository repository,
         ICacheService cacheService,
         IMd5HashingService md5HashingService,
         IConfiguration configuration,
@@ -43,12 +45,11 @@ namespace Services.Modules.Auth
         RoleManager<ApplicationRole> roleManager,
         IConfigService configService,
         IIdentityUserService identityUserService,
-        ILogger<AuthService> logger) : BaseService(null, cacheService), IAuthService
+        ILogger<AuthService> logger) : BaseService(repository, cacheService), IAuthService
     {
         private readonly ITokenService _tokenService = tokenService;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
-        private readonly ICacheService _cacheService = cacheService;
         private readonly IMd5HashingService _md5HashingService = md5HashingService;
         private readonly IConfiguration _configuration = configuration;
         private readonly IWebHostEnvironment _env = env;

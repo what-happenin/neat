@@ -10,7 +10,7 @@ namespace Contracts.Modules.Auth
     /// 1. 归属 Auth 模块：承载动态认证动作，账号静态数据由 Identity 模块负责
     /// 2. 登录前统一做防爆破校验，成功/失败均写登录审计日志
     /// </remarks>
-    public interface IAuthService : IBaseService
+    public interface IAuthService
     {
         /// <summary>
         /// 公开注册：校验注册开关、保留关键字、审核策略与注册间隔后创建普通用户账号

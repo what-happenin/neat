@@ -3,7 +3,7 @@ using Core.Exceptions;
 using Core.Extensions;
 using Core.Infrastructure.Cache;
 using Core.Constants;
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Contracts.Modules.Auth;
 using Domain.Enums.System;
 using Domain.Dtos.OpenApi;
@@ -28,12 +28,12 @@ namespace Services.Platform.Auth
     /// 2. 严禁引用 L1 业务模块
     /// 3. 归属 Auth 模块：令牌签发与撤销属动态认证能力
     /// </remarks>
-    public class JwtTokenService(AppDbContext context,
+    public class JwtTokenService(Repository repository,
         IConfiguration configuration,
         IHttpContextAccessor httpContextAccessor,
         UserManager<ApplicationUser> userManager,
         ICacheService cacheService,
-        IAuthSecurityService authSecurityService) : BaseService(context, cacheService), ITokenService
+        IAuthSecurityService authSecurityService) : BaseService(repository, cacheService), ITokenService
     {
         private readonly IConfiguration _configuration = configuration;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
@@ -45,8 +45,7 @@ namespace Services.Platform.Auth
         /// </summary>
         public async Task<Tokens> GetRefreshTokenAsync(string? refreshToken)
         {
-            var user = await _context.Set<ApplicationUser>()
-                .FirstOrDefaultAsync(x => x.RefreshToken == refreshToken)
+            var user = await _repository.QueryAsync<ApplicationUser>(x => x.RefreshToken == refreshToken)
                 ?? throw new ResponseException("认证失效，请重新登录", ErrorCode.TokenExpired, StatusCodes.Status401Unauthorized);
 
             if (user.RefreshTokenExpiredTime == null || DateTime.Now > user.RefreshTokenExpiredTime.Value)
@@ -62,7 +61,7 @@ namespace Services.Platform.Auth
         /// </summary>
         public async Task RevokeRefreshTokenAsync(int userId)
         {
-            var user = await _context.Set<ApplicationUser>().FirstOrDefaultAsync(x => x.Id == userId);
+            var user = await _repository.QueryAsync<ApplicationUser>(x => x.Id == userId);
             if (user != null)
             {
                 user.RefreshToken = null;
@@ -80,7 +79,7 @@ namespace Services.Platform.Auth
         /// </remarks>
         public async Task<TokenResponseDto?> CreateClientTokenAsync(string clientId, string clientSecret)
         {
-            var app = await _context.Set<SysApp>().AsNoTracking()
+            var app = await _repository.Query<SysApp>(asNoTracking: true)
                 .FirstOrDefaultAsync(x => x.AppKey == clientId && x.IsActive);
             if (app == null || app.AppSecret != clientSecret)
             {
@@ -118,11 +117,6 @@ namespace Services.Platform.Auth
         /// <remarks>登录/刷新令牌/三方换令牌等认证流程最终都汇聚到此方法完成签发。</remarks>
         public async Task<Tokens> CreateTokenAsync(int userId)
         {
-            if (_context == null)
-            {
-                throw new ResponseException("请先连接数据库");
-            }
-
             var user = await LoadUserForTokenAsync(userId);
             var claims = await BuildClaimsAsync(user);
             var jwtToken = BuildJwtToken(claims);
@@ -142,8 +136,7 @@ namespace Services.Platform.Auth
         /// <summary>按用户 ID 加载用户实体，不存在则抛异常</summary>
         private async Task<ApplicationUser> LoadUserForTokenAsync(int userId)
         {
-            return await _context.Set<ApplicationUser>()
-                .FirstOrDefaultAsync(x => x.Id == userId)
+            return await _repository.QueryAsync<ApplicationUser>(x => x.Id == userId)
                 ?? throw new ResponseException("用户不存在或已删除");
         }
 
@@ -230,7 +223,7 @@ namespace Services.Platform.Auth
             }
 
             user.LastLoginTime = now;
-            _context.Set<ApplicationUser>().Update(user);
+            await _repository.UpdateAsync(user, autoSave: false);
 
             var result = await SaveAsync();
             if (!result)

@@ -9,7 +9,7 @@ namespace Contracts.Modules.Notification
     /// <summary>
     /// 站内信服务接口
     /// </summary>
-    public interface IUserMessageService : IBaseService
+    public interface IUserMessageService
     {
         /// <summary>
         /// 获取站内信列表（可筛选）

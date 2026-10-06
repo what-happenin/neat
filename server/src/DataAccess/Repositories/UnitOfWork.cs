@@ -7,6 +7,8 @@ namespace DataAccess.Repositories
     {
         private IDbContextTransaction? _transaction;
 
+        public bool HasActiveTransaction => context.Database.CurrentTransaction != null;
+
         public async Task BeginTransactionAsync()
         {
             // 仅当没有活跃事务时开启

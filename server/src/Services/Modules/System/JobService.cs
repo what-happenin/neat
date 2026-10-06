@@ -1,4 +1,4 @@
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Contracts;
 using Microsoft.EntityFrameworkCore;
 using Core.Infrastructure.Cache;
@@ -17,13 +17,13 @@ namespace Services.Modules.System
     /// 1. 负责系统后台任务调度
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class JobService(AppDbContext context, ICacheService cacheService)
-        : BaseService(context, cacheService), IJobService
+    public class JobService(Repository repository, ICacheService cacheService)
+        : BaseService(repository, cacheService), IJobService
     {
 
         public async Task<PaginationList<Job>> QueryJobsAsync(PageParameter pageParam, JobParameter searchParam)
         {
-            var q = _context.Set<Job>().AsQueryable();
+            var q = _repository.Query<Job>();
 
             if (!string.IsNullOrWhiteSpace(searchParam.Category))
             {
@@ -63,7 +63,7 @@ namespace Services.Modules.System
 
         public async Task<PaginationList<JobItem>> QueryJobItemsAsync(long jobId, PageParameter pageParam, JobItemParameter searchParam)
         {
-            var q = _context.Set<JobItem>().Where(x => x.JobId == jobId);
+            var q = _repository.Query<JobItem>().Where(x => x.JobId == jobId);
 
             if (searchParam.Status > 0)
             {
@@ -91,8 +91,7 @@ namespace Services.Modules.System
 
         public async Task UpdateJobItemPartialAsync(long itemId, string? resultJson, string? issuesJson)
         {
-            var item = await _context.Set<JobItem>()
-                                      .FirstOrDefaultAsync(x => x.Id == itemId)
+            var item = await _repository.QueryAsync<JobItem>(x => x.Id == itemId)
                        ?? throw new ResponseException($"任务明细[{itemId}]不存在");
             if (resultJson != null)
             {
@@ -127,7 +126,7 @@ namespace Services.Modules.System
                 CreateId = userId,
                 CreatedBy = null
             };
-            await _context.Set<Job>().AddAsync(job);
+            await _repository.AddAsync(job, autoSave: false);
             await SaveAsync();
             return job;
         }
@@ -137,7 +136,7 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<Job?> GetAsync(long id)
         {
-            return await _context.Set<Job>().FirstOrDefaultAsync(x => x.Id == id);
+            return await _repository.QueryAsync<Job>(x => x.Id == id);
         }
 
         /// <summary>
@@ -145,7 +144,7 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<List<JobItem>> GetItemsAsync(long jobId)
         {
-            return await _context.Set<JobItem>()
+            return await _repository.Query<JobItem>()
                                  .Where(x => x.JobId == jobId)
                                  .OrderBy(x => x.Id)
                                  .ToListAsync();
@@ -171,8 +170,7 @@ namespace Services.Modules.System
         public async Task UpdateJobStatusAsync(long jobId, JobStatus status, string? message = null, DateTime? startedAt = null, DateTime? finishedAt = null)
         {
             // 后台作业环境无 HttpContext/数据权限上下文，需绕过全局查询过滤器（租户/数据权限）
-            var job = await _context.Set<Job>()
-                                     .FirstOrDefaultAsync(x => x.Id == jobId)
+            var job = await _repository.QueryAsync<Job>(x => x.Id == jobId)
                       ?? throw new ResponseException($"任务[{jobId}]不存在");
             job.Status = status;
             // if (message != null) job.Remark = message; // TODO: Add Remark field to Job entity
@@ -191,8 +189,7 @@ namespace Services.Modules.System
 
         public async Task UpdateJobProgressAsync(long jobId, int succeeded, int failed, int progress)
         {
-            var job = await _context.Set<Job>()
-                                     .FirstOrDefaultAsync(x => x.Id == jobId)
+            var job = await _repository.QueryAsync<Job>(x => x.Id == jobId)
                       ?? throw new ResponseException($"任务[{jobId}]不存在");
             job.Succeeded = succeeded;
             job.Failed = failed;
@@ -209,15 +206,14 @@ namespace Services.Modules.System
                 PayloadJson = payloadJson,
                 CreatedTime = DateTime.Now
             };
-            await _context.Set<JobItem>().AddAsync(item);
+            await _repository.AddAsync(item, autoSave: false);
             await SaveAsync();
             return item;
         }
 
         public async Task UpdateJobItemAsync(long itemId, JobItemStatus status, string? resultJson = null, string? issuesJson = null, DateTime? finishedTime = null)
         {
-            var item = await _context.Set<JobItem>()
-                                     .FirstOrDefaultAsync(x => x.Id == itemId)
+            var item = await _repository.QueryAsync<JobItem>(x => x.Id == itemId)
                       ?? throw new ResponseException($"任务明细[{itemId}]不存在");
             item.Status = status;
             if (resultJson != null)
@@ -248,19 +244,17 @@ namespace Services.Modules.System
                 PayloadJson = p,
                 CreatedTime = now
             }).ToList();
-            await _context.Set<JobItem>().AddRangeAsync(list);
+            await _repository.AddAsync(list, autoSave: false);
             await SaveAsync();
             return list;
         }
 
         public async Task SetJobTotalAsync(long jobId, int total)
         {
-            var job = await _context.Set<Job>()
-                                     .FirstOrDefaultAsync(x => x.Id == jobId)
+            var job = await _repository.QueryAsync<Job>(x => x.Id == jobId)
                       ?? throw new ResponseException($"任务[{jobId}]不存在");
             job.Total = total;
             await SaveAsync();
         }
     }
 }
-

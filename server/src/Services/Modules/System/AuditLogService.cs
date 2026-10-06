@@ -1,4 +1,4 @@
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Core.Infrastructure.Cache;
 using Contracts;
 using System.Linq.Expressions;
@@ -15,8 +15,8 @@ namespace Services.Modules.System
     /// 1. 负责审计日志查询
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class AuditLogService(AppDbContext context, ICacheService cacheService)
-        : BaseService(context, cacheService), IAuditLogService
+    public class AuditLogService(Repository repository, ICacheService cacheService)
+        : BaseService(repository, cacheService), IAuditLogService
     {
         /// <summary>
         /// 分页查询日志
@@ -90,7 +90,7 @@ namespace Services.Modules.System
             }
 
             // 执行查询
-            return await QueryPageAsync(
+            return await _repository.QueryPageAsync<AuditLogs>(
                 pageParam.PageSize,
                 pageParam.PageIndex,
                 predicate,
@@ -104,7 +104,7 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<AuditLogs?> GetDetailAsync(int id)
         {
-            return await QueryAsync<AuditLogs>(x => x.Id == id);
+            return await _repository.QueryAsync<AuditLogs>(x => x.Id == id);
         }
 
         /// <summary>
@@ -115,11 +115,11 @@ namespace Services.Modules.System
             // TODO: 后期改为从配置读取保留天数
             var thresholdDate = DateTime.Now.AddDays(-daysAgo);
 
-            // 使用批量删除 (如果 BaseService 支持，或者直接操作 DbSet)
+            // 使用批量删除 (如果 Repository 支持，或者直接操作 DbSet)
             // 这里使用 DeleteAsync 接受 Expression
-            await DeleteAsync<AuditLogs>(x => x.CreatedTime < thresholdDate);
+            await _repository.DeleteAsync<AuditLogs>(x => x.CreatedTime < thresholdDate);
 
-            return 0; // BaseService.DeleteAsync 通常不返回影响行数，或者根据实际情况调整
+            return 0; // Repository.DeleteAsync 通常不返回影响行数，或者根据实际情况调整
         }
     }
 }

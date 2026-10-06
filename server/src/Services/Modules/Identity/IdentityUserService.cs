@@ -12,11 +12,10 @@ using Core.Infrastructure.Cache;
 using Core.Infrastructure.Email;
 using Core.Infrastructure.IO.Factories;
 using Core.Infrastructure.IO.Models;
-using DataAccess.Database;
+using DataAccess.Repositories;
 using Domain.Enums.System;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Configuration;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using System.Net;
@@ -34,13 +33,13 @@ namespace Services.Modules.Identity
     /// 1. 负责用户账户管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class IdentityUserService(AppDbContext context, ICacheService cacheService,
+    public class IdentityUserService(Repository repository, ICacheService cacheService,
         IMapper mapper, IUserContext userContext, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager,
         DataImporterFactory importerFactory, ITextProvider textProvider,
         IConfigService configService, INotifyTemplateService notifyTemplateService, IEmailSender emailSender, IConfiguration configuration,
         IAuthSecurityService authSecurityService, IPermissionCacheService permissionCacheService,
-        IPasswordComplexityValidator passwordComplexityValidator)
-        : BaseService(context, cacheService), IIdentityUserService
+        IPasswordComplexityValidator passwordComplexityValidator, IUnitOfWork unitOfWork)
+        : BaseService(repository, cacheService), IIdentityUserService
     {
         private readonly IMapper _mapper = mapper;
         private readonly IUserContext _userContext = userContext;
@@ -55,6 +54,7 @@ namespace Services.Modules.Identity
         private readonly IAuthSecurityService _authSecurityService = authSecurityService;
         private readonly IPermissionCacheService _permissionCacheService = permissionCacheService;
         private readonly IPasswordComplexityValidator _passwordComplexityValidator = passwordComplexityValidator;
+        private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
         #region 查询与列表 (Query & List)
 
@@ -134,7 +134,7 @@ namespace Services.Modules.Identity
         {
             // 事务仅在无外层事务时自建，确保用户和角色信息的一致性。
             // SQL Server 不允许同一连接嵌套事务，无条件开启会让本方法无法被组合调用（批量导入 / 集成测试的外层事务）。
-            var ownTransaction = await BeginTransactionIfNeededAsync();
+            var ownsTransaction = await BeginTransactionIfNeededAsync();
             try
             {
                 //检查角色是否存在
@@ -200,9 +200,9 @@ namespace Services.Modules.Identity
                 await _userManager.AddToRoleAsync(user, role.Name);
 
                 // 提交自建事务（复用外层事务时由外层统一提交/回滚）
-                if (ownTransaction != null)
+                if (ownsTransaction)
                 {
-                    await ownTransaction.CommitAsync();
+                    await _unitOfWork.CommitAsync();
                 }
 
                 //映射成DTO
@@ -210,18 +210,11 @@ namespace Services.Modules.Identity
             }
             catch
             {
-                if (ownTransaction != null)
+                if (ownsTransaction)
                 {
-                    await ownTransaction.RollbackAsync();
+                    await _unitOfWork.RollbackAsync();
                 }
                 throw;
-            }
-            finally
-            {
-                if (ownTransaction != null)
-                {
-                    await ownTransaction.DisposeAsync();
-                }
             }
         }
 
@@ -357,9 +350,9 @@ namespace Services.Modules.Identity
         public async Task<bool> UpdateStatusBatchAsync(IEnumerable<int> ids, int status)
         {
             var idList = ids.ToList();
-            var count = await _context.Set<ApplicationUser>()
-                .Where(x => idList.Contains(x.Id))
-                .ExecuteUpdateAsync(s => s.SetProperty(u => u.Status, (UserAccountStatus)status));
+            var count = await _repository.ExecuteUpdateAsync<ApplicationUser>(
+                x => idList.Contains(x.Id),
+                s => s.SetProperty(u => u.Status, (UserAccountStatus)status));
 
             // 状态变更联动：禁用立即踢出，恢复正常则清空登录失败计数
             foreach (var id in idList)
@@ -406,12 +399,16 @@ namespace Services.Modules.Identity
         /// SQL Server 同一连接不支持嵌套事务，无条件 <c>BeginTransaction</c> 会让调用方无法在
         /// 外层事务（批量导入、集成测试的测试事务等）内组合使用本服务。
         /// </remarks>
-        /// <returns>自建事务（需由调用方提交/回滚并释放）；复用外层事务时返回 null</returns>
-        private async Task<IDbContextTransaction?> BeginTransactionIfNeededAsync()
+        /// <returns>true 表示本次由本方法自建事务（需由调用方提交/回滚）；复用外层事务时返回 false</returns>
+        private async Task<bool> BeginTransactionIfNeededAsync()
         {
-            return _context.Database.CurrentTransaction == null
-                ? await _context.Database.BeginTransactionAsync()
-                : null;
+            if (_unitOfWork.HasActiveTransaction)
+            {
+                return false;
+            }
+
+            await _unitOfWork.BeginTransactionAsync();
+            return true;
         }
 
         /// <summary>
@@ -423,20 +420,20 @@ namespace Services.Modules.Identity
         /// </remarks>
         private async Task CleanupUserRelationsAsync(int userId)
         {
-            var roleBindings = await _context.Set<ApplicationUserRole>().Where(x => x.UserId == userId).ToListAsync();
-            var claims = await _context.Set<ApplicationUserClaim>().Where(x => x.UserId == userId).ToListAsync();
-            var logins = await _context.Set<ApplicationUserLogin>().Where(x => x.UserId == userId).ToListAsync();
-            var tokens = await _context.Set<ApplicationUserToken>().Where(x => x.UserId == userId).ToListAsync();
+            var roleBindings = await _repository.Query<ApplicationUserRole>().Where(x => x.UserId == userId).ToListAsync();
+            var claims = await _repository.Query<ApplicationUserClaim>().Where(x => x.UserId == userId).ToListAsync();
+            var logins = await _repository.Query<ApplicationUserLogin>().Where(x => x.UserId == userId).ToListAsync();
+            var tokens = await _repository.Query<ApplicationUserToken>().Where(x => x.UserId == userId).ToListAsync();
 
             if (roleBindings.Count + claims.Count + logins.Count + tokens.Count == 0)
             {
                 return;
             }
 
-            _context.Set<ApplicationUserRole>().RemoveRange(roleBindings);
-            _context.Set<ApplicationUserClaim>().RemoveRange(claims);
-            _context.Set<ApplicationUserLogin>().RemoveRange(logins);
-            _context.Set<ApplicationUserToken>().RemoveRange(tokens);
+            await _repository.DeleteAsync(roleBindings, autoSave: false);
+            await _repository.DeleteAsync(claims, autoSave: false);
+            await _repository.DeleteAsync(logins, autoSave: false);
+            await _repository.DeleteAsync(tokens, autoSave: false);
             await SaveAsync();
         }
 
@@ -535,7 +532,7 @@ namespace Services.Modules.Identity
             ImportResult<UserImportDto> result)
         {
             // 事务仅在无外层事务时自建，确保单行数据一致性（同 AddAsync：避免嵌套事务）
-            var ownTransaction = await BeginTransactionIfNeededAsync();
+            var ownsTransaction = await BeginTransactionIfNeededAsync();
             try
             {
                 // 查找角色
@@ -562,6 +559,10 @@ namespace Services.Modules.Identity
                 if (user != null)
                 {
                     result.Errors.Add(new ImportError(rowIndex, "用户名", $"用户[{item.UserName}]已存在"));
+                    if (ownsTransaction)
+                    {
+                        await _unitOfWork.RollbackAsync();
+                    }
                     return;
                 }
 
@@ -603,26 +604,19 @@ namespace Services.Modules.Identity
                 // 分配角色
                 await _userManager.AddToRoleAsync(user, role.Name);
 
-                if (ownTransaction != null)
+                if (ownsTransaction)
                 {
-                    await ownTransaction.CommitAsync();
+                    await _unitOfWork.CommitAsync();
                 }
             }
             catch (Exception ex)
             {
-                if (ownTransaction != null)
+                if (ownsTransaction)
                 {
-                    await ownTransaction.RollbackAsync();
+                    await _unitOfWork.RollbackAsync();
                 }
 
                 result.Errors.Add(new ImportError(rowIndex, "系统错误", ex.Message));
-            }
-            finally
-            {
-                if (ownTransaction != null)
-                {
-                    await ownTransaction.DisposeAsync();
-                }
             }
         }
 
@@ -836,8 +830,7 @@ namespace Services.Modules.Identity
         /// </summary>
         private IQueryable<ApplicationUser> BuildUserQuery(UserParameter? searchParam)
         {
-            var ctx = _context;
-            var q = ctx.Set<ApplicationUser>().AsQueryable();
+            var q = _repository.Query<ApplicationUser>();
 
             // 包含关联数据
 #pragma warning disable CS8620 // 参数类型的引用类型可为 null 性存在差异

@@ -10,7 +10,7 @@ namespace Contracts.Modules.Notification
     /// <summary>
     /// 系统公告服务接口
     /// </summary>
-    public interface IAnnouncementService : IBaseService
+    public interface IAnnouncementService
     {
         /// <summary>
         /// 获取公告列表（可筛选）

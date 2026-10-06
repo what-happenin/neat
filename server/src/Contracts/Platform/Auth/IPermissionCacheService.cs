@@ -8,7 +8,7 @@ namespace Contracts.Platform.Auth
     /// 1. 令牌只承载身份与角色，权限列表统一走缓存（auth:perms:{userId}）
     /// 2. 角色/权限变更后必须清缓存，保证下次请求立即生效
     /// </remarks>
-    public interface IPermissionCacheService : IBaseService
+    public interface IPermissionCacheService
     {
         /// <summary>
         /// 获取用户权限码列表（未命中时回源角色声明并写缓存）

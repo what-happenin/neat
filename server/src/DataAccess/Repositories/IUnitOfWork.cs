@@ -9,6 +9,9 @@ namespace DataAccess.Repositories
     /// </remarks>
     public interface IUnitOfWork : IDisposable
     {
+        // 当前是否已存在活跃事务（用于避免 SQL Server 同一连接下的嵌套事务）
+        bool HasActiveTransaction { get; }
+
         // 显式开启事务
         Task BeginTransactionAsync();
 
