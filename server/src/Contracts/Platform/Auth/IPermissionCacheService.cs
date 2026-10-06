@@ -1,4 +1,4 @@
-namespace Contracts.Auth
+namespace Contracts.Platform.Auth
 {
     /// <summary>
     /// 权限缓存服务接口：为鉴权过滤器提供"按用户从缓存读权限码"的能力

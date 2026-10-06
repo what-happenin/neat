@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace Contracts
+namespace Contracts.Platform.Config
 {
     /// <summary>
     /// 当前登录用户上下文服务接口

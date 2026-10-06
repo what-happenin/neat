@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Http;
 
-namespace Contracts
+namespace Contracts.Platform.Storage
 {
     /// <summary>
     /// 文件上传接口

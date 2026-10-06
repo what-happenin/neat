@@ -1,6 +1,6 @@
 using Domain.Dtos.Auth;
 
-namespace Contracts.Auth
+namespace Contracts.Platform.Auth
 {
     /// <summary>
     /// 认证安全服务接口：全局踢出时间戳、在线会话与登录失败计数

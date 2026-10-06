@@ -1,4 +1,4 @@
-namespace Contracts.Auth
+namespace Contracts.Platform.Auth
 {
     /// <summary>
     /// 密码复杂度校验器接口（NONE / LOW / MEDIUM / HIGH 四档）

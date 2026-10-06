@@ -1,6 +1,6 @@
 using Domain.Enums.System;
 
-namespace Contracts
+namespace Contracts.Platform.Config
 {
     /// <summary>
     /// 系统配置接口
