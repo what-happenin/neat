@@ -7,14 +7,12 @@ namespace DataAccess.Repositories
     {
         private IDbContextTransaction? _transaction;
 
-        public AppDbContext Context { get; } = context;
-
         public async Task BeginTransactionAsync()
         {
             // 仅当没有活跃事务时开启
             if (_transaction == null)
             {
-                _transaction = await Context.Database.BeginTransactionAsync();
+                _transaction = await context.Database.BeginTransactionAsync();
             }
         }
 
@@ -22,7 +20,7 @@ namespace DataAccess.Repositories
         {
             try
             {
-                await Context.SaveChangesAsync(); // 确保内存变更已刷入数据库
+                await context.SaveChangesAsync(); // 确保内存变更已刷入数据库
                 if (_transaction != null)
                 {
                     await _transaction.CommitAsync();
@@ -50,7 +48,7 @@ namespace DataAccess.Repositories
 
         public async Task<int> SaveChangesAsync()
         {
-            return await Context.SaveChangesAsync();
+            return await context.SaveChangesAsync();
         }
 
         public void Dispose()

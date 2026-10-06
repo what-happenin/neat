@@ -1,12 +1,14 @@
-using DataAccess.Database;
-
 namespace DataAccess.Repositories
 {
+    /// <summary>
+    /// 工作单元：以事务为单位封装对 DbContext 的提交控制。
+    /// </summary>
+    /// <remarks>
+    /// 刻意不暴露 <c>AppDbContext</c>：事务边界由本接口的 Begin/Commit/Rollback 统一保证，
+    /// 上层拿到 DbContext 会绕过该语义，故不提供访问入口。
+    /// </remarks>
     public interface IUnitOfWork : IDisposable
     {
-        // 获取当前 DbContext (可选，用于高级操作)
-        AppDbContext Context { get; }
-
         // 显式开启事务
         Task BeginTransactionAsync();
 
