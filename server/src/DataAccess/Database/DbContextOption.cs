@@ -16,10 +16,6 @@ namespace DataAccess.Database
         /// 读数据库连接字符串
         /// </summary>
         public List<string>? ReadConnectionList { get; set; }
-        /// <summary>
-        /// 数据库集群策略
-        /// </summary>
-        public DBStrategy Strategy { get; set; }
     }
 }
 

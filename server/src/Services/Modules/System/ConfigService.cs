@@ -1,4 +1,4 @@
-using Core.Enums;
+using Domain.Enums.System;
 using DataAccess.Database;
 using Contracts;
 using Core.Infrastructure.Cache;

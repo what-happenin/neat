@@ -1,4 +1,4 @@
-namespace Core.Enums
+namespace Domain.Enums.System
 {
     /// <summary>
     /// 系统配置类型枚举
