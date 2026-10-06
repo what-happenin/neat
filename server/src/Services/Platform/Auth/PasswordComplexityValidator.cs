@@ -26,14 +26,9 @@ namespace Services.Platform.Auth
         /// 构造函数：读取配置中的复杂度档位，缺省为 MEDIUM
         /// </summary>
         /// <param name="configuration">应用配置</param>
-        public PasswordComplexityValidator(IConfiguration configuration, IConfigService? configService = null)
+        public PasswordComplexityValidator(IConfiguration configuration)
         {
-            // 优先 DB（SysConfig:SecurityPolicy），其次 appsettings，缺省 MEDIUM
-            var raw = configService?.GetAsync<SecurityPolicyConfig>().GetAwaiter().GetResult().PasswordComplexityLevel;
-            if (string.IsNullOrWhiteSpace(raw))
-            {
-                raw = configuration[ComplexityLevelKey];
-            }
+            var raw = configuration[ComplexityLevelKey];
             _level = string.IsNullOrWhiteSpace(raw) ? "MEDIUM" : raw.Trim().ToUpperInvariant();
         }
 

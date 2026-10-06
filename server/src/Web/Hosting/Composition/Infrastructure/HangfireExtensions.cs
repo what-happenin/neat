@@ -4,7 +4,7 @@ using Hangfire;
 using Hangfire.SqlServer;
 using Services.Platform.BackgroundJobs.Scheduling;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     public static class HangfireExtensions
     {

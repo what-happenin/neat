@@ -1,6 +1,6 @@
 using Core.Infrastructure.Email;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     /// <summary>
     /// 邮件服务扩展

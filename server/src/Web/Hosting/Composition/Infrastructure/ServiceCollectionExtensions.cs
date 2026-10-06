@@ -5,7 +5,7 @@ using DataAccess.Repositories;
 using Services.Platform.Auth;
 using System.Reflection;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     public static class ServiceCollectionExtensions
     {

@@ -1,6 +1,6 @@
 using Autofac;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     [Obsolete("项目规模较小，暂时不需要使用 Autofac，改用原生 DI (ServiceCollectionExtensions.cs)")]
     public static class AutofacExtensions

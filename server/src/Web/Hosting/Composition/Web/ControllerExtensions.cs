@@ -5,7 +5,7 @@ using Newtonsoft.Json.Serialization;
 using Core.Models;
 using System.Reflection;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     public static class ControllerExtensions
     {

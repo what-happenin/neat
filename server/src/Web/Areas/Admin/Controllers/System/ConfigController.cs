@@ -109,27 +109,5 @@ namespace Web.Areas.Admin.Controllers.System
             await _configService.SaveConfigAsync(config);
             return Ok();
         }
-
-        /// <summary>
-        /// 获取账号安全策略（密码/锁定/会话）
-        /// </summary>
-        [HttpGet("security")]
-        [PermissionAuthorize(Permissions.System.Setting.View)]
-        public async Task<IActionResult> GetSecurity()
-        {
-            var config = await _configService.GetAsync<SecurityPolicyConfig>();
-            return Ok(config);
-        }
-
-        /// <summary>
-        /// 保存账号安全策略（**重启后生效**：Identity 选项为单例）
-        /// </summary>
-        [HttpPost("security")]
-        [PermissionAuthorize(Permissions.System.Setting.Edit)]
-        public async Task<IActionResult> SaveSecurity([FromBody] SecurityPolicyConfig config)
-        {
-            await _configService.SaveConfigAsync(config);
-            return Ok();
-        }
     }
 }

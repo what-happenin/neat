@@ -1,8 +1,8 @@
-using Web.Middlewares;
+using Web.Hosting.Middlewares;
 using Core.Infrastructure.Realtime.Abstractions;
 using Core.Infrastructure.Realtime.Services;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     /// <summary>
     /// 实时服务扩展类，用于简化服务注册和中间件配置

@@ -5,7 +5,7 @@ using DataAccess.Seeders;
 using DataAccess.Seeders.Config;
 using DataAccess.Seeders.System;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     public static class DatabaseExtensions
     {

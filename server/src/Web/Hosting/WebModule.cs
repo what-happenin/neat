@@ -1,13 +1,12 @@
 using Serilog;
 using Serilog.Context;
-using Web.Extensions;
+using Web.Hosting.Composition;
 using Web.Hosting.Cors;
-using Web.Hosting.Error;
 using Web.Hosting.Localization;
 using Web.Hosting.OpenApi;
 using Web.Hosting.RateLimit;
 using Web.Hosting.Trace;
-using Web.Middlewares;
+using Web.Hosting.Middlewares;
 
 namespace Web.Hosting
 {
@@ -26,6 +25,7 @@ namespace Web.Hosting
             // 日志与本地配置需最先加载（后续绑定/读取依赖它们）
             builder.AddSerilogLogging();
             builder.AddLocalConfiguration();
+            builder.ConfigureHostLimits();   // Kestrel / 表单 / IIS 请求体限制
 
             var services = builder.Services;
             var configuration = builder.Configuration;

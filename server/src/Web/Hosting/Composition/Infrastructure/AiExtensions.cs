@@ -1,7 +1,7 @@
 using Core.Infrastructure.AI.Abstractions.Chat;
 using Core.Infrastructure.AI.Bailian;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     public static class AiExtensions
     {

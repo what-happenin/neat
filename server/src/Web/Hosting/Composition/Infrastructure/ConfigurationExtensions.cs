@@ -1,6 +1,6 @@
 using Core.Options;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     public static class ConfigurationExtensions
     {

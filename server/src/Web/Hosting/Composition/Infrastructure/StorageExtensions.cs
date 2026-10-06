@@ -5,7 +5,7 @@ using Core.Infrastructure.Urls;
 using Microsoft.Extensions.Options;
 using Core.Options;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     public static class StorageExtensions
     {

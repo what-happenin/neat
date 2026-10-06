@@ -3,7 +3,7 @@ using Microsoft.Extensions.Caching.Distributed;
 using Serilog;
 using StackExchange.Redis;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     public static class CacheExtensions
     {

@@ -2,7 +2,7 @@ using Core.Infrastructure.Cache;
 using Core.Enums;
 using Core.Models;
 
-namespace Web.Middlewares
+namespace Web.Hosting.Middlewares
 {
     /// <summary>
     /// IP 黑名单拦截中间件

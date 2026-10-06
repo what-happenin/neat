@@ -3,7 +3,7 @@ using Contracts;
 using Microsoft.EntityFrameworkCore;
 using Core.Enums;
 
-namespace Web.Middlewares
+namespace Web.Hosting.Middlewares
 {
     /// <summary>
     /// 数据权限中间件

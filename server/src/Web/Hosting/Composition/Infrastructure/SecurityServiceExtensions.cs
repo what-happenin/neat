@@ -1,7 +1,7 @@
 using Core.Infrastructure.Security.Crypto;
 using Core.Infrastructure.Security.Hash;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     public static class SecurityServiceExtensions
     {

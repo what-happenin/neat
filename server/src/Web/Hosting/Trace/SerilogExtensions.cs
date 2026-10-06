@@ -34,5 +34,21 @@ namespace Web.Hosting.Trace
                         retainedFileCountLimit: 30);
             });
         }
+
+        /// <summary>
+        /// 启动引导日志（Host 构建前使用）：保证启动早期异常也能落盘，与主管线风格一致。
+        /// </summary>
+        public static Serilog.ILogger CreateBootstrapLogger()
+        {
+            return new LoggerConfiguration()
+                .MinimumLevel.Information()
+                .MinimumLevel.Override("Microsoft", LogEventLevel.Warning)
+                .MinimumLevel.Override("Microsoft.Hosting.Lifetime", LogEventLevel.Information)
+                .Enrich.FromLogContext()
+                .WriteTo.Console()
+                .WriteTo.File("logs/bootstrap-log-.txt", rollingInterval: RollingInterval.Day)
+                .WriteTo.Seq("http://localhost:5341")
+                .CreateLogger();
+        }
     }
 }

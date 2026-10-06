@@ -3,7 +3,7 @@ using Core.Infrastructure.Realtime.Abstractions;
 using Core.Infrastructure.Realtime.Models;
 using Core.Infrastructure.Realtime.Services;
 
-namespace Web.Middlewares
+namespace Web.Hosting.Middlewares
 {
     /// <summary>
     /// 实时通信中间件，用于处理 SSE (Server-Sent Events) 连接请求

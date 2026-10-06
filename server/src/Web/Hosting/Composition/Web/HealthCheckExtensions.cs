@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Web.HealthChecks;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     /// <summary>
     /// 健康检查的服务注册与端点映射。

@@ -1,7 +1,7 @@
 using Core.Infrastructure.Http;
 using Microsoft.AspNetCore.HttpOverrides;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     /// <summary>
     /// HTTP 模块扩展方法

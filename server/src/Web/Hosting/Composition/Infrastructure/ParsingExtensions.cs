@@ -1,6 +1,6 @@
 using Core.Infrastructure.Parsing;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     public static class ParsingExtensions
     {

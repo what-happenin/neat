@@ -2,7 +2,7 @@ using Core.Infrastructure.IO.Abstractions;
 using Core.Infrastructure.IO.Factories;
 using Core.Infrastructure.IO.Services;
 
-namespace Web.Extensions
+namespace Web.Hosting.Composition
 {
     public static class IOExtensions
     {
