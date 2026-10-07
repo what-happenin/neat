@@ -1,4 +1,4 @@
-using Core.Constants;
+﻿using Core.Constants;
 using Contracts;
 using Contracts.Modules.Auth;
 using System.Security.Claims;
@@ -16,12 +16,12 @@ namespace Web.Areas.Auth.Controllers
     [ApiController]
     [ApiExplorerSettings(GroupName = "auth")]
     public class AuthorizeController(IAuthService authService, ITokenService tokenService, SignInManager<ApplicationUser> signInManager
-        , IAuthSecurityService authSecurityService) : ControllerBase
+        , IAuthSessionService authSessionService) : ControllerBase
     {
         private readonly IAuthService _authService = authService;
         private readonly ITokenService _tokenService = tokenService;
         private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
-        private readonly IAuthSecurityService _authSecurityService = authSecurityService;
+        private readonly IAuthSessionService _authSessionService = authSessionService;
 
         /// <summary>
         /// 用 RefreshToken 换取新的访问令牌
@@ -81,7 +81,7 @@ namespace Web.Areas.Auth.Controllers
             // 因此需要写"全局踢出时间戳"，由鉴权链路比对 iat 判其失效。
             if (userId > 0)
             {
-                await _authSecurityService.KickoutAsync(userId, "用户主动登出");
+                await _authSessionService.KickoutAsync(userId, "用户主动登出");
             }
 
             await _signInManager.SignOutAsync();

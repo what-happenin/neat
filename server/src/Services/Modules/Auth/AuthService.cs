@@ -1,4 +1,4 @@
-using Core.Constants;
+﻿using Core.Constants;
 using Core.Enums;
 using Core.Exceptions;
 using Core.Helpers;
@@ -39,7 +39,7 @@ namespace Services.Modules.Auth
         IConfiguration configuration,
         IWebHostEnvironment env,
         ILoginLogService loginLogService,
-        IAuthSecurityService authSecurityService,
+        IAuthSessionService authSessionService,
         IPasswordComplexityValidator passwordComplexityValidator,
         IOptions<AccountSecurityOptions> securityOptions,
         RoleManager<ApplicationRole> roleManager,
@@ -54,7 +54,7 @@ namespace Services.Modules.Auth
         private readonly IConfiguration _configuration = configuration;
         private readonly IWebHostEnvironment _env = env;
         private readonly ILoginLogService _loginLogService = loginLogService;
-        private readonly IAuthSecurityService _authSecurityService = authSecurityService;
+        private readonly IAuthSessionService _authSessionService = authSessionService;
         private readonly IPasswordComplexityValidator _passwordComplexityValidator = passwordComplexityValidator;
         private readonly AccountSecurityOptions _securityOptions = securityOptions.Value;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
@@ -117,49 +117,32 @@ namespace Services.Modules.Auth
         /// <summary>用户名/邮箱/手机号 + 密码登录：校验验证码、防爆破、账号状态与密码，颁发访问令牌</summary>
         public async Task<Tokens> LoginAsync(LoginDto loginDto)
         {
-            if (!IsVerificationBypassed())
-            {
-                var code = await _cacheService.GetAsync<string>(loginDto.CodeKey ?? string.Empty) ?? throw new ResponseException("验证码已过期，请重试");
-                if (code.ToString()?.ToLower() != loginDto.CodeValue?.ToLower())
-                {
-                    throw new ResponseException("验证码有误，请重试");
-                }
-                await _cacheService.RemoveAsync(loginDto.CodeKey ?? string.Empty);
-            }
+            // 1. 验证码校验（开发环境可跳过）
+            await VerifyCaptchaAsync(loginDto.CodeKey, loginDto.CodeValue);
 
+            // 2. 定位账号并初始化防爆破计数键
             var identifier = loginDto.UserName?.Trim() ?? string.Empty;
             var user = await FindUserForPasswordLoginAsync(identifier);
             var guardKey = BuildGuardKey(identifier, user);
 
+            // 3. 防爆破校验
             await EnsureNotLockedAsync(guardKey);
 
+            // 4. 账号存在性与状态校验
             if (user == null)
             {
                 await CountLoginFailureAsync(guardKey);
                 await WriteLoginLogAsync(0, identifier, LoginTypes.Password, false, "用户不存在或已删除");
                 throw new ResponseException("用户不存在或已删除");
             }
-
             EnsureUserStatusValid(user);
 
-            var loginResult = await _signInManager.CheckPasswordSignInAsync(user, loginDto.Password ?? string.Empty, true);
-            if (!loginResult.Succeeded)
-            {
-                if (loginResult.IsLockedOut)
-                {
-                    await WriteLoginLogAsync(user.Id, identifier, LoginTypes.Password, false, "账户已锁定");
-                    var time = user.LockoutEnd?.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
-                    throw new ResponseException($"账户已锁定，请于 {time} 后重试", ErrorCode.UserLocked);
-                }
+            // 5. 密码校验（走 Identity 的 CheckPasswordSignInAsync，自带锁定计数）
+            await VerifyPasswordAsync(user, identifier, guardKey, loginDto.Password ?? string.Empty);
 
-                await WriteLoginLogAsync(user.Id, identifier, LoginTypes.Password, false, "密码不正确");
-                await CountLoginFailureAsync(guardKey);
-                throw new ResponseException("用户名或密码不正确");
-            }
-
+            // 6. 登录成功：清除防爆破计数、写日志、颁发令牌
             await _cacheService.RemoveAsync(guardKey);
             await WriteLoginLogAsync(user.Id, identifier, LoginTypes.Password, true, null);
-
             return await _tokenService.CreateTokenAsync(user.Id);
         }
 
@@ -262,7 +245,7 @@ namespace Services.Modules.Auth
 
             // 重置密码后作废该用户全部旧凭证
             await _cacheService.RemoveAsync(guardKey);
-            await _authSecurityService.KickoutAsync(user.Id, "验证码重置密码");
+            await _authSessionService.KickoutAsync(user.Id, "验证码重置密码");
 
             return true;
         }
@@ -274,6 +257,44 @@ namespace Services.Modules.Auth
             if (bypass.HasValue) return bypass.Value;
 
             return _env.IsDevelopment() || _env.IsEnvironment("Local") || _env.IsEnvironment("Test");
+        }
+
+        /// <summary>图形验证码校验（开发环境可跳过），失败即抛异常</summary>
+        private async Task VerifyCaptchaAsync(string? codeKey, string? codeValue)
+        {
+            if (IsVerificationBypassed())
+            {
+                return;
+            }
+
+            var code = await _cacheService.GetAsync<string>(codeKey ?? string.Empty)
+                ?? throw new ResponseException("验证码已过期，请重试");
+            if (code.ToString()?.ToLower() != codeValue?.ToLower())
+            {
+                throw new ResponseException("验证码有误，请重试");
+            }
+            await _cacheService.RemoveAsync(codeKey ?? string.Empty);
+        }
+
+        /// <summary>密码校验：走 Identity 的 CheckPasswordSignInAsync，自带锁定计数；失败即抛异常</summary>
+        private async Task VerifyPasswordAsync(ApplicationUser user, string identifier, string guardKey, string password)
+        {
+            var loginResult = await _signInManager.CheckPasswordSignInAsync(user, password, true);
+            if (loginResult.Succeeded)
+            {
+                return;
+            }
+
+            if (loginResult.IsLockedOut)
+            {
+                await WriteLoginLogAsync(user.Id, identifier, LoginTypes.Password, false, "账户已锁定");
+                var time = user.LockoutEnd?.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
+                throw new ResponseException($"账户已锁定，请于 {time} 后重试", ErrorCode.UserLocked);
+            }
+
+            await WriteLoginLogAsync(user.Id, identifier, LoginTypes.Password, false, "密码不正确");
+            await CountLoginFailureAsync(guardKey);
+            throw new ResponseException("用户名或密码不正确");
         }
 
         /// <summary>读出账户注册设置，未配置时返回 null（按"开放注册"的默认策略放行）</summary>
@@ -342,7 +363,7 @@ namespace Services.Modules.Auth
                 return null;
             }
 
-            var ip = _authSecurityService.GetClientInfo().Ip;
+            var ip = _authSessionService.GetClientInfo().Ip;
             return string.IsNullOrWhiteSpace(ip) ? null : ip;
         }
 
@@ -411,7 +432,7 @@ namespace Services.Modules.Auth
         {
             try
             {
-                var client = _authSecurityService.GetClientInfo();
+                var client = _authSessionService.GetClientInfo();
                 await _loginLogService.RecordAsync(new LoginLogDto
                 {
                     UserId = userId,

@@ -1,6 +1,6 @@
-using Domain.Dtos.Auth;
+﻿using Domain.Dtos.Auth;
 
-namespace Contracts.Platform.Auth
+namespace Contracts.Platform.Security
 {
     /// <summary>
     /// 认证安全服务接口：全局踢出时间戳、在线会话与登录失败计数
@@ -11,7 +11,7 @@ namespace Contracts.Platform.Auth
     /// 2. 会话集合承载"在线设备列表 / 踢出指定设备"
     /// 3. 登录失败计数支撑"连续 N 次锁定 M 分钟"的防爆破策略
     /// </remarks>
-    public interface IAuthSecurityService
+    public interface IAuthSessionService
     {
         /// <summary>
         /// 强制用户下线：写全局踢出时间戳、吊销全部会话并清除权限缓存

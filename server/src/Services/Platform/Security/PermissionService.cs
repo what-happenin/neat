@@ -1,11 +1,11 @@
-using Core.Constants;
+﻿using Core.Constants;
 using Core.Infrastructure.Cache;
 using Contracts.Modules.Auth;
 using DataAccess.Repositories;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace Services.Platform.Auth
+namespace Services.Platform.Security
 {
     /// <summary>
     /// 权限缓存服务实现：权限码从角色声明回源，落缓存 auth:perms:{userId}
@@ -16,11 +16,11 @@ namespace Services.Platform.Auth
     /// 2. 权限为空的用户也写空列表，避免每次请求都回源数据库（缓存穿透）
     /// 3. 归属 Auth 模块：权限读取与鉴权链路同属动态授权能力
     /// </remarks>
-    public class PermissionCacheService(
+    public class PermissionService(
         Repository repository,
         ICacheService cacheService,
         UserManager<ApplicationUser> userManager,
-        RoleManager<ApplicationRole> roleManager) : BaseService(repository, cacheService), IPermissionCacheService
+        RoleManager<ApplicationRole> roleManager) : BaseService(repository, cacheService), IPermissionService
     {
         /// <summary>权限缓存时长（12 小时；角色/权限变更会主动清缓存，此处只做兜底）</summary>
         private static readonly TimeSpan CacheExpiry = TimeSpan.FromHours(12);

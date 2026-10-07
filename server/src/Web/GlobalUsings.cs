@@ -15,7 +15,7 @@ global using Domain.Dtos.Auth;
 global using Domain.Dtos.Identity;
 global using Domain.Dtos.OAuth;
 global using Domain.Dtos.System;
-global using Contracts.Platform.Auth;
+global using Contracts.Platform.Security;
 global using Contracts.Platform.Config;
 global using Contracts.Platform.Storage;
 global using Contracts.Modules.Auth;

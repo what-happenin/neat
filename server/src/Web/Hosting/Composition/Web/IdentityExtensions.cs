@@ -1,4 +1,4 @@
-using Web.Handler;
+﻿using Web.Handler;
 using Core.Constants;
 using Contracts.Modules.Auth;
 using DataAccess.Database;
@@ -120,7 +120,7 @@ namespace Web.Hosting.Composition
                             return; // 客户端凭据令牌（client_credentials）无用户主体，跳过
                         }
 
-                        var securityService = context.HttpContext.RequestServices.GetService<IAuthSecurityService>();
+                        var securityService = context.HttpContext.RequestServices.GetService<IAuthSessionService>();
                         if (securityService == null)
                         {
                             return;

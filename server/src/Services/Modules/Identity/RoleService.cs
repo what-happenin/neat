@@ -27,13 +27,13 @@ namespace Services.Modules.Identity
     /// </remarks>
     public partial class RoleService(Repository repository, ICacheService cacheService,
         RoleManager<ApplicationRole> roleManager, IMapper mapper, ITextProvider textProvider,
-        IPermissionCacheService permissionCacheService)
+        IPermissionService permissionService)
         : BaseService(repository, cacheService), IRoleService
     {
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly IMapper _mapper = mapper;
         private readonly ITextProvider _textProvider = textProvider;
-        private readonly IPermissionCacheService _permissionCacheService = permissionCacheService;
+        private readonly IPermissionService _permissionService = permissionService;
 
         /// <summary>
         /// 查询一条记录
@@ -316,7 +316,7 @@ namespace Services.Modules.Identity
             await _roleManager.UpdateAsync(role);
 
             // 权限缓存联动：清空该角色下所有用户的权限码缓存，下次请求重新加载（无需踢出，令牌不含权限）
-            await _permissionCacheService.ClearByRoleAsync(role.Id);
+            await _permissionService.ClearByRoleAsync(role.Id);
         }
 
         [GeneratedRegex("^[a-z0-9_:]+$")]

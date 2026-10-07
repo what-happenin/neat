@@ -1,6 +1,6 @@
-using Domain.Dtos.OpenApi;
+﻿using Domain.Dtos.OpenApi;
 
-namespace Contracts.Platform.Auth
+namespace Contracts.Platform.Security
 {
     /// <summary>
     /// 令牌服务接口（访问令牌签发、刷新与撤销）

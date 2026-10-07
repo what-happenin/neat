@@ -1,4 +1,4 @@
-using Core.Enums;
+﻿using Core.Enums;
 using Core.Exceptions;
 using Core.Extensions;
 using Core.Infrastructure.Cache;
@@ -17,7 +17,7 @@ using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Services.Platform.Auth
+namespace Services.Platform.Security
 {
     /// <summary>
     /// JWT服务实现
@@ -33,12 +33,12 @@ namespace Services.Platform.Auth
         IHttpContextAccessor httpContextAccessor,
         UserManager<ApplicationUser> userManager,
         ICacheService cacheService,
-        IAuthSecurityService authSecurityService) : BaseService(repository, cacheService), ITokenService
+        IAuthSessionService authSessionService) : BaseService(repository, cacheService), ITokenService
     {
         private readonly IConfiguration _configuration = configuration;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
-        private readonly IAuthSecurityService _authSecurityService = authSecurityService;
+        private readonly IAuthSessionService _authSessionService = authSessionService;
 
         /// <summary>
         /// 刷新Token
@@ -143,7 +143,7 @@ namespace Services.Platform.Auth
         /// <summary>
         /// 组装签发令牌所需的声明：用户标识 + JWT 时间戳（含 iat/jti）+ 角色名
         /// </summary>
-        /// <remarks>令牌瘦身：权限码不再写入 JWT，改由 <c>IPermissionCacheService</c> 在鉴权时按用户读取；
+        /// <remarks>令牌瘦身：权限码不再写入 JWT，改由 <c>IPermissionService</c> 在鉴权时按用户读取；
         /// iat/jti 用于支撑"全局踢出时间戳"与"会话级踢出"。</remarks>
         private async Task<IList<Claim>> BuildClaimsAsync(ApplicationUser user)
         {
@@ -177,8 +177,8 @@ namespace Services.Platform.Auth
                 return;
             }
 
-            var client = _authSecurityService.GetClientInfo();
-            await _authSecurityService.RegisterSessionAsync(new AuthSessionDto
+            var client = _authSessionService.GetClientInfo();
+            await _authSessionService.RegisterSessionAsync(new AuthSessionDto
             {
                 SessionId = sessionId,
                 UserId = user.Id,

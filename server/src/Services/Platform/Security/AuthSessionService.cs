@@ -1,4 +1,4 @@
-using Core.Constants;
+﻿using Core.Constants;
 using Core.Infrastructure.Cache;
 using Contracts.Modules.Auth;
 using DataAccess.Repositories;
@@ -7,7 +7,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Services.Platform.Auth
+namespace Services.Platform.Security
 {
     /// <summary>
     /// 认证安全服务实现：全局踢出时间戳 + 在线会话 + 登录失败计数
@@ -18,20 +18,20 @@ namespace Services.Platform.Auth
     /// 2. 会话集合：auth:sessions:{userId}，承载"在线设备/踢出指定设备"
     /// 3. 会话级吊销：auth:revoked:session:{jti}，保证被踢设备的 access token 立即失效
     /// </remarks>
-    public class AuthSecurityService(
+    public class AuthSessionService(
         Repository repository,
         ICacheService cacheService,
         IHttpContextAccessor httpContextAccessor,
-        IPermissionCacheService permissionCacheService,
+        IPermissionService permissionService,
         IOptions<AccountSecurityOptions> securityOptions,
         IConfiguration configuration,
-        ILogger<AuthSecurityService> logger) : BaseService(repository, cacheService), IAuthSecurityService
+        ILogger<AuthSessionService> logger) : BaseService(repository, cacheService), IAuthSessionService
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
-        private readonly IPermissionCacheService _permissionCacheService = permissionCacheService;
+        private readonly IPermissionService _permissionService = permissionService;
         private readonly AccountSecurityOptions _securityOptions = securityOptions.Value;
         private readonly IConfiguration _configuration = configuration;
-        private readonly ILogger<AuthSecurityService> _logger = logger;
+        private readonly ILogger<AuthSessionService> _logger = logger;
 
         /// <summary>最大会话数（兜底 20，避免配置为 0 时清空所有会话）</summary>
         private int MaxSessions => _securityOptions.MaxSessions > 0 ? _securityOptions.MaxSessions : 20;
@@ -47,7 +47,7 @@ namespace Services.Platform.Auth
             var kickoutAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
             await _cacheService.SetAsync(AuthCacheKeys.Kickout(userId), kickoutAt, GetKickoutTtl());
             await RemoveSessionsAsync(userId);
-            await _permissionCacheService.ClearAsync(userId);
+            await _permissionService.ClearAsync(userId);
 
             _logger.LogInformation("[Auth] 用户 {UserId} 强制下线，原因：{Reason}", userId, reason ?? "未指定");
         }

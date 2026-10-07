@@ -1,8 +1,8 @@
-using Contracts.Modules.Auth;
+﻿using Contracts.Modules.Auth;
 using Contracts.Modules.Notification;
 using Core.Infrastructure.Security.Context;
 using DataAccess.Repositories;
-using Services.Platform.Auth;
+using Services.Platform.Security;
 using System.Reflection;
 
 namespace Web.Hosting.Composition

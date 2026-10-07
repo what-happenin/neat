@@ -26,7 +26,7 @@ namespace Web.Areas.Admin.Controllers.Identity
     public class IdentityUserController(IIdentityUserService IdentityUserService, ICurrentUserService currentUserService, IMapper mapper
         , ILogger<IdentityUserController> logger
         , DataExporterFactory exporterFactory
-        , IAuthSecurityService authSecurityService
+        , IAuthSessionService authSessionService
         , ILoginLogService loginLogService) : ControllerBase
     {
         private readonly IIdentityUserService _IdentityUserService = IdentityUserService;
@@ -34,7 +34,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         private readonly IMapper _mapper = mapper;
         private readonly ILogger<IdentityUserController> _logger = logger;
         private readonly DataExporterFactory _exporterFactory = exporterFactory;
-        private readonly IAuthSecurityService _authSecurityService = authSecurityService;
+        private readonly IAuthSessionService _authSessionService = authSessionService;
         private readonly ILoginLogService _loginLogService = loginLogService;
 
         #region CRUD接口==========================
@@ -215,7 +215,7 @@ namespace Web.Areas.Admin.Controllers.Identity
                 throw new ResponseException("请输入正确的用户ID");
             }
 
-            await _authSecurityService.KickoutAsync(id, "管理员手动踢出");
+            await _authSessionService.KickoutAsync(id, "管理员手动踢出");
             return NoContent();
         }
         #endregion
@@ -403,7 +403,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         public async Task<IActionResult> GetSessions()
         {
             var userId = _currentUserService.GetUserId();
-            var sessions = await _authSecurityService.GetSessionsAsync(userId);
+            var sessions = await _authSessionService.GetSessionsAsync(userId);
 
             var currentSessionId = User.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
             foreach (var session in sessions)
@@ -428,7 +428,7 @@ namespace Web.Areas.Admin.Controllers.Identity
                 throw new ResponseException("请输入正确的会话标识");
             }
 
-            var removed = await _authSecurityService.RevokeSessionAsync(_currentUserService.GetUserId(), sessionId);
+            var removed = await _authSessionService.RevokeSessionAsync(_currentUserService.GetUserId(), sessionId);
             if (!removed)
             {
                 throw new ResponseException("会话不存在或已失效");

@@ -62,11 +62,7 @@ namespace Web.Filters
                 effectivePermission = effectivePermission.Replace($"{{{placeholder}}}", placeholderValue);
             }
 
-            // 5. 检查权限
-            // 这里复用 IAuthorizationService，它会调用 PermissionAuthorizationHandler
-            // 之前的 Handler 逻辑是根据 Requirement.Name 进行判断。
-            // 我们需要确认 PermissionAuthorizationHandler 的逻辑。
-            // 假设 Handler 会检查 Claims 中是否有匹配的权限。
+            // 5. 委托 IAuthorizationService 执行权限校验（内部走 PermissionAuthorizationHandler）
             AuthorizationResult authorizationResult = await authorizationService.AuthorizeAsync(claimsPrincipal, null, new Microsoft.AspNetCore.Authorization.Infrastructure.OperationAuthorizationRequirement() { Name = effectivePermission });
 
             if (!authorizationResult.Succeeded)
@@ -111,10 +107,7 @@ namespace Web.Filters
 
         private void HandlerAuthenticationFailed(AuthorizationFilterContext context, string errorMsg, ErrorCode errorCode)
         {
-            // 修正：根据 ErrorCode 动态设置 HTTP 状态码
-            // 已经在 ErrorCode.cs 中修正了 TokenExpired=401, NoPermission=403
-            // 所以这里可以直接转换，但为了保险起见，显式处理映射关系
-
+            // 按 ErrorCode 映射 HTTP 状态码：401 未认证 / 403 无权限
             if (errorCode is ErrorCode.AuthFailed or ErrorCode.TokenExpired)
             {
                 context.HttpContext.Response.StatusCode = StatusCodes.Status401Unauthorized;

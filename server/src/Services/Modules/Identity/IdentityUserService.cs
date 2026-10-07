@@ -1,4 +1,4 @@
-using AutoMapper;
+﻿using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Contracts;
 using Contracts.Modules.Auth;
@@ -37,7 +37,7 @@ namespace Services.Modules.Identity
         IMapper mapper, IUserContext userContext, UserManager<ApplicationUser> userManager, RoleManager<ApplicationRole> roleManager,
         DataImporterFactory importerFactory, ITextProvider textProvider,
         IConfigService configService, INotifyTemplateService notifyTemplateService, IEmailSender emailSender, IConfiguration configuration,
-        IAuthSecurityService authSecurityService, IPermissionCacheService permissionCacheService,
+        IAuthSessionService authSessionService, IPermissionService permissionService,
         IPasswordComplexityValidator passwordComplexityValidator, IUnitOfWork unitOfWork)
         : BaseService(repository, cacheService), IIdentityUserService
     {
@@ -51,8 +51,8 @@ namespace Services.Modules.Identity
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
         private readonly IEmailSender _emailSender = emailSender;
         private readonly IConfiguration _configuration = configuration;
-        private readonly IAuthSecurityService _authSecurityService = authSecurityService;
-        private readonly IPermissionCacheService _permissionCacheService = permissionCacheService;
+        private readonly IAuthSessionService _authSessionService = authSessionService;
+        private readonly IPermissionService _permissionService = permissionService;
         private readonly IPasswordComplexityValidator _passwordComplexityValidator = passwordComplexityValidator;
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
@@ -354,7 +354,7 @@ namespace Services.Modules.Identity
             // 权限缓存清理：角色变更后旧的权限码必须失效
             if (rolesChanged)
             {
-                await _permissionCacheService.ClearAsync(user.Id);
+                await _permissionService.ClearAsync(user.Id);
             }
 
             // 统一收口：禁用 / 改角色 / 重置密码 三种场景都要让存量 access token 立即失效
@@ -363,7 +363,7 @@ namespace Services.Modules.Identity
                 var reason = isLocked ? "管理员禁用账号"
                     : rolesChanged ? "管理员调整用户角色"
                     : "管理员重置用户密码";
-                await _authSecurityService.KickoutAsync(user.Id, reason);
+                await _authSessionService.KickoutAsync(user.Id, reason);
             }
             return true;
         }
@@ -383,11 +383,11 @@ namespace Services.Modules.Identity
             {
                 if ((UserAccountStatus)status == UserAccountStatus.Disable)
                 {
-                    await _authSecurityService.KickoutAsync(id, "管理员批量禁用账号");
+                    await _authSessionService.KickoutAsync(id, "管理员批量禁用账号");
                 }
                 else
                 {
-                    await _authSecurityService.ResetLoginFailuresAsync(id);
+                    await _authSessionService.ResetLoginFailuresAsync(id);
                 }
             }
 
@@ -406,7 +406,7 @@ namespace Services.Modules.Identity
             }
 
             // 删除前先踢出：确保存量 access token 立即失效（删除后已无法按用户查询）
-            await _authSecurityService.KickoutAsync(id, "管理员删除账号");
+            await _authSessionService.KickoutAsync(id, "管理员删除账号");
 
             // 迁移脚本不生成外键，数据库层面没有级联删除，必须先显式清理关联数据
             await CleanupUserRelationsAsync(id);
@@ -491,7 +491,7 @@ namespace Services.Modules.Identity
             }
 
             // 同步清空 Redis/内存 防爆破计数器，避免"解锁了但仍被计数拦下"
-            await _authSecurityService.ResetLoginFailuresAsync(id);
+            await _authSessionService.ResetLoginFailuresAsync(id);
             return true;
         }
 
@@ -736,7 +736,7 @@ namespace Services.Modules.Identity
             }
 
             // 重置密码后作废该用户全部旧凭证（含已签发的 access token）
-            await _authSecurityService.KickoutAsync(user.Id, "邮箱找回重置密码");
+            await _authSessionService.KickoutAsync(user.Id, "邮箱找回重置密码");
         }
 
         #endregion
@@ -837,7 +837,7 @@ namespace Services.Modules.Identity
             await _userManager.UpdateSecurityStampAsync(user);
 
             // 注销后作废该用户全部凭证
-            await _authSecurityService.KickoutAsync(user.Id, "用户自助注销账号");
+            await _authSessionService.KickoutAsync(user.Id, "用户自助注销账号");
 
             return true;
         }

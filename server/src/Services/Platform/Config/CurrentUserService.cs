@@ -1,4 +1,4 @@
-using Core.Enums;
+﻿using Core.Enums;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Core.Infrastructure.Security.Context;
@@ -26,7 +26,7 @@ namespace Services.Platform.Config
         IUserContext userContext,
         ICacheService cacheService,
         IPasswordComplexityValidator passwordComplexityValidator,
-        IAuthSecurityService authSecurityService) : BaseService(repository, cacheService), ICurrentUserService
+        IAuthSessionService authSessionService) : BaseService(repository, cacheService), ICurrentUserService
     {
         /// <summary>超级管理员角色标识</summary>
         private const string SuperAdminRole = "SuperAdmin";
@@ -35,7 +35,7 @@ namespace Services.Platform.Config
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly IUserContext _userContext = userContext;
         private readonly IPasswordComplexityValidator _passwordComplexityValidator = passwordComplexityValidator;
-        private readonly IAuthSecurityService _authSecurityService = authSecurityService;
+        private readonly IAuthSessionService _authSessionService = authSessionService;
 
         /// <inheritdoc />
         public int GetUserId()
@@ -104,7 +104,7 @@ namespace Services.Platform.Config
             user.RefreshTokenExpiredTime = null;
             user.ForceChangePassword = false;
             await _userManager.UpdateSecurityStampAsync(user);
-            await _authSecurityService.KickoutAsync(user.Id, "用户自助修改密码");
+            await _authSessionService.KickoutAsync(user.Id, "用户自助修改密码");
 
             return true;
         }

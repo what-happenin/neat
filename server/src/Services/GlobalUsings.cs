@@ -27,7 +27,7 @@ global using Domain.Dtos.System;
 
 
 global using Services.Platform.Foundation;
-global using Contracts.Platform.Auth;
+global using Contracts.Platform.Security;
 global using Contracts.Platform.Config;
 global using Contracts.Platform.Storage;
 global using Contracts.Modules.Auth;

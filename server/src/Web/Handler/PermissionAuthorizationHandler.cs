@@ -1,4 +1,5 @@
 using Contracts.Modules.Auth;
+using Core.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Http;
@@ -11,7 +12,7 @@ namespace Web.Handler
     /// </summary>
     /// <remarks>
     /// 权限来源改为"缓存优先"：JWT 只承载身份与角色（令牌瘦身），
-    /// 权限码由 <see cref="IPermissionCacheService"/> 按用户读取（未命中回源角色 Claims）。
+    /// 权限码由 <see cref="IPermissionService"/> 按用户读取（未命中回源角色 Claims）。
     /// 角色/权限变更后清缓存即可即时生效，无需等旧令牌过期。
     /// </remarks>
     public class PermissionAuthorizationHandler(
@@ -40,7 +41,7 @@ namespace Web.Handler
             }
 
             // 2. 超级管理员绕过检查
-            if (user.IsInRole("SuperAdmin"))
+            if (user.IsInRole(RoleNames.SuperAdmin))
             {
                 _logger.LogInformation("[Permission] User {User} is SuperAdmin. Granted: {Permission}", userName, requiredPermission);
                 context.Succeed(requirement);
@@ -48,7 +49,7 @@ namespace Web.Handler
             }
 
             // 3. 解析用户标识并取权限缓存服务（从当前请求作用域解析，保证拿到 Scoped 的 DbContext）
-            var permissionService = _httpContextAccessor.HttpContext?.RequestServices.GetService<IPermissionCacheService>();
+            var permissionService = _httpContextAccessor.HttpContext?.RequestServices.GetService<IPermissionService>();
             var userIdRaw = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
             if (permissionService == null || !int.TryParse(userIdRaw, out var userId) || userId <= 0)
             {

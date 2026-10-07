@@ -1,8 +1,8 @@
-using Contracts.Modules.Auth;
+﻿using Contracts.Modules.Auth;
 using Core.Exceptions;
 using Microsoft.Extensions.Configuration;
 
-namespace Services.Platform.Auth
+namespace Services.Platform.Security
 {
     /// <summary>
     /// 密码复杂度校验器实现（四档：NONE / LOW / MEDIUM / HIGH）
