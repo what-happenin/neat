@@ -10,6 +10,7 @@ import router from './router/index'
 import store from './stores/index'
 import { useThemeStore } from './stores/theme'
 import common from './utils/common'
+import { initClientLogging, logger } from './utils/logger'
 import 'element-plus/dist/index.css'
 import './assets/scss/style.scss'
 import 'vue3-json-viewer/dist/vue3-json-viewer.css'
@@ -23,6 +24,12 @@ declare module 'vue' {
 }
 
 const app = createApp(App)
+// P1 前端日志：初始化全局异常上报（window.onerror / unhandledrejection / 页面卸载 flush）
+initClientLogging()
+// Vue 渲染错误兜底 → 上报统一 logger（info 为 Vue 内部错误信息）
+app.config.errorHandler = (err, _instance, info) => {
+  logger.error(`vue render error: ${info}`, err)
+}
 app.use(store)
 // 应用已保存的颜色主题（须在挂载前，避免首屏闪烁；默认主题不会写入任何属性）
 useThemeStore().init()
