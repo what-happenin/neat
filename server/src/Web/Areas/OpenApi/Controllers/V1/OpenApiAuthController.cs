@@ -1,6 +1,7 @@
 using Core.Constants;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 using Domain.Dtos.OpenApi;
 using Contracts;
 using Contracts.Modules.Auth;
@@ -23,6 +24,7 @@ namespace Web.Areas.OpenApi.Controllers.V1
         /// </summary>
         [HttpPost("token")]
         [AllowAnonymous]
+        [EnableRateLimiting("StrictPolicy")]
         public async Task<IActionResult> Token([FromBody] TokenRequestDto req)
         {
             var resp = await _tokenService.CreateClientTokenAsync(req.ClientId, req.ClientSecret);

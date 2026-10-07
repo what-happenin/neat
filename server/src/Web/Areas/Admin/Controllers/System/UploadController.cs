@@ -3,6 +3,7 @@ using Core.Exceptions;
 using Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Core.Infrastructure.Urls;
 using Core.Infrastructure.Http;
 using HttpRequest = Core.Infrastructure.Http.HttpRequest;
@@ -193,6 +194,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// <returns>文件信息</returns>
         [HttpPost("oss/callback")]
         [Authorize]
+        [EnableRateLimiting("ExternalCallbackPolicy")]
         public async Task<IActionResult> Callback([FromBody] OssCallbackDto input)
         {
             var userId = _currentUserService.GetUserId();

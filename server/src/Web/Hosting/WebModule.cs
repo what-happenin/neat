@@ -51,7 +51,7 @@ namespace Web.Hosting
             services.AddCorsModule(configuration);
             services.AddSwaggerModule();
             services.AddCustomLocalization(environment);
-            services.AddCustomRateLimiter();
+            services.AddCustomRateLimiter(configuration);
             services.AddHealthCheckModule();
             services.AddForwardedHeadersConfiguration();
 

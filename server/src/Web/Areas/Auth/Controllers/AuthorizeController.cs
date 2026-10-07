@@ -1,10 +1,11 @@
-﻿using Core.Constants;
+using Core.Constants;
 using Contracts;
 using Contracts.Modules.Auth;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Web.Areas.Auth.Controllers
 {
@@ -28,6 +29,7 @@ namespace Web.Areas.Auth.Controllers
         /// </summary>
         [AllowAnonymous]
         [HttpPost("retoken")]
+        [EnableRateLimiting("GeneralPolicy")]
         public async Task<IActionResult> RefreshToken([FromBody] Tokens token)
             => Ok(await _tokenService.GetRefreshTokenAsync(token.RefreshToken));
 
@@ -38,6 +40,7 @@ namespace Web.Areas.Auth.Controllers
         /// </summary>
         [AllowAnonymous]
         [HttpPost("register")]
+        [EnableRateLimiting("StrictPolicy")]
         public async Task<IActionResult> Register([FromBody] UserRegisterDto dto)
             => Ok(await _authService.RegisterAsync(dto));
 
@@ -46,6 +49,7 @@ namespace Web.Areas.Auth.Controllers
         /// </summary>
         [AllowAnonymous]
         [HttpPost("login")]
+        [EnableRateLimiting("StrictPolicy")]
         public async Task<IActionResult> Login([FromBody] LoginDto loginDto)
             => Ok(await _authService.LoginAsync(loginDto));
 
@@ -54,6 +58,7 @@ namespace Web.Areas.Auth.Controllers
         /// </summary>
         [AllowAnonymous]
         [HttpPost("login/phone")]
+        [EnableRateLimiting("SmsPolicy")]
         public async Task<IActionResult> LoginPhone([FromBody] LoginPhoneDto loginDto)
             => Ok(await _authService.PhoneAsync(loginDto));
 
@@ -62,6 +67,7 @@ namespace Web.Areas.Auth.Controllers
         /// </summary>
         [AllowAnonymous]
         [HttpPost("reset")]
+        [EnableRateLimiting("StrictPolicy")]
         public async Task<IActionResult> ResetPassword([FromBody] PasswordResetDto modelDto)
         {
             await _authService.ResetAsync(modelDto);

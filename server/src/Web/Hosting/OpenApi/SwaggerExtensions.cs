@@ -18,7 +18,6 @@ namespace Web.Hosting.OpenApi
                 options.SwaggerDoc("auth", new OpenApiInfo { Version = "v1.0", Title = "通用认证（前后台共用）" });
                 options.SwaggerDoc("client", new OpenApiInfo { Version = "v1.0", Title = "客户端" });
                 options.SwaggerDoc("openapi", new OpenApiInfo { Version = "v1.0", Title = "开放平台" });
-                options.SwaggerDoc("callback", new OpenApiInfo { Version = "v1.0", Title = "第三方回调" });
 
                 // 系统模块聚合文档：供 openapi-generator 重新生成 generated/system 使用（聚合全部 admin 组接口）
                 options.SwaggerDoc("system", new OpenApiInfo { Version = "v1.0", Title = "系统模块（生成 API）" });
@@ -86,7 +85,7 @@ namespace Web.Hosting.OpenApi
                         return docName.Equals($"admin-{ResolveAdminModule(apiDesc.RelativePath)}", StringComparison.OrdinalIgnoreCase);
                     }
 
-                    // 2. 其他显式分组（client / openapi / callback）直接匹配
+                    // 2. 其他显式分组（client / openapi）直接匹配
                     if (!string.IsNullOrEmpty(groupName))
                     {
                         return groupName.Equals(docName, StringComparison.OrdinalIgnoreCase);
@@ -143,7 +142,6 @@ namespace Web.Hosting.OpenApi
                 c.SwaggerEndpoint($"/swagger/auth/swagger.json", "通用认证（前后台共用）");
                 c.SwaggerEndpoint($"/swagger/client/swagger.json", "客户端");
                 c.SwaggerEndpoint($"/swagger/openapi/swagger.json", "开放平台");
-                c.SwaggerEndpoint($"/swagger/callback/swagger.json", "第三方回调");
 
                 //访问路径为 根域名/swagger/index.html
                 c.RoutePrefix = "swagger";

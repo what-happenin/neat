@@ -8,6 +8,7 @@ using Core.Infrastructure.Security.Hash;
 using Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Text.RegularExpressions;
 using Contracts.Modules.Notification;
 using Domain.Entities.Notification;
@@ -72,6 +73,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// </summary>
         [HttpGet("mobile/{mobile}")]
         [AllowAnonymous]
+        [EnableRateLimiting("SmsPolicy")]
         public async Task<IActionResult> GetMobileCode([FromRoute] string mobile, [FromQuery] byte check = 1)
         {
             if (!MyRegex().IsMatch(mobile))
@@ -121,11 +123,24 @@ namespace Web.Areas.Admin.Controllers.System
         /// </summary>
         [HttpGet("email/{email}")]
         [AllowAnonymous]
+        [EnableRateLimiting("SmsPolicy")]
         public async Task<IActionResult> GetEmailCode([FromRoute] string email, [FromQuery] byte check = 1)
         {
             if (!EmailRegex().IsMatch(email))
             {
                 throw new ResponseException("邮箱格式有误");
+            }
+
+            // 与短信对齐：同一客户端在间隔窗口内只允许请求一次（服务层兜底，SmsPolicy 在前端入口再挡一层）
+            var client = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
+            if (string.IsNullOrWhiteSpace(client))
+            {
+                throw new ResponseException("无法获取客户端IP");
+            }
+            var throttleKey = _md5HashingService.Hash32($"code:{client}");
+            if (await _cacheService.GetAsync<string>(throttleKey) != null)
+            {
+                throw new ResponseException("请求频繁，请稍候重试");
             }
 
             if (check > 0 && !await _currentUserService.ExistsByEmailAsync(email))
@@ -155,6 +170,8 @@ namespace Web.Areas.Admin.Controllers.System
                 throw new ResponseException($"邮件发送失败：{e.Message}");
             }
 
+            // 记录发送节流（与短信一致，用 RegCodeCtrl 作为请求间隔窗口）
+            await _cacheService.SetAsync(throttleKey, email, TimeSpan.FromMinutes(registerConfig.RegCodeCtrl));
             var codeKey = await IssueCodeAsync(email, code, registerConfig.RegSmsExpired);
             return Ok(new
             {
@@ -168,15 +185,32 @@ namespace Web.Areas.Admin.Controllers.System
         /// </summary>
         [HttpPost]
         [AllowAnonymous]
+        [EnableRateLimiting("StrictPolicy")]
         public async Task<IActionResult> ValidateCode([FromBody] VerifyCode verifyCode)
         {
-            var cached = await _cacheService.GetAsync<string>(verifyCode.CodeKey ?? string.Empty)
+            var key = verifyCode.CodeKey ?? string.Empty;
+            var cached = await _cacheService.GetAsync<string>(key)
                 ?? throw new ResponseException("验证码已过期，请重试");
 
             if (cached.ToLower() != verifyCode.CodeValue?.ToLower())
             {
+                // 失败计数：同一验证密钥连续错 N 次即锁定，防止无限次暴力尝试
+                var client = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                var failKey = _md5HashingService.Hash32($"code:fail:{client}:{key}");
+                var fails = (await _cacheService.GetAsync<int?>(failKey)) ?? 0;
+                fails++;
+                if (fails >= 5)
+                {
+                    await _cacheService.RemoveAsync(failKey);
+                    await _cacheService.RemoveAsync(key);
+                    throw new ResponseException("验证码错误次数过多，请重新获取");
+                }
+                await _cacheService.SetAsync(failKey, fails, TimeSpan.FromMinutes(15));
                 throw new ResponseException("验证码有误，请重试");
             }
+
+            // 校验通过：删除验证码缓存，避免一次性验证码被重复使用
+            await _cacheService.RemoveAsync(key);
             return NoContent();
         }
 
