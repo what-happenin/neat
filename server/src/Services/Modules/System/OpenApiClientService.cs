@@ -15,21 +15,21 @@ using Core.Models;
 namespace Services.Modules.System
 {
     /// <summary>
-    /// 三方应用服务实现
+    /// 开放平台客户端服务实现
     /// </summary>
     /// <remarks>
     /// [L0 基础服务]
-    /// 1. 负责第三方应用接入管理
+    /// 1. 负责开放平台客户端凭据（AppKey/AppSecret）的管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class SysAppService : ISysAppService
+    public class OpenApiClientService : IOpenApiClientService
     {
         private readonly IMapper _mapper;
         private readonly ITextProvider _textProvider;
         private readonly Repository _repository;
         private const string DefaultSortOrder = "SortOrder,-Id";
 
-        public SysAppService(IMapper mapper, ITextProvider textProvider, Repository repository)
+        public OpenApiClientService(IMapper mapper, ITextProvider textProvider, Repository repository)
         {
             _mapper = mapper;
             _textProvider = textProvider;
@@ -37,41 +37,41 @@ namespace Services.Modules.System
         }
 
         /// <summary>
-        /// 获取应用列表（可筛选）
+        /// 获取客户端列表（可筛选）
         /// </summary>
-        public async Task<IEnumerable<SysAppDto>> GetListAsync(SysAppParameter searchParam)
+        public async Task<IEnumerable<OpenApiClientDto>> GetListAsync(OpenApiClientParameter searchParam)
         {
-            var query = _repository.Query<SysApp>().ApplyFilters(searchParam);
+            var query = _repository.Query<OpenApiClient>().ApplyFilters(searchParam);
 
             // 默认排序
             query = LinqExtensions.OrderByBatch(query, DefaultSortOrder);
 
             var list = await query.ToListAsync();
-            return _mapper.Map<IEnumerable<SysAppDto>>(list);
+            return _mapper.Map<IEnumerable<OpenApiClientDto>>(list);
         }
 
         /// <summary>
-        /// 分页获取应用列表（对象化查询参数）
+        /// 分页获取客户端列表（对象化查询参数）
         /// </summary>
-        public async Task<PaginationList<SysAppDto>> GetPageAsync(PageParameter pageParam, SysAppParameter searchParam)
+        public async Task<PaginationList<OpenApiClientDto>> GetPageAsync(PageParameter pageParam, OpenApiClientParameter searchParam)
         {
-            var query = _repository.Query<SysApp>().ApplyFilters(searchParam);
+            var query = _repository.Query<OpenApiClient>().ApplyFilters(searchParam);
 
             // 排序
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : DefaultSortOrder;
             query = LinqExtensions.OrderByBatch(query, orderBy);
 
-            var page = await PaginationList<SysApp>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
-            var dtoItems = _mapper.Map<List<SysAppDto>>(page.Items);
-            return PaginationList<SysAppDto>.Create(page.PageIndex, page.PageSize, page.TotalCount, dtoItems);
+            var page = await PaginationList<OpenApiClient>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
+            var dtoItems = _mapper.Map<List<OpenApiClientDto>>(page.Items);
+            return PaginationList<OpenApiClientDto>.Create(page.PageIndex, page.PageSize, page.TotalCount, dtoItems);
         }
 
         /// <summary>
-        /// 应用下拉/选择（轻量，不分页，受 limit 约束）
+        /// 客户端下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
-        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(SysAppParameter searchParam)
+        public async Task<OptionsResult<OptionDto>> GetOptionsAsync(OpenApiClientParameter searchParam)
         {
-            var q = _repository.Query<SysApp>().ApplyFilters(searchParam);
+            var q = _repository.Query<OpenApiClient>().ApplyFilters(searchParam);
 
             // 排序与数量限制（多取 1 条用于判断 HasMore）
             q = LinqExtensions.OrderByBatch(q, DefaultSortOrder);
@@ -94,61 +94,61 @@ namespace Services.Modules.System
         }
 
         /// <summary>
-        /// 根据ID获取应用详情
+        /// 根据ID获取客户端详情
         /// </summary>
-        public async Task<SysAppDto> GetByIdAsync(long id)
+        public async Task<OpenApiClientDto> GetByIdAsync(long id)
         {
-            var app = await _repository.QueryAsync<SysApp>(q => q.Id == id)
-                     ?? throw new ResponseException(_textProvider.Get("System.SysApp.NotFound", id));
-            return _mapper.Map<SysAppDto>(app);
+            var app = await _repository.QueryAsync<OpenApiClient>(q => q.Id == id)
+                     ?? throw new ResponseException(_textProvider.Get("System.OpenApiClient.NotFound", id));
+            return _mapper.Map<OpenApiClientDto>(app);
         }
 
         /// <summary>
-        /// 新增应用
+        /// 新增客户端
         /// </summary>
-        public async Task<SysAppDto> AddAsync(SysAppReqDto reqDto)
+        public async Task<OpenApiClientDto> AddAsync(OpenApiClientReqDto reqDto)
         {
-            if (await _repository.ExistsAsync<SysApp>(x => x.AppKey == reqDto.AppKey))
+            if (await _repository.ExistsAsync<OpenApiClient>(x => x.AppKey == reqDto.AppKey))
             {
-                throw new ResponseException(_textProvider.Get("System.SysApp.AppKeyExists"));
+                throw new ResponseException(_textProvider.Get("System.OpenApiClient.AppKeyExists"));
             }
 
-            var entity = _mapper.Map<SysApp>(reqDto);
+            var entity = _mapper.Map<OpenApiClient>(reqDto);
             await _repository.AddAsync(entity);
-            return _mapper.Map<SysAppDto>(entity);
+            return _mapper.Map<OpenApiClientDto>(entity);
         }
 
         /// <summary>
-        /// 按ID更新应用
+        /// 按ID更新客户端
         /// </summary>
-        public async Task<bool> UpdateAsync(long id, SysAppReqDto reqDto)
+        public async Task<bool> UpdateAsync(long id, OpenApiClientReqDto reqDto)
         {
-            if (await _repository.ExistsAsync<SysApp>(x => x.AppKey == reqDto.AppKey && x.Id != id))
+            if (await _repository.ExistsAsync<OpenApiClient>(x => x.AppKey == reqDto.AppKey && x.Id != id))
             {
-                throw new ResponseException(_textProvider.Get("System.SysApp.AppKeyExists"));
+                throw new ResponseException(_textProvider.Get("System.OpenApiClient.AppKeyExists"));
             }
 
-            var model = await _repository.QueryAsync<SysApp>(q => q.Id == id)
-                        ?? throw new ResponseException(_textProvider.Get("System.SysApp.NotFound", id));
+            var model = await _repository.QueryAsync<OpenApiClient>(q => q.Id == id)
+                        ?? throw new ResponseException(_textProvider.Get("System.OpenApiClient.NotFound", id));
 
             _mapper.Map(reqDto, model);
             var result = await _repository.SaveAsync();
             if (result)
             {
-                await _repository.RemoveCacheAsync<SysApp>(true);
+                await _repository.RemoveCacheAsync<OpenApiClient>(true);
             }
             return result;
         }
 
         /// <summary>
-        /// 局部更新应用（JSON Patch）
+        /// 局部更新客户端（JSON Patch）
         /// </summary>
-        public async Task<bool> PatchAsync(long id, JsonPatchDocument<SysAppReqDto> patchDoc)
+        public async Task<bool> PatchAsync(long id, JsonPatchDocument<OpenApiClientReqDto> patchDoc)
         {
-            var model = await _repository.QueryAsync<SysApp>(q => q.Id == id)
-                     ?? throw new ResponseException(_textProvider.Get("System.SysApp.NotFound", id));
+            var model = await _repository.QueryAsync<OpenApiClient>(q => q.Id == id)
+                     ?? throw new ResponseException(_textProvider.Get("System.OpenApiClient.NotFound", id));
 
-            var dtoToPatch = _mapper.Map<SysAppReqDto>(model);
+            var dtoToPatch = _mapper.Map<OpenApiClientReqDto>(model);
             patchDoc.ApplyTo(dtoToPatch);
 
             var validationContext = new ValidationContext(dtoToPatch);
@@ -164,18 +164,18 @@ namespace Services.Modules.System
             var result = await _repository.SaveAsync();
             if (result)
             {
-                await _repository.RemoveCacheAsync<SysApp>(true);
+                await _repository.RemoveCacheAsync<OpenApiClient>(true);
             }
             return result;
         }
 
         /// <summary>
-        /// 根据条件删除应用（物理删除/硬删）
+        /// 根据条件删除客户端（物理删除/硬删）
         /// 注意：本方法将直接从数据库中移除记录，不保留删除标记。
         /// </summary>
-        public async Task<bool> DeleteAsync(Expression<Func<SysApp, bool>> funcWhere)
+        public async Task<bool> DeleteAsync(Expression<Func<OpenApiClient, bool>> funcWhere)
         {
-            var list = await _repository.Query<SysApp>().Where(funcWhere).ToListAsync();
+            var list = await _repository.Query<OpenApiClient>().Where(funcWhere).ToListAsync();
             if (!list.Any())
             {
                 return false;
@@ -185,7 +185,7 @@ namespace Services.Modules.System
             var result = await _repository.SaveAsync();
             if (result)
             {
-                await _repository.RemoveCacheAsync<SysApp>(true);
+                await _repository.RemoveCacheAsync<OpenApiClient>(true);
             }
             return result;
         }

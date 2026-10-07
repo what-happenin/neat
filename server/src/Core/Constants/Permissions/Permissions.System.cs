@@ -103,14 +103,6 @@ namespace Core.Constants
                 public const string Delete = "system:file:delete";
             }
 
-            public static class SysApp
-            {
-                public const string View = "system:app:view";
-                public const string Add = "system:app:add";
-                public const string Edit = "system:app:edit";
-                public const string Delete = "system:app:delete";
-            }
-
             public static class DevTool
             {
                 public const string View = "system:devtool:view";

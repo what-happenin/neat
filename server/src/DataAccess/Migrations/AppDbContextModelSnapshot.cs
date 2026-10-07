@@ -780,7 +780,7 @@ namespace DataAccess.Migrations
                         });
                 });
 
-            modelBuilder.Entity("Domain.Entities.Identity.SysUserOrg", b =>
+            modelBuilder.Entity("Domain.Entities.Identity.UserOrg", b =>
                 {
                     b.Property<int>("UserId")
                         .HasColumnType("int")
@@ -792,7 +792,7 @@ namespace DataAccess.Migrations
 
                     b.HasKey("UserId", "OrgId");
 
-                    b.ToTable("SysUserOrg", null, t =>
+                    b.ToTable("UserOrg", null, t =>
                         {
                             t.HasComment("用户与组织关联表");
                         });
@@ -1819,13 +1819,13 @@ namespace DataAccess.Migrations
 
                     b.HasIndex(new[] { "UserId", "LoginTime" }, "IX_LoginLog_User_Time");
 
-                    b.ToTable("LoginLogs", t =>
+                    b.ToTable("LoginLog", null, t =>
                         {
                             t.HasComment("登录审计日志");
                         });
                 });
 
-            modelBuilder.Entity("Domain.Entities.System.SysApp", b =>
+            modelBuilder.Entity("Domain.Entities.System.OpenApiClient", b =>
                 {
                     b.Property<long>("Id")
                         .ValueGeneratedOnAdd()
@@ -1917,13 +1917,13 @@ namespace DataAccess.Migrations
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
 
-                    b.ToTable("SysApp", t =>
+                    b.ToTable("OpenApiClient", t =>
                         {
-                            t.HasComment("三方应用配置");
+                            t.HasComment("开放平台客户端凭据");
                         });
                 });
 
-            modelBuilder.Entity("Domain.Entities.System.SysConfig", b =>
+            modelBuilder.Entity("Domain.Entities.System.SystemConfig", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()

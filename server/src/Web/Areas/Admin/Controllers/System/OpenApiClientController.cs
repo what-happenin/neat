@@ -10,52 +10,52 @@ using Core.Constants;
 namespace Web.Areas.Admin.Controllers.System
 {
     /// <summary>
-    /// 三方应用配置管理
+    /// 开放平台客户端凭据管理
     /// </summary>
     [Area("Admin")]
-    [Route("api/admin/system/sys-apps")]
+    [Route("api/admin/system/openapi-clients")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
     [Produces("application/json")]
-    public class SysAppController(ISysAppService sysAppService, ITextProvider textProvider) : ControllerBase
+    public class OpenApiClientController(IOpenApiClientService openApiClientService, ITextProvider textProvider) : ControllerBase
     {
-        private readonly ISysAppService _sysAppService = sysAppService;
+        private readonly IOpenApiClientService _openApiClientService = openApiClientService;
         private readonly ITextProvider _textProvider = textProvider;
 
         #region 管理员接口
 
         /// <summary>
-        /// 应用下拉/选择（轻量，不分页，受 limit 约束）
+        /// 客户端下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
         [HttpGet("options")]
-        [PermissionAuthorize(Permissions.System.SysApp.View)]
-        public async Task<IActionResult> Options([FromQuery] SysAppParameter query)
+        [PermissionAuthorize(Permissions.OpenApi.Client.View)]
+        public async Task<IActionResult> Options([FromQuery] OpenApiClientParameter query)
         {
             if (query == null)
             {
-                query = new SysAppParameter();
+                query = new OpenApiClientParameter();
             }
 
-            var result = await _sysAppService.GetOptionsAsync(query);
+            var result = await _openApiClientService.GetOptionsAsync(query);
             return Ok(result);
         }
 
         /// <summary>
-        /// 获取应用列表（分页 + 对象化查询参数）
+        /// 获取客户端列表（分页 + 对象化查询参数）
         /// 支持启用状态（IsActive）、拥有者（OwnerUserId）、关键字（Keyword）；可自定义排序（OrderBy 如："SortOrder,-Id"）
         /// </summary>
         [HttpGet]
-        [PermissionAuthorize(Permissions.System.SysApp.View)]
-        [ProducesResponseType(typeof(IEnumerable<SysAppDto>), StatusCodes.Status200OK)]
-        public async Task<ActionResult<IEnumerable<SysAppDto>>> GetList([FromQuery] SysAppParameter searchParam, [FromQuery] PageParameter pageParam)
+        [PermissionAuthorize(Permissions.OpenApi.Client.View)]
+        [ProducesResponseType(typeof(IEnumerable<OpenApiClientDto>), StatusCodes.Status200OK)]
+        public async Task<ActionResult<IEnumerable<OpenApiClientDto>>> GetList([FromQuery] OpenApiClientParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<SysAppDto>())
+                && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<OpenApiClientDto>())
             {
                 throw new ResponseException(_textProvider.Get("Common.InvalidSortParameter"));
             }
 
-            var page = await _sysAppService.GetPageAsync(pageParam, searchParam);
+            var page = await _openApiClientService.GetPageAsync(pageParam, searchParam);
 
             var paginationMetadata = new
             {
@@ -70,42 +70,42 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
-        /// 根据ID获取单个应用
+        /// 根据ID获取单个客户端
         /// </summary>
         [HttpGet("{id:long}")]
-        [PermissionAuthorize(Permissions.System.SysApp.View)]
-        [ProducesResponseType(typeof(SysAppDto), StatusCodes.Status200OK)]
+        [PermissionAuthorize(Permissions.OpenApi.Client.View)]
+        [ProducesResponseType(typeof(OpenApiClientDto), StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult<SysAppDto>> GetById([FromRoute] long id)
+        public async Task<ActionResult<OpenApiClientDto>> GetById([FromRoute] long id)
         {
-            var result = await _sysAppService.GetByIdAsync(id);
+            var result = await _openApiClientService.GetByIdAsync(id);
             return Ok(result);
         }
 
         /// <summary>
-        /// 新增应用
+        /// 新增客户端
         /// </summary>
         [HttpPost]
-        [PermissionAuthorize(Permissions.System.SysApp.Add)]
-        [ProducesResponseType(typeof(SysAppDto), StatusCodes.Status201Created)]
+        [PermissionAuthorize(Permissions.OpenApi.Client.Add)]
+        [ProducesResponseType(typeof(OpenApiClientDto), StatusCodes.Status201Created)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
-        public async Task<ActionResult<SysAppDto>> Add([FromBody] SysAppReqDto reqDto)
+        public async Task<ActionResult<OpenApiClientDto>> Add([FromBody] OpenApiClientReqDto reqDto)
         {
-            var result = await _sysAppService.AddAsync(reqDto);
+            var result = await _openApiClientService.AddAsync(reqDto);
             return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
         }
 
         /// <summary>
-        /// 修改应用
+        /// 修改客户端
         /// </summary>
         [HttpPut("{id:long}")]
-        [PermissionAuthorize(Permissions.System.SysApp.Edit)]
+        [PermissionAuthorize(Permissions.OpenApi.Client.Edit)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult> Update([FromRoute] long id, [FromBody] SysAppReqDto reqDto)
+        public async Task<ActionResult> Update([FromRoute] long id, [FromBody] OpenApiClientReqDto reqDto)
         {
-            await _sysAppService.UpdateAsync(id, reqDto);
+            await _openApiClientService.UpdateAsync(id, reqDto);
             return NoContent();
         }
 
@@ -113,42 +113,42 @@ namespace Web.Areas.Admin.Controllers.System
         /// 局部更新字段（JSON Patch）
         /// </summary>
         [HttpPatch("{id:long}")]
-        [PermissionAuthorize(Permissions.System.SysApp.Edit)]
+        [PermissionAuthorize(Permissions.OpenApi.Client.Edit)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
-        public async Task<ActionResult> Patch([FromRoute] long id, [FromBody] Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<SysAppReqDto> patchDocument)
+        public async Task<ActionResult> Patch([FromRoute] long id, [FromBody] Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<OpenApiClientReqDto> patchDocument)
         {
-            await _sysAppService.PatchAsync(id, patchDocument);
+            await _openApiClientService.PatchAsync(id, patchDocument);
             return NoContent();
         }
 
         /// <summary>
-        /// 删除应用（支持单个）
+        /// 删除客户端（支持单个）
         /// 说明：物理删除（硬删），直接从数据库移除记录
         /// </summary>
         [HttpDelete("{id:long}")]
-        [PermissionAuthorize(Permissions.System.SysApp.Delete)]
+        [PermissionAuthorize(Permissions.OpenApi.Client.Delete)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         public async Task<ActionResult> Delete([FromRoute] long id)
         {
-            await _sysAppService.DeleteAsync(q => q.Id == id);
+            await _openApiClientService.DeleteAsync(q => q.Id == id);
             return NoContent();
         }
 
         /// <summary>
-        /// 批量删除应用
+        /// 批量删除客户端
         /// 说明：物理删除（硬删）
         /// </summary>
         [HttpDelete]
-        [PermissionAuthorize(Permissions.System.SysApp.Delete)]
+        [PermissionAuthorize(Permissions.OpenApi.Client.Delete)]
         [ProducesResponseType(StatusCodes.Status204NoContent)]
         [ProducesResponseType(StatusCodes.Status400BadRequest)]
         public async Task<ActionResult> DeleteByIds([FromQuery] string ids)
         {
             var idList = ids.ToIEnumerable<long>() ?? throw new ResponseException(_textProvider.Get("Common.InvalidParameter"));
-            await _sysAppService.DeleteAsync(q => idList.Contains(q.Id));
+            await _openApiClientService.DeleteAsync(q => idList.Contains(q.Id));
             return NoContent();
         }
 

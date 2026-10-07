@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
-import type { SysAppDto } from '@/api/generated/system'
+import type { OpenApiClientDto } from '@/api/generated/system'
 import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
 import type { SortChange } from '@/composables/useListHelpers'
 import type { EnumItem } from '@/stores/enums'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
-import { SysAppApi } from '@/api/generated/system'
+import { OpenApiClientApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
@@ -26,10 +26,10 @@ interface ProTableExposed {
   clearSelection: () => void
 }
 
-const sysAppApi = createApi(SysAppApi)
+const openApiClientApi = createApi(OpenApiClientApi)
 
 /*
-  页面：应用管理列表 (App List)
+  页面：开放平台客户端列表 (OpenApi Client List)
   重构：使用新版布局组件 (PageContainer, Toolbar) 并采用自动生成的 API 契约
 */
 
@@ -44,7 +44,7 @@ const proTableRef = ref<ProTableExposed>() // 表格组件引用
 // 组合式 API (Composables)
 const { confirmDelete } = useConfirmDelete(proxy) // 删除确认逻辑
 const { p, setFromHeaders } = usePagination(10) // 分页逻辑
-const { fetchApiList } = useListHelpers<SysAppDto>(proxy.$api) // 列表获取逻辑
+const { fetchApiList } = useListHelpers<OpenApiClientDto>(proxy.$api) // 列表获取逻辑
 
 const enumStore = useEnumStore() // 枚举仓库
 const activeStatusOptions = ref<EnumItem[]>([]) // 激活状态下拉选项
@@ -53,8 +53,8 @@ const activeStatusOptions = ref<EnumItem[]>([]) // 激活状态下拉选项
 const datas = reactive<{
   loading: boolean
   searchParam: { keyword: string, isActive: number | string | null }
-  listData: SysAppDto[]
-  multipleSelection: SysAppDto[]
+  listData: OpenApiClientDto[]
+  multipleSelection: OpenApiClientDto[]
   dialogVisible: boolean
   editId: number
   orderBy: string
@@ -73,7 +73,7 @@ const datas = reactive<{
 
 // 快速编辑字段 (用于列表中的 Switch 和 InputNumber 直接更新)
 const { patchField } = usePatchField(
-  (id, patch) => sysAppApi.apiAdminSystemSysAppsIdPatch(id as number, patch),
+  (id, patch) => openApiClientApi.apiAdminSystemOpenapiClientsIdPatch(id as number, patch),
   (val) => { datas.loading = val },
 )
 
@@ -86,17 +86,6 @@ function updateField(id: number, field: string, value: unknown) {
 const searchColumns = computed<SearchFormColumn[]>(() => [
   { prop: 'keyword', label: t('system.app.name'), placeholder: t('common.placeholder.input') }, // 关键词搜索
   { prop: 'isActive', label: t('system.app.isActive'), type: 'select', options: activeStatusOptions.value, placeholder: t('common.placeholder.select') }, // 状态筛选
-  // {
-  //   prop: 'createTimeRange',
-  //   label: t('system.app.createdTime'),
-  //   type: 'date-picker',
-  //   props: { type: 'daterange', startPlaceholder: '开始日期', endPlaceholder: '结束日期' }
-  // },
-  // 临时测试：验证搜索栏收起/展开功能
-  // { prop: 'test1', label: '测试字段1', placeholder: t('common.placeholder.input') },
-  // { prop: 'test2', label: '测试字段2', placeholder: t('common.placeholder.input') },
-  // { prop: 'test3', label: '测试字段3', placeholder: t('common.placeholder.input') },
-
 ])
 
 // 加载枚举数据 (ActiveStatus)
@@ -122,7 +111,7 @@ async function initData() {
       // 注意：生成客户端仅在参数 !== undefined 时才拼查询串。若传 null，会被序列化成 `IsActive=`（空串），
       // 后端 bool? 绑定空串即报 "The value '' is invalid."，故这里把 null 归一为 undefined。
       // 实参按生成签名（isActive, ownerUserId, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize）对齐。
-      return sysAppApi.apiAdminSystemSysAppsGet(
+      return openApiClientApi.apiAdminSystemOpenapiClientsGet(
         q.isActive ?? undefined, // isActive
         undefined, // ownerUserId
         undefined, // limit
@@ -175,14 +164,14 @@ function onSortChange({ prop, order }: SortChange) {
 }
 
 // 表格多选变化
-function handleSelectionChange(val: SysAppDto[]) {
+function handleSelectionChange(val: OpenApiClientDto[]) {
   datas.multipleSelection = val
 }
 
 // 删除单个
 function deleteItem(id: number) {
   confirmDelete({
-    apiMethod: () => sysAppApi.apiAdminSystemSysAppsIdDelete(id),
+    apiMethod: () => openApiClientApi.apiAdminSystemOpenapiClientsIdDelete(id),
     onSuccess: () => initData(),
   })
 }
@@ -195,7 +184,7 @@ function deleteCheckAll() {
     return
   }
   confirmDelete({
-    apiMethod: () => sysAppApi.apiAdminSystemSysAppsDelete(ids.join(',')),
+    apiMethod: () => openApiClientApi.apiAdminSystemOpenapiClientsDelete(ids.join(',')),
     onSuccess: () => {
       proTableRef.value?.clearSelection()
       initData()

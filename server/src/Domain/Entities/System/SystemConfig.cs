@@ -5,11 +5,11 @@ using Microsoft.EntityFrameworkCore;
 namespace Domain.Entities.System
 {
     /// <summary>
-    /// 系统配置
+    /// 系统配置（表名仍为 Config，类名去 Sys 前缀后与命名空间撞名，故取 SystemConfig）
     /// </summary>
     [Comment("系统配置")]
     [Index(nameof(Type))]
-    public class SysConfig
+    public class SystemConfig
     {
         /// <summary>
         /// 自增ID

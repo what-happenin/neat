@@ -31,13 +31,13 @@ namespace Domain.Profiles
             // DTO -> Entity
             CreateMap<OrgDto, OptionTreeDto>();
 
-            // SysApp -> DTO
-            CreateMap<SysApp, SysAppDto>();
-            // DTO -> SysApp
-            CreateMap<SysAppDto, SysApp>();
-            CreateMap<SysAppReqDto, SysApp>();
+            // OpenApiClient -> DTO
+            CreateMap<OpenApiClient, OpenApiClientDto>();
+            // DTO -> OpenApiClient
+            CreateMap<OpenApiClientDto, OpenApiClient>();
+            CreateMap<OpenApiClientReqDto, OpenApiClient>();
             // 双向映射（用于 Patch 等场景）
-            CreateMap<SysApp, SysAppReqDto>();
+            CreateMap<OpenApiClient, OpenApiClientReqDto>();
         }
     }
 }

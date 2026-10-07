@@ -4,10 +4,10 @@ using Domain.Abstractions.Dtos;
 namespace Domain.Dtos.System
 {
     /// <summary>
-    /// 三方应用（显示）DTO
-    /// 说明：面向管理端/客户端返回的应用信息（不包含敏感字段）。
+    /// 开放平台客户端（显示）DTO
+    /// 说明：面向管理端返回的客户端凭据信息（不包含敏感字段）。
     /// </summary>
-    public class SysAppDto : SysAppReqDto
+    public class OpenApiClientDto : OpenApiClientReqDto
     {
         /// <summary>
         /// 主键ID
@@ -23,10 +23,10 @@ namespace Domain.Dtos.System
     }
 
     /// <summary>
-    /// 三方应用（新增/修改）DTO
+    /// 开放平台客户端（新增/修改）DTO
     /// 说明：用于新增、修改与Patch操作；不包含只读字段。
     /// </summary>
-    public class SysAppReqDto
+    public class OpenApiClientReqDto
     {
         [Display(Name = "应用名称")]
         [Required]
@@ -65,10 +65,10 @@ namespace Domain.Dtos.System
     }
 
     /// <summary>
-    /// 三方应用查询参数
+    /// 开放平台客户端查询参数
     /// 说明：对象化查询参数，支持与分页参数组合使用。
     /// </summary>
-    public class SysAppParameter : BaseParameter
+    public class OpenApiClientParameter : BaseParameter
     {
         /// <summary>
         /// 是否启用（筛选）

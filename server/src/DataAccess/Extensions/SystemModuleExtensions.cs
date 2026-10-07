@@ -5,9 +5,9 @@ namespace DataAccess.Extensions
     public static class SystemModuleExtensions
     {
         /// <summary>
-        /// 应用 SysApp 查询过滤条件
+        /// 应用 OpenApiClient 查询过滤条件
         /// </summary>
-        public static IQueryable<SysApp> ApplyFilters(this IQueryable<SysApp> query, SysAppParameter? searchParam)
+        public static IQueryable<OpenApiClient> ApplyFilters(this IQueryable<OpenApiClient> query, OpenApiClientParameter? searchParam)
         {
             if (searchParam == null)
             {

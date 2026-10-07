@@ -103,11 +103,11 @@ namespace DataAccess.Database
 
         #region 实体到表的映射===========================
         //系统
-        public DbSet<SysConfig>? SysConfigs { get; private set; }
+        public DbSet<SystemConfig>? SystemConfigs { get; private set; }
         public DbSet<OAuthProviders>? OAuthProviders { get; private set; }
         public DbSet<OAuthLoginRecords>? OAuthLoginRecords { get; private set; }
         public DbSet<Areas>? Areas { get; private set; }
-        public DbSet<SysUserOrg>? SysUserOrgs { get; private set; }
+        public DbSet<UserOrg>? UserOrgs { get; private set; }
         public DbSet<RolePermission>? RolePermissions { get; private set; }
         public DbSet<NotifyTemplate>? NotifyTemplates { get; private set; }
 
@@ -128,7 +128,7 @@ namespace DataAccess.Database
         public DbSet<Job>? Jobs { get; private set; }
         public DbSet<JobItem>? JobItems { get; private set; }
         public DbSet<FileAsset>? FileAssets { get; private set; }
-        public DbSet<SysApp>? SysApps { get; private set; }
+        public DbSet<OpenApiClient>? OpenApiClients { get; private set; }
         #endregion
 
 

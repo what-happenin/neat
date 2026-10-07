@@ -1,8 +1,4 @@
 using AutoMapper;
-using Domain.Dtos.Config;
-using Domain.Dtos.System;
-using Domain.Entities.System;
-using Domain.Enums.System;
 
 namespace Domain.Profiles
 {
@@ -13,8 +9,7 @@ namespace Domain.Profiles
     {
         public SystemProfile()
         {
-            // 平台基础配置：从系统配置投影出上传相关配置
-            CreateMap<SysConfigDto, UploadConfigDto>();
+            // 已清理：废弃的 SysConfigDto → UploadConfigDto 死映射（2026-10-07，随 SysConfig 实体改名移除）
         }
     }
 }

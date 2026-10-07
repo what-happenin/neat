@@ -1,4 +1,4 @@
-﻿using Core.Infrastructure.Security.DataScope;
+using Core.Infrastructure.Security.DataScope;
 using DataAccess.Database;
 using DataAccess.Interceptors;
 using DataAccess.Seeders;
@@ -26,7 +26,7 @@ namespace Web.Hosting.Composition
             // 1. 基础配置与系统架构 (Basic Config & System Arch)
             services.AddScoped<IDataSeeder, OrgSeeder>();      // Order: 1 (组织架构)
             services.AddScoped<IDataSeeder, SysUserSeeder>();     // Order: 3 (用户与角色 - 依赖组织)
-            services.AddScoped<IDataSeeder, SysConfigSeeder>();   // Order: 2 (系统参数)
+            services.AddScoped<IDataSeeder, ConfigSeeder>();   // Order: 2 (系统参数)
 
 
             // 3. 菜单与权限 (Menus & Permissions)

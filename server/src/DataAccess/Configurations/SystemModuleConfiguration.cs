@@ -3,25 +3,26 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace DataAccess.Configurations
 {
-    public class SystemModuleConfiguration : IEntityTypeConfiguration<SysConfig>,
+    public class SystemModuleConfiguration : IEntityTypeConfiguration<SystemConfig>,
                                              IEntityTypeConfiguration<Areas>,
-                                             IEntityTypeConfiguration<SysUserOrg>,
+                                             IEntityTypeConfiguration<UserOrg>,
                                              IEntityTypeConfiguration<RolePermission>,
                                              IEntityTypeConfiguration<Job>,
                                              IEntityTypeConfiguration<JobItem>,
                                             IEntityTypeConfiguration<FileAsset>,
-                                            IEntityTypeConfiguration<SysApp>
+                                            IEntityTypeConfiguration<OpenApiClient>,
+                                            IEntityTypeConfiguration<LoginLog>
     {
-        public void Configure(EntityTypeBuilder<SysConfig> builder)
+        public void Configure(EntityTypeBuilder<SystemConfig> builder)
         {
-            #region SysConfig 配置
+            #region Config 配置
             builder.ToTable("Config");
             #endregion
         }
 
-        public void Configure(EntityTypeBuilder<SysApp> builder)
+        public void Configure(EntityTypeBuilder<OpenApiClient> builder)
         {
-            // Attribute configuration is sufficient for SysApp (Table, Index, etc.)
+            // Attribute configuration is sufficient for OpenApiClient (Table, Index, etc.)
             // Just need to ensure it's part of the model if explicit config is needed.
         }
 
@@ -33,10 +34,10 @@ namespace DataAccess.Configurations
         }
 
 
-        public void Configure(EntityTypeBuilder<SysUserOrg> builder)
+        public void Configure(EntityTypeBuilder<UserOrg> builder)
         {
-            #region SysUserOrg 配置
-            builder.ToTable("SysUserOrg");
+            #region UserOrg 配置
+            builder.ToTable("UserOrg");
             #endregion
         }
 
@@ -65,6 +66,13 @@ namespace DataAccess.Configurations
         {
             #region FileAssets 配置
             builder.ToTable("FileAsset");
+            #endregion
+        }
+
+        public void Configure(EntityTypeBuilder<LoginLog> builder)
+        {
+            #region LoginLog 配置
+            builder.ToTable("LoginLog");
             #endregion
         }
     }

@@ -1,19 +1,19 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
-import type { SysAppReqDto } from '@/api/generated/system'
+import type { OpenApiClientReqDto } from '@/api/generated/system'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
-import { SysAppApi } from '@/api/generated/system'
+import { OpenApiClientApi } from '@/api/generated/system'
 import PageForm from '@/components/layout/PageForm.vue'
 
 /** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
 type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
 
-/** 应用表单模型：生成 DTO + 页面既有的 id / callbackUrl / description 字段 */
-type AppFormModel = SysAppReqDto & {
+/** 客户端表单模型：生成 DTO + 页面既有的 id / callbackUrl / description 字段 */
+type ClientFormModel = OpenApiClientReqDto & {
   id: number
   callbackUrl: string
   description: string
@@ -33,16 +33,16 @@ const props = withDefaults(defineProps<{
 
 const emits = defineEmits<{
   'update:modelValue': [val: boolean]
-  'saved': [payload: AppFormModel]
+  'saved': [payload: ClientFormModel]
   'closed': []
 }>()
 
-const sysAppApi = createApi(SysAppApi)
+const openApiClientApi = createApi(OpenApiClientApi)
 
 /*
-  页面：应用管理 - 编辑/新增 (App Edit)
+  页面：开放平台客户端 - 编辑/新增 (OpenApi Client Edit)
   功能：
-  1. 提供应用的创建和修改表单。
+  1. 提供客户端的创建和修改表单。
   2. 支持弹窗模式 (asDialog=true) 和页面模式 (预留)。
   3. 表单验证、数据加载、提交保存。
 */
@@ -57,7 +57,7 @@ const dialogVisible = computed({
 })
 
 // 创建默认数据模型 (工厂方法)
-function createDefaultModel(id = 0): AppFormModel {
+function createDefaultModel(id = 0): ClientFormModel {
   return {
     id,
     name: '',
@@ -74,7 +74,7 @@ function createDefaultModel(id = 0): AppFormModel {
 
 const datas = reactive<{
   loading: boolean
-  model: AppFormModel
+  model: ClientFormModel
   rules: FormRules
 }>({
   loading: false, // 提交/加载 Loading
@@ -110,9 +110,9 @@ async function initData() {
   if (currentId.value) {
     datas.loading = true
     try {
-      const res = await sysAppApi.apiAdminSystemSysAppsIdGet(currentId.value)
+      const res = await openApiClientApi.apiAdminSystemOpenapiClientsIdGet(currentId.value)
       // 生成客户端 returnRaw 模式返回原始 AxiosResponse，这里按响应体形状收窄（运行期不变）
-      datas.model = res.data as unknown as AppFormModel
+      datas.model = res.data as unknown as ClientFormModel
     }
     finally {
       datas.loading = false
@@ -135,11 +135,11 @@ async function submitForm() {
   datas.loading = true
   try {
     if (isEdit) {
-      await sysAppApi.apiAdminSystemSysAppsIdPut(targetId, payload)
+      await openApiClientApi.apiAdminSystemOpenapiClientsIdPut(targetId, payload)
     }
     else {
-      const res = await sysAppApi.apiAdminSystemSysAppsPost(payload)
-      datas.model = res.data as unknown as AppFormModel // 更新为返回的新数据
+      const res = await openApiClientApi.apiAdminSystemOpenapiClientsPost(payload)
+      datas.model = res.data as unknown as ClientFormModel // 更新为返回的新数据
     }
     proxy.$message.success(t('common.success'))
     emits('saved', payload) // 触发保存成功事件

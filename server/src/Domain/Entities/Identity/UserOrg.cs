@@ -6,10 +6,10 @@ namespace Domain.Entities.Identity
     /// <summary>
     /// 用户与组织关联表 (多对多)
     /// </summary>
-    [Table("SysUserOrg")]
+    [Table("UserOrg")]
     [Comment("用户与组织关联表")]
     [PrimaryKey(nameof(UserId), nameof(OrgId))]
-    public class SysUserOrg
+    public class UserOrg
     {
         /// <summary>
         /// 用户ID

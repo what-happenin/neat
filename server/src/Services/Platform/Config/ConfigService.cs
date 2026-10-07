@@ -19,24 +19,24 @@ namespace Services.Platform.Config
         /// <summary>
         /// 根据配置类型返回相应数据
         /// </summary>
-        public async Task<SysConfig?> QueryByTypeAsync(ConfigType configType)
+        public async Task<SystemConfig?> QueryByTypeAsync(ConfigType configType)
         {
             //连接数据库
-            return await _repository.QueryAsync<SysConfig>(x => x.Type == configType.ToString());
+            return await _repository.QueryAsync<SystemConfig>(x => x.Type == configType.ToString());
         }
 
         /// <summary>
         /// 根据配置类型返回相应数据(缓存)
         /// </summary>
-        public async Task<SysConfig?> QueryByTypeAsync(string cacheKey, ConfigType configType)
+        public async Task<SystemConfig?> QueryByTypeAsync(string cacheKey, ConfigType configType)
         {
-            string className = nameof(SysConfig); //获取类名的字符串
+            string className = nameof(SystemConfig); //获取类名的字符串
             string classKey = $"{className}:Show:{cacheKey}";
 
             return await _cacheService.GetOrSetAsync(classKey, async () =>
             {
                 //连接数据库
-                return await _repository.QueryAsync<SysConfig>(x => x.Type == configType.ToString());
+                return await _repository.QueryAsync<SystemConfig>(x => x.Type == configType.ToString());
             });
         }
 
@@ -46,11 +46,11 @@ namespace Services.Platform.Config
         public async Task<T> GetAsync<T>() where T : class, new()
         {
             string typeKey = GetTypeKey<T>();
-            string cacheKey = $"SysConfig:{typeKey}";
+            string cacheKey = $"SystemConfig:{typeKey}";
 
             return await _cacheService.GetOrSetAsync(cacheKey, async () =>
             {
-                var entity = await _repository.QueryAsync<SysConfig>(x => x.Type == typeKey);
+                var entity = await _repository.QueryAsync<SystemConfig>(x => x.Type == typeKey);
 
                 if (entity != null && !string.IsNullOrEmpty(entity.JsonData))
                 {
@@ -68,13 +68,13 @@ namespace Services.Platform.Config
         {
             string typeKey = GetTypeKey<T>();
             string jsonData = JsonHelper.ToJson(config);
-            string cacheKey = $"SysConfig:{typeKey}";
+            string cacheKey = $"SystemConfig:{typeKey}";
 
-            var entity = await _repository.QueryAsync<SysConfig>(x => x.Type == typeKey);
+            var entity = await _repository.QueryAsync<SystemConfig>(x => x.Type == typeKey);
 
             if (entity == null)
             {
-                entity = new SysConfig
+                entity = new SystemConfig
                 {
                     Type = typeKey,
                     JsonData = jsonData

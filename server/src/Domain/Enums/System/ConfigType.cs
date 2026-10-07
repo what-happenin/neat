@@ -8,7 +8,7 @@ namespace Domain.Enums.System
         /// <summary>
         /// 系统设置
         /// </summary>
-        SysConfig,
+        Config,
         /// <summary>
         /// 账户注册设置
         /// </summary>

@@ -5,12 +5,12 @@ using Domain.Abstractions.Entities;
 
 namespace Domain.Entities.System
 {
-    [Table("SysApp")]
-    [Comment("三方应用配置")]
+    [Table("OpenApiClient")]
+    [Comment("开放平台客户端凭据")]
     [Index(nameof(AppKey), IsUnique = true)]
     [Index(nameof(IsActive))]
     [Index(nameof(SortOrder))]
-    public class SysApp : AuditableEntity
+    public class OpenApiClient : AuditableEntity
     {
         [Display(Name = "应用名称")]
         [Comment("应用名称")]
@@ -57,4 +57,3 @@ namespace Domain.Entities.System
         public string? Remark { get; set; }
     }
 }
-

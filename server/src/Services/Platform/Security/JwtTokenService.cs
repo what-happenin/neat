@@ -1,4 +1,4 @@
-﻿using Core.Enums;
+using Core.Enums;
 using Core.Exceptions;
 using Core.Extensions;
 using Core.Infrastructure.Cache;
@@ -79,9 +79,9 @@ namespace Services.Platform.Security
         /// </remarks>
         public async Task<TokenResponseDto?> CreateClientTokenAsync(string clientId, string clientSecret)
         {
-            var app = await _repository.Query<SysApp>(asNoTracking: true)
+            var client = await _repository.Query<OpenApiClient>(asNoTracking: true)
                 .FirstOrDefaultAsync(x => x.AppKey == clientId && x.IsActive);
-            if (app == null || app.AppSecret != clientSecret)
+            if (client == null || client.AppSecret != clientSecret)
             {
                 return null;
             }
@@ -90,13 +90,13 @@ namespace Services.Platform.Security
 
             var claims = new List<Claim>
             {
-                new Claim("client_id", app.AppKey),
-                new Claim("app_id", app.Id.ToString())
+                new Claim("client_id", client.AppKey),
+                new Claim("app_id", client.Id.ToString())
             };
 
-            if (!string.IsNullOrWhiteSpace(app.Permissions))
+            if (!string.IsNullOrWhiteSpace(client.Permissions))
             {
-                claims.Add(new Claim("scope", app.Permissions));
+                claims.Add(new Claim("scope", client.Permissions));
             }
 
             var jwtToken = BuildJwtToken(claims);
@@ -106,8 +106,8 @@ namespace Services.Platform.Security
             {
                 AccessToken = accessToken,
                 ExpiresIn = (int)(expiresMinutes * 60),
-                Scope = app.Permissions,
-                AppId = app.Id
+                Scope = client.Permissions,
+                AppId = client.Id
             };
         }
 

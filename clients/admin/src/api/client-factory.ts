@@ -75,7 +75,7 @@ function createInstance<T>(ApiClass: ApiCtor<T>, ConfigurationClass: Configurati
 
 /**
  * 创建 system 分组的 API 实例
- * @param ApiClass 生成的 API 类 (如 SysAppApi)
+ * @param ApiClass 生成的 API 类 (如 OpenApiClientApi)
  */
 export function createApi<T>(ApiClass: ApiCtor<T>): T {
   return createInstance(ApiClass, SystemConfiguration)

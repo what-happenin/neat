@@ -15,10 +15,10 @@ api/menu-api.ts
 api/notify-template-api.ts
 api/oauth-login-record-api.ts
 api/oauth-provider-api.ts
+api/open-api-client-api.ts
 api/org-api.ts
 api/realtime-api.ts
 api/role-api.ts
-api/sys-app-api.ts
 api/upload-api.ts
 api/user-message-api.ts
 api/verify-code-api.ts
@@ -51,6 +51,8 @@ model/message-priority.ts
 model/notify-template-req-dto.ts
 model/notify-template-type.ts
 model/oauth-providers-edit-dto.ts
+model/open-api-client-dto.ts
+model/open-api-client-req-dto.ts
 model/operation-type.ts
 model/operation.ts
 model/org-req-dto.ts
@@ -67,8 +69,6 @@ model/roles-edit-dto.ts
 model/site-base-config.ts
 model/storage-config.ts
 model/string-string-values-key-value-pair.ts
-model/sys-app-dto.ts
-model/sys-app-req-dto.ts
 model/update-job-item-partial-dto.ts
 model/user-account-status.ts
 model/user-message-req-dto.ts

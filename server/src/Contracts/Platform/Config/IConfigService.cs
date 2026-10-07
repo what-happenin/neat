@@ -1,4 +1,5 @@
 using Domain.Enums.System;
+using Domain.Entities.System;
 
 namespace Contracts.Platform.Config
 {
@@ -10,12 +11,12 @@ namespace Contracts.Platform.Config
         /// <summary>
         /// 根据配置类型返回相应数据
         /// </summary>
-        Task<SysConfig?> QueryByTypeAsync(ConfigType configType);
+        Task<SystemConfig?> QueryByTypeAsync(ConfigType configType);
 
         /// <summary>
         /// 根据配置类型返回相应数据(缓存)
         /// </summary>
-        Task<SysConfig?> QueryByTypeAsync(string cacheKey, ConfigType configType);
+        Task<SystemConfig?> QueryByTypeAsync(string cacheKey, ConfigType configType);
 
         /// <summary>
         /// 获取强类型配置 (泛型)

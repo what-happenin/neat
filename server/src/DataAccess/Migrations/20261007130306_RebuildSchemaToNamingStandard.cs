@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace DataAccess.Migrations
 {
     /// <inheritdoc />
-    public partial class InitialCreate : Migration
+    public partial class RebuildSchemaToNamingStandard : Migration
     {
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
@@ -226,6 +226,27 @@ namespace DataAccess.Migrations
                 comment: "通用任务明细表");
 
             migrationBuilder.CreateTable(
+                name: "LoginLog",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    UserId = table.Column<int>(type: "int", nullable: false, comment: "用户ID"),
+                    UserName = table.Column<string>(type: "nvarchar(128)", maxLength: 128, nullable: true, comment: "登录标识"),
+                    LoginType = table.Column<int>(type: "int", nullable: false, comment: "登录方式：1密码 2短信 3三方 4刷新"),
+                    IsSuccess = table.Column<bool>(type: "bit", nullable: false, comment: "是否成功"),
+                    FailReason = table.Column<string>(type: "nvarchar(256)", maxLength: 256, nullable: true, comment: "失败原因"),
+                    Ip = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true, comment: "登录IP"),
+                    UserAgent = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "登录设备"),
+                    LoginTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "登录时间")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_LoginLog", x => x.Id);
+                },
+                comment: "登录审计日志");
+
+            migrationBuilder.CreateTable(
                 name: "Menu",
                 columns: table => new
                 {
@@ -320,6 +341,34 @@ namespace DataAccess.Migrations
                 comment: "第三方开放平台配置");
 
             migrationBuilder.CreateTable(
+                name: "OpenApiClient",
+                columns: table => new
+                {
+                    Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
+                        .Annotation("SqlServer:Identity", "1, 1"),
+                    Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false, comment: "应用名称"),
+                    AppKey = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false, comment: "应用Key"),
+                    AppSecret = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: false, comment: "应用密钥（加密或哈希存储）"),
+                    Permissions = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true, comment: "权限范围Scopes，JSON或空格分隔"),
+                    OwnerUserId = table.Column<int>(type: "int", nullable: true, comment: "拥有者用户ID"),
+                    IsActive = table.Column<bool>(type: "bit", nullable: false, comment: "是否启用"),
+                    RateLimitPerMinute = table.Column<int>(type: "int", nullable: true, comment: "每分钟限流次数，null表示使用全局默认值"),
+                    SortOrder = table.Column<int>(type: "int", nullable: false, comment: "排序"),
+                    Remark = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true, comment: "备注"),
+                    CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间"),
+                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "创建人"),
+                    CreateId = table.Column<int>(type: "int", nullable: false, comment: "创建人ID（数据拥有者）"),
+                    ModifiedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "最后修改时间"),
+                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
+                    OrgId = table.Column<long>(type: "bigint", nullable: true, comment: "组织ID（预留）")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_OpenApiClient", x => x.Id);
+                },
+                comment: "开放平台客户端凭据");
+
+            migrationBuilder.CreateTable(
                 name: "Org",
                 columns: table => new
                 {
@@ -384,47 +433,6 @@ namespace DataAccess.Migrations
                 comment: "应用角色");
 
             migrationBuilder.CreateTable(
-                name: "SysApp",
-                columns: table => new
-                {
-                    Id = table.Column<long>(type: "bigint", nullable: false, comment: "主键ID")
-                        .Annotation("SqlServer:Identity", "1, 1"),
-                    Name = table.Column<string>(type: "nvarchar(200)", maxLength: 200, nullable: false, comment: "应用名称"),
-                    AppKey = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false, comment: "应用Key"),
-                    AppSecret = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: false, comment: "应用密钥（加密或哈希存储）"),
-                    Permissions = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true, comment: "权限范围Scopes，JSON或空格分隔"),
-                    OwnerUserId = table.Column<int>(type: "int", nullable: true, comment: "拥有者用户ID"),
-                    IsActive = table.Column<bool>(type: "bit", nullable: false, comment: "是否启用"),
-                    RateLimitPerMinute = table.Column<int>(type: "int", nullable: true, comment: "每分钟限流次数，null表示使用全局默认值"),
-                    SortOrder = table.Column<int>(type: "int", nullable: false, comment: "排序"),
-                    Remark = table.Column<string>(type: "nvarchar(500)", maxLength: 500, nullable: true, comment: "备注"),
-                    CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间"),
-                    CreatedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "创建人"),
-                    CreateId = table.Column<int>(type: "int", nullable: false, comment: "创建人ID（数据拥有者）"),
-                    ModifiedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "最后修改时间"),
-                    ModifiedBy = table.Column<string>(type: "nvarchar(max)", nullable: true, comment: "最后修改人"),
-                    OrgId = table.Column<long>(type: "bigint", nullable: true, comment: "组织ID（预留）")
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SysApp", x => x.Id);
-                },
-                comment: "三方应用配置");
-
-            migrationBuilder.CreateTable(
-                name: "SysUserOrg",
-                columns: table => new
-                {
-                    UserId = table.Column<int>(type: "int", nullable: false, comment: "用户ID"),
-                    OrgId = table.Column<long>(type: "bigint", nullable: false, comment: "组织ID")
-                },
-                constraints: table =>
-                {
-                    table.PrimaryKey("PK_SysUserOrg", x => new { x.UserId, x.OrgId });
-                },
-                comment: "用户与组织关联表");
-
-            migrationBuilder.CreateTable(
                 name: "UserMessage",
                 columns: table => new
                 {
@@ -455,6 +463,19 @@ namespace DataAccess.Migrations
                 comment: "站内信表");
 
             migrationBuilder.CreateTable(
+                name: "UserOrg",
+                columns: table => new
+                {
+                    UserId = table.Column<int>(type: "int", nullable: false, comment: "用户ID"),
+                    OrgId = table.Column<long>(type: "bigint", nullable: false, comment: "组织ID")
+                },
+                constraints: table =>
+                {
+                    table.PrimaryKey("PK_UserOrg", x => new { x.UserId, x.OrgId });
+                },
+                comment: "用户与组织关联表");
+
+            migrationBuilder.CreateTable(
                 name: "User",
                 columns: table => new
                 {
@@ -475,6 +496,8 @@ namespace DataAccess.Migrations
                     Avatar = table.Column<string>(type: "nvarchar(512)", maxLength: 512, nullable: true, comment: "头像"),
                     IsAudit = table.Column<byte>(type: "tinyint", nullable: false, comment: "启用发布审核"),
                     UserCode = table.Column<string>(type: "nvarchar(30)", maxLength: 30, nullable: false, comment: "用户编码"),
+                    IsDeleted = table.Column<bool>(type: "bit", nullable: false, comment: "是否已注销(逻辑删除)"),
+                    DeletedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "注销时间"),
                     CreatedTime = table.Column<DateTime>(type: "datetime2", nullable: false, comment: "创建时间"),
                     CreatedBy = table.Column<string>(type: "nvarchar(64)", maxLength: 64, nullable: true, comment: "创建人"),
                     ModifiedTime = table.Column<DateTime>(type: "datetime2", nullable: true, comment: "最后修改时间"),
@@ -859,6 +882,16 @@ namespace DataAccess.Migrations
                 column: "OrgId");
 
             migrationBuilder.CreateIndex(
+                name: "IX_LoginLog_Time",
+                table: "LoginLog",
+                column: "LoginTime");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_LoginLog_User_Time",
+                table: "LoginLog",
+                columns: new[] { "UserId", "LoginTime" });
+
+            migrationBuilder.CreateIndex(
                 name: "IX_CreatedTime",
                 table: "Menu",
                 column: "CreatedTime");
@@ -975,6 +1008,37 @@ namespace DataAccess.Migrations
 
             migrationBuilder.CreateIndex(
                 name: "IX_CreatedTime",
+                table: "OpenApiClient",
+                column: "CreatedTime");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CreateId",
+                table: "OpenApiClient",
+                column: "CreateId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OpenApiClient_AppKey",
+                table: "OpenApiClient",
+                column: "AppKey",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OpenApiClient_IsActive",
+                table: "OpenApiClient",
+                column: "IsActive");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OpenApiClient_SortOrder",
+                table: "OpenApiClient",
+                column: "SortOrder");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_OrgId",
+                table: "OpenApiClient",
+                column: "OrgId");
+
+            migrationBuilder.CreateIndex(
+                name: "IX_CreatedTime",
                 table: "Org",
                 column: "CreatedTime");
 
@@ -1049,37 +1113,6 @@ namespace DataAccess.Migrations
                 name: "IX_RolePermission_RoleId",
                 table: "RolePermission",
                 column: "RoleId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_CreatedTime",
-                table: "SysApp",
-                column: "CreatedTime");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_CreateId",
-                table: "SysApp",
-                column: "CreateId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_OrgId",
-                table: "SysApp",
-                column: "OrgId");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_SysApp_AppKey",
-                table: "SysApp",
-                column: "AppKey",
-                unique: true);
-
-            migrationBuilder.CreateIndex(
-                name: "IX_SysApp_IsActive",
-                table: "SysApp",
-                column: "IsActive");
-
-            migrationBuilder.CreateIndex(
-                name: "IX_SysApp_SortOrder",
-                table: "SysApp",
-                column: "SortOrder");
 
             migrationBuilder.CreateIndex(
                 name: "EmailIndex",
@@ -1177,6 +1210,9 @@ namespace DataAccess.Migrations
                 name: "JobItem");
 
             migrationBuilder.DropTable(
+                name: "LoginLog");
+
+            migrationBuilder.DropTable(
                 name: "Menu");
 
             migrationBuilder.DropTable(
@@ -1186,16 +1222,13 @@ namespace DataAccess.Migrations
                 name: "OAuthLoginRecord");
 
             migrationBuilder.DropTable(
+                name: "OpenApiClient");
+
+            migrationBuilder.DropTable(
                 name: "RoleClaim");
 
             migrationBuilder.DropTable(
                 name: "RolePermission");
-
-            migrationBuilder.DropTable(
-                name: "SysApp");
-
-            migrationBuilder.DropTable(
-                name: "SysUserOrg");
 
             migrationBuilder.DropTable(
                 name: "UserClaim");
@@ -1205,6 +1238,9 @@ namespace DataAccess.Migrations
 
             migrationBuilder.DropTable(
                 name: "UserMessage");
+
+            migrationBuilder.DropTable(
+                name: "UserOrg");
 
             migrationBuilder.DropTable(
                 name: "UserRole");

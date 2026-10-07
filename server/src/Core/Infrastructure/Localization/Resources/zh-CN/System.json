@@ -1,3 +1,4 @@
 {
-  "System.SysApp.NotFound": "三方应用[{0}]不存在或已删除"
+  "System.OpenApiClient.NotFound": "开放平台客户端[{0}]不存在或已删除",
+  "System.OpenApiClient.AppKeyExists": "AppKey 已存在"
 }
