@@ -57,7 +57,7 @@ namespace DataAccess.Seeders.System
             area.AddChild(new MenuNode(8631, "地区编辑", "area_edit", Permissions.System.Area.Edit, "/system/area/edit/:id?", "Location", "system/area/edit.vue", "/system/area/edit/:id?", "Area", "view,edit,add") { IsHidden = true, SortOrder = 10 });
             root.AddChild(area);
             root.AddChild(new MenuNode(864, "请求日志", "sys_log", Permissions.System.Log.View, "/system/log/list", "Document", "system/log/list.vue", "/system/log/list", "ManagerLog", "show,view,delete") { SortOrder = 64 });
-            root.AddChild(new MenuNode(865, "登录日志", "sys_login_log", Permissions.System.Log.View, "/system/loginLog/list", "Tickets", "system/loginLog/list.vue", "/system/loginLog/list", "LoginLog", "show,view") { SortOrder = 65 });
+            root.AddChild(new MenuNode(865, "登录日志", "sys_login_log", Permissions.System.Log.View, "/system/login-log/list", "Tickets", "system/login-log/list.vue", "/system/login-log/list", "LoginLog", "show,view") { SortOrder = 65 });
 
             root.AddChild(new MenuNode(880, "系统设置", "sys_config", Permissions.System.Setting.View, "/system/config", "Tools", "system/config.vue", "/system/config", "Setting@SysConfig", "show,view,edit") { SortOrder = 70 });
 
