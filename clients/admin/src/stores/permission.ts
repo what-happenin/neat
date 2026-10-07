@@ -39,6 +39,12 @@ interface PermissionState {
   menuList: MenuTreeItem[]
   routesLoaded: boolean
   /**
+   * 当前用户拥有的权限码数组（按钮级权限真值来源）。
+   * 与后端鉴权链路同源：由 /api/admin/identity/account/permissions 一次性下发，
+   * 供 v-permission / hasPermission 消费，避免"按钮显示但接口 403"的错位。
+   */
+  permissions: string[]
+  /**
    * 最近一次 loadRoutes 是否因会话失效（401/403）而失败。
    * 供路由守卫决定「清理登录态并跳登录页」，而不是对同一路径反复重定向。
    */
@@ -59,9 +65,56 @@ export const usePermissionStore = defineStore('permissionStore', {
   state: (): PermissionState => ({
     menuList: [], // 菜单列表
     routesLoaded: false, // 路由是否已加载
+    permissions: [], // 权限码数组（按钮级权限）
     loadRoutesUnauthorized: false,
   }),
   actions: {
+    /**
+     * 加载当前用户的权限码数组（幂等：已加载则直接返回）
+     */
+    async loadPermissions(): Promise<string[]> {
+      if (this.permissions.length > 0)
+        return this.permissions
+
+      try {
+        // 与菜单同源：接口复用后端 IPermissionService，避免按钮与接口权限码不一致
+        const res = await getMenuApi().apiAdminIdentityAccountPermissionsGet()
+        const payload = res as unknown as string[] | { data?: string[] }
+        this.permissions = Array.isArray(payload) ? payload : (payload.data || [])
+      }
+      catch (error) {
+        // 权限码加载失败不阻塞菜单渲染：降级为"无任何按钮权限"，刷新即可重试
+        console.error('加载权限码失败:', error)
+        this.permissions = []
+      }
+      return this.permissions
+    },
+
+    /** 判断是否持有指定权限码（精确匹配；兼容后端菜单过滤的星号/同源语义） */
+    hasPermission(code?: string | null): boolean {
+      if (!code)
+        return true
+
+      const normalized = code.trim()
+      if (!normalized)
+        return true
+
+      // 与后端 PrefixStartsWith 判定对齐：完全匹配或匹配 "{code}." 前缀（旧点号历史兼容）
+      return this.permissions.some(p =>
+        p === normalized
+        || p.startsWith(`${normalized}.`),
+      )
+    },
+
+    /** 判断是否持有任意一项权限码（多个用逗号分隔字符串或数组传入） */
+    hasAnyPermission(codes?: string | string[] | null): boolean {
+      if (!codes)
+        return true
+
+      const list = Array.isArray(codes) ? codes : codes.split(',')
+      return list.some(code => this.hasPermission(code.trim()))
+    },
+
     /**
      * 加载动态路由
      */
@@ -103,6 +156,10 @@ export const usePermissionStore = defineStore('permissionStore', {
         // 5. 标记为已加载
         this.routesLoaded = true
         this.loadRoutesUnauthorized = false
+
+        // 6. 加载按钮级权限码（独立请求，失败不阻塞菜单渲染）
+        await this.loadPermissions()
+
         return true
       }
       catch (error) {

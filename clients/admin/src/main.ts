@@ -3,6 +3,7 @@ import ElementPlus from 'element-plus'
 import { createApp } from 'vue'
 import JsonViewer from 'vue3-json-viewer'
 import App from './App.vue'
+import { permission } from './directives/permission'
 import i18n from './locales/index'
 import http from './request/index'
 import router from './router/index'
@@ -33,6 +34,8 @@ Object.keys(ElIcon).forEach((key) => {
 })
 app.use(ElementPlus)
 app.use(i18n)
+// 注册按钮级权限指令 v-permission
+app.directive('permission', permission)
 app.config.globalProperties.$api = http
 app.config.globalProperties.$common = common
 app.mount('#app')

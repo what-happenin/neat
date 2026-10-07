@@ -91,6 +91,40 @@ export const MenuApiAxiosParamCreator = function (configuration?: Configuration)
             };
         },
         /**
+         * 与鉴权链路同源（直接复用 Contracts.Platform.Security.IPermissionService），避免\"按钮显示但接口 403\"的错位。
+         * @summary 当前账号：获取自己拥有的全部权限码数组（按钮级权限真值来源）  示例：/api/admin/identity/account/permissions
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountPermissionsGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/identity/account/permissions`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary 批量删除菜单（级联清理子菜单）  示例：/admin/manager/menu?ids=1,2,3
          * @param {string} [ids] 
@@ -449,6 +483,18 @@ export const MenuApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
         /**
+         * 与鉴权链路同源（直接复用 Contracts.Platform.Security.IPermissionService），避免\"按钮显示但接口 403\"的错位。
+         * @summary 当前账号：获取自己拥有的全部权限码数组（按钮级权限真值来源）  示例：/api/admin/identity/account/permissions
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminIdentityAccountPermissionsGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityAccountPermissionsGet(options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['MenuApi.apiAdminIdentityAccountPermissionsGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
          * 
          * @summary 批量删除菜单（级联清理子菜单）  示例：/admin/manager/menu?ids=1,2,3
          * @param {string} [ids] 
@@ -577,6 +623,15 @@ export const MenuApiFactory = function (configuration?: Configuration, basePath?
             return localVarFp.apiAdminIdentityAccountMenuGet(keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
+         * 与鉴权链路同源（直接复用 Contracts.Platform.Security.IPermissionService），避免\"按钮显示但接口 403\"的错位。
+         * @summary 当前账号：获取自己拥有的全部权限码数组（按钮级权限真值来源）  示例：/api/admin/identity/account/permissions
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountPermissionsGet(options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityAccountPermissionsGet(options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary 批量删除菜单（级联清理子菜单）  示例：/admin/manager/menu?ids=1,2,3
          * @param {string} [ids] 
@@ -683,6 +738,17 @@ export class MenuApi extends BaseAPI {
      */
     public apiAdminIdentityAccountMenuGet(keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
         return MenuApiFp(this.configuration).apiAdminIdentityAccountMenuGet(keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 与鉴权链路同源（直接复用 Contracts.Platform.Security.IPermissionService），避免\"按钮显示但接口 403\"的错位。
+     * @summary 当前账号：获取自己拥有的全部权限码数组（按钮级权限真值来源）  示例：/api/admin/identity/account/permissions
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof MenuApi
+     */
+    public apiAdminIdentityAccountPermissionsGet(options?: AxiosRequestConfig) {
+        return MenuApiFp(this.configuration).apiAdminIdentityAccountPermissionsGet(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

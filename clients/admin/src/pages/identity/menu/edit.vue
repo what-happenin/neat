@@ -47,7 +47,18 @@ const props = defineProps({
   // 允许 null：父级为空时上层传 null，运行期默认值不变
   parentId: { type: [Number, String] as PropType<number | string | null>, default: null },
 })
+
 const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
+
+// 内置可选动作（开放模型：允许在编辑器内自由新增任意动作标识，如 print/export/import）
+const actionOptions: { label: string, value: string }[] = [
+  { label: '查看', value: 'view' },
+  { label: '新增', value: 'add' },
+  { label: '编辑', value: 'edit' },
+  { label: '删除', value: 'delete' },
+  { label: '授权', value: 'auth' },
+]
+
 // 获取全局属性
 const proxy = getCurrentInstance()!.proxy as PageProxy
 const editFormRef = ref<FormInstance>()
@@ -83,7 +94,7 @@ function createDefaultModel(id = 0, parentId: number | null = null): MenuFormMod
     isHidden: false, // 新增
     remark: '',
     controller: 'Manager', // 默认旧版
-    resource: 'View', // 默认旧版
+    resource: 'view,add,edit,delete', // 可选动作清单；默认填充 CRUD 四件套（逗号分隔）
     sortOrder: 99,
     isSystem: 0,
     isActive: true, // true: 显示, false: 隐藏
@@ -106,6 +117,14 @@ const datas = reactive<{
       { pattern: /^[\w:.-]+$/, message: '只能包含字母、数字、下划线、冒号、点、短横线', trigger: 'blur' },
     ],
     sortOrder: [{ required: true, message: '请输入排序', trigger: 'blur' }],
+  },
+})
+
+// 可选动作数组 ↔ 逗号分隔字符串（供 el-select 多选双向绑定 resource 字段；支持自由新增开放动作）
+const resourceActions = computed<string[]>({
+  get: () => datas.model.resource.split(',').map(s => s.trim()).filter(Boolean),
+  set: (val: string[]) => {
+    datas.model.resource = val.join(',')
   },
 })
 
@@ -435,11 +454,34 @@ async function submitForm() {
                       <el-input v-model="datas.model.remark" type="textarea" placeholder="备注信息" :rows="3" />
                     </el-form-item>
 
-                    <!-- 兼容旧字段 (Legacy Hidden) -->
-                    <div v-show="false">
-                      <el-input v-model="datas.model.controller" />
-                      <el-input v-model="datas.model.resource" />
-                    </div>
+                    <el-form-item prop="resource" label="可选动作:">
+                      <template #label>
+                        <span class="label-help">
+                          <span>可选动作</span>
+                          <el-tooltip content="该菜单可被授权的动作标识（逗号分隔）。默认 CRUD + 授权；可自由输入任意动作（如 print/export）。此处新增后，角色授权界面刷新即可看到对应勾选项。" placement="top" effect="dark">
+                            <el-icon class="qtip"><QuestionFilled /></el-icon>
+                          </el-tooltip>
+                        </span>
+                      </template>
+                      <el-select
+                        v-model="resourceActions"
+                        multiple
+                        filterable
+                        allow-create
+                        default-first-option
+                        :reserve-keyword="false"
+                        placeholder="选择或输入动作标识（如 view/add/edit/delete/auth）"
+                        style="width: 100%"
+                        :disabled="!!datas.model.isSystem"
+                      >
+                        <el-option
+                          v-for="opt in actionOptions"
+                          :key="opt.value"
+                          :label="`${opt.label} (${opt.value})`"
+                          :value="opt.value"
+                        />
+                      </el-select>
+                    </el-form-item>
                   </div>
                 </div>
               </el-tab-pane>

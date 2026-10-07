@@ -4,6 +4,7 @@ using Core.Enums;
 using Core.Extensions;
 using Core.Exceptions;
 using Contracts;
+using Contracts.Platform.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
@@ -18,11 +19,12 @@ namespace Web.Areas.Admin.Controllers.Identity
     [Route("api/admin/identity/menus")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class MenuController(IMenuService MenuService, ICurrentUserService currentUserService, IMapper mapper) : ControllerBase
+    public class MenuController(IMenuService MenuService, ICurrentUserService currentUserService, IMapper mapper, IPermissionService permissionService) : ControllerBase
     {
         private readonly IMenuService _MenuService = MenuService;
         private readonly ICurrentUserService _currentUserService = currentUserService;
         private readonly IMapper _mapper = mapper;
+        private readonly IPermissionService _permissionService = permissionService;
 
         /// <summary>
         /// 获取导航树目录列表
@@ -145,6 +147,19 @@ namespace Web.Areas.Admin.Controllers.Identity
             EnsureFieldsValid(param);
             var tree = await _MenuService.QueryListAsync();
             return Ok(tree.AsEnumerable().ShapeData(param.Fields));
+        }
+
+        /// <summary>
+        /// 当前账号：获取自己拥有的全部权限码数组（按钮级权限真值来源）
+        /// 示例：/api/admin/identity/account/permissions
+        /// </summary>
+        /// <remarks>与鉴权链路同源（直接复用 <see cref="IPermissionService"/>），避免"按钮显示但接口 403"的错位。</remarks>
+        [HttpGet("/api/admin/identity/account/permissions")]
+        [Authorize]
+        public async Task<IActionResult> GetMyPermissions()
+        {
+            var permissions = await _permissionService.GetPermissionsAsync(_currentUserService.GetUserId());
+            return Ok(permissions);
         }
 
         /// <summary>按 ID 取菜单，缺失时给出调用方指定的提示</summary>

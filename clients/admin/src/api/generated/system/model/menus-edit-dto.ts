@@ -67,6 +67,12 @@ export interface MenusEditDto {
      * @type {string}
      * @memberof MenusEditDto
      */
+    'resource'?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof MenusEditDto
+     */
     'routerPath'?: string | null;
     /**
      * 

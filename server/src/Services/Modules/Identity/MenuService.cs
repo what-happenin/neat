@@ -1,5 +1,5 @@
 using Core.Enums;
-using Domain.Enums.System;
+using Core.Constants;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Core.Extensions;
@@ -234,35 +234,8 @@ namespace Services.Modules.Identity
                 // 资源逻辑 (如果设置了权限，自动生成标准 CRUD 操作)
                 if (!string.IsNullOrEmpty(m.Permission))
                 {
-                    // 从 Resource 字段或默认值确定可用操作
-                    IEnumerable<ActionType> actions;
-
-                    if (!string.IsNullOrEmpty(m.Resource))
-                    {
-                        // 解析数据库 Resource 字段中的操作 (例如 "show,view,delete")
-                        var actionList = new List<ActionType>();
-                        var parts = m.Resource.Split(',', StringSplitOptions.RemoveEmptyEntries);
-                        foreach (var part in parts)
-                        {
-                            if (Enum.TryParse<ActionType>(part.Trim(), true, out var actionType))
-                            {
-                                actionList.Add(actionType);
-                            }
-                        }
-                        actions = actionList.Distinct();
-                    }
-                    else
-                    {
-                        // 旧版/未配置菜单的默认回退
-                        actions = new[] { ActionType.Show, ActionType.View, ActionType.Add, ActionType.Edit, ActionType.Delete };
-                    }
-
-                    // 紧急修复: 确保 'sys_role' 菜单始终有 'Auth' 操作可用于分配
-                    // 这允许通过复选框授予 'Authorize' 权限，而不是隐藏的树节点
-                    if (m.Code == "sys_role" && !actions.Contains(ActionType.Auth))
-                    {
-                        actions = actions.Append(ActionType.Auth);
-                    }
+                    // 从 Resource 字段解析可用动作；未配置时回退默认集（CRUD + auth）
+                    var actions = ParseResourceActions(m.Resource);
 
                     // 解析动态权限基准 (处理 :channelId)
                     var resolvedBasePermission = m.Permission;
@@ -272,44 +245,24 @@ namespace Services.Modules.Identity
                                                                      .Replace("{channelId}", m.ChannelId.ToString());
                     }
 
+                    // 统一拼接规则：view/show 视为基础读取（权限码即菜单自身权限串）；
+                    // 其余动作若菜单权限以 ":view" 结尾则替换末尾 ":view" 再拼动作（identity:role:view -> identity:role:edit），
+                    // 否则直接在串后追加 ":动作"。
                     foreach (var action in actions)
                     {
-                        var actionName = action.ToString().ToLower();
+                        var isBaseRead = action is "view" or "show";
+                        string permString = isBaseRead
+                            ? resolvedBasePermission
+                            : resolvedBasePermission.EndsWith(":view", StringComparison.OrdinalIgnoreCase)
+                                ? resolvedBasePermission[..^5] + ":" + action
+                                : resolvedBasePermission + ":" + action;
 
-                        // 新逻辑: 生成正确的权限字符串
-                        string permString;
-
-                        // 将 Show/View 视为基础读取权限
-                        if (action is ActionType.Show or ActionType.View)
-                        {
-                            permString = resolvedBasePermission;
-                        }
-                        else
-                        {
-                            // 对于 Add/Edit/Delete，从基础权限派生
-                            if (resolvedBasePermission.EndsWith(":view", StringComparison.OrdinalIgnoreCase))
-                            {
-                                // 例如: system:user:view -> system:user:add
-                                permString = resolvedBasePermission.Substring(0, resolvedBasePermission.Length - 5) + ":" + actionName;
-                            }
-                            else
-                            {
-                                // 例如: system:root -> system:root:add
-                                permString = $"{resolvedBasePermission}:{actionName}";
-                            }
-                        }
-
-                        bool isSelected = false;
-                        // 检查 Claim 是否存在
-                        if (claims.Any(x => x.Value == permString))
-                        {
-                            isSelected = true;
-                        }
+                        var isSelected = claims.Any(x => x.Value == permString);
 
                         dto.Resource.Add(new MenuResourcesDto
                         {
-                            Name = actionName, // 例如 "view"
-                            Title = action.DisplayName(), // 例如 "查看"
+                            Name = action,
+                            Title = PermissionActions.GetTitle(action),
                             Permission = permString,
                             IsSelected = isSelected
                         });
@@ -320,6 +273,24 @@ namespace Services.Modules.Identity
             }
 
             return TreeHelper.BuildTree(dtoList, 0, x => x.ParentId, x => x.Id, (p, c) => p.Children = c);
+        }
+
+        /// <summary>
+        /// 从菜单 <c>Resource</c> 字段解析可用动作标识（逗号分隔，如 "show,view,delete"）。
+        /// 未配置时回退默认动作集（CRUD + auth）；动作标识不做合法性强校验（开放模型允许注册表外动作）。
+        /// </summary>
+        private static IEnumerable<string> ParseResourceActions(string? resource)
+        {
+            if (string.IsNullOrWhiteSpace(resource))
+            {
+                return new[] { "view", "add", "edit", "delete", "auth" };
+            }
+
+            return resource.Split(',', StringSplitOptions.RemoveEmptyEntries)
+                .Select(p => p.Trim().ToLowerInvariant())
+                .Distinct()
+                .Where(p => !string.IsNullOrEmpty(p))
+                .ToList();
         }
 
 

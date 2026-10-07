@@ -74,6 +74,15 @@ namespace Domain.Dtos.Identity
         public string? Permission { get; set; }
 
         /// <summary>
+        /// 可选动作清单（逗号分隔的动作标识，如 "view,add,edit,delete"）。
+        /// 每个动作标识须为小写字母开头的单词；缺省时由后端回退默认集（CRUD + auth）。
+        /// </summary>
+        [Display(Name = "可选动作")]
+        [StringLength(200, ErrorMessage = "{0}不可超出{1}字符")]
+        [RegularExpression(@"^([a-z][a-z0-9_]*)(,[a-z][a-z0-9_]*)*$", ErrorMessage = "动作清单必须是逗号分隔的小写动作标识")]
+        public string? Resource { get; set; }
+
+        /// <summary>
         /// 路由路径
         /// </summary>
         [Display(Name = "路由路径")]
