@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
@@ -166,6 +166,49 @@ namespace IntegrationTests.Api.Identity
             // 批量删除（Ids 为逗号分隔字符串）
             var delete = await Client.DeleteAsync($"/api/admin/identity/menus?Ids={id}");
             delete.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        }
+
+        [Fact]
+        public async Task Update_Menu_AllFields_ShouldPersist_RoundTrip()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+            var code = NewCode("p0menuM1");
+            var created = await CreateMenuAsync(code, "M1 全字段菜单", parentId: 0);
+            var id = created.GetRequiredInt32("id");
+
+            // M1：PUT 提交全部字段（含曾静默丢弃的 Redirect/IsKeepAlive/IsAffix/Badge/IsHidden/ChannelId）
+            var put = await Client.PutAsJsonAsync($"/api/admin/identity/menus/{id}", new
+            {
+                parentId = 0,
+                code,
+                name = "M1 全字段菜单",
+                icon = "Star",
+                linkUrl = "/link",
+                component = "home/index.vue",
+                routerPath = "/m1",
+                redirect = "/redirect-target",
+                permission = "identity:menu:view",
+                isKeepAlive = false,
+                isAffix = true,
+                badge = "NEW",
+                isHidden = true,
+                channelId = 9,
+                sortOrder = 3,
+                isActive = true,
+                isSystem = false,
+                resource = "view,edit",
+            });
+            put.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+            // GET 回来逐字段断言（往返一致）
+            var detail = await (await Client.GetAsync($"/api/admin/identity/menus/{id}")).ReadAsJsonAsync();
+            detail.GetStringOrNull("redirect").Should().Be("/redirect-target");
+            detail.GetBoolOrDefault("isKeepAlive").Should().BeFalse();
+            detail.GetBoolOrDefault("isAffix").Should().BeTrue();
+            detail.GetStringOrNull("badge").Should().Be("NEW");
+            detail.GetBoolOrDefault("isHidden").Should().BeTrue();
+            detail.GetRequiredInt32("channelId").Should().Be(9);
+            detail.GetStringOrNull("resource").Should().Be("view,edit");
         }
 
         /// <summary>生成唯一菜单标识（Code 与 Name 均需唯一且 ≤50/100 字符）。</summary>

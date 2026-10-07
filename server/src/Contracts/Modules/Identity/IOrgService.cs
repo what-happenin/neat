@@ -44,6 +44,19 @@ namespace Contracts.Modules.Identity
         /// 按 ID 取组织实体
         /// </summary>
         Task<OrgUnit?> GetEntityAsync(long id);
+
+        /// <summary>
+        /// 覆盖式写入用户的附属组织归属（多对多，含主组织之外的 SecondaryOrgIds）
+        /// </summary>
+        /// <param name="userId">用户ID</param>
+        /// <param name="orgIds">组织ID集合（覆盖式替换全部附属组织）</param>
+        Task SetUserOrgsAsync(int userId, List<long>? orgIds);
+
+        /// <summary>
+        /// 获取用户当前所有的组织归属（附属组织ID集合）
+        /// </summary>
+        /// <param name="userId">用户ID</param>
+        Task<List<long>> GetUserOrgsAsync(int userId);
     }
 }
 

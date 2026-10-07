@@ -405,11 +405,6 @@ namespace DataAccess.Migrations
                         .HasColumnType("nvarchar(256)")
                         .HasComment("组件路径");
 
-                    b.Property<string>("Controller")
-                        .HasMaxLength(128)
-                        .HasColumnType("nvarchar(128)")
-                        .HasComment("控制器");
-
                     b.Property<string>("Cover")
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)")

@@ -43,4 +43,5 @@ export * from './update-job-item-partial-dto';
 export * from './user-account-status';
 export * from './user-message-req-dto';
 export * from './user-message-type';
+export * from './user-org-set-dto';
 export * from './verify-code';

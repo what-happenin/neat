@@ -94,7 +94,6 @@ namespace DataAccess.Seeders.System
                             existingMenu.Path = menu.Path;
 
                             // 旧的菜单权限模型字段（新授权走 Permission）
-                            existingMenu.Controller = menu.Controller;
                             existingMenu.Resource = menu.Resource;
 
                             _context.Set<Menus>().Update(existingMenu);

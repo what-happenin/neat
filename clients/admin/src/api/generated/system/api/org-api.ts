@@ -25,6 +25,8 @@ import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, ope
 import { Operation } from '../model';
 // @ts-ignore
 import { OrgReqDto } from '../model';
+// @ts-ignore
+import { UserOrgSetDto } from '../model';
 /**
  * OrgApi - axios parameter creator
  * @export
@@ -332,6 +334,82 @@ export const OrgApiAxiosParamCreator = function (configuration?: Configuration) 
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @summary 覆盖式设置用户的附属组织归属（第 2 批打通 UserOrg 空壳，仅写附属组织 SecondaryOrgIds）
+         * @param {UserOrgSetDto} [userOrgSetDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityOrgUserOrgsPut: async (userOrgSetDto?: UserOrgSetDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/identity/org/user-orgs`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(userOrgSetDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 读取用户当前的附属组织归属（第 2 批打通 UserOrg 空壳）
+         * @param {number} userId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityOrgUserOrgsUserIdGet: async (userId: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'userId' is not null or undefined
+            assertParamExists('apiAdminIdentityOrgUserOrgsUserIdGet', 'userId', userId)
+            const localVarPath = `/api/admin/identity/org/user-orgs/{userId}`
+                .replace(`{${"userId"}}`, encodeURIComponent(String(userId)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -440,6 +518,32 @@ export const OrgApiFp = function(configuration?: Configuration) {
             const operationBasePath = operationServerMap['OrgApi.apiAdminIdentityOrgTreeGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
+        /**
+         * 
+         * @summary 覆盖式设置用户的附属组织归属（第 2 批打通 UserOrg 空壳，仅写附属组织 SecondaryOrgIds）
+         * @param {UserOrgSetDto} [userOrgSetDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminIdentityOrgUserOrgsPut(userOrgSetDto?: UserOrgSetDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityOrgUserOrgsPut(userOrgSetDto, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['OrgApi.apiAdminIdentityOrgUserOrgsPut']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 读取用户当前的附属组织归属（第 2 批打通 UserOrg 空壳）
+         * @param {number} userId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminIdentityOrgUserOrgsUserIdGet(userId: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityOrgUserOrgsUserIdGet(userId, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['OrgApi.apiAdminIdentityOrgUserOrgsUserIdGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
     }
 };
 
@@ -526,6 +630,26 @@ export const OrgApiFactory = function (configuration?: Configuration, basePath?:
          */
         apiAdminIdentityOrgTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: any): AxiosPromise<void> {
             return localVarFp.apiAdminIdentityOrgTreeGet(keyword, isActive, parentId, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 覆盖式设置用户的附属组织归属（第 2 批打通 UserOrg 空壳，仅写附属组织 SecondaryOrgIds）
+         * @param {UserOrgSetDto} [userOrgSetDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityOrgUserOrgsPut(userOrgSetDto?: UserOrgSetDto, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityOrgUserOrgsPut(userOrgSetDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 读取用户当前的附属组织归属（第 2 批打通 UserOrg 空壳）
+         * @param {number} userId 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityOrgUserOrgsUserIdGet(userId: number, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityOrgUserOrgsUserIdGet(userId, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -626,6 +750,30 @@ export class OrgApi extends BaseAPI {
      */
     public apiAdminIdentityOrgTreeGet(keyword?: string, isActive?: boolean, parentId?: number, options?: AxiosRequestConfig) {
         return OrgApiFp(this.configuration).apiAdminIdentityOrgTreeGet(keyword, isActive, parentId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 覆盖式设置用户的附属组织归属（第 2 批打通 UserOrg 空壳，仅写附属组织 SecondaryOrgIds）
+     * @param {UserOrgSetDto} [userOrgSetDto] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OrgApi
+     */
+    public apiAdminIdentityOrgUserOrgsPut(userOrgSetDto?: UserOrgSetDto, options?: AxiosRequestConfig) {
+        return OrgApiFp(this.configuration).apiAdminIdentityOrgUserOrgsPut(userOrgSetDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 读取用户当前的附属组织归属（第 2 批打通 UserOrg 空壳）
+     * @param {number} userId 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OrgApi
+     */
+    public apiAdminIdentityOrgUserOrgsUserIdGet(userId: number, options?: AxiosRequestConfig) {
+        return OrgApiFp(this.configuration).apiAdminIdentityOrgUserOrgsUserIdGet(userId, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

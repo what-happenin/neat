@@ -6,6 +6,7 @@ using Core.Helpers;
 using Core.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using Core.Extensions;
+using Domain.Entities.Identity;
 
 namespace Services.Modules.Identity
 {
@@ -240,7 +241,13 @@ namespace Services.Modules.Identity
                 throw new ResponseException($"组织[{entity.Name}]下存在子组织，禁止删除");
             }
 
-            // 2. 校验是否有用户关联 (SysUserOrg 或 ApplicationUser.OrgId)
+            // 2. 校验是否有用户关联 (UserOrg 多对多 或 ApplicationUser.OrgId)
+            var hasUserOrgs = await _repository.ExistsAsync<UserOrg>(x => x.OrgId == id);
+            if (hasUserOrgs)
+            {
+                throw new ResponseException($"组织[{entity.Name}]存在关联的用户组织，禁止删除");
+            }
+
             var hasUsers = await _repository.ExistsAsync<ApplicationUser>(u => u.OrgId == id);
             if (hasUsers)
             {
@@ -255,6 +262,53 @@ namespace Services.Modules.Identity
         /// <inheritdoc />
         public async Task<OrgUnit?> GetEntityAsync(long id)
             => await _repository.QueryAsync<OrgUnit>(x => x.Id == id);
+
+        /// <summary>
+        /// 覆盖式写入用户的附属组织归属（多对多，第 2 批打通 UserOrg 空壳）
+        /// </summary>
+        public async Task SetUserOrgsAsync(int userId, List<long>? orgIds)
+        {
+            var ids = (orgIds ?? []).Distinct().ToList();
+
+            // 校验组织存在性：传入的组织ID必须全部有效，否则拒绝
+            if (ids.Count > 0)
+            {
+                var existingCount = await _repository.Query<OrgUnit>(asNoTracking: true)
+                    .CountAsync(o => ids.Contains(o.Id));
+                if (existingCount != ids.Count)
+                {
+                    throw new ResponseException("存在无效的组织ID，无法完成归属设置");
+                }
+            }
+
+            // 覆盖式写入：先删除旧的附属组织关联，再插入新的
+            var oldOrgs = await _repository.Query<UserOrg>()
+                .Where(uo => uo.UserId == userId)
+                .ToListAsync();
+            if (oldOrgs.Count > 0)
+            {
+                await _repository.DeleteRangeAsync(oldOrgs, autoSave: false);
+            }
+
+            var newOrgs = ids.Select(orgId => new UserOrg { UserId = userId, OrgId = orgId }).ToList();
+            if (newOrgs.Count > 0)
+            {
+                await _repository.AddRangeAsync(newOrgs, autoSave: false);
+            }
+
+            await SaveAsync();
+        }
+
+        /// <summary>
+        /// 获取用户当前的附属组织归属（组织ID集合）
+        /// </summary>
+        public async Task<List<long>> GetUserOrgsAsync(int userId)
+        {
+            return await _repository.Query<UserOrg>(asNoTracking: true)
+                .Where(uo => uo.UserId == userId)
+                .Select(uo => uo.OrgId)
+                .ToListAsync();
+        }
 
         #region 私有辅助方法
 

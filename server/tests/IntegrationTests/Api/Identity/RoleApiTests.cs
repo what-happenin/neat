@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using IntegrationTests.Data;
@@ -95,6 +95,42 @@ namespace IntegrationTests.Api.Identity
 
             var menuIds = authorize.GetProperty("menuIds").EnumerateArray().Select(static x => x.GetString()).ToList();
             menuIds.Should().Contain("system:user:view").And.Contain("system:role:view");
+        }
+
+        [Fact]
+        public async Task SaveAuthorize_OnSystemRole_ShouldBeRejected()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+
+            // M8：内置角色（IsSystem==1，如 SuperAdmin）禁止修改权限 → 业务拒绝 400
+            var response = await Client.PutAsJsonAsync($"/api/admin/identity/roles/{SuperAdminRoleId}/authorize", new
+            {
+                roleId = SuperAdminRoleId,
+                dataScope = DataScopeSelf,
+                menuIds = new[] { "identity:user:edit" }
+            });
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        }
+
+        [Fact]
+        public async Task Update_SystemRole_Name_ShouldBeIgnored()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+
+            // M8：内置角色改名应被忽略（其余无害字段仍允许；此处校验 Name 不被篡改）
+            var response = await Client.PutAsJsonAsync($"/api/admin/identity/roles/{SuperAdminRoleId}", new
+            {
+                name = "HackedName",
+                title = "平台超级管理员",
+                isSystem = 1,
+                isActive = true,
+                sortOrder = 1,
+                dataScope = DataScopeSelf
+            });
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent);
+
+            var detail = await (await Client.GetAsync($"/api/admin/identity/roles/{SuperAdminRoleId}")).ReadAsJsonAsync();
+            detail.GetStringOrNull("name").Should().Be("SuperAdmin");
         }
 
         [Fact]

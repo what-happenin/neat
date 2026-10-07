@@ -1,4 +1,4 @@
-﻿using System.Text.RegularExpressions;
+using System.Text.RegularExpressions;
 
 namespace DataAccess.Seeders.System
 {
@@ -16,7 +16,7 @@ namespace DataAccess.Seeders.System
         public bool IsHidden { get; set; }
         public int SortOrder { get; set; }
 
-        // 旧的菜单权限模型字段（新授权走 Permission，这里仅保留菜单落库所需的兼容字段）
+        // M3：Controller 已随 Menus.Controller 删除而不再落库（保留构造签名仅为避免改动既有调用点，值被忽略）
         public string Controller { get; set; }
         public string Resource { get; set; }
 
@@ -77,7 +77,6 @@ namespace DataAccess.Seeders.System
                 IsActive = true,
                 Level = parentId == null ? 1 : parentPath.Split('/', StringSplitOptions.RemoveEmptyEntries).Length + 1,
                 Path = $"{parentPath}{Id}/",
-                Controller = Controller,
                 // Resource 由下方逻辑统一处理（含 ChannelId 解析）
             };
 

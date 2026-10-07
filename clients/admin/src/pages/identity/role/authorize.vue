@@ -101,9 +101,9 @@ async function initData() {
     datas.roleName = roleRes.title as string
     datas.model.dataScope = roleRes.dataScope as number
 
-    // 2. Load Menu Tree
+    // 2. Load Menu Tree (M2：按角色取已选权限；新增角色 roleId<=0 时返回完整未选树)
     // 使用 RoleApi 调用
-    const menuRes = await roleApi.apiAdminIdentityRolesMenuTreeGet()
+    const menuRes = await roleApi.apiAdminIdentityRolesMenuTreeRoleIdGet(datas.id)
     const rawTree = (menuRes as unknown as { data?: MenuTreeNode[] }).data as unknown as MenuTreeNode[] || []
 
     // 3. Parse Authorized Permissions

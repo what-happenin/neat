@@ -159,15 +159,15 @@ namespace Web.Areas.Admin.Controllers.Identity
         }
 
         /// <summary>
-        /// 根据ID获取数据
-        /// 示例：/admin/manager/role/menu
+        /// 根据ID获取菜单授权树（M2：修复硬编码 0，按角色返回已选权限）
+        /// 示例：/admin/manager/role/menu-tree/3
         /// </summary>
-        [HttpGet("menu-tree")]
+        [HttpGet("menu-tree/{roleId:int}")]
         [PermissionAuthorize(Permissions.Identity.Role.View)]
-        public async Task<IActionResult> GetNavigation()
+        public async Task<IActionResult> GetNavigation([FromRoute] int roleId)
         {
             //查询数据库获取实体
-            var result = await _MenuService.QueryListByRoleIdAsync(0);
+            var result = await _MenuService.QueryListByRoleIdAsync(roleId);
             if (result == null)
             {
                 throw new ResponseException("菜单导航不存在或已删除");

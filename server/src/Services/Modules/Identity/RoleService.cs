@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Core.Extensions;
@@ -27,13 +27,14 @@ namespace Services.Modules.Identity
     /// </remarks>
     public partial class RoleService(Repository repository, ICacheService cacheService,
         RoleManager<ApplicationRole> roleManager, IMapper mapper, ITextProvider textProvider,
-        IPermissionService permissionService)
+        IPermissionService permissionService, IUnitOfWork unitOfWork)
         : BaseService(repository, cacheService), IRoleService
     {
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly IMapper _mapper = mapper;
         private readonly ITextProvider _textProvider = textProvider;
         private readonly IPermissionService _permissionService = permissionService;
+        private readonly IUnitOfWork _unitOfWork = unitOfWork;
 
         /// <summary>
         /// 查询一条记录
@@ -132,6 +133,13 @@ namespace Services.Modules.Identity
                 throw new ResponseException(_textProvider.Get("System.ManagerRole.DuplicateName"));
             }
 
+            // M8：内置角色禁止改名与改数据范围（其余无害字段如 Title/排序/描述 允许修改）
+            if (model.IsSystem == 1)
+            {
+                modelDto.Name = model.Name;
+                modelDto.DataScope = model.DataScope;
+            }
+
             //将DTO映射到源数据
             _mapper.Map(modelDto, model);
 
@@ -164,6 +172,13 @@ namespace Services.Modules.Identity
             {
                 var errors = string.Join("; ", validationResults.Select(static r => r.ErrorMessage));
                 throw new ResponseException(errors);
+            }
+
+            // M8：内置角色禁止改名与改数据范围（其余无害字段允许局部更新）
+            if (model.IsSystem == 1)
+            {
+                dtoToPatch.Name = model.Name;
+                dtoToPatch.DataScope = model.DataScope;
             }
 
             _mapper.Map(dtoToPatch, model);
@@ -249,71 +264,89 @@ namespace Services.Modules.Identity
             var role = await _roleManager.FindByIdAsync(dto.RoleId.ToString())
                 ?? throw new ResponseException(_textProvider.Get("System.ManagerRole.NotFound"));
 
-            // 1. 更新数据范围
-            role.DataScope = dto.DataScope;
-            var updateResult = await _roleManager.UpdateAsync(role);
-            if (!updateResult.Succeeded)
+            // M8：内置角色禁止修改权限与数据范围
+            if (role.IsSystem == 1)
             {
-                throw new ResponseException(_textProvider.Get("System.ManagerRole.UpdateFailed", updateResult.Errors.FirstOrDefault()?.Description ?? ""));
+                throw new ResponseException("内置角色禁止修改权限");
             }
 
-            // 2. 更新功能权限 (Claims)
-            // Use (Value) for deduplication
-            var distinctPerms = dto.MenuIds?.Distinct().ToList() ?? new List<string>();
-            var newClaims = new List<ApplicationRoleClaim>();
-
-            foreach (var perm in distinctPerms)
+            // M7：用事务包住 DataScope 更新与 Claim 覆盖写入，中途失败可整体回滚（对齐 IdentityUserService 范式）
+            await _unitOfWork.BeginTransactionAsync();
+            try
             {
-                if (string.IsNullOrWhiteSpace(perm))
+                // 1. 更新数据范围
+                role.DataScope = dto.DataScope;
+                var updateResult = await _roleManager.UpdateAsync(role);
+                if (!updateResult.Succeeded)
                 {
-                    continue;
+                    throw new ResponseException(_textProvider.Get("System.ManagerRole.UpdateFailed", updateResult.Errors.FirstOrDefault()?.Description ?? ""));
                 }
 
-                // Handle "MenuName|Permission" format if sent by frontend
-                var parts = perm.Split('|');
-                var value = parts.Length > 1 ? parts[1] : parts[0];
+                // 2. 更新功能权限 (Claims)
+                // Use (Value) for deduplication
+                var distinctPerms = dto.MenuIds?.Distinct().ToList() ?? new List<string>();
+                var newClaims = new List<ApplicationRoleClaim>();
 
-                if (!string.IsNullOrWhiteSpace(value))
+                foreach (var perm in distinctPerms)
                 {
-                    // 过滤非法格式 (如 "view.show", "view.add" 等包含点的旧数据)
-                    // 只允许小写字母、数字、下划线、冒号
-                    if (!MyRegex().IsMatch(value))
+                    if (string.IsNullOrWhiteSpace(perm))
                     {
                         continue;
                     }
 
-                    newClaims.Add(new ApplicationRoleClaim
+                    // Handle "MenuName|Permission" format if sent by frontend
+                    var parts = perm.Split('|');
+                    var value = parts.Length > 1 ? parts[1] : parts[0];
+
+                    if (!string.IsNullOrWhiteSpace(value))
                     {
-                        RoleId = role.Id,
-                        ClaimType = "Permission", // Constant type for permissions
-                        ClaimValue = value
-                    });
+                        // 过滤非法格式 (如 "view.show", "view.add" 等包含点的旧数据)
+                        // 只允许小写字母、数字、下划线、冒号
+                        if (!MyRegex().IsMatch(value))
+                        {
+                            continue;
+                        }
+
+                        newClaims.Add(new ApplicationRoleClaim
+                        {
+                            RoleId = role.Id,
+                            ClaimType = "Permission", // Constant type for permissions
+                            ClaimValue = value
+                        });
+                    }
                 }
+
+                // 3. 批量更新 Claims (优化：使用 RemoveRange / AddRange)
+                // 获取旧的 Claims 实体
+                var oldClaims = await _repository.Query<ApplicationRoleClaim>()
+                                              .Where(rc => rc.RoleId == role.Id)
+                                              .ToListAsync();
+
+                // 批量删除旧 Claims
+                if (oldClaims.Any())
+                {
+                    await _repository.DeleteRangeAsync(oldClaims, autoSave: false);
+                }
+
+                // 批量添加新 Claims
+                if (newClaims.Any())
+                {
+                    await _repository.AddRangeAsync(newClaims, autoSave: false);
+                }
+
+                // 保存更改
+                await SaveAsync();
+
+                // 更新 Role 以刷新 ConcurrencyStamp，促使缓存失效
+                await _roleManager.UpdateAsync(role);
+
+                await _unitOfWork.CommitAsync();
             }
-
-            // 3. 批量更新 Claims (优化：使用 RemoveRange / AddRange)
-            // 获取旧的 Claims 实体
-            var oldClaims = await _repository.Query<ApplicationRoleClaim>()
-                                          .Where(rc => rc.RoleId == role.Id)
-                                          .ToListAsync();
-
-            // 批量删除旧 Claims
-            if (oldClaims.Any())
+            catch
             {
-                await _repository.DeleteRangeAsync(oldClaims, autoSave: false);
+                await _unitOfWork.RollbackAsync();
+                throw;
             }
-
-            // 批量添加新 Claims
-            if (newClaims.Any())
-            {
-                await _repository.AddRangeAsync(newClaims, autoSave: false);
-            }
-
-            // 保存更改
-            await SaveAsync();
-
-            // 更新 Role 以刷新 ConcurrencyStamp，促使缓存失效
-            await _roleManager.UpdateAsync(role);
 
             // 权限缓存联动：清空该角色下所有用户的权限码缓存，下次请求重新加载（无需踢出，令牌不含权限）
             await _permissionService.ClearByRoleAsync(role.Id);

@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using AutoMapper.QueryableExtensions;
 using Contracts;
 using Contracts.Modules.Auth;
@@ -64,7 +64,7 @@ namespace Services.Modules.Identity
         public async Task<PaginationList<IdentityUsersDto>> GetPageAsync(PageParameter pageParam, UserParameter searchParam)
         {
             // 权限控制：获取当前用户是否超管
-            bool isSuperAdmin = _userContext.GetClaims().Any(static c => c.Type == ClaimTypes.Role && c.Value == "SuperAdmin");
+            bool isSuperAdmin = _userContext.GetClaims().Any(static c => c.Type == ClaimTypes.Role && c.Value == RoleNames.SuperAdmin);
 
             var query = BuildUserQuery(searchParam);
 
@@ -73,7 +73,7 @@ namespace Services.Modules.Identity
             if (!isSuperAdmin)
             {
                 // 排除超管角色
-                query = query.Where(static x => x.UserRoles != null && !x.UserRoles.Any(static r => r.Role.Name == "SuperAdmin"));
+                query = query.Where(static x => x.UserRoles != null && !x.UserRoles.Any(static r => r.Role.Name == RoleNames.SuperAdmin));
             }
 
             // 排序

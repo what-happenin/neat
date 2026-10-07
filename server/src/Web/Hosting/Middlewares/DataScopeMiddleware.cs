@@ -2,6 +2,7 @@ using DataAccess.Database;
 using Contracts;
 using Microsoft.EntityFrameworkCore;
 using Core.Enums;
+using Domain.Entities.Identity;
 
 namespace Web.Hosting.Middlewares
 {
@@ -10,7 +11,8 @@ namespace Web.Hosting.Middlewares
     /// </summary>
     /// <remarks>
     /// 在每个请求开始时为 DbContext 注入当前用户的上下文信息（用户ID、是否超管等）
-    /// 使全局查询过滤器能够基于当前用户进行数据范围过滤
+    /// 使全局查询过滤器能够基于当前用户进行数据范围过滤。
+    /// 行级过滤依据 <c>ApplicationUser.DataScope</c>，与 RolePermission（数据权限 v2，预留未实现）无关。
     /// </remarks>
     public class DataScopeMiddleware
     {
@@ -97,11 +99,14 @@ namespace Web.Hosting.Middlewares
                             }
                             else if (user.DataScope == DataScopeMode.Custom)
                             {
-                                // V3: 从 SysUserOrg 加载自定义权限
-                                // var customIds = await db.Set<SysUserOrgUnit>().AsNoTracking().Where(uo => uo.UserId == userId).Select(uo => uo.OrgId).ToListAsync();
-                                // allowedOrgIds.AddRange(customIds);
+                                // 第 2 批打通：从 UserOrg 加载自定义权限（覆盖自定义数据范围）
+                                var customIds = await db.Set<UserOrg>().AsNoTracking()
+                                    .Where(uo => uo.UserId == userId)
+                                    .Select(uo => uo.OrgId)
+                                    .ToListAsync();
+                                allowedOrgIds.AddRange(customIds);
 
-                                // 暂时包含主组织
+                                // 主组织一并包含（避免自定义模式下主归属被排除）
                                 allowedOrgIds.Add(user.OrgId.Value);
                             }
                             else // Self or None

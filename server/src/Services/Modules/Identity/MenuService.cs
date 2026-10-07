@@ -339,6 +339,10 @@ namespace Services.Modules.Identity
         /// <summary>
         /// 更新菜单 (自动处理Path变更)
         /// </summary>
+        /// <remarks>
+        /// 显式逐字段回写：新增字段必须同步加入下方"更新属性"的赋值清单，
+        /// 否则前端已提交的字段会被静默丢弃（历史教训：Redirect/IsKeepAlive/IsAffix/Badge/IsHidden/ChannelId 曾漏回写）。
+        /// </remarks>
         public async Task<bool> UpdateAsync(Menus menu)
         {
             _repository.BypassQueryFilters();
@@ -373,7 +377,12 @@ namespace Services.Modules.Identity
                 {
                     throw new ResponseException("系统菜单组件路径(Component)不可修改");
                 }
-                // if (existing.ParentId != menu.ParentId) throw new ResponseException("系统菜单父节点不可修改"); // 可选: 如果需要允许移动，但这有风险
+
+                // M4: 系统菜单父级锁——恢复校验，防止系统菜单被挂到任意节点破坏核心结构
+                if (existing.ParentId != menu.ParentId)
+                {
+                    throw new ResponseException("系统菜单父节点不可修改");
+                }
             }
 
             var oldParentId = existing.ParentId;
@@ -389,7 +398,7 @@ namespace Services.Modules.Identity
                 }
             }
 
-            // 更新属性
+            // 更新属性（M1：显式逐字段回写，补全 Redirect/IsKeepAlive/IsAffix/Badge/IsHidden/ChannelId）
             existing.Name = menu.Name;
             existing.SubTitle = menu.SubTitle;
             existing.Code = menu.Code;
@@ -398,11 +407,17 @@ namespace Services.Modules.Identity
             existing.LinkUrl = menu.LinkUrl;
             existing.Component = menu.Component;
             existing.RouterPath = menu.RouterPath;
+            existing.Redirect = menu.Redirect;
             existing.SortOrder = menu.SortOrder;
             existing.IsActive = menu.IsActive;
             existing.Description = menu.Description;
-            existing.Controller = menu.Controller; // 遗留字段
-            existing.Resource = menu.Resource; // 遗留字段
+            existing.IsKeepAlive = menu.IsKeepAlive;
+            existing.IsAffix = menu.IsAffix;
+            existing.Badge = menu.Badge;
+            existing.IsHidden = menu.IsHidden;
+            existing.ChannelId = menu.ChannelId;
+            existing.Resource = menu.Resource; // 动作清单（新授权动作来源，M3 保留）
+            // M3：Controller 遗留字段已在实体删除，此处不再回写
             // 注意: IsSystem 通常不能通过更新进行更改，或者只能由超级管理员更改。假设已映射。
 
             // 2. 处理父级变更 -> 级联更新 Path

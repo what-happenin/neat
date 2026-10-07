@@ -9,6 +9,10 @@ namespace Domain.Entities.Identity
     /// <summary>
     /// 角色数据权限配置
     /// </summary>
+    /// <remarks>
+    /// 【预留】数据权限 v2：当前无任何 Service/Controller/中间件读写方，不要依赖它做数据过滤。
+    /// 现有行级过滤依据 <c>ApplicationUser.DataScope</c>，与此实体无关。实现需立项（字段级/自定义条件数据权限）。
+    /// </remarks>
     [Comment("角色数据权限配置")]
     [Index(nameof(RoleId))]
     [Index(nameof(EntityName))]

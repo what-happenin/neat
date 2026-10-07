@@ -418,12 +418,16 @@ export const RoleApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
-         * @summary 根据ID获取数据  示例：/admin/manager/role/menu
+         * @summary 根据ID获取菜单授权树（M2：修复硬编码 0，按角色返回已选权限）  示例：/admin/manager/role/menu-tree/3
+         * @param {number} roleId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminIdentityRolesMenuTreeGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/identity/roles/menu-tree`;
+        apiAdminIdentityRolesMenuTreeRoleIdGet: async (roleId: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'roleId' is not null or undefined
+            assertParamExists('apiAdminIdentityRolesMenuTreeRoleIdGet', 'roleId', roleId)
+            const localVarPath = `/api/admin/identity/roles/menu-tree/{roleId}`
+                .replace(`{${"roleId"}}`, encodeURIComponent(String(roleId)));
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -693,14 +697,15 @@ export const RoleApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 根据ID获取数据  示例：/admin/manager/role/menu
+         * @summary 根据ID获取菜单授权树（M2：修复硬编码 0，按角色返回已选权限）  示例：/admin/manager/role/menu-tree/3
+         * @param {number} roleId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminIdentityRolesMenuTreeGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityRolesMenuTreeGet(options);
+        async apiAdminIdentityRolesMenuTreeRoleIdGet(roleId: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityRolesMenuTreeRoleIdGet(roleId, options);
             const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['RoleApi.apiAdminIdentityRolesMenuTreeGet']?.[index]?.url;
+            const operationBasePath = operationServerMap['RoleApi.apiAdminIdentityRolesMenuTreeRoleIdGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
         /**
@@ -844,12 +849,13 @@ export const RoleApiFactory = function (configuration?: Configuration, basePath?
         },
         /**
          * 
-         * @summary 根据ID获取数据  示例：/admin/manager/role/menu
+         * @summary 根据ID获取菜单授权树（M2：修复硬编码 0，按角色返回已选权限）  示例：/admin/manager/role/menu-tree/3
+         * @param {number} roleId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminIdentityRolesMenuTreeGet(options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminIdentityRolesMenuTreeGet(options).then((request) => request(axios, basePath));
+        apiAdminIdentityRolesMenuTreeRoleIdGet(roleId: number, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityRolesMenuTreeRoleIdGet(roleId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1002,13 +1008,14 @@ export class RoleApi extends BaseAPI {
 
     /**
      * 
-     * @summary 根据ID获取数据  示例：/admin/manager/role/menu
+     * @summary 根据ID获取菜单授权树（M2：修复硬编码 0，按角色返回已选权限）  示例：/admin/manager/role/menu-tree/3
+     * @param {number} roleId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof RoleApi
      */
-    public apiAdminIdentityRolesMenuTreeGet(options?: AxiosRequestConfig) {
-        return RoleApiFp(this.configuration).apiAdminIdentityRolesMenuTreeGet(options).then((request) => request(this.axios, this.basePath));
+    public apiAdminIdentityRolesMenuTreeRoleIdGet(roleId: number, options?: AxiosRequestConfig) {
+        return RoleApiFp(this.configuration).apiAdminIdentityRolesMenuTreeRoleIdGet(roleId, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.EntityFrameworkCore;
 using Domain.Abstractions.Entities;
@@ -120,13 +120,7 @@ namespace Domain.Entities.Identity
         public bool IsHidden { get; set; } = false;
         #endregion
 
-        // 旧的菜单权限模型字段：新授权统一走 Permission，这两个字段仅用于兼容菜单落库数据
-        [Obsolete("Use Permission instead")]
-        [Display(Name = "控制器")]
-        [Comment("控制器")]
-        [StringLength(128)]
-        public string? Controller { get; set; }
-
+        // 遗留权限资源模型字段：新授权统一走 Permission，Resource 承载"动作清单"（授权动作来源）
         [Display(Name = "资源")]
         [Comment("资源(权限操作列表)")]
         [StringLength(128)]

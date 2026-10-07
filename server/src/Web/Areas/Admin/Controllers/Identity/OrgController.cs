@@ -3,6 +3,9 @@ using Contracts.Modules.Identity;
 using Microsoft.AspNetCore.Authorization;
 using Core.Exceptions;
 using AutoMapper;
+using Web.Filters;
+using Core.Constants;
+using Domain.Dtos.Identity;
 
 namespace Web.Areas.Admin.Controllers.Identity
 {
@@ -27,6 +30,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// <param name="parentId">父节点过滤</param>
         /// <returns></returns>
         [HttpGet("tree")]
+        [PermissionAuthorize(Permissions.Identity.Org.View)]
         public async Task<IActionResult> GetTree([FromQuery] string? keyword, [FromQuery] bool? isActive, [FromQuery] long? parentId)
         {
             var tree = await _OrgService.GetTreeAsync(keyword, isActive, parentId);
@@ -37,6 +41,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 获取单个组织详情
         /// </summary>
         [HttpGet("{id}")]
+        [PermissionAuthorize(Permissions.Identity.Org.View)]
         public async Task<IActionResult> Get(long id)
         {
             var data = await _OrgService.GetAsync(id);
@@ -47,6 +52,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 创建组织
         /// </summary>
         [HttpPost]
+        [PermissionAuthorize(Permissions.Identity.Org.Add)]
         public async Task<IActionResult> Create([FromBody] OrgReqDto reqDto)
         {
             var result = await _OrgService.AddAsync(reqDto);
@@ -57,6 +63,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 更新组织
         /// </summary>
         [HttpPut("{id}")]
+        [PermissionAuthorize(Permissions.Identity.Org.Edit)]
         public async Task<IActionResult> Update(long id, [FromBody] OrgReqDto reqDto)
         {
             var result = await _OrgService.UpdateAsync(id, reqDto);
@@ -67,6 +74,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 获取轻量级选项树（用于下拉选择器）
         /// </summary>
         [HttpGet("options")]
+        [PermissionAuthorize(Permissions.Identity.Org.View)]
         public async Task<IActionResult> GetOptions([FromQuery] string? keyword, [FromQuery] long? parentId, [FromQuery] bool? isActive, [FromQuery] int limit = 500)
         {
             var options = await _OrgService.GetOptionsAsync(keyword, parentId, isActive, limit);
@@ -77,6 +85,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 局部更新组织 (支持 SortOrder, IsActive 等)
         /// </summary>
         [HttpPatch("{id}")]
+        [PermissionAuthorize(Permissions.Identity.Org.Edit)]
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] Microsoft.AspNetCore.JsonPatch.JsonPatchDocument<OrgReqDto> patchDocument)
         {
             // 1. 获取实体 (使用 QueryAsync 获取 Entity，以便 AutoMapper 准确映射)
@@ -103,10 +112,33 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 删除组织
         /// </summary>
         [HttpDelete("{id}")]
+        [PermissionAuthorize(Permissions.Identity.Org.Delete)]
         public async Task<IActionResult> Delete(long id)
         {
             var result = await _OrgService.DeleteAsync(id);
             return Ok(result);
+        }
+
+        /// <summary>
+        /// 读取用户当前的附属组织归属（第 2 批打通 UserOrg 空壳）
+        /// </summary>
+        [HttpGet("user-orgs/{userId:int}")]
+        [PermissionAuthorize(Permissions.Identity.Org.View)]
+        public async Task<IActionResult> GetUserOrgs([FromRoute] int userId)
+        {
+            var orgIds = await _OrgService.GetUserOrgsAsync(userId);
+            return Ok(orgIds);
+        }
+
+        /// <summary>
+        /// 覆盖式设置用户的附属组织归属（第 2 批打通 UserOrg 空壳，仅写附属组织 SecondaryOrgIds）
+        /// </summary>
+        [HttpPut("user-orgs")]
+        [PermissionAuthorize(Permissions.Identity.Org.Edit)]
+        public async Task<IActionResult> SetUserOrgs([FromBody] UserOrgSetDto dto)
+        {
+            await _OrgService.SetUserOrgsAsync(dto.UserId, dto.SecondaryOrgIds);
+            return NoContent();
         }
     }
 }

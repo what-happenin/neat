@@ -86,8 +86,8 @@ namespace DataAccess.Seeders.System
         /// <summary>基线角色定义（顺序即全新库的主键分配顺序）</summary>
         private static List<ApplicationRole> CreateBaselineRoles() => new()
         {
-            CreateRole("SuperAdmin", "平台超级管理员", 1, (int)DataScopeMode.All, 1),
-            CreateRole("SystemAdmin", "系统管理员", 1, (int)DataScopeMode.All, 2),
+            CreateRole(RoleNames.SuperAdmin, "平台超级管理员", 1, (int)DataScopeMode.All, 1),
+            CreateRole(RoleNames.SystemAdmin, "系统管理员", 1, (int)DataScopeMode.All, 2),
             CreateRole("Operator", "运维人员", 0, (int)DataScopeMode.OrgAndChild, 3),
             CreateRole("Auditor", "审计人员", 0, (int)DataScopeMode.OrgOnly, 4),
             CreateRole(RoleNames.Member, "普通用户", 1, (int)DataScopeMode.Self, 5)
