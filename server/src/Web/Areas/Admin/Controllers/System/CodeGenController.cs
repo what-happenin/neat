@@ -1,4 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
+using Web.Filters;
+using Core.Constants;
 using Domain.Dtos.System;
 using Contracts;
 
@@ -24,6 +26,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// 获取所有实体列表
         /// </summary>
         [HttpGet("entities")]
+        [PermissionAuthorize(Permissions.System.DevTool.View)]
         public IActionResult GetEntities()
         {
             var entities = _codeGenService.GetEntities();
@@ -34,6 +37,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// 预览代码生成
         /// </summary>
         [HttpPost("preview")]
+        [PermissionAuthorize(Permissions.System.DevTool.CodeGen)]
         public IActionResult Preview([FromBody] CodeGenConfigDto config)
         {
             var result = _codeGenService.Preview(config);
@@ -44,6 +48,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// 执行代码生成
         /// </summary>
         [HttpPost("generate")]
+        [PermissionAuthorize(Permissions.System.DevTool.CodeGen)]
         public IActionResult Generate([FromBody] CodeGenConfigDto config)
         {
             _codeGenService.Generate(config);

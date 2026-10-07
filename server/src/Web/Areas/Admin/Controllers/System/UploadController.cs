@@ -37,7 +37,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// 文件上传
         /// </summary>
         [HttpPost]
-        //[Authorize]
+        [Authorize]
         public async Task<IActionResult> UpLoadFile([FromForm] IFormCollection formCollection, [FromQuery] UploadParameter param)
         {
             //检查是否有文件上传

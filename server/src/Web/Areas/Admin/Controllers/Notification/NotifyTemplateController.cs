@@ -32,7 +32,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 获取分页列表
         /// </summary>
         [HttpGet]
-        [PermissionAuthorize(Permissions.System.NotifyTemplate.View)]
+        [PermissionAuthorize(Permissions.Notification.NotifyTemplate.View)]
         public async Task<IActionResult> GetList([FromQuery] NotifyTemplateParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             if (searchParam.OrderBy != null && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<NotifyTemplateDto>())
@@ -58,7 +58,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 根据ID获取数据
         /// </summary>
         [HttpGet("{id}")]
-        [PermissionAuthorize(Permissions.System.NotifyTemplate.View)]
+        [PermissionAuthorize(Permissions.Notification.NotifyTemplate.View)]
         public async Task<IActionResult> GetById([FromRoute] int id)
         {
             var model = await _notifyTemplateService.GetEntityAsync(id);
@@ -74,7 +74,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 根据别名获取数据
         /// </summary>
         [HttpGet("{type}/{callIndex}")]
-        [PermissionAuthorize(Permissions.System.NotifyTemplate.View)]
+        [PermissionAuthorize(Permissions.Notification.NotifyTemplate.View)]
         public async Task<IActionResult> GetCallIndex([FromRoute] int type, [FromRoute] string callIndex)
         {
             var model = await _notifyTemplateService.GetByCallIndexAsync(type, callIndex);
@@ -95,7 +95,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 添加
         /// </summary>
         [HttpPost]
-        [PermissionAuthorize(Permissions.System.NotifyTemplate.Add)]
+        [PermissionAuthorize(Permissions.Notification.NotifyTemplate.Add)]
         public async Task<IActionResult> Add([FromBody] NotifyTemplateReqDto modelDto)
         {
             if (!ModelState.IsValid)
@@ -112,7 +112,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 修改
         /// </summary>
         [HttpPut("{id}")]
-        [PermissionAuthorize(Permissions.System.NotifyTemplate.Edit)]
+        [PermissionAuthorize(Permissions.Notification.NotifyTemplate.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] NotifyTemplateReqDto modelDto)
         {
             if (!ModelState.IsValid)
@@ -128,7 +128,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 局部更新
         /// </summary>
         [HttpPatch("{id}")]
-        [PermissionAuthorize(Permissions.System.NotifyTemplate.Edit)]
+        [PermissionAuthorize(Permissions.Notification.NotifyTemplate.Edit)]
         public async Task<IActionResult> Patch([FromRoute] int id, [FromBody] JsonPatchDocument<NotifyTemplateReqDto> patchDocument)
         {
             await _notifyTemplateService.PatchAsync(id, patchDocument);
@@ -139,7 +139,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 删除
         /// </summary>
         [HttpDelete("{id}")]
-        [PermissionAuthorize(Permissions.System.NotifyTemplate.Delete)]
+        [PermissionAuthorize(Permissions.Notification.NotifyTemplate.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             var entity = await _notifyTemplateService.GetEntityAsync(id);
@@ -160,7 +160,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 批量删除
         /// </summary>
         [HttpDelete]
-        [PermissionAuthorize(Permissions.System.NotifyTemplate.Delete)]
+        [PermissionAuthorize(Permissions.Notification.NotifyTemplate.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string ids)
         {
             if (string.IsNullOrEmpty(ids))

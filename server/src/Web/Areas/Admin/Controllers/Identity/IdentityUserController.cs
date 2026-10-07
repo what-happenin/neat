@@ -43,7 +43,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 示例：/admin/manager/1
         /// </summary>
         [HttpGet("{id}")]
-        [PermissionAuthorize(Permissions.System.User.View)]
+        [PermissionAuthorize(Permissions.Identity.User.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
@@ -65,7 +65,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 示例：/admin/manager?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [PermissionAuthorize(Permissions.System.User.View)]
+        [PermissionAuthorize(Permissions.Identity.User.View)]
         public async Task<IActionResult> GetList([FromQuery] UserParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             //检测参数是否合法
@@ -100,7 +100,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 示例：/admin/manager
         /// </summary>
         [HttpPost]
-        [PermissionAuthorize(Permissions.System.User.Add)]
+        [PermissionAuthorize(Permissions.Identity.User.Add)]
         public async Task<IActionResult> Add([FromBody] IdentityUsersEditDto modelDto)
         {
             var result = await _IdentityUserService.AddAsync(modelDto);
@@ -112,7 +112,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 示例：/admin/manager/1
         /// </summary>
         [HttpPut("{id}")]
-        [PermissionAuthorize(Permissions.System.User.Edit)]
+        [PermissionAuthorize(Permissions.Identity.User.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] IdentityUsersEditDto modelDto)
         {
             await _IdentityUserService.UpdateAsync(id, modelDto);
@@ -125,7 +125,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// Body：[{"op":"replace","path":"/title","value":"new title"}]
         /// </summary>
         [HttpPatch("{id}")]
-        [PermissionAuthorize(Permissions.System.User.Edit)]
+        [PermissionAuthorize(Permissions.Identity.User.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<IdentityUsersDto> patchDocument)
         {
             var model = await _IdentityUserService.GetEntityAsync(id)
@@ -148,7 +148,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 解锁账号
         /// </summary>
         [HttpPost("{id}/unlock")]
-        [PermissionAuthorize(Permissions.System.User.Edit)]
+        [PermissionAuthorize(Permissions.Identity.User.Edit)]
         public async Task<IActionResult> Unlock([FromRoute] int id)
         {
             await _IdentityUserService.UnlockAsync(id);
@@ -160,7 +160,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 示例：/admin/manager/1
         /// </summary>
         [HttpDelete("{id}")]
-        [PermissionAuthorize(Permissions.System.User.Delete)]
+        [PermissionAuthorize(Permissions.Identity.User.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             await _IdentityUserService.DeleteAsync(id);
@@ -172,7 +172,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 示例：/admin/manager?ids=1&amp;ids=2
         /// </summary>
         [HttpDelete("batch")]
-        [PermissionAuthorize(Permissions.System.User.Delete)]
+        [PermissionAuthorize(Permissions.Identity.User.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] int[] ids)
         {
             if (ids == null || ids.Length == 0)
@@ -190,7 +190,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// Body: { "ids": [1, 2], "status": 1 }
         /// </summary>
         [HttpPatch("status/batch")]
-        [PermissionAuthorize(Permissions.System.User.Edit)]
+        [PermissionAuthorize(Permissions.Identity.User.Edit)]
         public async Task<IActionResult> UpdateStatusBatch([FromBody] BatchStatusDto dto)
         {
             if (dto == null || dto.Ids == null || dto.Ids.Count == 0)
@@ -207,7 +207,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 示例：POST /api/admin/identity/IdentityUsers/1/kickout
         /// </summary>
         [HttpPost("{id}/kickout")]
-        [PermissionAuthorize(Permissions.System.User.Edit)]
+        [PermissionAuthorize(Permissions.Identity.User.Edit)]
         public async Task<IActionResult> Kickout([FromRoute] int id)
         {
             if (id <= 0)
@@ -227,7 +227,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 导出管理员列表
         /// </summary>
         [HttpGet("export")]
-        [PermissionAuthorize(Permissions.System.User.View)]
+        [PermissionAuthorize(Permissions.Identity.User.View)]
         public async Task<IActionResult> Export([FromQuery] UserParameter searchParam)
         {
             try
@@ -259,7 +259,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 导入管理员数据
         /// </summary>
         [HttpPost("import")]
-        [PermissionAuthorize(Permissions.System.User.Add)]
+        [PermissionAuthorize(Permissions.Identity.User.Add)]
         public async Task<IActionResult> Import(IFormFile file)
         {
             if (file == null || file.Length == 0)
@@ -277,7 +277,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 下载导入模板
         /// </summary>
         [HttpGet("import/template")]
-        [PermissionAuthorize(Permissions.System.User.View)]
+        [PermissionAuthorize(Permissions.Identity.User.View)]
         public async Task<IActionResult> ImportTemplate([FromQuery] string format = "xlsx")
         {
             var result = await _IdentityUserService.GenerateTemplateAsync(format);

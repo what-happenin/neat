@@ -1,4 +1,5 @@
 using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Web.Filters;
 using Core.Extensions;
 using Core.Helpers;
@@ -178,6 +179,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// 示例：/client/area/view/0
         /// </summary>
         [HttpGet("/client/area/view/{top}")]
+        [AllowAnonymous]
         public async Task<IActionResult> ClientGetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             EnsureOrderValid(searchParam);
@@ -193,6 +195,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// 示例：/client/area
         /// </summary>
         [HttpGet("/client/area")]
+        [AllowAnonymous]
         public async Task<IActionResult> ClientGetList([FromQuery] BaseParameter param)
         {
             EnsureFieldsValid(param);

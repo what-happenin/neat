@@ -1,4 +1,5 @@
 using Core.Helpers;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Concurrent;
 
@@ -11,6 +12,7 @@ namespace Web.Areas.Admin.Controllers.System
     [Route("api/admin/system/common")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
+    [Authorize]
     public class CommonController : ControllerBase
     {
         // Cache: EnumName -> EnumType

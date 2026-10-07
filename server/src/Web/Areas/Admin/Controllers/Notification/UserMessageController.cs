@@ -33,7 +33,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 根据ID获取单个站内信
         /// </summary>
         [HttpGet("{id:long}")]
-        [PermissionAuthorize(Permissions.System.UserMessage.View)]
+        [PermissionAuthorize(Permissions.Notification.UserMessage.View)]
         public async Task<IActionResult> GetById([FromRoute] long id)
         {
             var entity = await _userMessageService.GetEntityAsync(id)
@@ -46,7 +46,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 获取指定数量列表
         /// </summary>
         [HttpGet("view/{top}")]
-        [PermissionAuthorize(Permissions.System.UserMessage.View)]
+        [PermissionAuthorize(Permissions.Notification.UserMessage.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] UserMessageParameter searchParam)
         {
             // Limit override
@@ -60,7 +60,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 获取站内信列表（分页 + 对象化查询参数）
         /// </summary>
         [HttpGet]
-        [PermissionAuthorize(Permissions.System.UserMessage.View)]
+        [PermissionAuthorize(Permissions.Notification.UserMessage.View)]
         public async Task<IActionResult> GetList([FromQuery] UserMessageParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             // 参数校验（排序字段）
@@ -89,7 +89,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 发送站内信
         /// </summary>
         [HttpPost]
-        [PermissionAuthorize(Permissions.System.UserMessage.Send)]
+        [PermissionAuthorize(Permissions.Notification.UserMessage.Send)]
         public async Task<IActionResult> Add([FromBody] UserMessageReqDto reqDto)
         {
             if (!ModelState.IsValid)
@@ -106,7 +106,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 修改站内信
         /// </summary>
         [HttpPut("{id:long}")]
-        [PermissionAuthorize(Permissions.System.UserMessage.Edit)]
+        [PermissionAuthorize(Permissions.Notification.UserMessage.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] UserMessageReqDto reqDto)
         {
             if (!ModelState.IsValid)
@@ -122,7 +122,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 局部更新字段（JSON Patch）
         /// </summary>
         [HttpPatch("{id:long}")]
-        [PermissionAuthorize(Permissions.System.UserMessage.Edit)]
+        [PermissionAuthorize(Permissions.Notification.UserMessage.Edit)]
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] JsonPatchDocument<UserMessageReqDto> patchDocument)
         {
             await _userMessageService.PatchAsync(id, patchDocument);
@@ -133,7 +133,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 删除站内信（支持单个）
         /// </summary>
         [HttpDelete("{id:long}")]
-        [PermissionAuthorize(Permissions.System.UserMessage.Delete)]
+        [PermissionAuthorize(Permissions.Notification.UserMessage.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
             await _userMessageService.DeleteAsync(q => q.Id == id);
@@ -144,7 +144,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 批量删除站内信
         /// </summary>
         [HttpDelete("batch")]
-        [PermissionAuthorize(Permissions.System.UserMessage.Delete)]
+        [PermissionAuthorize(Permissions.Notification.UserMessage.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] List<long> ids)
         {
             if (ids == null || !ids.Any())
@@ -159,7 +159,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 标记已读
         /// </summary>
         [HttpPut("{id:long}/read")]
-        [PermissionAuthorize(Permissions.System.UserMessage.Edit)]
+        [PermissionAuthorize(Permissions.Notification.UserMessage.Edit)]
         public async Task<IActionResult> MarkAsRead([FromRoute] long id)
         {
             await _userMessageService.MarkAsReadAsync(id);

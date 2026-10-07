@@ -6,6 +6,7 @@ using Core.Infrastructure.Cache;
 using Core.Infrastructure.Email;
 using Core.Infrastructure.Security.Hash;
 using Contracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Text.RegularExpressions;
 using Contracts.Modules.Notification;
@@ -51,6 +52,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// 示例：/verifycode
         /// </summary>
         [HttpGet]
+        [AllowAnonymous]
         public async Task<IActionResult> GetCode()
         {
             var code = VerifyCodeHelper.RandomCode(4);
@@ -69,6 +71,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// 示例：/verifycode/mobile/13800138000
         /// </summary>
         [HttpGet("mobile/{mobile}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetMobileCode([FromRoute] string mobile, [FromQuery] byte check = 1)
         {
             if (!MyRegex().IsMatch(mobile))
@@ -117,6 +120,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// 示例：/verifycode/email/test@qq.com
         /// </summary>
         [HttpGet("email/{email}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetEmailCode([FromRoute] string email, [FromQuery] byte check = 1)
         {
             if (!EmailRegex().IsMatch(email))
@@ -163,6 +167,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// 示例：POST /verifycode
         /// </summary>
         [HttpPost]
+        [AllowAnonymous]
         public async Task<IActionResult> ValidateCode([FromBody] VerifyCode verifyCode)
         {
             var cached = await _cacheService.GetAsync<string>(verifyCode.CodeKey ?? string.Empty)

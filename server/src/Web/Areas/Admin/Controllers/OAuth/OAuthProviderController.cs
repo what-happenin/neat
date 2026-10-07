@@ -1,4 +1,5 @@
 using AutoMapper;
+using Microsoft.AspNetCore.Authorization;
 using Web.Filters;
 using Core.Extensions;
 using Core.Helpers;
@@ -28,7 +29,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         /// 示例：/admin/site/oauth/1
         /// </summary>
         [HttpGet("{id}")]
-        [PermissionAuthorize(Permissions.System.OAuth.View)]
+        [PermissionAuthorize(Permissions.OAuth.Provider.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             EnsureFieldsValid(param);
@@ -41,7 +42,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         /// 示例：/admin/site/oauth/view/10
         /// </summary>
         [HttpGet("view/{top}")]
-        [PermissionAuthorize(Permissions.System.OAuth.View)]
+        [PermissionAuthorize(Permissions.OAuth.Provider.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
             EnsureOrderValid(searchParam, trimLeadingDashOnly: false);
@@ -56,7 +57,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         /// 示例：/admin/site/oauth?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [PermissionAuthorize(Permissions.System.OAuth.View)]
+        [PermissionAuthorize(Permissions.OAuth.Provider.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             EnsureOrderValid(searchParam, trimLeadingDashOnly: true);
@@ -73,7 +74,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         /// 示例：/admin/site/oauth/
         /// </summary>
         [HttpPost]
-        [PermissionAuthorize(Permissions.System.OAuth.Add)]
+        [PermissionAuthorize(Permissions.OAuth.Provider.Add)]
         public async Task<IActionResult> Add([FromBody] OAuthProvidersEditDto modelDto)
         {
             var model = _mapper.Map<OAuthProviders>(modelDto);
@@ -86,7 +87,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         /// 示例：/admin/site/oauth/1
         /// </summary>
         [HttpPut("{id}")]
-        [PermissionAuthorize(Permissions.System.OAuth.Edit)]
+        [PermissionAuthorize(Permissions.OAuth.Provider.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] OAuthProvidersEditDto modelDto)
         {
             var model = await RequireProviderAsync(id);
@@ -101,7 +102,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         /// Body：[{"op":"replace","path":"/title","value":"新标题"}]
         /// </summary>
         [HttpPatch("{id}")]
-        [PermissionAuthorize(Permissions.System.OAuth.Edit)]
+        [PermissionAuthorize(Permissions.OAuth.Provider.Edit)]
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<OAuthProvidersEditDto> patchDocument)
         {
             var model = await RequireProviderAsync(id);
@@ -123,7 +124,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         /// 示例：/admin/site/oauth/1
         /// </summary>
         [HttpDelete("{id}")]
-        [PermissionAuthorize(Permissions.System.OAuth.Delete)]
+        [PermissionAuthorize(Permissions.OAuth.Provider.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             var removed = await _oAuthService.DeleteAsync(id);
@@ -135,7 +136,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         /// 示例：/admin/site/oauth?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [PermissionAuthorize(Permissions.System.OAuth.Delete)]
+        [PermissionAuthorize(Permissions.OAuth.Provider.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (string.IsNullOrWhiteSpace(Ids))
@@ -152,6 +153,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         /// 示例：/client/site/oauth/view/10
         /// </summary>
         [HttpGet("/client/site/oauth/view/{top}")]
+        [AllowAnonymous]
         public async Task<IActionResult> GetClientList([FromRoute] int top, [FromQuery] OAuthParameter searchParam)
         {
             EnsureOrderValid(searchParam, trimLeadingDashOnly: false);

@@ -29,7 +29,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 示例：/admin/manager/menu
         /// </summary>
         [HttpGet]
-        [PermissionAuthorize(Permissions.System.Menu.View)]
+        [PermissionAuthorize(Permissions.Identity.Menu.View)]
         public async Task<IActionResult> GetList([FromQuery] MenuParameter param)
         {
             EnsureFieldsValid(param);
@@ -42,7 +42,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 示例：/admin/manager/menu/1
         /// </summary>
         [HttpGet("{navId}")]
-        [PermissionAuthorize(Permissions.System.Menu.View)]
+        [PermissionAuthorize(Permissions.Identity.Menu.View)]
         public async Task<IActionResult> GetById([FromRoute] int navId, [FromQuery] BaseParameter param)
         {
             EnsureFieldsValid(param);
@@ -55,7 +55,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 示例：/admin/manager/menu
         /// </summary>
         [HttpPost]
-        [PermissionAuthorize("system:menu:add")]
+        [PermissionAuthorize(Permissions.Identity.Menu.Add)]
         public async Task<IActionResult> Add([FromBody] MenusEditDto modelDto)
         {
             await EnsureIdentifierAvailableAsync(modelDto.Name);
@@ -72,7 +72,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 示例：/admin/manager/menu/1
         /// </summary>
         [HttpPut("{navId}")]
-        [PermissionAuthorize(Permissions.System.Menu.Edit)]
+        [PermissionAuthorize(Permissions.Identity.Menu.Edit)]
         public async Task<IActionResult> Update([FromRoute] int navId, [FromBody] MenusEditDto modelDto)
         {
             var model = await RequireMenuAsync(navId, "数据不存在或已删除");
@@ -88,7 +88,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// Body：[{"op":"replace","path":"/name","value":"new-name"}]
         /// </summary>
         [HttpPatch("{navId}")]
-        [PermissionAuthorize(Permissions.System.Menu.Edit)]
+        [PermissionAuthorize(Permissions.Identity.Menu.Edit)]
         public async Task<IActionResult> Patch([FromRoute] int navId, [FromBody] JsonPatchDocument<MenusEditDto> patchDocument)
         {
             var model = await RequireMenuAsync(navId, $"数据[{navId}]不存在或已删除");
@@ -109,7 +109,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 示例：/admin/manager/menu/1
         /// </summary>
         [HttpDelete("{navId}")]
-        [PermissionAuthorize(Permissions.System.Menu.Delete)]
+        [PermissionAuthorize(Permissions.Identity.Menu.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int navId)
         {
             await RequireMenuAsync(navId, $"数据[{navId}]不存在或已删除");
@@ -122,7 +122,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         /// 示例：/admin/manager/menu?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [PermissionAuthorize(Permissions.System.Menu.Delete)]
+        [PermissionAuthorize(Permissions.Identity.Menu.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (string.IsNullOrWhiteSpace(Ids))

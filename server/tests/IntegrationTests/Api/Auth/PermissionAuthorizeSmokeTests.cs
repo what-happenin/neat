@@ -100,7 +100,7 @@ namespace IntegrationTests.Api.Auth
 
             try
             {
-                await SaveRoleAuthorizeAsync(roleId, original.DataScope, new List<string> { Permissions.System.User.View });
+                await SaveRoleAuthorizeAsync(roleId, original.DataScope, new List<string> { Permissions.Identity.User.View });
 
                 var token = await Auth.LoginAsAsync(TestAuth.AuditorUser);
                 Client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);

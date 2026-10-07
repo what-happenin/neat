@@ -33,7 +33,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 根据ID获取数据
         /// </summary>
         [HttpGet("{id:long}")]
-        [PermissionAuthorize(Permissions.System.Announcement.View)]
+        [PermissionAuthorize(Permissions.Notification.Announcement.View)]
         public async Task<IActionResult> GetById([FromRoute] long id)
         {
             var entity = await _announcementService.GetEntityAsync(id)
@@ -46,7 +46,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 获取指定数量列表
         /// </summary>
         [HttpGet("view/{top}")]
-        [PermissionAuthorize(Permissions.System.Announcement.View)]
+        [PermissionAuthorize(Permissions.Notification.Announcement.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] AnnouncementParameter searchParam)
         {
             // Limit override
@@ -60,7 +60,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 获取公告列表（分页 + 对象化查询参数）
         /// </summary>
         [HttpGet]
-        [PermissionAuthorize(Permissions.System.Announcement.View)]
+        [PermissionAuthorize(Permissions.Notification.Announcement.View)]
         public async Task<IActionResult> GetList([FromQuery] AnnouncementParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             // 参数校验（排序字段）
@@ -89,7 +89,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 发布公告
         /// </summary>
         [HttpPost]
-        [PermissionAuthorize(Permissions.System.Announcement.Add)]
+        [PermissionAuthorize(Permissions.Notification.Announcement.Add)]
         public async Task<IActionResult> Add([FromBody] AnnouncementReqDto reqDto)
         {
             if (!ModelState.IsValid)
@@ -106,7 +106,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 修改公告
         /// </summary>
         [HttpPut("{id:long}")]
-        [PermissionAuthorize(Permissions.System.Announcement.Edit)]
+        [PermissionAuthorize(Permissions.Notification.Announcement.Edit)]
         public async Task<IActionResult> Update([FromRoute] long id, [FromBody] AnnouncementReqDto reqDto)
         {
             if (!ModelState.IsValid)
@@ -122,7 +122,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 局部更新公告
         /// </summary>
         [HttpPatch("{id:long}")]
-        [PermissionAuthorize(Permissions.System.Announcement.Edit)]
+        [PermissionAuthorize(Permissions.Notification.Announcement.Edit)]
         public async Task<IActionResult> Patch([FromRoute] long id, [FromBody] JsonPatchDocument<AnnouncementReqDto> patchDocument)
         {
             await _announcementService.PatchAsync(id, patchDocument);
@@ -133,7 +133,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 删除公告
         /// </summary>
         [HttpDelete("{id:long}")]
-        [PermissionAuthorize(Permissions.System.Announcement.Delete)]
+        [PermissionAuthorize(Permissions.Notification.Announcement.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
             await _announcementService.DeleteAsync(q => q.Id == id);
@@ -144,7 +144,7 @@ namespace Web.Areas.Admin.Controllers.Notification
         /// 批量删除公告
         /// </summary>
         [HttpDelete("batch")]
-        [PermissionAuthorize(Permissions.System.Announcement.Delete)]
+        [PermissionAuthorize(Permissions.Notification.Announcement.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] List<long> ids)
         {
             if (ids == null || !ids.Any())

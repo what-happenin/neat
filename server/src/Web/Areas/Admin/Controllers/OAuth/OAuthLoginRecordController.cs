@@ -26,7 +26,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         /// 示例：/admin/site/oauth/login?pageSize=10&amp;pageIndex=1
         /// </summary>
         [HttpGet]
-        [PermissionAuthorize(Permissions.System.OAuth.View)]
+        [PermissionAuthorize(Permissions.OAuth.Record.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             EnsureSearchParamValid<OAuthLoginRecordsDto>(searchParam);
@@ -44,7 +44,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         /// 示例：/admin/site/oauth/login/1
         /// </summary>
         [HttpDelete("{id}")]
-        [PermissionAuthorize(Permissions.System.OAuth.Delete)]
+        [PermissionAuthorize(Permissions.OAuth.Record.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             // 删除语句自带条件判断，未命中即为记录不存在，无需先查一次
@@ -57,7 +57,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         /// 示例：/admin/site/oauth/login?ids=1,2,3
         /// </summary>
         [HttpDelete]
-        [PermissionAuthorize(Permissions.System.OAuth.Delete)]
+        [PermissionAuthorize(Permissions.OAuth.Record.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string Ids)
         {
             if (string.IsNullOrWhiteSpace(Ids))

@@ -309,7 +309,7 @@ async function submitForm() {
                               </el-tooltip>
                             </span>
                           </template>
-                          <el-input v-model="datas.model.permission" placeholder="Authorize Key (e.g. System.User.View)" :disabled="!!datas.model.isSystem" />
+                          <el-input v-model="datas.model.permission" placeholder="Permission Code (e.g. identity:user:view)" :disabled="!!datas.model.isSystem" />
                         </el-form-item>
                       </el-col>
                       <el-col :span="12">

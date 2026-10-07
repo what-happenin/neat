@@ -3,6 +3,7 @@ using Core.Exceptions;
 using Core.Extensions;
 using Contracts;
 using Contracts.Modules.Auth;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 
@@ -26,6 +27,7 @@ namespace Web.Areas.Auth.Controllers
         /// 示例：/oauth/redirect?provider=qq&amp;type=web&amp;redirectUri=https://example.com/cb
         /// </summary>
         [HttpGet("redirect")]
+        [AllowAnonymous]
         public async Task<IActionResult> Redirect([FromQuery] string provider, [FromQuery] string? type, [FromQuery] string redirectUri)
         {
             var endpoint = RequireEndpoint(provider);
@@ -39,6 +41,7 @@ namespace Web.Areas.Auth.Controllers
         /// 第三方授权登录（用回调 code 换取本系统令牌）
         /// </summary>
         [HttpPost("login")]
+        [AllowAnonymous]
         public async Task<IActionResult> SignIn([FromBody] LoginOAuthDto loginDto)
         {
             var endpoint = RequireEndpoint(loginDto.Provider);

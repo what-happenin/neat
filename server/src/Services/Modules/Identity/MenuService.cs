@@ -158,10 +158,8 @@ namespace Services.Modules.Identity
                     }
 
                     // 检查用户是否拥有该资源前缀的任意权限
-                    // 例如: 数据库存的是 "system:home:view.Add"，菜单Permission是 "system:home:view"
-                    // 所以需要匹配 "system:home:view." 前缀
-                    // 同时也兼容完全匹配的情况
-                    // 使用 IgnoreCase 忽略大小写差异
+                    // 权限码约定为冒号拼接：{域}:{资源}:{动作}（如 "system:home:view"）
+                    // 这里做前缀匹配，兼容完全匹配与带动作后缀两种情况；使用 IgnoreCase 忽略大小写
                     bool hasPermission = claims.Any(c =>
                         string.Equals(c.Value, checkPermission, StringComparison.OrdinalIgnoreCase) ||
                         c.Value.StartsWith(checkPermission + ".", StringComparison.OrdinalIgnoreCase));
