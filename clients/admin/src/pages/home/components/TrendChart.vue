@@ -2,23 +2,23 @@
   TrendChart.vue
   功能：趋势图表组件，用于展示时间维度的统计数据。
   包含：
-  - 7日/30日 切换功能
+  - 7日/30日/一年 切换功能
   - ECharts 折线图渲染
   - 渐变色区域填充
+  - 响应式与卸载清理由 useEcharts 管理
 -->
 <script setup lang="ts">
 import type { EChartsOption } from 'echarts'
 import * as echarts from 'echarts'
-import { nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { ref } from 'vue'
+import { useEcharts } from '@/composables/useEcharts'
 
-const props = defineProps<{
+defineProps<{
   title?: string
 }>()
 
 const dateRange = ref('30d')
 const chartRef = ref<HTMLDivElement | null>(null)
-let chartInstance: echarts.ECharts | null = null
-let resizeObserver: ResizeObserver | null = null
 
 // Mock Data Generators
 function getDays(count: number): string[] {
@@ -43,11 +43,11 @@ function getMonths(): string[] {
 
 function getData(count: number): number[] {
   const value = Math.floor(Math.random() * 200) + 50
-  // Array.from({ length }) 无映射函数时元素为 undefined，fill 后运行期全为该数值；断言仅为通过类型检查
   return Array.from({ length: count }).fill(value) as number[]
 }
 
-function updateChartData() {
+// 根据当前日期范围构建 option（dateRange 变化时重绘）
+function buildTrendOption(): EChartsOption {
   let xData: string[]
   let yData: number[]
 
@@ -65,7 +65,7 @@ function updateChartData() {
   const style = getComputedStyle(document.documentElement)
   const primaryColor = style.getPropertyValue('--el-color-primary').trim() || '#409EFF'
 
-  const option: EChartsOption = {
+  return {
     tooltip: {
       trigger: 'axis',
     },
@@ -97,7 +97,7 @@ function updateChartData() {
         itemStyle: { color: primaryColor },
         areaStyle: {
           color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: primaryColor }, // 使用主色
+            { offset: 0, color: primaryColor },
             { offset: 1, color: 'rgba(255, 255, 255, 0)' },
           ]),
           opacity: 0.2,
@@ -106,33 +106,17 @@ function updateChartData() {
       },
     ],
   }
-  chartInstance!.setOption(option)
 }
 
+// 统一由 useEcharts 管理初始化 / ResizeObserver / 卸载 dispose
+const { setOption } = useEcharts(chartRef, {
+  buildOption: buildTrendOption,
+})
+
+// 切换日期范围时重绘
 function handleDateChange() {
-  updateChartData()
+  setOption()
 }
-
-function initChart() {
-  if (!chartRef.value)
-    return
-  chartInstance = echarts.init(chartRef.value)
-  updateChartData()
-  // 容器的 flex 高度需等布局完成才确定，用 ResizeObserver 在拿到真实尺寸时同步图表，
-  // 避免初始化时容器高度为 0 导致图表被压扁（侧边栏折叠、窗口缩放也会触发）。
-  resizeObserver = new ResizeObserver(() => chartInstance?.resize())
-  resizeObserver.observe(chartRef.value)
-}
-
-onMounted(async () => {
-  await nextTick()
-  initChart()
-})
-
-onUnmounted(() => {
-  resizeObserver?.disconnect()
-  chartInstance?.dispose()
-})
 </script>
 
 <template>

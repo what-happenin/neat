@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { EChartsOption } from 'echarts'
-import * as echarts from 'echarts'
-import { nextTick, onMounted, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
+import { useEcharts } from '@/composables/useEcharts'
 
 /** 饼图数据项 */
 export interface ChartPieDataItem {
@@ -38,13 +38,9 @@ const props = withDefaults(defineProps<ChartPieProps>(), {
 
 const chartRef = ref<HTMLDivElement | null>(null)
 
-let chartInstance: echarts.ECharts | null = null
-
-function initChart() {
-  if (!chartInstance)
-    return false
-
-  const option: EChartsOption = {
+// 统一由 useEcharts 管理初始化 / ResizeObserver / 卸载 dispose
+const { setOption } = useEcharts(chartRef, {
+  buildOption: (): EChartsOption => ({
     title: {
       text: props.title.text,
       subtext: props.title.subtext,
@@ -72,27 +68,13 @@ function initChart() {
         },
       },
     ],
-  }
-  chartInstance.setOption(option)
-}
-
-onMounted(async () => {
-  await nextTick()
-  // 模板 ref 在挂载 + nextTick 后必然存在，此处断言仅为通过类型检查
-  chartInstance = echarts.init(chartRef.value!)
-  initChart()
-  const resizeObserver = new ResizeObserver((entries) => {
-    entries.forEach((entry) => {
-      chartInstance!.resize()
-    })
-  })
-  resizeObserver.observe(chartRef.value!)
+  }),
 })
 
+// 监听 data 变化，重绘（数组需深度监听）
 watch(() => props.data, (newVal) => {
-  if (newVal) {
-    initChart()
-  }
+  if (newVal.length)
+    setOption()
 }, { deep: true })
 </script>
 

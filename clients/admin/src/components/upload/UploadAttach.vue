@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import type { AxiosProgressEvent } from 'axios'
 import type { UploadFile, UploadInstance, UploadRawFile, UploadRequestOptions } from 'element-plus'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getCurrentInstance, onMounted, reactive, ref, watchEffect } from 'vue'
-import service from '@/request/http'
+import { requestUpload, validateBeforeUpload } from '@/composables/useUpload'
 
 /** 附件项 */
 export interface UploadAttachItem {
@@ -100,35 +99,9 @@ const datas = reactive<{
   },
 })
 
-// 上传前检查
+// 上传前检查（扩展名 + 大小，复用 useUpload 校验）
 function handleBefore(file: UploadRawFile) {
-  let isUploadExt = false
-  const fileName = file.name
-  let ext = '' // 扩展名
-  // 获取最后一个.的位置
-  const extIndex = fileName.lastIndexOf('.')
-  if (extIndex === -1) {
-    ElMessage.error('错误：不支持的上传类型')
-    return false
-  }
-  ext = fileName.substring(extIndex + 1, fileName.length).toLowerCase()
-  const extArr = props.exts.toLowerCase().split(',') // 允许的扩展名数组
-  // 判断是否包含该扩展名
-  extArr.forEach((item) => {
-    if (item === ext) {
-      isUploadExt = true
-    }
-  })
-  if (!isUploadExt) {
-    ElMessage.error('错误：不支持的上传类型')
-    return false
-  }
-  const fileSize = Number.parseFloat(String(file.size / 1024))// 转换成KB
-  if (fileSize > props.size) {
-    ElMessage.error(`错误：文件大小不能超过${props.size}KB`)
-    return false
-  }
-  return true
+  return validateBeforeUpload(file, { exts: props.exts, sizeLimitKB: props.size })
 }
 // 选取文件后
 function handleChange(file: UploadFile) {
@@ -148,11 +121,8 @@ function handleSubmit() {
   datas.showUploadDialog = false
   uploadRef.value!.submit()
 }
-// 上传文件
+// 上传文件（复用 useUpload.requestUpload 发请求 + 进度）
 function handleUpload(data: UploadRequestOptions) {
-  const formData = new FormData()
-  formData.append('file', data.file)
-
   // 添加到列表
   const itemObj = reactive<UploadAttachItem>({
     id: 0,
@@ -166,12 +136,12 @@ function handleUpload(data: UploadRequestOptions) {
   })
   datas.listData.push(itemObj)
   // 开始上传文件
-  service<unknown, UploadAttachAsset | UploadAttachAsset[]>({
-    method: 'post',
-    url: `${props.action}`,
-    data: formData,
-    headers: { 'Content-Type': 'multipart/form-data' },
-    onUploadProgress: event => handleProcess(event, itemObj),
+  requestUpload<UploadAttachAsset | UploadAttachAsset[]>({
+    file: data.file,
+    url: props.action,
+    onProgress: (percent) => {
+      itemObj.progressPercent = percent
+    },
   })
     .then((res) => {
       handleSuccess(res, itemObj)
@@ -188,11 +158,6 @@ function handleUpload(data: UploadRequestOptions) {
       // 清空上传控制文件列表
       uploadRef.value!.clearFiles()
     })
-}
-// 上传进度
-function handleProcess(event: AxiosProgressEvent, item: UploadAttachItem) {
-  // 浏览器端上传进度事件始终带 total，断言仅为通过类型检查；run time 不变
-  item.progressPercent = Math.abs(Number((event.loaded / event.total! * 100).toFixed(0)))
 }
 // 上传成功（后端已返回 FileAsset 资产信息，直接写入 assetId 等字段）
 function handleSuccess(data: UploadAttachAsset | UploadAttachAsset[], item: UploadAttachItem) {
