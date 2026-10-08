@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
 using Domain.Entities.Notification;
 using Domain.Dtos.Notification;
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Core.Constants;
 
@@ -80,7 +80,7 @@ namespace Web.Areas.Admin.Controllers.Notification
                 pageIndex = page.PageIndex,
                 totalPages = page.TotalPages
             };
-            Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
+            Response.Headers.Append("x-pagination", paginationMetadata.SerializeJson());
 
             return Ok(page.Items);
         }
@@ -189,7 +189,7 @@ namespace Web.Areas.Admin.Controllers.Notification
                 pageIndex = page.PageIndex,
                 totalPages = page.TotalPages
             };
-            Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
+            Response.Headers.Append("x-pagination", paginationMetadata.SerializeJson());
 
             return Ok(page.Items);
         }

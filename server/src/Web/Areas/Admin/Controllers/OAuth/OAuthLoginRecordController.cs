@@ -1,7 +1,7 @@
 using AutoMapper;
 using Web.Filters;
 using Core.Extensions;
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 using Core.Exceptions;
 using Contracts;
 using Microsoft.AspNetCore.Mvc;
@@ -83,12 +83,12 @@ namespace Web.Areas.Admin.Controllers.OAuth
         }
 
         private void AttachPaginationHeader(int totalCount, int pageSize, int pageIndex, int totalPages)
-            => Response.Headers.Append("x-pagination", JsonHelper.ToJson(new
+            => Response.Headers.Append("x-pagination", (new
             {
                 totalCount,
                 pageSize,
                 pageIndex,
                 totalPages
-            }));
+            }).SerializeJson());
     }
 }

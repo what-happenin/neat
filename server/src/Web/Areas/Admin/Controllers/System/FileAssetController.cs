@@ -1,5 +1,5 @@
 using Core.Enums;
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 using Core.Exceptions;
 using Contracts;
 using Microsoft.AspNetCore.Authorization;
@@ -42,7 +42,7 @@ namespace Web.Areas.Admin.Controllers.System
                 pageIndex = page.PageIndex,
                 totalPages = page.TotalPages
             };
-            Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
+            Response.Headers.Append("x-pagination", paginationMetadata.SerializeJson());
 
             return Ok(page.Items);
         }

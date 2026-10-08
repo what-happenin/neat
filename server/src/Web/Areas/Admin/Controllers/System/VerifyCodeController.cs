@@ -1,7 +1,7 @@
 using Core.Enums;
 using Domain.Enums.System;
-using Core.Helpers;
 using Core.Exceptions;
+using Core.Infrastructure.Serialization;
 using Core.Infrastructure.Cache;
 using Core.Infrastructure.Email;
 using Core.Infrastructure.Media;
@@ -231,7 +231,7 @@ namespace Web.Areas.Admin.Controllers.System
         {
             var jsonData = await _configService.QueryByTypeAsync(ConfigType.AccountRegister)
                 ?? throw new ResponseException("会员设置有误，请联系管理员");
-            return JsonHelper.ToJson<AccountRegisterConfig>(jsonData.JsonData)
+            return jsonData.JsonData.DeserializeJson<AccountRegisterConfig>()
                 ?? throw new ResponseException("会员设置格式有误，请联系管理员");
         }
 

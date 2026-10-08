@@ -1,5 +1,5 @@
 using Microsoft.Extensions.Caching.Memory;
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 using System.Text.RegularExpressions;
 using System.Collections.Concurrent;
 
@@ -27,7 +27,7 @@ namespace Core.Infrastructure.Cache
             {
                 try
                 {
-                    return Task.FromResult(JsonHelper.ToObject<T>(s));
+                    return Task.FromResult(s.DeserializeJson<T>());
                 }
                 catch
                 {
@@ -96,7 +96,7 @@ namespace Core.Infrastructure.Cache
                 return Task.CompletedTask;
             }
 
-            var json = JsonHelper.ToJson(data);
+            var json = data.SerializeJson();
             var opt = new MemoryCacheEntryOptions();
             if (expiry.HasValue)
             {
@@ -126,7 +126,7 @@ namespace Core.Infrastructure.Cache
             _cache.Remove(cacheKey);
             // PostEvictionCallback 会负责从 _allKeys 中移除，这里不需要手动移除
             // 但为了保险起见（例如 MemoryCache 内部移除可能不立即触发回调？通常是同步的），也可以尝试移除
-            // _allKeys.TryRemove(cacheKey, out _); 
+            // _allKeys.TryRemove(cacheKey, out _);
             return Task.CompletedTask;
         }
 

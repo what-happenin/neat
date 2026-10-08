@@ -3,7 +3,7 @@ using Core.Extensions;
 using Contracts.Modules.System;
 using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Core.Constants;
 
@@ -64,7 +64,7 @@ namespace Web.Areas.Admin.Controllers.System
                 pageIndex = page.PageIndex,
                 totalPages = page.TotalPages
             };
-            Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
+            Response.Headers.Append("x-pagination", paginationMetadata.SerializeJson());
 
             return Ok(page.Items);
         }

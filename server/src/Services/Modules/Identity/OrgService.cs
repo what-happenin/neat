@@ -2,7 +2,6 @@ using AutoMapper;
 using DataAccess.Repositories;
 using Contracts.Modules.Identity;
 using Core.Infrastructure.Cache;
-using Core.Helpers;
 using Core.Exceptions;
 using Microsoft.EntityFrameworkCore;
 using Core.Extensions;

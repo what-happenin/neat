@@ -1,6 +1,6 @@
 using Web.Filters;
 using Core.Extensions;
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 using Core.Exceptions;
 using Contracts;
 using Contracts.Modules.Identity;
@@ -77,7 +77,7 @@ namespace Web.Areas.Admin.Controllers.Identity
                 pageIndex = page.PageIndex,
                 totalPages = page.TotalPages
             };
-            Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
+            Response.Headers.Append("x-pagination", paginationMetadata.SerializeJson());
 
             return Ok(page.Items);
         }

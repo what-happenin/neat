@@ -1,4 +1,4 @@
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Logging;
 using StackExchange.Redis;
@@ -58,7 +58,7 @@ namespace Core.Infrastructure.Cache
                     return default;
                 }
 
-                return JsonHelper.ToObject<T>(json);
+                return json.DeserializeJson<T>();
             }
             catch (Exception ex)
             {
@@ -114,7 +114,7 @@ namespace Core.Infrastructure.Cache
                     options.AbsoluteExpirationRelativeToNow = ttl;
                 }
 
-                await _cache.SetStringAsync(cacheKey, JsonHelper.ToJson(data), options);
+                await _cache.SetStringAsync(cacheKey, data.SerializeJson(), options);
             }
             catch (Exception ex)
             {

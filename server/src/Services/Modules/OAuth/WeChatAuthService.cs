@@ -1,4 +1,4 @@
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 using Core.Exceptions;
 using Contracts;
 using Core.Infrastructure.Externals.WeChat;
@@ -71,7 +71,7 @@ namespace Services.Modules.OAuth
             var (profile, body) = await GetJsonAsync<UserInfoResultDto>(url);
             if (profile?.OpenId == null)
             {
-                var error = JsonHelper.ToJson<Dictionary<string, string>>(body);
+                var error = body.DeserializeJson<Dictionary<string, string>>();
                 throw new ResponseException($"获取用户信息失败，错误码：{error?["errcode"]}，错误消息：{error?["errmsg"]}，请联系客服");
             }
 
@@ -93,11 +93,11 @@ namespace Services.Modules.OAuth
         private async Task<(T? Data, string? Body)> GetJsonAsync<T>(string url)
         {
             var response = await _http.SendAsync(new HttpRequest { Url = url });
-            return (JsonHelper.ToJson<T>(response.Content), response.Content);
+            return (response.Content.DeserializeJson<T>(), response.Content);
         }
 
         private static string? ReadErrorCode(string? body)
-            => JsonHelper.ToJson<Dictionary<string, string>>(body)?["errcode"];
+            => body.DeserializeJson<Dictionary<string, string>>()?["errcode"];
 
         private static ResponseException RemoteFailure(string stage, string? code)
             => new($"{stage}，错误码：{code}，请联系客服");

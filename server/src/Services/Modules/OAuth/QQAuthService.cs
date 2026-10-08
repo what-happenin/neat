@@ -1,4 +1,4 @@
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 using Core.Exceptions;
 using Contracts;
 using Core.Infrastructure.Externals.QQ;
@@ -102,11 +102,11 @@ namespace Services.Modules.OAuth
         private async Task<(T? Data, string? Body)> GetJsonAsync<T>(string url)
         {
             var response = await _http.SendAsync(new HttpRequest { Url = url });
-            return (JsonHelper.ToJson<T>(response.Content), response.Content);
+            return (response.Content.DeserializeJson<T>(), response.Content);
         }
 
         private static string? ReadErrorCode(string? body)
-            => JsonHelper.ToJson<Dictionary<string, string>>(body)?["error"];
+            => body.DeserializeJson<Dictionary<string, string>>()?["error"];
 
         private static ResponseException RemoteFailure(string stage, string? code)
             => new($"{stage}，错误码：{code}，请联系客服");

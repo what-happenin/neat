@@ -1,6 +1,6 @@
 using Web.Filters;
 using Core.Constants;
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 using Contracts;
 using Microsoft.AspNetCore.Mvc;
 
@@ -35,7 +35,7 @@ namespace Web.Areas.Admin.Controllers.System
                 pageIndex = page.PageIndex,
                 totalPages = page.TotalPages
             };
-            Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
+            Response.Headers.Append("x-pagination", paginationMetadata.SerializeJson());
 
             return Ok(page.Items);
         }

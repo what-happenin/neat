@@ -1,7 +1,7 @@
-﻿using Core.Constants;
+using Core.Constants;
 using Core.Enums;
 using Core.Exceptions;
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 using Core.Infrastructure.Cache;
 using Core.Infrastructure.Security.Hash;
 using DataAccess.Repositories;
@@ -306,7 +306,7 @@ namespace Services.Modules.Auth
                 return null;
             }
 
-            return JsonHelper.ToJson<AccountRegisterConfig>(jsonData.JsonData);
+            return jsonData.JsonData.DeserializeJson<AccountRegisterConfig>();
         }
 
         /// <summary>校验用户名是否命中保留关键字（配置项 RegKeywords，逗号分隔）</summary>

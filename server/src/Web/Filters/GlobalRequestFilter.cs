@@ -6,7 +6,6 @@ using System.Text;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using UAParser;
 using System.Text.RegularExpressions;
-using Core.Helpers;
 
 namespace Web.Filters
 {

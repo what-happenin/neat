@@ -2,7 +2,7 @@ using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Web.Filters;
 using Core.Extensions;
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 using Core.Exceptions;
 using Contracts;
 using Microsoft.AspNetCore.JsonPatch;
@@ -168,7 +168,7 @@ namespace Web.Areas.Admin.Controllers.System
         [PermissionAuthorize(Permissions.System.Area.Add)]
         public async Task<IActionResult> Import([FromBody] AreasImportEditDto modelDto)
         {
-            var list = JsonHelper.ToJson<List<AreasImportDto>>(modelDto.JsonData)
+            var list = modelDto.JsonData.DeserializeJson<List<AreasImportDto>>()
                 ?? throw new ResponseException("数据格式有误，请检查重试");
             await _areaService.ImportAsync(list);
             return NoContent();

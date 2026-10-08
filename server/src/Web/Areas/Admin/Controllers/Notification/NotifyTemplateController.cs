@@ -1,7 +1,7 @@
 using AutoMapper;
 using Web.Filters;
 using Core.Extensions;
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 using Core.Exceptions;
 using Contracts.Modules.Notification;
 using Domain.Entities.Notification;
@@ -49,7 +49,7 @@ namespace Web.Areas.Admin.Controllers.Notification
                 pageIndex = list.PageIndex,
                 totalPages = list.TotalPages
             };
-            Response.Headers.Append("x-pagination", JsonHelper.ToJson(paginationMetadata));
+            Response.Headers.Append("x-pagination", paginationMetadata.SerializeJson());
 
             return Ok(list.Items);
         }

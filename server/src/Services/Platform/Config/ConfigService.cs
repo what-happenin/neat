@@ -2,7 +2,7 @@ using Domain.Enums.System;
 using Contracts;
 using Core.Infrastructure.Cache;
 using DataAccess.Repositories;
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 
 namespace Services.Platform.Config
 {
@@ -54,7 +54,7 @@ namespace Services.Platform.Config
 
                 if (entity != null && !string.IsNullOrEmpty(entity.JsonData))
                 {
-                    return JsonHelper.ToJson<T>(entity.JsonData) ?? new T();
+                    return entity.JsonData.DeserializeJson<T>() ?? new T();
                 }
 
                 return new T();
@@ -67,7 +67,7 @@ namespace Services.Platform.Config
         public async Task SaveConfigAsync<T>(T config) where T : class, new()
         {
             string typeKey = GetTypeKey<T>();
-            string jsonData = JsonHelper.ToJson(config);
+            string jsonData = config.SerializeJson();
             string cacheKey = $"SystemConfig:{typeKey}";
 
             var entity = await _repository.QueryAsync<SystemConfig>(x => x.Type == typeKey);

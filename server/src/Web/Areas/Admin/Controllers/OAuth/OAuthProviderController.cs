@@ -2,7 +2,7 @@ using AutoMapper;
 using Microsoft.AspNetCore.Authorization;
 using Web.Filters;
 using Core.Extensions;
-using Core.Helpers;
+using Core.Infrastructure.Serialization;
 using Core.Exceptions;
 using Contracts;
 using Microsoft.AspNetCore.JsonPatch;
@@ -170,13 +170,13 @@ namespace Web.Areas.Admin.Controllers.OAuth
                ?? throw new ResponseException($"数据[{id}]不存在或已删除");
 
         private void AttachPaginationHeader(int totalCount, int pageSize, int pageIndex, int totalPages)
-            => Response.Headers.Append("x-pagination", JsonHelper.ToJson(new
+            => Response.Headers.Append("x-pagination", (new
             {
                 totalCount,
                 pageSize,
                 pageIndex,
                 totalPages
-            }));
+            }).SerializeJson());
 
         private string BuildCacheKey()
             => $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
