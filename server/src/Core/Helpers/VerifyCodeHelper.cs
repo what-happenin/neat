@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using SkiaSharp;
 
 namespace Core.Helpers
@@ -78,31 +79,89 @@ namespace Core.Helpers
         }
 
         /// <summary>
-        /// 生成验证码随机数
+        /// 生成验证码随机数（《07-方案》批 3：改用加密安全随机数，去递归、去 .NET Framework 换种子写法）
         /// </summary>
+        /// <param name="codeLength">验证码长度，默认 4</param>
         public static string RandomCode(int codeLength = 4)
         {
-            var array = Letters.Split(new[] { ',' });
-            var random = new Random();
-            var temp = -1;
-            var captcheCode = string.Empty;
-            for (int i = 0; i < codeLength; i++)
+            var candidates = Letters.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+            if (candidates.Length == 0)
             {
-                if (temp != -1)
-                {
-                    random = new Random(i * temp * unchecked((int)DateTime.Now.Ticks));
-                }
-
-                var index = random.Next(array.Length);
-                if (temp != -1 && temp == index)
-                {
-                    return RandomCode(codeLength);
-                }
-
-                temp = index;
-                captcheCode += array[index];
+                throw new InvalidOperationException("验证码字符集为空");
             }
-            return captcheCode;
+
+            // 循环重试，避免原实现的递归（理论上有栈溢出风险），并保证整串字符唯一
+            for (var attempt = 0; attempt < 10; attempt++)
+            {
+                var code = new char[codeLength];
+                var used = new HashSet<string>(StringComparer.Ordinal);
+                for (var i = 0; i < codeLength; i++)
+                {
+                    // RandomNumberGenerator.GetInt32 是加密安全随机数，不可被预测
+                    var index = RandomNumberGenerator.GetInt32(candidates.Length);
+                    var c = candidates[index];
+                    if (!used.Add(c))
+                    {
+                        break; // 出现重复字符，放弃本轮重新生成
+                    }
+                    code[i] = c[0];
+                }
+
+                // 整串唯一即返回；多次仍冲突则返回最近一次结果（概率极低，避免无限循环）
+                if (used.Count == codeLength)
+                {
+                    return new string(code);
+                }
+            }
+
+            // 兜底：10 次重试后仍未唯一，直接返回最后一次拼出的串（正常情况下不会走到这一步）
+            var lastCode = new char[codeLength];
+            for (var i = 0; i < codeLength; i++)
+            {
+                lastCode[i] = candidates[RandomNumberGenerator.GetInt32(candidates.Length)][0];
+            }
+            return new string(lastCode);
+        }
+
+        /// <summary>
+        /// 生成纯数字随机码（《07-方案》批 4：由原 UtilConvert.Number 迁入，改用加密安全随机数）
+        /// </summary>
+        /// <param name="length">随机码长度</param>
+        public static string NumericCode(int length)
+        {
+            if (length <= 0)
+            {
+                return string.Empty;
+            }
+
+            var chars = new char[length];
+            for (var i = 0; i < length; i++)
+            {
+                // RandomNumberGenerator.GetInt32(0, 10) 生成 0-9，不可被预测
+                chars[i] = (char)('0' + RandomNumberGenerator.GetInt32(10));
+            }
+            return new string(chars);
+        }
+
+        /// <summary>
+        /// 生成数字+大写字母混合随机码（《07-方案》批 4：由原 UtilConvert.GetCheckCode 迁入，改用加密安全随机数）
+        /// 字符集与 <see cref="Letters"/> 一致（去掉易混淆的 0/O/1/I/L 等）。
+        /// </summary>
+        /// <param name="codeCount">随机码长度</param>
+        public static string CheckCode(int codeCount)
+        {
+            var candidates = Letters.Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+            if (candidates.Length == 0)
+            {
+                throw new InvalidOperationException("验证码字符集为空");
+            }
+
+            var code = new char[codeCount];
+            for (var i = 0; i < codeCount; i++)
+            {
+                code[i] = candidates[RandomNumberGenerator.GetInt32(candidates.Length)][0];
+            }
+            return new string(code);
         }
     }
 }

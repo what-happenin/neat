@@ -1,4 +1,4 @@
-﻿using Contracts;
+using Contracts;
 using Microsoft.AspNetCore.Mvc.Filters;
 using System.Security.Claims;
 using System.Diagnostics;
@@ -228,7 +228,7 @@ namespace Web.Filters
                         RequestHeaders = headers.ToString(),
                         StatusCode = response.StatusCode.ToString(),
                         Duration = durationMs,
-                        IP = IpUtils.GetClientIp(context.HttpContext),
+                        IP = context.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "0.0.0.0",
                         OsInfo = osInfo,
                         BrowserInfo = request.Headers.UserAgent.ToString(),
                         ControllerName = controllerName,

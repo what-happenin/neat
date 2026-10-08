@@ -59,21 +59,25 @@ namespace Core.Helpers
         }
 
         /// <summary>
-        /// 获取枚举列表（用于API输出）
+        /// 获取枚举列表（用于API输出，按运行时 Enum 类型）。非泛型，避免 CommonController 用反射调用泛型方法。
         /// </summary>
-        public static List<object> ToList<T>() where T : Enum
+        public static List<object> ToList(Type type)
         {
-            var result = new List<object>();
-            foreach (var e in Enum.GetValues(typeof(T)))
+            if (!type.IsEnum)
             {
-                var val = e as Enum;
-                var field = typeof(T).GetField(e.ToString());
+                throw new ArgumentException($"{type.Name} 不是枚举类型", nameof(type));
+            }
+
+            var result = new List<object>();
+            foreach (object e in Enum.GetValues(type))
+            {
+                var field = type.GetField(e.ToString());
                 var metaAttr = field?.GetCustomAttribute<EnumMetaAttribute>();
 
                 result.Add(new
                 {
                     value = Convert.ToInt32(e),
-                    label = val.DisplayName(),
+                    label = ((Enum)e).DisplayName(),
                     name = e.ToString(),
                     tag = metaAttr?.TagType, // 兼容前端常用 tag 属性
                     tagType = metaAttr?.TagType,

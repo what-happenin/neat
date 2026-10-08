@@ -103,7 +103,7 @@ namespace Web.Areas.Admin.Controllers.System
             var siteConfig = await _configService.GetAsync<SiteBaseConfig>();
             var registerConfig = await LoadAccountRegisterConfigAsync();
 
-            var code = UtilConvert.Number(registerConfig.RegCodeLength);
+            var code = VerifyCodeHelper.NumericCode(registerConfig.RegCodeLength);
             var content = FillTemplate(template.Content!, siteConfig, registerConfig, code, includeMinutes: true);
 
             // TODO: 短信发送能力已移交 Notification 模块，需在 INotifyService 中提供统一的发送契约
@@ -158,7 +158,7 @@ namespace Web.Areas.Admin.Controllers.System
             }
 
             var registerConfig = await LoadAccountRegisterConfigAsync();
-            var code = UtilConvert.GetCheckCode(registerConfig.RegCodeLength);
+            var code = VerifyCodeHelper.CheckCode(registerConfig.RegCodeLength);
             var content = FillTemplate(template.Content!, siteConfig, registerConfig, code, includeMinutes: false);
 
             try

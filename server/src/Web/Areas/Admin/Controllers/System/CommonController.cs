@@ -70,9 +70,7 @@ namespace Web.Areas.Admin.Controllers.System
         {
             if (_enumTypeCache.TryGetValue(name, out var type))
             {
-                // Call EnumHelper.ToList<T>() using reflection since T is dynamic
-                var method = typeof(EnumHelper).GetMethod("ToList")?.MakeGenericMethod(type);
-                var result = method?.Invoke(null, null);
+                var result = EnumHelper.ToList(type);
                 return Ok(result);
             }
             return NotFound($"Enum {name} not found.");
@@ -98,12 +96,7 @@ namespace Web.Areas.Admin.Controllers.System
                 var trimName = name.Trim();
                 if (_enumTypeCache.TryGetValue(trimName, out var type))
                 {
-                    var method = typeof(EnumHelper).GetMethod("ToList")?.MakeGenericMethod(type);
-                    var list = method?.Invoke(null, null);
-                    if (list != null)
-                    {
-                        result[trimName] = list;
-                    }
+                    result[trimName] = EnumHelper.ToList(type);
                 }
             }
             return Ok(result);
