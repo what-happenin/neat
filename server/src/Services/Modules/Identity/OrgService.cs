@@ -45,7 +45,7 @@ namespace Services.Modules.Identity
                                             || (c.Code != null && c.Code.Contains(kw))).ToList();
 
                 // 补全祖先
-                var includeIds = TreeHelper.CollectSelfAndAncestors(allData, seeds, x => x.Id, x => x.ParentId);
+                var includeIds = TreeExtensions.CollectSelfAndAncestors(allData, seeds, x => x.Id, x => x.ParentId);
                 allData = allData.Where(x => includeIds.Contains(x.Id)).ToList();
             }
 
@@ -55,7 +55,7 @@ namespace Services.Modules.Identity
                 // 如果仅简单过滤，会导致子节点符合条件但父节点不符合时，子节点变成孤儿（根节点）或丢失路径
 
                 var seeds = allData.Where(x => x.IsActive == isActive.Value).ToList();
-                var includeIds = TreeHelper.CollectSelfAndAncestors(allData, seeds, x => x.Id, x => x.ParentId);
+                var includeIds = TreeExtensions.CollectSelfAndAncestors(allData, seeds, x => x.Id, x => x.ParentId);
                 allData = allData.Where(x => includeIds.Contains(x.Id)).ToList();
             }
 
@@ -63,7 +63,7 @@ namespace Services.Modules.Identity
             // 先映射为 DTO List，再 BuildTree。
 
             var dtoList = _mapper.Map<List<OrgDto>>(allData);
-            var dtoTree = TreeHelper.BuildTree(dtoList, parentId, x => x.ParentId, x => x.Id, (n, c) => n.Children = c, x => x.SortOrder);
+            var dtoTree = TreeExtensions.BuildTree(dtoList, parentId, x => x.ParentId, x => x.Id, (n, c) => n.Children = c, x => x.SortOrder);
 
             return dtoTree;
         }
@@ -102,7 +102,7 @@ namespace Services.Modules.Identity
 
             // 2. 以 ParentId 为根构建
             var normalizedParentId = parentId.HasValue && parentId.Value == 0 ? null : parentId;
-            var tree = TreeHelper.BuildTree(dtoList, normalizedParentId, c => c.ParentId, c => c.Id, (n, ch) => n.Children = ch, c => c.SortOrder);
+            var tree = TreeExtensions.BuildTree(dtoList, normalizedParentId, c => c.ParentId, c => c.Id, (n, ch) => n.Children = ch, c => c.SortOrder);
 
             // 3. 映射为 OptionTreeDto
             var dtoTree = _mapper.Map<List<OptionTreeDto>>(tree);

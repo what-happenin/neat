@@ -4,6 +4,7 @@ using Core.Helpers;
 using Core.Exceptions;
 using Core.Infrastructure.Cache;
 using Core.Infrastructure.Email;
+using Core.Infrastructure.Media;
 using Core.Infrastructure.Security.Hash;
 using Contracts;
 using Microsoft.AspNetCore.Authorization;

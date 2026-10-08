@@ -1,4 +1,3 @@
-using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
 using Microsoft.AspNetCore.Authorization;
@@ -58,7 +57,7 @@ namespace Web.Areas.Admin.Controllers.System
                 string? fileExt = null;
                 if (file.FileName.Contains('.'))
                 {
-                    fileExt = FileUtils.GetFileExt(file.FileName);
+                    fileExt = PathKeyHelper.GetFileExt(file.FileName);
                 }
                 else
                 {
@@ -218,7 +217,7 @@ namespace Web.Areas.Admin.Controllers.System
                 Size = input.FileSize,
                 ContentType = input.ContentType,
                 OriginalName = input.OriginalName,
-                FileExtension = FileUtils.GetFileExt(input.OriginalName),
+                FileExtension = PathKeyHelper.GetFileExt(input.OriginalName),
                 MetaJson = JsonConvert.SerializeObject(new { input.OriginalName })
             });
 
@@ -228,7 +227,7 @@ namespace Web.Areas.Admin.Controllers.System
                 AssetId = asset.Id,
                 FileName = input.OriginalName,
                 FileSize = input.FileSize,
-                FileExt = FileUtils.GetFileExt(input.OriginalName),
+                FileExt = PathKeyHelper.GetFileExt(input.OriginalName),
                 ContentType = input.ContentType,
                 Sha256 = asset.Sha256,
                 StorageProvider = asset.StorageProvider,

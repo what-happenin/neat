@@ -104,7 +104,7 @@ namespace Services.Modules.Identity
             var seedList = seeds.ToList();
 
             // 3. 收集种子节点及其所有祖先 (确保树形结构完整)
-            var includeIds = TreeHelper.CollectSelfAndAncestors(allData, seedList, x => x.Id, x => x.ParentId == 0 ? null : x.ParentId);
+            var includeIds = TreeExtensions.CollectSelfAndAncestors(allData, seedList, x => x.Id, x => x.ParentId == 0 ? null : x.ParentId);
 
             // 4. 过滤最终数据
             var listData = allData.Where(x => includeIds.Contains(x.Id)).ToList();
@@ -112,7 +112,7 @@ namespace Services.Modules.Identity
             var dtoList = _mapper.Map<List<MenusDto>>(listData);
 
             // 5. 构建树
-            return TreeHelper.BuildTree(dtoList, rootId, x => x.ParentId == 0 ? null : x.ParentId, x => x.Id, (p, c) => p.Children = c, x => x.SortOrder);
+            return TreeExtensions.BuildTree(dtoList, rootId, x => x.ParentId == 0 ? null : x.ParentId, x => x.Id, (p, c) => p.Children = c, x => x.SortOrder);
         }
 
         /// <summary>
@@ -186,7 +186,7 @@ namespace Services.Modules.Identity
 
             var dtoList = _mapper.Map<List<MenusClientDto>>(filteredList);
 
-            return TreeHelper.BuildTree(dtoList, 0, x => x.ParentId, x => x.Id, (p, c) => p.Children = c);
+            return TreeExtensions.BuildTree(dtoList, 0, x => x.ParentId, x => x.Id, (p, c) => p.Children = c);
         }
 
         /// <summary>
@@ -272,7 +272,7 @@ namespace Services.Modules.Identity
                 dtoList.Add(dto);
             }
 
-            return TreeHelper.BuildTree(dtoList, 0, x => x.ParentId, x => x.Id, (p, c) => p.Children = c);
+            return TreeExtensions.BuildTree(dtoList, 0, x => x.ParentId, x => x.Id, (p, c) => p.Children = c);
         }
 
         /// <summary>

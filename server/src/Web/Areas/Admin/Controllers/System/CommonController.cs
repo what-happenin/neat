@@ -1,4 +1,4 @@
-using Core.Helpers;
+using Core.Extensions;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Concurrent;
@@ -70,7 +70,7 @@ namespace Web.Areas.Admin.Controllers.System
         {
             if (_enumTypeCache.TryGetValue(name, out var type))
             {
-                var result = EnumHelper.ToList(type);
+                var result = EnumExtensions.ToList(type);
                 return Ok(result);
             }
             return NotFound($"Enum {name} not found.");
@@ -96,7 +96,7 @@ namespace Web.Areas.Admin.Controllers.System
                 var trimName = name.Trim();
                 if (_enumTypeCache.TryGetValue(trimName, out var type))
                 {
-                    result[trimName] = EnumHelper.ToList(type);
+                    result[trimName] = EnumExtensions.ToList(type);
                 }
             }
             return Ok(result);

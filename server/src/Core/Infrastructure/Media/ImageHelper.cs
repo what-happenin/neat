@@ -1,7 +1,11 @@
 using SkiaSharp;
 
-namespace Core.Helpers
+namespace Core.Infrastructure.Media
 {
+    /// <summary>
+    /// 图像处理帮助类（《08-方案》批 D：由 Core/Helpers/ImageHelper 归位到 Media 图像能力层）
+    /// 基于 SkiaSharp 的缩略图/裁剪/水印纯算法；保持 static，不改成扩展方法（参数多且语义非窄类型）。
+    /// </summary>
     public static class ImageHelper
     {
         /// <summary>

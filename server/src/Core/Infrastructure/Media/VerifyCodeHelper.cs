@@ -1,10 +1,10 @@
 using System.Security.Cryptography;
 using SkiaSharp;
 
-namespace Core.Helpers
+namespace Core.Infrastructure.Media
 {
     /// <summary>
-    /// 验证码帮助类
+    /// 验证码帮助类（《08-方案》批 D：由 Core/Helpers/VerifyCodeHelper 归位到 Media 图像能力层）
     /// </summary>
     public static class VerifyCodeHelper
     {

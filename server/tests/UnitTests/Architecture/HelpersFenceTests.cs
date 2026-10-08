@@ -7,53 +7,37 @@ using Xunit;
 namespace UnitTests.Architecture
 {
     /// <summary>
-    /// H. Core/Helpers 准入围栏（《07-方案》§5）：Helpers 下的类必须是"无外部依赖的纯算法"，
-    /// 禁止引用配置、HTTP、EF Core、缓存等命名空间。把这条边界从文档约定变成会失败的断言。
+    /// H. Core/Helpers 收敛围栏（《08-方案》批 E）：Core/Helpers 目录正处于"撤销中"，唯一允许存留的是暂待
+    /// 批 6 的 JsonHelper（序列化工具，另立独立排期）。任何新增 .cs 都视为违规，守住"帮助类概念将被彻底取消"的边界。
     /// </summary>
     public class HelpersFenceTests
     {
         private static string HelpersDir =>
             Path.Combine(RepoRoot.Find(), "server", "src", "Core", "Helpers");
 
-        /// <summary>Helpers 目录下禁止出现的命名空间片段（准入规范中的"无外部依赖"边界）。</summary>
-        private static readonly string[] ForbiddenNamespaces =
+        /// <summary>尚允许暂存于 Core/Helpers 的白名单文件（仅批 6 待迁出的序列化工具）。</summary>
+        private static readonly string[] AllowedFiles =
         {
-            "Microsoft.Extensions.Configuration", // 配置
-            "Microsoft.AspNetCore.Http",          // HTTP
-            "Microsoft.EntityFrameworkCore",       // EF Core
-            "Core.Infrastructure.Cache",           // 缓存
-            "Core.Infrastructure.Storage",         // 存储
-            "Core.Infrastructure.Email",           // 邮件
-            "Core.Infrastructure.Sms",             // SMS
-            "Core.Infrastructure.AI",              // AI
-            "Core.Infrastructure.Realtime",        // 实时
+            "JsonHelper.cs",
         };
 
         [Fact]
         [Trait("Category", "TemplateFence")]
-        public void Helpers_ShouldNotReference_ForbiddenNamespaces()
+        public void Helpers_ShouldNotContain_NewCsFiles()
         {
             if (!Directory.Exists(HelpersDir))
             {
+                // Core/Helpers 目录已彻底删除（批 6 迁出 JsonHelper 后达成），视为合规。
                 return;
             }
 
-            var hits = new List<string>();
-            foreach (var file in Directory.EnumerateFiles(HelpersDir, "*.cs", SearchOption.TopDirectoryOnly))
-            {
-                var content = File.ReadAllText(file);
-                foreach (var ns in ForbiddenNamespaces)
-                {
-                    if (content.Contains($"using {ns}", System.StringComparison.OrdinalIgnoreCase)
-                        || content.Contains($"namespace {ns}", System.StringComparison.OrdinalIgnoreCase))
-                    {
-                        hits.Add($"{Path.GetFileName(file)} 引用了 {ns}");
-                    }
-                }
-            }
+            var unexpected = Directory.EnumerateFiles(HelpersDir, "*.cs", SearchOption.TopDirectoryOnly)
+                .Select(Path.GetFileName)
+                .Where(name => name != null && !AllowedFiles.Contains(name!))
+                .ToArray();
 
-            hits.Should().BeEmpty(
-                $"Core/Helpers 违反了准入规范（不得引用配置/HTTP/EF/缓存等）：\n{string.Join("\n", hits)}");
+            unexpected.Should().BeEmpty(
+                $"Core/Helpers 只允许暂存 [JsonHelper.cs]（批 6 待迁出），出现额外文件：\n{string.Join("\n", unexpected)}");
         }
     }
 }

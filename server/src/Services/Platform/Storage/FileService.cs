@@ -1,9 +1,10 @@
-using Core.Helpers;
 using Core.Exceptions;
 using Contracts;
 using Microsoft.AspNetCore.Http;
 using System.Net;
 using Core.Infrastructure.Storage;
+using Core.Infrastructure.Urls;
+using Core.Infrastructure.Media;
 using System.Diagnostics.CodeAnalysis;
 using System.Net.Sockets;
 using System.Security.Cryptography;
@@ -133,7 +134,7 @@ namespace Services.Platform.Storage
         /// </summary>
         public async Task<FileDto> CropAsync(string fileUri, int cropWidth, int cropHeight, int X, int Y)
         {
-            var fileExt = FileUtils.GetFileExt(fileUri);
+            var fileExt = PathKeyHelper.GetFileExt(fileUri);
             if (string.IsNullOrEmpty(fileExt) || !IsImage(fileExt))
             {
                 throw new ResponseException("该文件不是图片");
@@ -192,7 +193,7 @@ namespace Services.Platform.Storage
         /// </summary>
         private async Task<FileDto> SaveImageAsync(byte[] byteData, string fileName)
         {
-            var fileExt = FileUtils.GetFileExt(fileName);
+            var fileExt = PathKeyHelper.GetFileExt(fileName);
             if (string.IsNullOrEmpty(fileExt) || !IsImage(fileExt))
             {
                 throw new ResponseException("该文件不是图片");
