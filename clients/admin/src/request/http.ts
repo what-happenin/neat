@@ -31,6 +31,10 @@ interface ApiErrorBody {
   errors?: Record<string, string[]>
 }
 
+/** 超时判定正则（Axios 超时时 message 形如 "timeout of 60000ms exceeded"） */
+// 提到模块作用域，避免响应拦截器每次调用都重新编译正则
+const TIMEOUT_MSG_RE = /timeout/i
+
 /**
  * 从后端错误响应体中归一化出给用户看的错误文案（纯函数，便于单测）。
  * 优先级：errors 字段拼接 → title（Problem Details）→ message → 字符串体 → 兜底文案；
@@ -174,7 +178,18 @@ service.interceptors.response.use(
       return Promise.reject(error)
     }
 
-    // --- 场景 4&5: 通用错误消息提取 + HTTP 状态码映射（归一化逻辑收敛到纯函数，便于单测） ---
+    // --- 场景 4: 网络层失败（无 HTTP 响应：断网 / 连接被拒 / 后端未启动 / 超时） ---
+    // 此时 error.response 为空，error.message 是 Axios 的英文原文（如 "Network Error"），
+    // 直接展示对使用者不友好，这里按根因映射为中文文案。
+    if (!resp) {
+      // 超时：Axios 会抛 code="ECONNABORTED" 且 message 形如 "timeout of 60000ms exceeded"
+      const isTimeout = error.code === 'ECONNABORTED' || TIMEOUT_MSG_RE.test(error.message || '')
+      const message = isTimeout ? '请求超时，请稍后重试' : '无法连接服务器，请确认后端服务已启动'
+      ElMessage({ message, type: 'error', duration: 5 * 1000 })
+      return Promise.reject(error)
+    }
+
+    // --- 场景 5: 通用错误消息提取 + HTTP 状态码映射（归一化逻辑收敛到纯函数，便于单测） ---
     const message = extractErrorMessage(data, resp ? status : undefined, error.message || '请求失败')
 
     // 显示错误提示 (使用防抖或限制频率更好，这里简化)

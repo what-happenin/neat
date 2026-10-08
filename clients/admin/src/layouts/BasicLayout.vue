@@ -40,7 +40,7 @@ function handleSizeChange(size: ThemeSize) {
         <div v-loading="datas.menuLoading" class="menu-container">
           <el-scrollbar>
             <transition name="el-fade-in-linear">
-              <TreeMenu :mini="datas.isCollapse" :data="datas.listData" class="sidebar-nav" />
+              <TreeMenu :mini="datas.isCollapse" :size="themeStore.size" :data="datas.listData" class="sidebar-nav" />
             </transition>
           </el-scrollbar>
         </div>
@@ -131,7 +131,7 @@ function handleSizeChange(size: ThemeSize) {
                       </el-dropdown-item>
                       <el-dropdown-item>
                         <el-link :underline="false" icon="House" @click="$nav.linkUrl('/')">
-                          {{ $t('menu.center') }}
+                          {{ $t('menu.home') }}
                         </el-link>
                       </el-dropdown-item>
                       <el-dropdown-item>

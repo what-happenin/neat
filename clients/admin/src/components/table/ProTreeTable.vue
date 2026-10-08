@@ -2,7 +2,7 @@
 import type { TableInstance } from 'element-plus'
 import type { VNode } from 'vue'
 import type { SortChange } from '@/composables/useListHelpers'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/constants/layout'
 
 /*
@@ -136,14 +136,42 @@ function collectExpandableKeys(nodes: T[], acc: ProTreeTableRowKey[] = []): ProT
   return acc
 }
 
-// 默认展开的节点：树浅则全展开，树深则收起
-const expandRowKeys = computed(() => {
+/** 按默认策略计算应展开的节点 key 集合 */
+function defaultExpandKeys(nodes: T[]): ProTreeTableRowKey[] {
   if (props.defaultExpandAll)
-    return collectExpandableKeys(props.data)
-  return maxDepth(props.data) <= props.autoExpandMaxDepth
-    ? collectExpandableKeys(props.data)
+    return collectExpandableKeys(nodes)
+  return maxDepth(nodes) <= props.autoExpandMaxDepth
+    ? collectExpandableKeys(nodes)
     : []
-})
+}
+
+// 受控展开集合：默认用 `defaultExpandKeys` 填充；用户手动展开/收起后以其为真理源，
+// 数据刷新（替换 listData）时保留既有展开，避免整棵树被重置为收起/默认态（问题 #7/#8）。
+const expandedKeys = ref<ProTreeTableRowKey[]>([])
+
+// 是否已被用户手动干预过（展开/收起）
+let userTouched = false
+
+// 数据变化：首次用默认策略；刷新时保留用户展开，并对新出现的可展开节点补默认展开。
+watch(() => props.data, (val) => {
+  const newData = val || []
+  if (!userTouched) {
+    expandedKeys.value = defaultExpandKeys(newData)
+    return
+  }
+  // 兼容刷新：合并当前展开与新数据里的默认展开节点
+  const merged = new Set(expandedKeys.value)
+  defaultExpandKeys(newData).forEach((k: ProTreeTableRowKey) => merged.add(k))
+  expandedKeys.value = Array.from(merged)
+}, { immediate: true })
+
+/** 用户展开/收起任意行时同步展开集合，并标记已手动干预 */
+function handleExpandChange(row: T, expandedRows: T[]) {
+  userTouched = true
+  expandedKeys.value = (expandedRows as Array<Record<string, unknown>>)
+    .map(r => r[props.rowKey])
+    .filter((k: unknown): k is ProTreeTableRowKey => k !== null && k !== undefined)
+}
 
 function handleSelectionChange(val: T[]) {
   emit('selection-change', val)
@@ -187,11 +215,12 @@ defineExpose({
       :data="data"
       :row-key="rowKey"
       :tree-props="treeProps"
-      :expand-row-keys="expandRowKeys"
+      :expand-row-keys="expandedKeys"
       :border="border"
       :stripe="stripe"
       style="width: 100%"
       @selection-change="handleSelectionChange"
+      @expand-change="handleExpandChange"
       @sort-change="handleSortChange"
     >
       <slot />

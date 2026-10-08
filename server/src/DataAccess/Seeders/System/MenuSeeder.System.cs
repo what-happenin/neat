@@ -56,14 +56,14 @@ namespace DataAccess.Seeders.System
                 SortOrder = 55,
                 IsSystem = true
             };
-            notification.AddChild(new MenuNode(841, "公告管理", "notification_announcement", Permissions.Notification.Announcement.View, "/system/notification/announcement", "BellFilled", "home/index.vue", "/system/notification/announcement", "Notification", "show,view,add,edit,delete") { SortOrder = 10 });
-            notification.AddChild(new MenuNode(842, "用户消息", "notification_user_message", Permissions.Notification.UserMessage.View, "/system/notification/user-message", "ChatDotRound", "home/index.vue", "/system/notification/user-message", "Notification", "show,view,add,edit,delete,send") { SortOrder = 20 });
-            notification.AddChild(new MenuNode(843, "通知模板", "notification_notify_template", Permissions.Notification.NotifyTemplate.View, "/system/notification/template", "DocumentCopy", "home/index.vue", "/system/notification/template", "Notification", "show,view,add,edit,delete") { SortOrder = 30 });
+            notification.AddChild(new MenuNode(841, "公告管理", "notification_announcement", Permissions.Notification.Announcement.View, "/system/notification/announcement", "BellFilled", "common/blank.vue", "/system/notification/announcement", "Notification", "show,view,add,edit,delete") { SortOrder = 10 });
+            notification.AddChild(new MenuNode(842, "用户消息", "notification_user_message", Permissions.Notification.UserMessage.View, "/system/notification/user-message", "ChatDotRound", "common/blank.vue", "/system/notification/user-message", "Notification", "show,view,add,edit,delete,send") { SortOrder = 20 });
+            notification.AddChild(new MenuNode(843, "通知模板", "notification_notify_template", Permissions.Notification.NotifyTemplate.View, "/system/notification/template", "DocumentCopy", "common/blank.vue", "/system/notification/template", "Notification", "show,view,add,edit,delete") { SortOrder = 30 });
             root.AddChild(notification);
 
             root.AddChild(new MenuNode(860, "任务中心", "jobs", Permissions.System.Job.View, "/system/jobs/list", "AlarmClock", "system/jobs/list.vue", "/system/jobs/list", "Job", "show,view,edit,add,delete") { SortOrder = 60 });
             root.AddChild(new MenuNode(861, "文件资产", "file_list", Permissions.System.FileAsset.View, "/system/file/list", "FolderOpened", "system/file/list.vue", "/system/file/list", "FileAsset", "show,view,delete") { SortOrder = 61 });
-            root.AddChild(new MenuNode(862, "开放平台客户端", "openapi_client", Permissions.OpenApi.Client.View, "/system/openapi-client/list", "Grid", "system/openapi-client/list.vue", "/system/openapi-client/list", "OpenApiClient", "show,view,add,edit,delete") { SortOrder = 62 });
+            root.AddChild(new MenuNode(862, "开放应用", "openapi_client", Permissions.OpenApi.Client.View, "/system/openapi-client/list", "Grid", "system/openapi-client/list.vue", "/system/openapi-client/list", "OpenApiClient", "show,view,add,edit,delete") { SortOrder = 62 });
             var area = new MenuNode(863, "地区管理", "area", Permissions.System.Area.View, "/system/area/list", "Location", "system/area/list.vue", "/system/area/list", "Area", "show,view,add,edit,delete") { SortOrder = 63 };
             area.AddChild(new MenuNode(8631, "地区编辑", "area_edit", Permissions.System.Area.Edit, "/system/area/edit/:id?", "Location", "system/area/edit.vue", "/system/area/edit/:id?", "Area", "view,edit,add") { IsHidden = true, SortOrder = 10 });
             root.AddChild(area);

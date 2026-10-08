@@ -191,7 +191,6 @@ function toggleCollapse() {
               :placeholder="item.placeholder || '请选择'"
               clearable
               style="width: 100%"
-              @change="handleSearch"
             >
               <el-option
                 v-for="opt in item.options"
@@ -210,9 +209,9 @@ function toggleCollapse() {
               :end-placeholder="item.props?.endPlaceholder || '结束日期'"
               :format="item.props?.format || 'YYYY-MM-DD'"
               :value-format="item.props?.valueFormat || 'YYYY-MM-DD'"
+              :shortcuts="item.props?.shortcuts"
               clearable
               style="width: 100%"
-              @change="handleSearch"
             />
 
             <el-input
@@ -261,7 +260,6 @@ function toggleCollapse() {
               :placeholder="item.label || item.placeholder || '请选择'"
               clearable
               style="width: 100%"
-              @change="handleSearch"
             >
               <el-option
                 v-for="opt in item.options"
@@ -280,9 +278,9 @@ function toggleCollapse() {
               :end-placeholder="item.props?.endPlaceholder || '结束日期'"
               :format="item.props?.format || 'YYYY-MM-DD'"
               :value-format="item.props?.valueFormat || 'YYYY-MM-DD'"
+              :shortcuts="item.props?.shortcuts"
               clearable
               style="width: 100%"
-              @change="handleSearch"
             />
 
             <el-input

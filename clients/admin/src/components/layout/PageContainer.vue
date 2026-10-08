@@ -72,9 +72,16 @@ defineSlots<PageContainerSlots>()
 }
 
 .page-header {
-  /* 面包屑区域 */
-  padding: 10px 16px 0 16px; /* 顶部留白（收紧） */
+  /* 面包屑区域：sticky 固定 + 底部分隔线，避免向下滚动时与内容“贴太近” */
+  padding: 10px 16px 12px 16px;
   flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: var(--el-bg-color-page);
+  border-bottom: 1px solid var(--el-border-color-lighter);
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03);
+  margin-bottom: 6px;
 
   /* 优化面包屑样式 */
   :deep(.el-breadcrumb) {
@@ -105,6 +112,16 @@ defineSlots<PageContainerSlots>()
     display: flex;
     flex-direction: column;
     gap: 0px; /* 减小内容块之间的间距 */
+
+    /* 搜索区吸顶：长列表滚动时搜索卡片固定在顶部，便于随时调整筛选条件 */
+    /* 搜索卡片来自插槽（父页面），需 :deep 穿透组件边界才能命中（problem #5） */
+    :deep(.search-card) {
+      position: sticky;
+      top: 0;
+      z-index: 9;
+      background-color: var(--el-bg-color);
+      box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.06);
+    }
   }
 }
 </style>

@@ -21,13 +21,13 @@ namespace DataAccess.Seeders.System
 
             var orgs = new List<OrgUnit>
             {
-                Create(1000, "NEAT Platform", "NEAT_ROOT", null, OrgType.Company),
-                Create(1100, "Engineering", "NEAT_ENG", 1000, OrgType.Department),
-                Create(1110, "Platform Team", "NEAT_PLATFORM", 1100, OrgType.Department),
-                Create(1120, "Quality Team", "NEAT_QA", 1100, OrgType.Department),
-                Create(1200, "Operations", "NEAT_OPS", 1000, OrgType.Department),
-                Create(1210, "Support", "NEAT_SUPPORT", 1200, OrgType.Department),
-                Create(1300, "Sandbox", "NEAT_SANDBOX", 1000, OrgType.Department)
+                Create(1000, "NEAT 平台", "NEAT_ROOT", null, OrgType.Company),
+                Create(1100, "研发中心", "NEAT_ENG", 1000, OrgType.Department),
+                Create(1110, "平台研发组", "NEAT_PLATFORM", 1100, OrgType.Department),
+                Create(1120, "质量保障组", "NEAT_QA", 1100, OrgType.Department),
+                Create(1200, "运营中心", "NEAT_OPS", 1000, OrgType.Department),
+                Create(1210, "技术支持组", "NEAT_SUPPORT", 1200, OrgType.Department),
+                Create(1300, "沙盒环境", "NEAT_SANDBOX", 1000, OrgType.Department)
             };
 
             var dict = orgs.ToDictionary(x => x.Id);

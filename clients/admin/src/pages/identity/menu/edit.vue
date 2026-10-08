@@ -4,7 +4,7 @@ import type { ComponentPublicInstance, PropType } from 'vue'
 import type { MenusEditDto } from '@/api/generated/system'
 import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
-import { computed, getCurrentInstance, reactive, ref, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, reactive, ref, watch } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { MenuApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
@@ -189,8 +189,30 @@ async function submitForm() {
   if (!editFormRef.value)
     return
 
-  const valid = await editFormRef.value.validate().catch(() => false)
-  if (!valid)
+  // 校验失败：toast 提示 + 自动切到含错误字段的页签并滚动定位首个错误（problem #16）。
+  // el-form.validate 失败时 reject 的值为"字段名 -> 错误"映射，据此判断错误在哪个页签。
+  const BASIC_TAB_FIELDS = ['parentId', 'name', 'code', 'routerPath', 'component', 'permission', 'sortOrder']
+  const invalidFields = await editFormRef.value.validate().catch((errs: Record<string, unknown> | false) => {
+    const fields = errs && typeof errs === 'object' ? Object.keys(errs) : []
+    const needAdvanced = fields.some(f => !BASIC_TAB_FIELDS.includes(f))
+    if (needAdvanced)
+      activeTab.value = 'advanced'
+
+    // 切页签后定位并聚焦首个校验失败的输入控件（滚动到可视区 + 聚焦）
+    nextTick(() => {
+      const scope = editFormRef.value?.$el as HTMLElement | undefined
+      const firstError = scope?.querySelector('.el-form-item.is-error')
+      const input = firstError?.querySelector('input, textarea') as HTMLElement | null
+      if (input) {
+        input.focus()
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    })
+
+    proxy.$message.warning('请完善必填项后再提交')
+    return false
+  })
+  if (!invalidFields)
     return
 
   datas.loading = true

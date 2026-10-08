@@ -252,7 +252,7 @@ onMounted(() => {
             <el-tag v-else-if="scope.row.type === 100" type="success">
               学校
             </el-tag>
-            <el-tag v-else-if="scope.row.type === 200" type="">
+            <el-tag v-else-if="scope.row.type === 200" type="primary">
               部门
             </el-tag>
             <el-tag v-else-if="scope.row.type === 300" type="warning">

@@ -1,6 +1,6 @@
 export default {
   app: {
-    title: '三方应用配置',
+    title: '开放应用',
     name: '应用名称',
     appKey: 'AppKey',
     appSecret: 'AppSecret',

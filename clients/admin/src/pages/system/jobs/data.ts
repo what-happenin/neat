@@ -36,7 +36,7 @@ export const getJobCategoryText = (v: string): string => jobCategoryMeta[v] || v
  * @param v - 任务状态值
  * @returns 包含 label, tag, enLabel 的对象
  */
-export const getJobStatusMeta = (v: number): JobStatusMetaItem => jobStatusMeta[v] || { label: '-', tag: '', enLabel: '-' }
+export const getJobStatusMeta = (v: number): JobStatusMetaItem => jobStatusMeta[v] || { label: '-', tag: 'info', enLabel: '-' }
 
 /**
  * 获取任务状态文本（中文）
@@ -79,7 +79,7 @@ export const jobItemStatusMeta: Record<number, JobStatusMetaItem> = {
  * @param v - 任务明细状态值
  * @returns 包含 label, tag, enLabel 的对象
  */
-export const getJobItemStatusMeta = (v: number): JobStatusMetaItem => jobItemStatusMeta[v] || { label: '-', tag: '', enLabel: '-' }
+export const getJobItemStatusMeta = (v: number): JobStatusMetaItem => jobItemStatusMeta[v] || { label: '-', tag: 'info', enLabel: '-' }
 
 /**
  * 获取任务明细状态文本（中文）

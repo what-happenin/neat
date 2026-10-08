@@ -13,6 +13,7 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
+import { getBaseApi } from '@/config'
 import { DIALOG_WIDTH } from '@/constants/layout'
 import { useUserStore } from '@/stores/user'
 import { formatFileSize } from '@/utils/file'
@@ -41,7 +42,7 @@ const { confirmDelete } = useConfirmDelete(proxy)
 const { p, setFromHeaders } = usePagination(10)
 const { fetchApiList } = useListHelpers<FileAssetDto>(proxy.$api)
 
-const uploadUrl = '/api/admin/system/uploads'
+const uploadUrl = `${getBaseApi()}/api/admin/system/uploads`
 const uploadHeaders = computed(() => ({
   Authorization: `Bearer ${userStore.token.accessToken}`,
 }))
@@ -194,9 +195,9 @@ function handleUploadSuccess(response: unknown, uploadFile: UploadFile, uploadFi
   }
 }
 
-function handleUploadError(err: Error) {
+function handleUploadError(_err: Error) {
   datas.uploading = false
-  proxy.$message.error(t('common.fail'))
+  proxy.$message.error(t('common.error'))
 }
 
 ; (async () => {
@@ -301,7 +302,7 @@ function handleUploadError(err: Error) {
           <UploadFilled />
         </el-icon>
         <div class="el-upload__text">
-          Drop file here or <em>click to upload</em>
+          {{ $t('system.file.upload.dragTip') }}
         </div>
       </el-upload>
       <template #footer>

@@ -79,6 +79,27 @@ const searchColumns = computed<SearchFormColumn[]>(() => [
       endPlaceholder: '结束时间',
       valueFormat: 'YYYY-MM-DD HH:mm:ss',
       defaultTime: [new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)],
+      // 快捷项：最近一周 / 最近一个月（problem #11，统一日期筛选体验）
+      shortcuts: [
+        {
+          text: '最近一周',
+          value: () => {
+            const end = new Date()
+            const start = new Date()
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 7)
+            return [start, end]
+          },
+        },
+        {
+          text: '最近一个月',
+          value: () => {
+            const end = new Date()
+            const start = new Date()
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
+            return [start, end]
+          },
+        },
+      ],
     },
   },
   {

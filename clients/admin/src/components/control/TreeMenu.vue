@@ -26,6 +26,8 @@ export interface MenuNode extends SharedTreeNode {
 export interface TreeMenuProps {
   /** Mini 模式 */
   mini?: boolean
+  /** 全局组件尺寸（对齐 ThemeSize：空串=默认 / large / default / small），用于侧栏菜单跟随全局尺寸 */
+  size?: '' | 'large' | 'default' | 'small'
   /** 菜单树数据 */
   data?: MenuNode[]
 }
@@ -40,6 +42,7 @@ export interface TreeNodeComponentProps {
 
 const props = withDefaults(defineProps<TreeMenuProps>(), {
   mini: false,
+  size: 'default',
   data: () => [],
 })
 
@@ -354,8 +357,10 @@ function initData() {
 
   // 优先使用当前路由 path
   let href: string | null = route.path
-  if (!href || href === '/') {
-    // 如果当前是根路径，尝试从本地缓存获取（可选，或者是默认首页）
+  // 根路径 '/' 即代表「首页」：优先用它匹配侧栏首页菜单
+  // 只有匹配失败（菜单树里恰好没有首页项）时才回退“上次点击的菜单”，
+  // 从而保证“回首页”时侧栏高亮同步回到首页，而不是停留在上一个菜单。
+  if (!href) {
     href = getItem(STORAGE_KEYS.menuUrl)
   }
 
@@ -363,7 +368,13 @@ function initData() {
   clearSelection(datas.listData)
 
   if (href) {
-    const found = selectUrl(datas.listData, href)
+    let found = selectUrl(datas.listData, href)
+    // 兜底：根路径未命中时回退上次点击的菜单，避免选中态空白
+    if (!found && href === '/') {
+      const last = getItem(STORAGE_KEYS.menuUrl)
+      if (last)
+        found = selectUrl(datas.listData, last)
+    }
     if (!found && datas.listData.length > 0) {
       // 如果没找到 URL 的回退逻辑
       // datas.listData[0].isExpand = true
@@ -387,7 +398,7 @@ watch(() => route.path, () => {
 </script>
 
 <template>
-  <div :class="{ mini }">
+  <div :class="[{ mini }, `menu-size-${props.size || 'default'}`]">
     <div
       v-for="(item, index) in datas.listData"
       :key="item.id"
@@ -682,4 +693,19 @@ watch(() => route.path, () => {
         }
     }
 }
+
+/* ============ 全局组件尺寸跟随（problem #9） ============ */
+/* size 通过 ElConfigProvider 联动全站组件，侧栏菜单为自绘结构不自动跟随，
+   这里按 themeStore.size 显式调整菜单项高度与字号，与 Element 的 large/default/small 保持一致。 */
+.menu-size-large {
+    .list-wrap h2 { height: 44px; line-height: 44px; font-size: 15px; }
+    .list-wrap :deep(a) { height: 40px; line-height: 40px; font-size: 14px; }
+}
+.menu-size-small {
+    .list-wrap h2 { height: 34px; line-height: 34px; font-size: 13px; }
+    .list-wrap :deep(a) { height: 30px; line-height: 30px; font-size: 12px; }
+}
+/* mini 模式下悬浮面板的尺寸同样跟随 */
+.mini.menu-size-large .list-wrap { width: 220px; }
+.mini.menu-size-small .list-wrap { width: 180px; }
 </style>
