@@ -31,6 +31,54 @@ interface ApiErrorBody {
   errors?: Record<string, string[]>
 }
 
+/**
+ * 从后端错误响应体中归一化出给用户看的错误文案（纯函数，便于单测）。
+ * 优先级：errors 字段拼接 → title（Problem Details）→ message → 字符串体 → 兜底文案；
+ * 最后叠加 HTTP 状态码的通用映射（404/500），423 保留原始消息（通常含"请 X 分钟后再试"）。
+ */
+export function extractErrorMessage(data: unknown, status: number | undefined, fallback: string): string {
+  let message: string = fallback
+  const body = data as ApiErrorBody | undefined
+  if (body && typeof body === 'object') {
+    // 优先解析 ASP.NET Core Problem Details
+    if (body.errors && typeof body.errors === 'object') {
+      const errorArr: string[] = []
+      for (const key in body.errors) {
+        if (Array.isArray(body.errors[key])) {
+          errorArr.push(body.errors[key].join('; '))
+        }
+      }
+      if (errorArr.length > 0)
+        message = errorArr.join('; ')
+    }
+    else if (body.title) {
+      message = body.title
+    }
+    else if (body.message) {
+      message = body.message
+    }
+  }
+  else if (typeof data === 'string') {
+    message = data
+  }
+
+  // 叠加 HTTP 状态码的通用映射
+  if (status) {
+    switch (status) {
+      case 404:
+        message = '请求的资源未找到'
+        break
+      case 500:
+        message = '服务器内部错误，请联系管理员'
+        break
+      // 423 账户锁定：保留原始消息（通常包含"请于 X 分钟后重试"）
+      default:
+        break
+    }
+  }
+  return message
+}
+
 // 创建 Axios 实例
 const service = axios.create({
   baseURL: getBaseApi(),
@@ -126,46 +174,8 @@ service.interceptors.response.use(
       return Promise.reject(error)
     }
 
-    // --- 场景 4: 通用错误消息提取 ---
-    let message: string = error.message || '请求失败'
-    if (resp && data) {
-      // 优先解析 ASP.NET Core Problem Details
-      if (data.errors && typeof data.errors === 'object') {
-        const errorArr: string[] = []
-        for (const key in data.errors) {
-          if (Array.isArray(data.errors[key])) {
-            errorArr.push(data.errors[key].join('; '))
-          }
-        }
-        if (errorArr.length > 0)
-          message = errorArr.join('; ')
-      }
-      else if (data.title) {
-        message = data.title
-      }
-      else if (data.message) {
-        message = data.message
-      }
-      else if (typeof data === 'string') {
-        message = data
-      }
-    }
-
-    // --- 场景 5: HTTP 状态码处理 ---
-    if (resp) {
-      switch (status) {
-        // 401 & 403 Handled above
-        case 404:
-          message = '请求的资源未找到'
-          break
-        case 423:
-          // 账户锁定：保留原始消息（通常包含“请于 X 分钟后重试”）
-          break
-        case 500:
-          message = '服务器内部错误，请联系管理员'
-          break
-      }
-    }
+    // --- 场景 4&5: 通用错误消息提取 + HTTP 状态码映射（归一化逻辑收敛到纯函数，便于单测） ---
+    const message = extractErrorMessage(data, resp ? status : undefined, error.message || '请求失败')
 
     // 显示错误提示 (使用防抖或限制频率更好，这里简化)
     ElMessage({ message, type: 'error', duration: 5 * 1000 })

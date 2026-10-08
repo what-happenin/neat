@@ -16,6 +16,7 @@
     "type-check": "vue-tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
     "check": "pnpm lint && pnpm type-check",
     "verify": "pnpm check && pnpm test",
     "prepare": "node scripts/install-git-hooks.mjs"
@@ -43,6 +44,7 @@
     "@openapitools/openapi-generator-cli": "^2.28.0",
     "@types/node": "^25.0.10",
     "@vitejs/plugin-vue": "^4.5.0",
+    "@vitest/coverage-v8": "^2.1.9",
     "husky": "^9.1.7",
     "lint-staged": "^16.2.7",
     "typescript": "^5.9.3",

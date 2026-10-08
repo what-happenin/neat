@@ -1,6 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
+import BasicLayout from '../layouts/BasicLayout.vue'
 import AccountLogin from '../pages/account/login.vue'
-import Home from '../pages/home/index.vue'
 // import { appRoutes } from './modules'
 
 /**
@@ -94,7 +94,7 @@ const routes: RouteRecordRaw[] = [
   {
     path: '/',
     name: 'Home',
-    component: Home,
+    component: BasicLayout,
     children: [
       {
         path: '/',

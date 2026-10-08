@@ -17,5 +17,13 @@ export default defineConfig({
     include: ['src/**/*.spec.ts'],
     // 生成代码不测：src/api/generated 由 openapi-generator-cli 产出（契约变更走 pnpm gen:*）
     exclude: ['src/api/generated/**', '**/node_modules/**'],
+    // 覆盖率：跑 `pnpm test:coverage` 时生成（provider 依赖 @vitest/coverage-v8）。
+    // 只统计纯逻辑目录（utils/composables），文件级阈值不设硬门禁——用于「看补测死角」而非打卡。
+    coverage: {
+      provider: 'v8',
+      reportsDirectory: 'coverage',
+      include: ['src/utils/**', 'src/composables/**', 'src/request/*.ts'],
+      exclude: ['**/*.spec.ts', '**/index.ts'],
+    },
   },
 })

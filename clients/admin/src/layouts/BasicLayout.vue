@@ -1,167 +1,19 @@
 <script setup lang="ts">
-import type { MenuTreeItem } from '../../stores/permission'
-import type { SiteBaseConfig } from '@/api/generated/system'
-import type { MenuNode } from '@/components/control/TreeMenu.vue'
-import { useWindowSize } from '@vueuse/core'
-import { computed, onMounted, reactive, watch } from 'vue'
-import { createApi } from '@/api/client-factory'
-import { ConfigApi, IdentityUserApi } from '@/api/generated/system'
 import LangSwitch from '@/components/common/LangSwitch.vue'
-import TreeMenu from '../../components/control/TreeMenu.vue'
-import router from '../../router'
-import { usePermissionStore } from '../../stores/permission'
-import { THEME_PRESETS, useThemeStore } from '../../stores/theme'
-import { useUserStore } from '../../stores/user'
+import TreeMenu from '@/components/control/TreeMenu.vue'
+import { useLayoutData } from '@/composables/useLayoutData'
 
-/** 生成客户端把响应体标注为 void，运行时 http 拦截器返回完整 AxiosResponse；此处按实际形状收窄 */
-interface ApiResponse<T> { data: T }
-
-/** 当前管理员信息（接口返回字段，允许缺失） */
-interface AdminInfo {
-  lastLoginTime?: string
-  lastLoginIp?: string
-  createdTime?: string
-  avatar?: string
-  userName?: string
-}
-
-interface HomeDatas {
-  isCollapse: boolean
-  menuLoading: boolean
-  screenWidth: number
-  enableAnimation: boolean
-  listData: MenuNode[]
-  config: SiteBaseConfig
-  adminInfo: AdminInfo
-}
-
-/**
- * 菜单 store 的条目与 TreeMenu 组件的 MenuNode 结构一致，仅可选性标注不同，
- * 这里统一收窄（仅编译期断言，运行期值不变）。
- */
-function toMenuNodes(list: MenuTreeItem[]): MenuNode[] {
-  return list as unknown as MenuNode[]
-}
-
-const userStore = useUserStore()
-const permissionStore = usePermissionStore()
-const themeStore = useThemeStore()
-const themePresets = THEME_PRESETS
-const { width } = useWindowSize()
-
-const configApi = createApi(ConfigApi)
-const identityUserApi = createApi(IdentityUserApi)
-
-const datas = reactive<HomeDatas>({
-  isCollapse: false,
-  menuLoading: false,
-  screenWidth: width.value,
-  enableAnimation: true,
-  listData: [],
-  config: {
-    webName: '',
-    webUrl: '',
-    webCompany: '',
-    webVersion: '',
-  },
-  adminInfo: {
-    lastLoginTime: '',
-    lastLoginIp: '',
-    createdTime: '',
-  },
-})
-// 计算属性
-const routeKey = computed(() => {
-  return router.currentRoute.value.path
-})
-
-// 监听窗口大小自动折叠菜单
-watch(width, (val) => {
-  datas.screenWidth = val
-  if (val < 800) {
-    datas.isCollapse = true
-  }
-  else {
-    datas.isCollapse = false
-  }
-}, { immediate: true })
-
-// 监听菜单数据变化 (解决 Token 刷新后菜单空白的问题)
-watch(() => permissionStore.menuList, (val) => {
-  if (val && val.length > 0) {
-    datas.listData = toMenuNodes(val)
-  }
-})
-
-// 切换主题色（写入根元素属性并持久化）
-function handleThemeChange(key: string) {
-  themeStore.setTheme(key)
-}
-
-// 加载目录
-async function loadMenu() {
-  datas.menuLoading = true
-  try {
-    if (permissionStore.menuList && permissionStore.menuList.length > 0) {
-      datas.listData = toMenuNodes(permissionStore.menuList)
-    }
-    else {
-      await permissionStore.loadRoutes()
-      datas.listData = toMenuNodes(permissionStore.menuList)
-    }
-  }
-  catch (e) {
-    console.error(e)
-    datas.listData = []
-  }
-  finally {
-    datas.menuLoading = false
-  }
-}
-// 初始化数据
-async function initData() {
-  // 加载菜单列表
-  await loadMenu()
-  // 加载系统信息
-  try {
-    const res = await configApi.apiAdminSystemConfigSiteBaseGet()
-    datas.config = (res as unknown as ApiResponse<SiteBaseConfig>).data
-  }
-  catch (e) {
-    // 无权限或接口异常时不阻断布局渲染（提示由 http.js 统一处理）
-  }
-  // 加载当前管理员信息
-  try {
-    const res = await identityUserApi.apiAdminIdentityAccountInfoGet()
-    datas.adminInfo = (res as unknown as ApiResponse<AdminInfo>).data
-  }
-  catch (e) {
-    // 同上
-  }
-}
-
-// 退出登录
-function handleLogout() {
-  userStore.logout()
-}
-
-// 监听 Token 变化，如果 Token 更新了（例如自动刷新后），重新加载菜单和用户信息
-watch(() => userStore.token, (newToken, oldToken) => {
-  // 只有当新 Token 存在且与旧 Token 不同时才刷新
-  // 注意：Token 刷新场景下，accessToken 会变
-  if (newToken?.accessToken && newToken.accessToken !== oldToken?.accessToken) {
-    // console.log('Token updated, reloading menu...')
-    loadMenu()
-  }
-}, { deep: true })
-
-// 初始化数据
-initData()
-
-// 当页面加载完成事件
-onMounted(() => {
-  // Removed manual resize listener in favor of useWindowSize
-})
+// 基础布局：app shell（侧栏 + 顶栏 + 内容区 router-view）。
+// 数据与业务逻辑收敛在 useLayoutData，布局只负责呈现与事件转发。
+const {
+  datas,
+  routeKey,
+  themeStore,
+  themePresets,
+  handleThemeChange,
+  handleLogout,
+  loadMenu,
+} = useLayoutData()
 </script>
 
 <template>
@@ -188,7 +40,7 @@ onMounted(() => {
             </div>
             <div class="head-nav-center">
               <div v-if="!datas.isCollapse || datas.screenWidth > 800" class="logo">
-                <!-- <img src="../../assets/images/logo.png" alt="Logo" /> -->
+                <!-- <img src="@/assets/images/logo.png" alt="Logo" /> -->
                 <span>{{ datas.config.webName || 'Neat Admin' }}</span>
               </div>
             </div>
