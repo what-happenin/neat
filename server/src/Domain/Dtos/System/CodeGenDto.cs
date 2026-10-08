@@ -36,4 +36,103 @@ namespace Domain.Dtos.System
         public string FilePath { get; set; }
         public string Content { get; set; }
     }
+
+    /// <summary>
+    /// 字段元数据（供模板按字段循环渲染）
+    /// </summary>
+    /// <remarks>
+    /// 属性名/类型为 C# 侧；TypeScript / 控件类型 / 是否参与列表/表单由 <see cref="CodeGenService"/> 依据 CLR 类型映射推导。
+    /// </remarks>
+    public class GenFieldMeta
+    {
+        /// <summary>字段属性名（PascalCase，如 AppKey）</summary>
+        public string Name { get; set; } = string.Empty;
+
+        /// <summary>小驼峰名（如 appKey）</summary>
+        public string CamelName { get; set; } = string.Empty;
+
+        /// <summary>C# CLR 类型短名（如 string / int / long / DateTime / bool）</summary>
+        public string ClrType { get; set; } = string.Empty;
+
+        /// <summary>是否可空（引用类型或 Nullable&lt;T&gt;）</summary>
+        public bool IsNullable { get; set; }
+
+        /// <summary>是否主键（Id）</summary>
+        public bool IsPrimaryKey { get; set; }
+
+        /// <summary>是否审计/系统字段（CreatedTime/CreateId/ModifiedTime/...），不进入 ReqDto</summary>
+        public bool IsAuditField { get; set; }
+
+        /// <summary>业务字段注释/显示名（[Comment] 或 [Display] 或属性名）</summary>
+        public string Comment { get; set; } = string.Empty;
+
+        /// <summary>是否必填（[Required] 或值类型非空）</summary>
+        public bool IsRequired { get; set; }
+
+        /// <summary>字符串最大长度（[StringLength]，0 表示未限定）</summary>
+        public int MaxLength { get; set; }
+
+        /// <summary>数据库列名（驼峰转下划线）</summary>
+        public string ColumnName { get; set; } = string.Empty;
+
+        /// <summary>映射后的 C# 可空声明（如 string? / int? / string）</summary>
+        public string CsNullableType { get; set; } = string.Empty;
+
+        /// <summary>TypeScript 类型（number/string/boolean）</summary>
+        public string TsType { get; set; } = string.Empty;
+
+        /// <summary>前端字段控件类型（input/number/switch/date/time/textarea）</summary>
+        public string ControlType { get; set; } = "input";
+    }
+
+    /// <summary>
+    /// 一次代码生成的表级元数据：命名信息 + 字段列表，作为 Scriban 数据模型的根对象
+    /// </summary>
+    public class GenTableMeta
+    {
+        /// <summary>实体类名（如 OpenApiClient）</summary>
+        public string EntityName { get; set; } = string.Empty;
+
+        /// <summary>模块名（如 System），用于命名空间与路径分组</summary>
+        public string ModuleName { get; set; } = string.Empty;
+
+        /// <summary>功能名（如 Client），去掉通用前缀/后缀后的业务名</summary>
+        public string FeatureName { get; set; } = string.Empty;
+
+        /// <summary>中文名（如 客户端）</summary>
+        public string ChineseName { get; set; } = string.Empty;
+
+        /// <summary>小驼峰功能名（featureName）</summary>
+        public string FeatureCamel { get; set; } = string.Empty;
+
+        /// <summary>短横线功能名（client）</summary>
+        public string FeatureKebab { get; set; } = string.Empty;
+
+        /// <summary>短横线模块名（system）</summary>
+        public string ModuleKebab { get; set; } = string.Empty;
+
+        /// <summary>Controller 类名（如 ClientController）</summary>
+        public string ControllerName { get; set; } = string.Empty;
+
+        /// <summary>API 路由（如 api/admin/system/clients）</summary>
+        public string Route { get; set; } = string.Empty;
+
+        /// <summary>列表 Api 方法名（如 apiAdminSystemClientsGet）供前端自动对齐（生成 Api 由 OpenAPI 提供）</summary>
+        public string ApiNamespace { get; set; } = string.Empty;
+
+        /// <summary>文档/注释标题（如 客户端管理）</summary>
+        public string Title { get; set; } = string.Empty;
+
+        /// <summary>业务字段列表（已过滤审计字段）</summary>
+        public List<GenFieldMeta> Fields { get; set; } = [];
+
+        /// <summary>全字段（含审计，用于 DTO 展示层）</summary>
+        public List<GenFieldMeta> AllFields { get; set; } = [];
+
+        /// <summary>是否有字符串字段（模板中判断是否需要 StringLength 等）</summary>
+        public bool HasString { get; set; }
+
+        /// <summary>是否有主键之外的必填值类型字段（用于 ReqDto 校验）</summary>
+        public bool HasRequired { get; set; }
+    }
 }

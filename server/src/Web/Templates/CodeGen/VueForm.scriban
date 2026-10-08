@@ -1,74 +1,105 @@
-<template>
-  <div class="dialog-box">
-    <el-dialog :title="dialogTitle" top="15vh" width="600px" v-model="dialogVisible" append-to-body destroy-on-close
-      @closed="handleClosed">
-      
-      <PageForm pure>
-        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="100px" @submit.prevent>
-          <el-form-item label="名称" prop="name">
-            <el-input v-model="datas.model.name" placeholder="请输入名称" />
-          </el-form-item>
-          
-          <el-form-item label="排序" prop="sortOrder">
-            <el-input-number v-model="datas.model.sortOrder" :min="0" :max="99999999" style="width:100%" />
-          </el-form-item>
-          
-          <el-form-item label="备注" prop="remark">
-            <el-input type="textarea" v-model="datas.model.remark" placeholder="请输入备注" />
-          </el-form-item>
-        </el-form>
-      </PageForm>
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import service from '@/request/http'
+import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
+import PageContainer from '@/components/layout/PageContainer.vue'
 
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button @click="closeDialog">取消</el-button>
-          <el-button type="primary" :loading="datas.loading" @click="submitForm">确定</el-button>
-        </div>
-      </template>
-    </el-dialog>
-  </div>
-</template>
+// ---- 生成常量（CodeGen 注入）----
+const basePath = '{{ Route }}'
+const chineseName = '{{ ChineseName }}'
 
-<script setup>
-import { reactive, ref, computed, watch } from 'vue'
-import PageForm from '@/components/layout/PageForm.vue'
-import { useFormHelpers } from '@/composables/useFormHelpers'
-import { {{ FeatureName }}Api } from '@/api/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase }}.js'
+type ProxyWithMessage = ComponentPublicInstance & {
+  $message: typeof ElMessage
+}
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const route = useRoute()
+const router = useRouter()
+const id = Number(route.params.id || 0)
 
-const props = defineProps({
-  modelValue: { type: Boolean, default: false },
-  id: { type: [Number, String], default: 0 },
-  asDialog: { type: Boolean, default: true }
-})
-const emit = defineEmits(['update:modelValue', 'saved'])
+const formRef = ref()
+const form = reactive<Record<string, any>>({})
+const saving = ref(false)
 
-// 表单默认值
-const defaultModel = {
-  id: 0,
-  name: '',
-  sortOrder: 0,
-  remark: ''
+function initEmpty() {
+  {{- for field in Table.Fields }}
+  {{ if field.TsType == "boolean" }}form['{{ field.CamelName }}'] = false{{ else if field.ControlType == "number" }}form['{{ field.CamelName }}'] = undefined{{ else }}form['{{ field.CamelName }}'] = ''{{ end }}
+  {{- end }}
 }
 
-// 验证规则
-const rules = {
-  name: [{ required: true, message: '请输入名称', trigger: 'blur' }]
+async function loadDetail() {
+  try {
+    const res: any = await service.get(basePath + '/' + id, { returnRaw: true } as never)
+    const row = res?.data || {}
+    {{- for field in Table.Fields }}
+    form['{{ field.CamelName }}'] = row['{{ field.CamelName }}']
+    {{- end }}
+  }
+  catch (e) {
+    console.error('{{ FeatureName }} load error', e)
+    proxy.$message?.error('加载' + chineseName + '详情失败')
+  }
 }
 
-// 组合式 API 帮助函数
-const {
-  editFormRef,
-  datas,
-  dialogVisible,
-  dialogTitle,
-  initForm,
-  submitForm,
-  closeDialog,
-  handleClosed
-} = useFormHelpers(props, emit, {{ FeatureName }}Api, defaultModel, rules)
+async function save() {
+  saving.value = true
+  try {
+    if (id) {
+      await service.put(basePath + '/' + id, form)
+    }
+    else {
+      await service.post(basePath, form)
+    }
+    ElMessage.success('保存成功')
+    router.back()
+  }
+  catch (e) {
+    console.error('{{ FeatureName }} save error', e)
+    proxy.$message?.error('保存' + chineseName + '失败')
+  }
+  finally {
+    saving.value = false
+  }
+}
 
-// 监听 ID 变化加载数据
-watch(() => props.modelValue, (val) => {
-  if (val) initForm()
+onMounted(() => {
+  initEmpty()
+  if (id)
+    loadDetail()
 })
 </script>
+
+<template>
+  <PageContainer :breadcrumbs="[{ title: chineseName }]">
+    <el-card shadow="never" class="edit-card">
+      <el-form ref="formRef" :model="form" label-width="120px" @submit.prevent>
+{{- for field in Table.Fields }}
+        <el-form-item label="{{ field.Comment }}" {{ if field.IsRequired }}required{{ end }}>
+{{- if field.ControlType == "switch" }}
+          <el-switch v-model="form['{{ field.CamelName }}']" :active-value="true" :inactive-value="false" />
+{{- else if field.ControlType == "number" }}
+          <el-input-number v-model="form['{{ field.CamelName }}']" :controls="false" style="width: 100%" />
+{{- else if field.ControlType == "date" || field.ControlType == "datetime" }}
+          <el-date-picker v-model="form['{{ field.CamelName }}']" type="{{ field.ControlType }}" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
+{{- else }}
+          <el-input v-model="form['{{ field.CamelName }}']" {{ if field.MaxLength > 0 }}maxlength="{{ field.MaxLength }}" show-word-limit{{ end }} placeholder="请输入" />
+{{- end }}
+        </el-form-item>
+{{- end }}
+
+        <el-form-item>
+          <el-button type="primary" :loading="saving" @click="save">保存</el-button>
+          <el-button @click="router.back()">返回</el-button>
+        </el-form-item>
+      </el-form>
+    </el-card>
+  </PageContainer>
+</template>
+
+<style scoped lang="scss">
+.edit-card {
+  border: none;
+  max-width: 720px;
+}
+</style>

@@ -1,0 +1,28 @@
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
+using Microsoft.EntityFrameworkCore;
+using Domain.Abstractions.Entities;
+
+namespace Domain.Entities.{{ ModuleName }}
+{
+    [Table("{{ FeatureName }}")]
+    [Comment("{{ ChineseName }}")]
+    public class {{ EntityName }} : AuditableEntity
+    {
+{{- for field in Table.Fields }}
+
+        /// <summary>
+        /// {{ field.Comment }}
+        /// </summary>
+        [Display(Name = "{{ field.Comment }}")]
+        [Comment("{{ field.Comment }}")]
+{{- if field.IsRequired }}
+        [Required]
+{{- end }}
+{{- if field.MaxLength > 0 }}
+        [StringLength({{ field.MaxLength }})]
+{{- end }}
+        public {{ field.CsNullableType }} {{ field.Name }} { get; set; } = {{ if field.CsNullableType == "string" || field.CsNullableType == "string?" }}string.Empty{{ else }}default{{ end }};
+{{- end }}
+    }
+}

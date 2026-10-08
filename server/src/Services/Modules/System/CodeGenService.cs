@@ -1,46 +1,69 @@
 using System.Reflection;
 using System.ComponentModel;
+using System.ComponentModel.DataAnnotations;
+using System.Text;
 using System.Text.RegularExpressions;
+using System.IO;
 using Microsoft.EntityFrameworkCore;
 using Domain.Abstractions.Entities;
 using Domain.Dtos.System;
 using Scriban;
 using Scriban.Runtime;
-using Contracts;
+using Contracts.Modules.System;
+using Core.Exceptions;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Hosting;
 
 namespace Services.Modules.System
 {
     /// <summary>
-    /// 代码生成服务实现
+    /// 代码生成服务实现（CodeGen v2）
     /// </summary>
+    /// <remarks>
+    /// 相比 v1 的关键升级事件域：
+    /// 1. <b>字段级元数据</b>：反射实体属性，识别列名/类型/可空/主键/审计/注释/必填/长度，
+    ///    喂给模板按字段循环生成，产物从「空壳」升级为「含完整字段、可编译」。
+    /// 2. <b>类型映射</b>：CLR 类型 → TypeScript / 前端控件，前端列表与表单据此渲染。
+    /// 3. <b>命名工具</b>：Pascal / 小驼峰 / Kebab / 复数路由 / 权限码统一推导。
+    /// 4. <b>安全护栏</b>：仅 dev 环境可写盘、输出路径白名单、防目录穿越。
+    /// </remarks>
     public partial class CodeGenService : ICodeGenService
     {
-        /// <summary>
-        /// 扫描 Domain 程序集获取所有实体
-        /// </summary>
-        /// <returns>实体列表</returns>
+        private readonly IWebHostEnvironment _env;
+
+        /// <summary>审计/系统字段：不进 ReqDto（新增/编辑），不参与表单</summary>
+        private static readonly HashSet<string> AuditFieldNames =
+        [
+            "CreatedTime", "CreatedBy", "CreateId",
+            "ModifiedTime", "ModifiedBy",
+            "OrgId", "IsDeleted", "DeletedTime", "DeletedBy"
+        ];
+
+        /// <summary>输出路径白名单（相对仓库根）</summary>
+        private static readonly string[] WriteAllowedPrefixes =
+        [
+            "server/src/", "clients/src/", "database/scripts/"
+        ];
+
+        public CodeGenService(IWebHostEnvironment env)
+        {
+            _env = env;
+        }
+
+        /// <inheritdoc />
         public List<EntityDto> GetEntities()
         {
             var entityType = typeof(IEntity);
-            // 获取 Domain 程序集
             var assembly = entityType.Assembly;
 
-            // 扫描所有实现 IEntity<> 或位于 Domain.Entities 命名空间且包含 Id 属性的类
             var entities = assembly.GetTypes()
-                .Where(t => t.IsClass && !t.IsAbstract &&
-                    (
-                        // 1. 实现 IEntity<T> 接口
-                        t.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEntity<>))
-                        ||
-                        // 2. 或者在 Domain.Entities 命名空间下且包含 Id 属性 (兼容 SysConfig/IdentityUser 等)
-                        (t.Namespace?.StartsWith("Domain.Entities") == true && t.GetProperty("Id") != null)
-                    )
-                )
+                .Where(t => t.IsClass && !t.IsAbstract
+                    && (t.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEntity<>))
+                        || (t.Namespace?.StartsWith("Domain.Entities") == true && t.GetProperty("Id") != null)))
                 .Select(t => new EntityDto
                 {
                     Name = t.Name,
                     FullName = t.FullName ?? t.Name,
-                    // 优先读取 CommentAttribute (EF Core)，其次 DescriptionAttribute
                     Description = GetEntityDescription(t)
                 })
                 .OrderBy(x => x.Name)
@@ -49,212 +72,403 @@ namespace Services.Modules.System
             return entities;
         }
 
-        /// <summary>
-        /// 获取实体描述信息
-        /// </summary>
-        private string GetEntityDescription(Type t)
+        /// <inheritdoc />
+        public GenTableMeta GetTableMeta(CodeGenConfigDto config)
         {
-            var commentAttr = t.GetCustomAttribute<CommentAttribute>();
-            if (commentAttr != null)
+            var type = ResolveEntityType(config.EntityName)
+                ?? throw new ResponseException($"未找到实体[{config.EntityName}]");
+
+            return BuildTableMeta(type, config);
+        }
+
+        /// <inheritdoc />
+        public List<GenPreviewDto> Preview(CodeGenConfigDto config)
+        {
+            var type = ResolveEntityType(config.EntityName)
+                ?? throw new ResponseException($"未找到实体[{config.EntityName}]");
+
+            var table = BuildTableMeta(type, config);
+            var context = BuildTemplateContext(table);
+
+            return RenderFiles(table, config, context, write: false);
+        }
+
+        /// <inheritdoc />
+        public void Generate(CodeGenConfigDto config)
+        {
+            // 安全护栏 1：仅 dev 环境允许写盘，防止生产被恶意覆盖源码
+            if (!_env.IsDevelopment())
             {
-                return commentAttr.Comment;
+                throw new ResponseException("代码生成仅允许在 Development 环境执行，当前环境已拦截。");
             }
 
-            var descAttr = t.GetCustomAttribute<DescriptionAttribute>();
-            if (descAttr != null)
+            var type = ResolveEntityType(config.EntityName)
+                ?? throw new ResponseException($"未找到实体[{config.EntityName}]");
+            var table = BuildTableMeta(type, config);
+            var context = BuildTemplateContext(table);
+
+            var files = RenderFiles(table, config, context, write: true);
+            _ = files;
+        }
+
+        // ====================================================================================
+        // 元数据构建
+        // ====================================================================================
+
+        /// <summary>按类名解析实体类型</summary>
+        private static Type? ResolveEntityType(string entityName)
+        {
+            if (string.IsNullOrWhiteSpace(entityName))
+                return null;
+            return typeof(IEntity).Assembly.GetTypes()
+                .FirstOrDefault(t => !t.IsAbstract && string.Equals(t.Name, entityName, StringComparison.Ordinal));
+        }
+
+        /// <summary>构建表级元数据（命名 + 字段）</summary>
+        private static GenTableMeta BuildTableMeta(Type entityType, CodeGenConfigDto config)
+        {
+            var entityName = entityType.Name;
+            var featureName = ResolveFeatureName(entityName, config.FeatureName);
+            var moduleName = string.IsNullOrWhiteSpace(config.ModuleName)
+                ? InferModuleName(entityType) : config.ModuleName;
+            var chineseName = string.IsNullOrWhiteSpace(config.ChineseName)
+                ? GetEntityDescription(entityType) : config.ChineseName;
+
+            var allFields = entityType.GetProperties()
+                .Where(p => p.GetIndexParameters().Length == 0 && p.CanRead)
+                .Select(p => BuildField(p))
+                .Where(f => f.Name is not null)
+                .ToList();
+
+            // 业务字段：过滤审计/主键之外可写的字段
+            var businessFields = allFields
+                .Where(f => !f.IsAuditField && !f.IsPrimaryKey)
+                .ToList();
+
+            var table = new GenTableMeta
             {
-                return descAttr.Description;
+                EntityName = entityName,
+                ModuleName = moduleName,
+                FeatureName = featureName,
+                ChineseName = chineseName,
+                FeatureCamel = ToCamelCase(featureName),
+                FeatureKebab = ToKebabCase(featureName),
+                ModuleKebab = ToKebabCase(moduleName),
+                ControllerName = $"{featureName}Controller",
+                Route = $"/api/admin/{ToKebabCase(moduleName)}/{ToKebabCase(Pluralize(featureName))}",
+                ApiNamespace = moduleName,
+                Title = $"{chineseName}管理",
+                Fields = businessFields,
+                AllFields = allFields,
+                HasString = businessFields.Any(f => f.ClrType == "string"),
+                HasRequired = businessFields.Any(f => f.IsRequired),
+            };
+            return table;
+        }
+
+        /// <summary>构建单个字段元数据</summary>
+        private static GenFieldMeta BuildField(PropertyInfo prop)
+        {
+            var name = prop.Name;
+            var isAudit = AuditFieldNames.Contains(name);
+            // 主键：属性名为 Id（是否审计字段优先级更高）
+            var isPk = !isAudit && name == "Id";
+
+            // CLR 类型
+            var underlying = Nullable.GetUnderlyingType(prop.PropertyType);
+            var isNullable = underlying != null || (prop.PropertyType.IsClass && prop.PropertyType != typeof(string))
+                || prop.PropertyType == typeof(string);
+            var clrType = underlying?.Name ?? prop.PropertyType.Name;
+
+            // 枚举按 int 承载（DTO/参数/前端统一用 number，规避生成时的类型名解析）
+            if (prop.PropertyType.IsEnum || (underlying?.IsEnum ?? false))
+            {
+                clrType = "int";
             }
 
-            return t.Name; // 默认返回类名
+            var commentAttr = prop.GetCustomAttribute<CommentAttribute>();
+            var displayAttr = prop.GetCustomAttribute<DisplayAttribute>();
+            var comment = commentAttr?.Comment ?? displayAttr?.Name ?? name;
+
+            var required = prop.GetCustomAttribute<RequiredAttribute>() != null;
+            // 值类型非可空 => 默认必填（如 int/bool/decimal 默认有默认值，但视为必填语义）
+            if (!isNullable && clrType is "int" or "long" or "decimal" or "double" or "float" or "bool" or "DateTime")
+            {
+                required = true;
+            }
+
+            var lenAttr = prop.GetCustomAttribute<StringLengthAttribute>();
+            var maxLength = lenAttr?.MaximumLength ?? 0;
+
+            var field = new GenFieldMeta
+            {
+                Name = name,
+                CamelName = ToCamelCase(name),
+                ClrType = clrType,
+                IsNullable = isNullable,
+                IsPrimaryKey = isPk,
+                IsAuditField = isAudit,
+                Comment = comment,
+                IsRequired = required,
+                MaxLength = maxLength,
+                ColumnName = ToSnakeCase(name),
+                TsType = MapToTsType(clrType),
+                ControlType = MapToControlType(clrType, name),
+                CsNullableType = BuildCsNullableType(prop.PropertyType, clrType, isNullable, name),
+            };
+            return field;
+        }
+
+        /// <summary>构建 C# 的属性声明类型（含可空）</summary>
+        private static string BuildCsNullableType(Type propType, string clrType, bool isNullable, string name)
+        {
+            var nullableMarker = isNullable ? "?" : "";
+            // 主键固定 long 便于对外统一
+            if (name == "Id")
+                return "long";
+
+            // 枚举直接以 int 承载
+            if (clrType == "Enum")
+                return $"int{nullableMarker}";
+
+            return clrType switch
+            {
+                "string" => $"string{nullableMarker}",
+                "Boolean" or "bool" => $"bool{nullableMarker}",
+                "Int32" or "int" => $"int{nullableMarker}",
+                "Int64" or "long" => $"long{nullableMarker}",
+                "Decimal" or "decimal" => $"decimal{nullableMarker}",
+                "Double" or "double" => $"double{nullableMarker}",
+                "Single" or "float" => $"float{nullableMarker}",
+                "DateTime" => $"DateTime{nullableMarker}",
+                _ => clrType + nullableMarker,
+            };
         }
 
         /// <summary>
-        /// 预览生成的代码
+        /// 解析功能名：优先用户指定；否则去掉通用前后缀（Sys/System/Entity）后的业务名。
+        /// 例：OpenApiClient → Client；SysConfig → Config。
         /// </summary>
-        /// <param name="config">生成配置</param>
-        /// <returns>预览结果列表</returns>
-        public List<GenPreviewDto> Preview(CodeGenConfigDto config)
+        private static string ResolveFeatureName(string entityName, string? featureName)
         {
-            var results = new List<GenPreviewDto>();
-            var featureName = config.FeatureName ?? config.EntityName;
-            var moduleName = config.ModuleName;
-            var camelFeatureName = ToCamelCase(featureName);
-            var kebabFeatureName = ToKebabCase(featureName);
-            var kebabModuleName = ToKebabCase(moduleName);
+            var f = string.IsNullOrWhiteSpace(featureName) ? entityName : featureName.Trim();
+            if (f.StartsWith("Sys", StringComparison.Ordinal) && f.Length > 3
+                && char.IsUpper(f[3]))
+            {
+                f = f[3..];
+            }
+            if (f.EndsWith("Entity", StringComparison.Ordinal) && f.Length > 6)
+            {
+                f = f[..^6];
+            }
+            return f;
+        }
 
-            // 1. 准备模板数据 (Context)
-            // 构造 Scriban 渲染上下文
+        /// <summary>从实体命名空间推断模块名（Domain.Entities.System.X → System）</summary>
+        private static string InferModuleName(Type type)
+        {
+            var ns = type.Namespace ?? "";
+            var parts = ns.Split('.');
+            if (parts.Length >= 3 && parts[0] == "Domain" && parts[1] == "Entities")
+                return parts[2];
+            // 取命名空间最后一段兜底
+            return parts.Length > 0 ? parts[^1] : "System";
+        }
+
+        /// <summary>获取实体描述：优先 [Comment]，其次 [Description]，兜底类名</summary>
+        private static string GetEntityDescription(Type t)
+            => t.GetCustomAttribute<CommentAttribute>()?.Comment
+               ?? t.GetCustomAttribute<DescriptionAttribute>()?.Description
+               ?? t.Name;
+
+        // ====================================================================================
+        // 类型映射
+        // ====================================================================================
+
+        /// <summary>CLR 类型 → TypeScript 类型</summary>
+        private static string MapToTsType(string clrType)
+            => clrType switch
+            {
+                "string" or "String" => "string",
+                "bool" or "Boolean" => "boolean",
+                "Enum" => "number",
+                _ => "number", // int/long/decimal/double/float/DateTime
+            };
+
+        /// <summary>CLR 类型 + 属性名 → 前端控件类型</summary>
+        private static string MapToControlType(string clrType, string name)
+            => clrType switch
+            {
+                "bool" or "Boolean" => "switch",
+                "DateTime" => IsDateOnly(name) ? "date" : "datetime",
+                "decimal" or "Decimal" or "double" or "Double" or "float" or "Single" or "int" or "Int32" or "long" or "Int64" or "Enum" => "number",
+                _ => "input", // string
+            };
+
+        private static bool IsDateOnly(string name)
+            => Regex.IsMatch(name, "Date$", RegexOptions.IgnoreCase) && !Regex.IsMatch(name, "Time$", RegexOptions.IgnoreCase);
+
+        // ====================================================================================
+        // 命名工具（复数 / 大小写 / 蛇形）
+        // ====================================================================================
+
+        private static string ToCamelCase(string s)
+        {
+            if (string.IsNullOrEmpty(s))
+                return s;
+            return char.ToLowerInvariant(s[0]) + s[1..];
+        }
+
+        private static string ToKebabCase(string source)
+        {
+            if (string.IsNullOrEmpty(source))
+                return source;
+            return Regex.Replace(source, "([a-z0-9])([A-Z])", "$1-$2").ToLower();
+        }
+
+        private static string ToSnakeCase(string source)
+        {
+            if (string.IsNullOrEmpty(source))
+                return source;
+            return Regex.Replace(source, "([a-z0-9])([A-Z])", "$1_$2").ToLower();
+        }
+
+        /// <summary>简易复数化（服务请求路由用）</summary>
+        private static string Pluralize(string word)
+        {
+            if (string.IsNullOrEmpty(word))
+                return word;
+            // 已有 s/x/z/ch/sh 结尾 → 加 es
+            if (Regex.IsMatch(word, "(s|x|z|ch|sh)$", RegexOptions.IgnoreCase))
+                return word + "es";
+            // 辅音 + y 结尾 → 改 ies
+            if (Regex.IsMatch(word, "[^aeiou]y$", RegexOptions.IgnoreCase))
+                return word[..^1] + "ies";
+            return word + "s";
+        }
+
+        // ====================================================================================
+        // 模板渲染
+        // ====================================================================================
+
+        /// <summary>构建 Scriban 上下文，注入表数据与内置辅助函数</summary>
+        private static TemplateContext BuildTemplateContext(GenTableMeta table)
+        {
             var scriptObject = new ScriptObject();
-            scriptObject.Add("EntityName", config.EntityName);
-            scriptObject.Add("ModuleName", moduleName);
-            scriptObject.Add("FeatureName", featureName);
-            scriptObject.Add("CamelFeatureName", camelFeatureName);
-            scriptObject.Add("ChineseName", config.ChineseName);
+            scriptObject.Add("Table", table);
+            scriptObject.Add("EntityName", table.EntityName);
+            scriptObject.Add("ModuleName", table.ModuleName);
+            scriptObject.Add("FeatureName", table.FeatureName);
+            scriptObject.Add("FeatureCamel", table.FeatureCamel);
+            scriptObject.Add("FeatureKebab", table.FeatureKebab);
+            scriptObject.Add("ModuleKebab", table.ModuleKebab);
+            scriptObject.Add("ChineseName", table.ChineseName);
+            scriptObject.Add("ControllerName", table.ControllerName);
+            scriptObject.Add("Route", table.Route);
+            scriptObject.Add("Title", table.Title);
+            scriptObject.Add("ApiNamespace", table.ApiNamespace);
 
             var context = new TemplateContext();
             context.PushGlobal(scriptObject);
+            return context;
+        }
 
-            // 2. 定义模板映射
-            var templates = new List<(bool Condition, string TplName, string OutPath, string FileName)>
+        /// <summary>渲染并（可选）写入所有文件；按生成开关过滤（Service/Controller/Vue 可通过配置开关控制）</summary>
+        private List<GenPreviewDto> RenderFiles(GenTableMeta table, CodeGenConfigDto config, TemplateContext context, bool write)
+        {
+            var files = new List<GenPreviewDto>();
+
+            // ---- 后端：实体 ----（数据源即实体反射，若目标文件已存在则跳过写入，避免破坏源实体；Preview 仍展示供比对）----
+            AddFile(files, table, context, write, overwrite: false, "Entity", "Entity.scriban",
+                $"server/src/Domain/Entities/{table.ModuleName}/{table.EntityName}.cs");
+
+            // 后端：DTO（含 Req / Parameter）
+            AddFile(files, table, context, write, overwrite: true, "Dto", "Dto.scriban",
+                $"server/src/Domain/Dtos/{table.ModuleName}/{table.FeatureName}Dtos.cs");
+
+            // 后端：Service 接口 + 实现
+            if (config.GenerateService)
             {
-                // Service Interface
-                (config.GenerateService, "Service.scriban",
-                 $"server/src/Contracts/{moduleName}/I{featureName}Service.cs",
-                 $"I{featureName}Service.cs"),
+                AddFile(files, table, context, write, overwrite: true, "IService", "Service.scriban",
+                    $"server/src/Contracts/Modules/{table.ModuleName}/I{table.FeatureName}Service.cs");
+                AddFile(files, table, context, write, overwrite: true, "ServiceImpl", "ServiceImpl.scriban",
+                    $"server/src/Services/Modules/{table.ModuleName}/{table.FeatureName}Service.cs");
+            }
 
-                // Service Implementation
-                (config.GenerateService, "ServiceImpl.scriban",
-                 $"server/src/Services/Modules/{moduleName}/{featureName}Service.cs",
-                 $"{featureName}Service.cs"),
+            // 后端：Controller
+            if (config.GenerateController)
+            {
+                AddFile(files, table, context, write, overwrite: true, "Controller", "Controller.scriban",
+                    $"server/src/Web/Areas/Admin/Controllers/{table.ModuleName}/{table.FeatureName}Controller.cs");
+            }
 
-                // Controller
-                (config.GenerateController, "Controller.scriban",
-                 $"server/src/Web/Controllers/{moduleName}/{featureName}Controller.cs",
-                 $"{featureName}Controller.cs"),
+            // 后端：AutoMapper Profile
+            AddFile(files, table, context, write, overwrite: true, "Profile", "Profile.scriban",
+                $"server/src/Domain/Profiles/{table.ModuleName}/{table.FeatureName}Profile.cs");
 
-                // DTOs
-                (true, "Dto.scriban",
-                 $"server/src/Domain/Dtos/{moduleName}/{featureName}Dtos.cs",
-                 $"{featureName}Dtos.cs"),
+            // 后端：EF 表配置（独立类，注册方式见文件头部注释）
+            AddFile(files, table, context, write, overwrite: true, "TableConfig", "TableConfig.scriban",
+                $"server/src/DataAccess/Configurations/{table.FeatureName}TableConfiguration.cs");
 
-                // Vue List Page
-                (config.GenerateVuePages, "VueIndex.scriban",
-                 $"admin/src/pages/{kebabModuleName}/{kebabFeatureName}/list.vue",
-                 "list.vue"),
+            // 数据库：建表脚本
+            AddFile(files, table, context, write, overwrite: true, "Sql", "Table.sql.scriban",
+                $"database/scripts/v0.1.1/{table.FeatureName}Table.sql");
 
-                // Vue Edit Page
-                (config.GenerateVuePages, "VueForm.scriban",
-                 $"admin/src/pages/{kebabModuleName}/{kebabFeatureName}/edit.vue",
-                 "edit.vue")
+            // 前端：列表页 / 编辑页
+            if (config.GenerateVuePages)
+            {
+                AddFile(files, table, context, write, overwrite: true, "VueList", "VueIndex.scriban",
+                    $"clients/src/pages/{table.ModuleKebab}/{table.FeatureKebab}/list.vue");
+                AddFile(files, table, context, write, overwrite: true, "VueEdit", "VueForm.scriban",
+                    $"clients/src/pages/{table.ModuleKebab}/{table.FeatureKebab}/edit.vue");
+            }
+
+            return files;
+        }
+
+        /// <summary>渲染单文件；write=true 时物理写入（前置路径白名单 + 防穿越）</summary>
+        private void AddFile(List<GenPreviewDto> files, GenTableMeta table, TemplateContext context,
+            bool write, bool overwrite, string tag, string templateName, string relPath)
+        {
+            var content = Render(fileName: templateName, templateContent: GetTemplateContent(templateName), context);
+            var preview = new GenPreviewDto
+            {
+                FileName = tag,
+                FilePath = relPath,
+                Content = content
             };
+            files.Add(preview);
 
-            foreach (var (Condition, TplName, OutPath, FileName) in templates)
+            if (write)
             {
-                if (Condition)
-                {
-                    var content = GetTemplateContent(TplName);
-                    if (!string.IsNullOrEmpty(content))
-                    {
-                        var rendered = RenderTemplate(content, context);
-                        results.Add(new GenPreviewDto
-                        {
-                            FileName = FileName,
-                            FilePath = OutPath,
-                            Content = rendered
-                        });
-                    }
-                }
-            }
-
-            return results;
-        }
-
-        /// <summary>
-        /// 执行生成 (写入文件)
-        /// </summary>
-        public void Generate(CodeGenConfigDto config)
-        {
-            // 获取预览内容
-            var previewFiles = Preview(config);
-            var solutionRoot = GetSolutionRoot();
-
-            foreach (var file in previewFiles)
-            {
-                // file.FilePath 示例: "server/src/Contracts/System/ISysUserService.cs"
-                // 拼接绝对路径
-                var fullPath = Path.Combine(solutionRoot, file.FilePath);
-
-                // 确保目录存在
-                var dir = Path.GetDirectoryName(fullPath);
-                if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
-                {
-                    Directory.CreateDirectory(dir);
-                }
-
-                // 写入文件 (覆盖模式)
-                File.WriteAllText(fullPath, file.Content);
+                WriteSafe(relPath, content, overwrite);
             }
         }
 
-        /// <summary>
-        /// 获取解决方案根目录
-        /// </summary>
-        private string GetSolutionRoot()
+        /// <summary>渲染模板内容</summary>
+        private static string Render(string fileName, string templateContent, TemplateContext context)
         {
-            var current = AppDomain.CurrentDomain.BaseDirectory;
-            // 向上查找 .sln 文件
-            while (!string.IsNullOrEmpty(current))
-            {
-                if (Directory.GetFiles(current, "*.sln").Any())
-                {
-                    // .sln 在 server 目录下，我们需要返回 repo root (server 的父目录)
-                    // 如果 .sln 就在 repo root，直接返回
-                    // 这里假设结构是 repo/server/*.sln
-                    var parent = Directory.GetParent(current);
-                    return parent?.FullName ?? current;
-                }
-                current = Directory.GetParent(current)?.FullName;
-            }
-
-            // 如果没找到，回退到硬编码逻辑 (假设在 server/src/Web/bin/Debug/net10.0)
-            // 回退 5 层到达 server，再回退 1 层到达 repo root
-            var serverRoot = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../../../../"));
-            return Directory.GetParent(serverRoot)?.FullName ?? serverRoot;
-        }
-
-        /// <summary>
-        /// 渲染模板
-        /// </summary>
-        private string RenderTemplate(string templateContent, TemplateContext context)
-        {
+            if (string.IsNullOrEmpty(templateContent) || templateContent.StartsWith("// Template not found"))
+                return $"// Template not found: {fileName}";
             var template = Template.Parse(templateContent);
+            if (template.HasErrors)
+                return $"// Scriban error: {string.Join("; ", template.Messages)}";
             return template.Render(context);
         }
 
-        /// <summary>
-        /// 转换为小驼峰命名
-        /// </summary>
-        private string ToCamelCase(string str)
-        {
-            if (string.IsNullOrEmpty(str))
-            {
-                return str;
-            }
-
-            return char.ToLowerInvariant(str[0]) + str.Substring(1);
-        }
-
-        /// <summary>
-        /// 转换为短横线命名 (Kebab Case)
-        /// </summary>
-        private string ToKebabCase(string source)
-        {
-            if (string.IsNullOrEmpty(source))
-            {
-                return source;
-            }
-            // SysUser -> sys-user
-            // XMLHttp -> xml-http
-            return MyRegex().Replace(source, "$1-$2").ToLower();
-        }
-
-        /// <summary>
-        /// 获取模板内容
-        /// </summary>
         private string GetTemplateContent(string templateName)
         {
-            // 1. 尝试从 AppDomainBase/Templates/CodeGen 读取 (发布/运行模式)
-            var baseDir = AppDomain.CurrentDomain.BaseDirectory;
-            var path = Path.Combine(baseDir, "Templates", "CodeGen", templateName);
+            // 1. 源码目录优先（调试时改模板立即可见，避免读到 bin 里的旧副本）
+            var solutionRoot = GetSolutionRoot();
+            var path = Path.Combine(solutionRoot, "server/src/Web/Templates/CodeGen", templateName);
             if (File.Exists(path))
             {
                 return File.ReadAllText(path);
             }
 
-            // 2. 尝试从源码目录读取 (调试模式)
-            var solutionRoot = GetSolutionRoot();
-            path = Path.Combine(solutionRoot, "server/src/Web/Templates/CodeGen", templateName);
+            // 2. 发布/运行目录兜底
+            var baseDir = AppDomain.CurrentDomain.BaseDirectory;
+            path = Path.Combine(baseDir, "Templates", "CodeGen", templateName);
             if (File.Exists(path))
             {
                 return File.ReadAllText(path);
@@ -263,7 +477,69 @@ namespace Services.Modules.System
             return $"// Template not found: {templateName}";
         }
 
-        [GeneratedRegex("([a-z0-9])([A-Z])")]
-        private static partial Regex MyRegex();
+        /// <summary>获取解决方案仓库根目录</summary>
+        private string GetSolutionRoot()
+        {
+            var current = AppDomain.CurrentDomain.BaseDirectory;
+            while (!string.IsNullOrEmpty(current))
+            {
+                if (Directory.GetFiles(current, "*.sln").Any())
+                    return Directory.GetParent(current)?.FullName ?? current;
+                current = Directory.GetParent(current)?.FullName;
+            }
+            var serverRoot = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../../../../"));
+            return Directory.GetParent(serverRoot)?.FullName ?? serverRoot;
+        }
+
+        /// <summary>
+        /// 安全写入：路径白名单校验 + 防目录穿越 + UTF-8 写盘（避免中文乱码）。
+        /// overwrite=false 时若目标已存在则跳过（用于保护已有实体等源文件）。
+        /// </summary>
+        private static void WriteSafe(string relPath, string content, bool overwrite)
+        {
+            var rel = relPath.Replace("\\", "/").TrimStart('/');
+
+            // 拒绝 Windows 绝对路径（C:\ 等）
+            if (rel.Contains(':'))
+                throw new ResponseException($"目标路径非法：{relPath}");
+
+            var root = RepositoryRoot();
+            var target = Path.GetFullPath(Path.Combine(root, rel));
+
+            // 防目录穿越：最终绝对路径必须落在仓库根之下
+            if (!target.StartsWith(Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase))
+                throw new ResponseException($"目标路径越界：{relPath}");
+
+            // 白名单：只允许 server/src、clients/src、database/scripts 前缀
+            if (!WriteAllowedPrefixes.Any(p => rel.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
+                throw new ResponseException($"目标路径不在白名单内：{relPath}");
+
+            // 保护源文件：overwrite=false 时已存在则跳过写入
+            if (!overwrite && File.Exists(target))
+                return;
+
+            var dir = Path.GetDirectoryName(target);
+            if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
+                Directory.CreateDirectory(dir);
+
+            File.WriteAllText(target, content, Encoding.UTF8);
+        }
+
+        /// <summary>定位仓库根（含 server/ 子目录的多层向上查找）</summary>
+        private static string RepositoryRoot()
+        {
+            var cwd = Directory.GetCurrentDirectory();
+            var dir = new DirectoryInfo(cwd);
+            for (int i = 0; i < 8 && dir != null; i++)
+            {
+                if (Directory.Exists(Path.Combine(dir.FullName, "server"))
+                    && Directory.Exists(Path.Combine(dir.FullName, "clients")))
+                {
+                    return dir.FullName;
+                }
+                dir = dir.Parent;
+            }
+            return cwd;
+        }
     }
 }

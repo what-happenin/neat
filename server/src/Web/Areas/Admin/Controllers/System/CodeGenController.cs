@@ -34,6 +34,17 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
+        /// 获取某实体的表级元数据（字段配置），供前端字段配置预览
+        /// </summary>
+        [HttpPost("table-meta")]
+        [PermissionAuthorize(Permissions.System.DevTool.View)]
+        public IActionResult GetTableMeta([FromBody] CodeGenConfigDto config)
+        {
+            var meta = _codeGenService.GetTableMeta(config);
+            return Ok(meta);
+        }
+
+        /// <summary>
         /// 预览代码生成
         /// </summary>
         [HttpPost("preview")]

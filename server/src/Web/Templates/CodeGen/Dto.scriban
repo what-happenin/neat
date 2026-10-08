@@ -1,45 +1,60 @@
-using System;
 using System.ComponentModel.DataAnnotations;
 using Domain.Abstractions.Dtos;
 
 namespace Domain.Dtos.{{ ModuleName }}
 {
     /// <summary>
+    /// {{ ChineseName }}（显示）DTO
+    /// </summary>
+    public class {{ FeatureName }}Dto : {{ FeatureName }}ReqDto
+    {
+        /// <summary>
+        /// 主键ID
+        /// </summary>
+        [Display(Name = "主键ID")]
+        public long Id { get; set; }
+
+        /// <summary>
+        /// 创建时间
+        /// </summary>
+        [Display(Name = "创建时间")]
+        public DateTime CreatedTime { get; set; }
+    }
+
+    /// <summary>
+    /// {{ ChineseName }}（新增/修改）DTO
+    /// </summary>
+    public class {{ FeatureName }}ReqDto
+    {
+{{- for field in Table.Fields }}
+
+        /// <summary>
+        /// {{ field.Comment }}
+        /// </summary>
+        [Display(Name = "{{ field.Comment }}")]
+{{- if field.IsRequired }}
+        [Required]
+{{- end }}
+{{- if field.MaxLength > 0 }}
+        [StringLength({{ field.MaxLength }}, ErrorMessage = "{{ field.Comment }}长度不能超过{{ field.MaxLength }}个字符")]
+{{- end }}
+        public {{ field.CsNullableType }} {{ field.Name }} { get; set; } = {{ if field.CsNullableType == "string" || field.CsNullableType == "string?" }}string.Empty{{ else }}default{{ end }};
+{{- end }}
+    }
+
+    /// <summary>
     /// {{ ChineseName }}查询参数
     /// </summary>
     public class {{ FeatureName }}Parameter : BaseParameter
     {
+{{- for field in Table.Fields }}
+{{- if field.ClrType != "string" && field.ClrType != "bool" && field.ClrType != "DateTime" }}
+
         /// <summary>
-        /// 选项数量上限（仅 Options 接口使用）
+        /// {{ field.Comment }}
         /// </summary>
-        public int Limit { get; set; } = 1000;
-        
-        // TODO: 添加自定义查询参数
-        // public bool? IsActive { get; set; }
-    }
-
-    /// <summary>
-    /// {{ ChineseName }}请求 DTO (新增/修改)
-    /// </summary>
-    public class {{ FeatureName }}ReqDto
-    {
-        // TODO: 添加字段
-        [Required]
-        [StringLength(200)]
-        public string Name { get; set; }
-        
-        public int SortOrder { get; set; }
-        public string? Remark { get; set; }
-    }
-
-    /// <summary>
-    /// {{ ChineseName }}响应 DTO
-    /// </summary>
-    public class {{ FeatureName }}Dto : BaseAuditableDto
-    {
-        // TODO: 添加字段
-        public string Name { get; set; }
-        public int SortOrder { get; set; }
-        public string? Remark { get; set; }
+        public {{ field.CsNullableType }} {{ field.Name }} { get; set; }
+{{- end }}
+{{- end }}
     }
 }

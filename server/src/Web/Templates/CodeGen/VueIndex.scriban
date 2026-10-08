@@ -1,45 +1,139 @@
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
+import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import service from '@/request/http'
+import { useRouter } from 'vue-router'
+import { ElMessage, ElMessageBox } from 'element-plus'
+import PageContainer from '@/components/layout/PageContainer.vue'
+import ProTable from '@/components/table/ProTable.vue'
+
+// ---- 生成常量（CodeGen 注入）----
+const basePath = '{{ Route }}'
+const chineseName = '{{ ChineseName }}'
+
+type ProxyWithMessage = ComponentPublicInstance & {
+  $message: typeof ElMessage
+  $confirm: typeof ElMessageBox['confirm']
+}
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const router = useRouter()
+const proTableRef = ref<{ clearSelection: () => void }>()
+
+const datas = reactive({
+  loading: false,
+  keyword: '',
+  listData: [] as any[],
+  total: 0,
+  pageIndex: 1,
+  pageSize: 10,
+  multipleSelection: [] as any[],
+})
+
+function handleSelectionChange(val: any[]) {
+  datas.multipleSelection = val
+}
+
+async function initData() {
+  datas.loading = true
+  try {
+    const res: any = await service.get(basePath, {
+      params: { keyword: datas.keyword || undefined, pageIndex: datas.pageIndex, pageSize: datas.pageSize },
+      returnRaw: true,
+    } as never)
+    datas.listData = Array.isArray(res?.data) ? res.data : []
+    const header = res?.headers?.['x-pagination']
+    if (header) {
+      const meta = typeof header === 'string' ? JSON.parse(header) : header
+      datas.total = meta?.totalCount ?? 0
+    }
+  }
+  catch (e) {
+    console.error('{{ FeatureName }} list error', e)
+    proxy.$message?.error('加载' + chineseName + '列表失败')
+  }
+  finally {
+    datas.loading = false
+  }
+}
+
+function resetSearch() {
+  datas.keyword = ''
+  datas.pageIndex = 1
+  initData()
+}
+
+function openEdit(id?: number) {
+  router.push(id == null ? '/system/{{ FeatureKebab }}/edit' : '/system/{{ FeatureKebab }}/edit/' + id)
+}
+
+async function deleteItem(id: number) {
+  try {
+    await proxy.$confirm('确认删除该记录吗？', '删除确认', { type: 'warning' })
+    await service.delete(basePath + '/' + id)
+    ElMessage.success('删除成功')
+    initData()
+  }
+  catch {
+    // 用户取消
+  }
+}
+
+async function deleteCheckAll() {
+  if (!datas.multipleSelection.length) {
+    proxy.$message?.warning('请先选择要删除的记录')
+    return
+  }
+  const ids = datas.multipleSelection.map(x => x.id).join(',')
+  try {
+    await proxy.$confirm('确认批量删除选中的记录吗？', '删除确认', { type: 'warning' })
+    await service.delete(basePath, { params: { ids } } as never)
+    ElMessage.success('删除成功')
+    proTableRef.value?.clearSelection?.()
+    initData()
+  }
+  catch {
+    // 用户取消
+  }
+}
+
+onMounted(() => initData())
+</script>
+
 <template>
-  <PageContainer :breadcrumbs="[{ title: '{{ ModuleName }}模块' }, { title: '{{ ChineseName }}管理' }]">
-    <!-- 搜索区域 -->
+  <PageContainer :breadcrumbs="[{ title: chineseName }]">
     <el-card shadow="never" class="search-card">
-      <SearchForm
-        v-model="datas.searchParam"
-        :columns="searchColumns"
-        layout="inline"
-        @search="initData"
-        @reset="resetSearch"
-      />
+      <div class="search-bar">
+        <el-input v-model="datas.keyword" placeholder="关键字搜索" clearable style="width: 240px" @keyup.enter="initData" />
+        <el-button type="primary" icon="Search" @click="initData">查询</el-button>
+        <el-button icon="Refresh" @click="resetSearch">重置</el-button>
+      </div>
     </el-card>
 
-    <!-- 表格区域 -->
     <el-card shadow="never" class="table-card">
       <ProTable
         ref="proTableRef"
+        v-model:page="datas.pageIndex"
+        v-model:page-size="datas.pageSize"
         :data="datas.listData"
         :loading="datas.loading"
-        :total="p.totalCount"
+        :total="datas.total"
         :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
-        v-model:page="p.pageIndex"
-        v-model:pageSize="p.pageSize"
         @refresh="initData"
         @selection-change="handleSelectionChange"
-        @sort-change="onSortChange"
       >
-        <!-- 表格工具栏 -->
         <template #toolbar-right>
-          <el-button type="primary" icon="Plus" @click="openAdd">新增</el-button>
+          <el-button type="primary" icon="Plus" @click="openEdit()">新增</el-button>
           <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">删除</el-button>
         </template>
 
-        <!-- 表格列定义 -->
         <el-table-column type="selection" width="50" />
-        <el-table-column label="ID" prop="id" width="80" sortable="custom" />
-        <el-table-column label="名称" prop="name" min-width="150" />
-        <el-table-column label="排序" prop="sortOrder" width="100" sortable="custom" />
-        <el-table-column label="备注" prop="remark" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="createdTime" label="创建时间" width="180" sortable="custom" />
-        
-        <el-table-column fixed="right" label="操作" width="120">
+        <el-table-column fixed prop="id" label="ID" width="80" align="center" />
+{{- for field in Table.Fields }}
+        <el-table-column :prop="'{{ field.CamelName }}'" :label="'{{ field.Comment }}'" min-width="140" show-overflow-tooltip />
+{{- end }}
+        <el-table-column prop="createdTime" label="创建时间" width="170" />
+
+        <el-table-column fixed="right" label="操作" width="120" align="center">
           <template #default="scope">
             <el-button size="small" icon="Edit" title="编辑" @click="openEdit(scope.row.id)" />
             <el-button size="small" plain type="danger" icon="Delete" title="删除" @click="deleteItem(scope.row.id)" />
@@ -47,46 +141,16 @@
         </el-table-column>
       </ProTable>
     </el-card>
-
-    <EditPage v-model="datas.dialogVisible" :asDialog="true" :id="datas.editId" @saved="handleSaved" />
   </PageContainer>
 </template>
 
-<script setup>
-import { ref, reactive, onMounted } from 'vue'
-import PageContainer from '@/components/layout/PageContainer.vue'
-import SearchForm from '@/components/search/SearchForm.vue'
-import ProTable from '@/components/table/ProTable.vue'
-import EditPage from './edit.vue'
-import { usePagination, useConfirmDelete, useListHelpers } from '@/composables/useListHelpers'
-import { {{ FeatureName }}Api } from '@/api/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase }}.js'
-
-/*
-  页面：{{ ChineseName }}管理列表
-*/
-
-// 1. 初始化列表帮助逻辑
-const {
-  p,
-  datas,
-  proTableRef,
-  initData,
-  handleSelectionChange,
-  onSortChange,
-  resetSearch,
-  deleteCheckAll,
-  deleteItem,
-  openAdd,
-  openEdit,
-  handleSaved
-} = useListHelpers({{ FeatureName }}Api, '/{{ ModuleName | string.downcase }}/{{ FeatureName | string.downcase }}')
-
-// 2. 搜索配置
-const searchColumns = [
-  { label: '关键字', prop: 'keyword', placeholder: '请输入关键字' }
-]
-
-onMounted(() => {
-  initData()
-})
-</script>
+<style scoped lang="scss">
+.search-bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.table-card {
+  border: none;
+}
+</style>

@@ -1,0 +1,20 @@
+-- =====================================================================
+-- {{ ChineseName }} 建表脚本 (SQL Server)
+-- 生成器：NEAT CodeGen v2　|　自动生成，请按需核对后执行
+-- 说明：表名/列名遵循实体约定；主键为自增 BIGINT Id；含审计列。
+-- =====================================================================
+IF OBJECT_ID(N'{{ FeatureName }}', N'U') IS NULL
+BEGIN
+    CREATE TABLE [dbo].[{{ FeatureName }}] (
+        [Id] BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_{{ FeatureName }}] PRIMARY KEY CLUSTERED,
+{{- for field in Table.Fields }}
+        [{{ field.ColumnName }}] {{ " " }}[{{ if field.MaxLength > 0 && field.ClrType == "string" }}NVARCHAR({{ field.MaxLength }}){{ else if field.ClrType == "string" }}NVARCHAR(255){{ else if field.ClrType == "int" }}INT{{ else if field.ClrType == "long" }}BIGINT{{ else if field.ClrType == "decimal" }}DECIMAL(18,2){{ else if field.ClrType == "double" || field.ClrType == "float" }}FLOAT{{ else if field.ClrType == "bool" }}BIT{{ else if field.ClrType == "DateTime" }}DATETIME2{{ else }}NVARCHAR(255){{ end }}]{{ if field.IsNullable }} NULL{{ else }} NOT NULL{{ end }},
+{{- end }}
+        [CreatedTime] DATETIME2 NOT NULL CONSTRAINT [DF_{{ FeatureName }}_CreatedTime] DEFAULT (GETDATE()),
+        [CreatedBy] NVARCHAR(200) NULL,
+        [CreateId] BIGINT NOT NULL CONSTRAINT [DF_{{ FeatureName }}_CreateId] DEFAULT (0),
+        [ModifiedTime] DATETIME2 NULL,
+        [ModifiedBy] NVARCHAR(200) NULL,
+        [OrgId] BIGINT NULL
+    );
+END

@@ -1,0 +1,21 @@
+using AutoMapper;
+using Domain.Entities.{{ ModuleName }};
+using Domain.Dtos.{{ ModuleName }};
+
+namespace Domain.Profiles
+{
+    /// <summary>
+    /// {{ ChineseName }}实体 - DTO 映射
+    /// </summary>
+    public class {{ FeatureName }}Profile : Profile
+    {
+        public {{ FeatureName }}Profile()
+        {
+            // 实体 → 展示 DTO / 编辑 DTO
+            CreateMap<{{ EntityName }}, {{ FeatureName }}Dto>();
+            CreateMap<{{ EntityName }}, {{ FeatureName }}ReqDto>();
+            // 编辑 DTO → 实体
+            CreateMap<{{ FeatureName }}ReqDto, {{ EntityName }}>();
+        }
+    }
+}

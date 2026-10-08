@@ -11,6 +11,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { CodeGenApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
+import service from '@/request/http'
 import 'highlight.js/styles/atom-one-dark.css'
 
 /** 生成客户端把响应体标注为 void，运行时 http 拦截器返回完整 AxiosResponse；此处按实际形状收窄 */
@@ -70,6 +71,24 @@ onMounted(() => {
   loadEntities()
 })
 
+/** 字段元数据（table-meta 接口返回） */
+const fieldMeta = reactive<{ fields: any[] }>({ fields: [] })
+
+/** 加载选中实体的字段配置 */
+async function loadFieldMeta() {
+  fieldMeta.fields = []
+  try {
+    const res: any = await service.post('/api/admin/system/code-gen/table-meta', config, { returnRaw: true } as never)
+    const meta = res?.data
+    if (meta && Array.isArray(meta.fields)) {
+      fieldMeta.fields = meta.fields
+    }
+  }
+  catch (err) {
+    console.error('table-meta 加载失败', err)
+  }
+}
+
 async function loadEntities() {
   try {
     const res = await codeGenApi.apiAdminSystemCodeGenEntitiesGet()
@@ -105,6 +124,8 @@ function handleEntityChange(val: string) {
     else {
       config.featureName = entity.name
     }
+
+    loadFieldMeta()
   }
 }
 
@@ -247,6 +268,32 @@ function highlightCode(fileName: string, content: string): string {
                 </el-checkbox>
               </div>
             </el-form-item>
+
+            <!-- 字段配置预览（table-meta 返回） -->
+            <el-divider>字段清单</el-divider>
+            <el-empty v-if="fieldMeta.fields.length === 0" description="选择实体后展示字段配置" :image-size="48" />
+            <el-table
+              v-else
+              :data="fieldMeta.fields"
+              size="small"
+              border
+              max-height="320"
+            >
+              <el-table-column prop="name" label="字段" width="120" />
+              <el-table-column prop="clrType" label="类型" width="90" />
+              <el-table-column prop="controlType" label="控件" width="90" />
+              <el-table-column prop="comment" label="说明" min-width="120" show-overflow-tooltip />
+              <el-table-column label="必填" width="60" align="center">
+                <template #default="scope">
+                  <el-tag v-if="scope.row.isRequired" size="small" type="danger">
+                    是
+                  </el-tag>
+                  <el-tag v-else size="small" type="info">
+                    否
+                  </el-tag>
+                </template>
+              </el-table-column>
+            </el-table>
 
             <el-form-item>
               <el-button type="primary" :loading="loading" @click="handlePreview">
