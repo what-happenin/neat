@@ -1,7 +1,7 @@
 namespace Core.Extensions;
 
 /// <summary>
-/// 通用树构建与层级遍历辅助工具（《08-方案》批 B：由 Core/Helpers/TreeHelper 归位到 Extensions）
+/// 通用树构建与层级遍历辅助工具（由 Core/Helpers/TreeHelper 归位到 Extensions）
 /// 适用于存在 Id/ParentId/Children 的典型场景（如分类、部门、菜单等）。
 /// 通过委托适配不同实体的键/子集合访问与设置。
 /// </summary>

@@ -3,7 +3,7 @@ using QRCoder;
 namespace Core.Infrastructure.Media.QRCode;
 
 /// <summary>
-/// 二维码生成（《07-方案》批 1：从 Core/Helpers 归位到能力层，并去掉 Windows-only 的 System.Drawing 依赖）
+/// 二维码生成（由 Core/Helpers 归位到媒体能力层，并去掉 Windows-only 的 System.Drawing 依赖）
 /// </summary>
 /// <remarks>
 /// 原 <c>QRCodeHelper</c> 用 QRCoder 的 <c>GetGraphic()</c> 返回 <c>System.Drawing.Bitmap</c>，而

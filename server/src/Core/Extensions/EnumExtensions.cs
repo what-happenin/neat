@@ -7,7 +7,7 @@ using Core.Attributes;
 namespace Core.Extensions
 {
     /// <summary>
-    /// 枚举扩展类（《08-方案》批 A：并入原 EnumHelper 的 ToList，成为枚举能力的唯一入口）
+    /// 枚举扩展类（并入原 EnumHelper 的 ToList，作为枚举能力的唯一入口；已删除的 Helpers/EnumHelper 曾与之并存重复）
     /// </summary>
     public static class EnumExtensions
     {

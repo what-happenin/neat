@@ -57,7 +57,7 @@ namespace Web.Hosting.Composition
 
             // URL 解析提供者
             services.AddSingleton<IFileUrlProvider, FileUrlProvider>();
-            // 富文本 URL 重写（《07-方案》批 5：由 Core/Helpers/HtmlHelper 归位的注入服务）
+            // 富文本 URL 重写（由 Core/Helpers/HtmlHelper 归位的注入服务）
             services.AddSingleton<IHtmlUrlRewriteService, HtmlUrlRewriteService>();
 
             // 注册导出器工厂及具体实现

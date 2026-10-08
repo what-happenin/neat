@@ -1,7 +1,7 @@
 namespace Core.Extensions;
 
 /// <summary>
-/// 数值类型扩展方法（《07-方案》批 7：承接原 FileUtils.ByteConvertStorage 的可复用纯函数）
+/// 数值类型扩展方法（承接原 FileUtils.ByteConvertStorage 的可复用纯函数）
 /// </summary>
 public static class NumericExtensions
 {

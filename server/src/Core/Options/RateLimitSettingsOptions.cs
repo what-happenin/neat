@@ -7,7 +7,7 @@ namespace Core.Options
     /// 对齐 CacheSettings 的形态与语义：
     /// - <c>Enabled = false</c> 表示"限流仍生效、但强制使用内存实现"（与 CacheSettings 一致，不是关闭限流）。
     /// - 若要在开发环境显式关闭限流，用 <c>Provider = Disabled</c>，不要复用 Enabled。
-    /// - <c>Provider = Redis</c> 是给多实例预留的配置骨架，当前单实例尚未实现 Redis 计数器（见《06-方案》G5）。
+    /// - <c>Provider = Redis</c> 是给多实例预留的配置骨架，当前单实例尚未实现 Redis 计数器（后续如需多实例再与缓存解析器同批接入）。
     /// - 各策略额度/窗口支持热更新（IOptionsMonitor 监听配置变化）。
     /// </remarks>
     public class RateLimitSettingsOptions

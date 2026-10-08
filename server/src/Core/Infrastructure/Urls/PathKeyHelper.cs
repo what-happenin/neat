@@ -46,7 +46,7 @@ namespace Core.Infrastructure.Urls
 
         /// <summary>
         /// 返回文件/URL 的扩展名，不含“.”；兼容带查询串的 URL（会先去掉 ? 之后部分）。
-        /// 《08-方案》批 C：由原 Core/Helpers/FileUtils.GetFileExt 归位到 URL 归一化组件。
+        /// 由原 Core/Helpers/FileUtils.GetFileExt 并入，作为 URL/路径归一化能力的一部分。
         /// </summary>
         public static string GetFileExt(string? filePath)
         {

@@ -1,7 +1,7 @@
 namespace Core.Infrastructure.Urls;
 
 /// <summary>
-/// 富文本 URL 重写服务（《07-方案》批 5：由 Core/Helpers/HtmlHelper 归位到 URL 基础设施层，改为注入服务）
+/// 富文本 URL 重写服务（由 Core/Helpers/HtmlHelper 归位到 URL 基础设施层，改为注入服务）
 /// </summary>
 /// <remarks>
 /// 原 <c>HtmlHelper</c> 是静态类，被 AutoMapper 的富文本 Resolver 以静态方式调用，属错层（URL 重写是基础设施能力，

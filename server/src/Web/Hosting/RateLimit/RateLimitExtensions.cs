@@ -7,7 +7,7 @@ using Microsoft.Extensions.Options;
 namespace Web.Hosting.RateLimit
 {
     /// <summary>
-    /// 限流策略挂载（《06-方案》）
+    /// 限流策略挂载：全局兜底 + 端点专策两层模型
     /// </summary>
     /// <remarks>
     /// 两层模型：

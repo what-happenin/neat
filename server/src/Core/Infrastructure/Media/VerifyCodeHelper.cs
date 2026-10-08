@@ -4,7 +4,7 @@ using SkiaSharp;
 namespace Core.Infrastructure.Media
 {
     /// <summary>
-    /// 验证码帮助类（《08-方案》批 D：由 Core/Helpers/VerifyCodeHelper 归位到 Media 图像能力层）
+    /// 验证码帮助类（由 Core/Helpers/VerifyCodeHelper 归位到 Media 图像能力层）
     /// </summary>
     public static class VerifyCodeHelper
     {
@@ -79,7 +79,7 @@ namespace Core.Infrastructure.Media
         }
 
         /// <summary>
-        /// 生成验证码随机数（《07-方案》批 3：改用加密安全随机数，去递归、去 .NET Framework 换种子写法）
+        /// 生成验证码随机数（改用加密安全随机数，去递归、去 .NET Framework 换种子写法）
         /// </summary>
         /// <param name="codeLength">验证码长度，默认 4</param>
         public static string RandomCode(int codeLength = 4)
@@ -124,7 +124,7 @@ namespace Core.Infrastructure.Media
         }
 
         /// <summary>
-        /// 生成纯数字随机码（《07-方案》批 4：由原 UtilConvert.Number 迁入，改用加密安全随机数）
+        /// 生成纯数字随机码（由原 UtilConvert.Number 迁入，改用加密安全随机数）
         /// </summary>
         /// <param name="length">随机码长度</param>
         public static string NumericCode(int length)
@@ -144,7 +144,7 @@ namespace Core.Infrastructure.Media
         }
 
         /// <summary>
-        /// 生成数字+大写字母混合随机码（《07-方案》批 4：由原 UtilConvert.GetCheckCode 迁入，改用加密安全随机数）
+        /// 生成数字+大写字母混合随机码（由原 UtilConvert.GetCheckCode 迁入，改用加密安全随机数）
         /// 字符集与 <see cref="Letters"/> 一致（去掉易混淆的 0/O/1/I/L 等）。
         /// </summary>
         /// <param name="codeCount">随机码长度</param>
