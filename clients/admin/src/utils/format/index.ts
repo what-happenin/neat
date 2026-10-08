@@ -1,7 +1,7 @@
 /**
- * 格式化字符串
- * @example formatString("Hello {0}", "World") => "Hello World"
+ * 字符串 / HTML / 日期 通用格式化工具
  */
+
 // 静态正则提到模块作用域，避免每次调用重复编译
 const FORMAT_STRING_RE = /\{(\d+)\}/g
 const NEWLINE_RE = /\n/g
@@ -16,26 +16,15 @@ const GT_ENTITY_RE = /&gt;/g
 const QUOT_ENTITY_RE = /&quot;/g
 const APOS_ENTITY_RE = /&#39;/g
 
+/**
+ * 格式化字符串
+ * @example formatString("Hello {0}", "World") => "Hello World"
+ */
 export function formatString(template: string, ...args: unknown[]): string {
   return template.replace(FORMAT_STRING_RE, (match, index: string) => {
     const i = Number(index)
     return typeof args[i] !== 'undefined' ? String(args[i]) : match
   })
-}
-
-/**
- * 检查拼接GET参数
- * @example appendParams("http://api.com", "id=1") => "http://api.com?id=1"
- */
-export function appendParams(baseUrl: string, param: string): string {
-  if (!baseUrl)
-    return baseUrl
-  if (typeof param !== 'string' || param.trim() === '')
-    return baseUrl
-  if (!baseUrl.includes('?'))
-    return `${baseUrl}?${param}`
-  else
-    return `${baseUrl}&${param}`
 }
 
 /**
@@ -67,12 +56,10 @@ export function stripHtml(str: string, length?: number): string {
   s = s.trim()
 
   // 如果超出指定长度，则截取并使用省略号
-  if (length && length > 0 && s.length > length) {
+  if (length && length > 0 && s.length > length)
     return `${s.substr(0, length)}...`
-  }
-  else {
+  else
     return s
-  }
 }
 
 /**
@@ -81,6 +68,3 @@ export function stripHtml(str: string, length?: number): string {
 export function convertDateTime(dateString: string | Date): number {
   return new Date(dateString).getTime()
 }
-
-export * from './tree'
-export * from './validator'

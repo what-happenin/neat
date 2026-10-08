@@ -156,7 +156,7 @@ function onSortChange({ prop, order }: SortChange) {
 
 function openDetail(id: number) {
   // Navigate to the generic task detail page
-  proxy.$common.linkUrl(`/system/jobs/item/${id}`)
+  proxy.$nav.linkUrl(`/system/jobs/item/${id}`)
 }
 
 initData()

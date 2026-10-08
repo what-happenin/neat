@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { VNode } from 'vue'
-import type { TreeNode as SharedTreeNode } from '../../utils/shared/tree'
+import type { TreeNode as SharedTreeNode } from '@/utils/tree'
 import { ArrowDown } from '@element-plus/icons-vue'
 import { ElCollapseTransition, ElIcon } from 'element-plus'
 import { h, reactive, resolveComponent, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { getItem, getJson, setItem, setJson, STORAGE_KEYS } from '../../utils/storage'
 
-/** 菜单节点：在通用树节点基础上补充菜单字段（复用 utils/shared/tree 的 TreeNode） */
+/** 菜单节点：在通用树节点基础上补充菜单字段（复用 utils/tree 的 TreeNode） */
 export interface MenuNode extends SharedTreeNode {
   id: number
   text: string

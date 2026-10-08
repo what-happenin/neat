@@ -1,9 +1,8 @@
 /**
- * utils/shared/index.ts 单测：格式化与文本处理工具
+ * utils/format/index.ts 单测：格式化与文本处理工具
  *
  * 被测对象（都是纯函数，无副作用，所以不需要任何环境准备）：
  *   formatString     文案占位符替换（{0} {1} 风格）
- *   appendParams     给 URL 追加查询串
  *   stripHtml        富文本转纯文本（列表摘要、日志展示会用到）
  *   convertDateTime  时间字符串转毫秒时间戳
  *
@@ -12,7 +11,7 @@
  * 因此这里锁的是**语义**（哪些输入算空、截断怎么补省略号），而不是实现细节。
  */
 import { describe, expect, it } from 'vitest'
-import { appendParams, convertDateTime, formatString, stripHtml } from './index'
+import { convertDateTime, formatString, stripHtml } from './index'
 
 // 占位符按 {0} {1} 的序号取值。注意它允许同一序号重复出现（`{0}` 写几次就替换几次），
 // 这一点容易被"只能替换一次"的实现改坏，故专门用例锁定。
@@ -26,22 +25,6 @@ describe('formatString', () => {
   // 若变成空串，前端会静默显示残缺文案（例如"共 条"），问题要等到线上被用户看到才发现。
   it('缺参时保留占位符原样，避免静默产出残缺文案', () => {
     expect(formatString('{0} {1}', 'a')).toBe('a {1}')
-  })
-})
-
-// 只做"拼接"，不做编码：调用方传入的 param 应已是 `a=1&b=2` 这样的成品片段。
-// 所以这里唯一要守的语义就是 **? 与 & 的选择**——选错会让后端把第二个参数当成第一个参数的一部分。
-describe('appendParams', () => {
-  it('无查询串用 ? 拼接，已有查询串用 & 拼接', () => {
-    expect(appendParams('http://api.com', 'id=1')).toBe('http://api.com?id=1')
-    expect(appendParams('http://api.com?a=1', 'b=2')).toBe('http://api.com?a=1&b=2')
-  })
-
-  // 防御性分支：没有 baseUrl 或没有参数时原样返回，避免拼出 "?id=1" 这种只有查询串的畸形地址。
-  it('空 baseUrl 或空参数原样返回', () => {
-    expect(appendParams('', 'id=1')).toBe('')
-    expect(appendParams('http://api.com', '')).toBe('http://api.com')
-    expect(appendParams('http://api.com', '   ')).toBe('http://api.com')
   })
 })
 

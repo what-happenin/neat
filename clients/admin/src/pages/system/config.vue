@@ -594,7 +594,7 @@ initData()
         <el-button type="primary" :loading="datas.loading" @click="saveTab(datas.activeTab)">
           确认保存
         </el-button>
-        <el-button plain @click="$common.back()">
+        <el-button plain @click="$nav.back()">
           返回上一页
         </el-button>
       </template>

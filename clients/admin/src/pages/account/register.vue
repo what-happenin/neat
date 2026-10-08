@@ -5,7 +5,7 @@ import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { createAuthApi } from '@/api/client-factory'
 import { AuthorizeApi } from '@/api/generated/auth'
-import { Validators } from '@/utils/shared'
+import { Validators } from '@/utils/validate'
 
 const router = useRouter()
 // 公开注册走 auth 分组（原 /api/admin/identity/account/register 已废弃）

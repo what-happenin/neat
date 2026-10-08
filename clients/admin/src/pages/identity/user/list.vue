@@ -452,7 +452,7 @@ function getStatusType(val: number) {
       >
         <!-- 工具栏：统一靠右（新增/删除在前，导入导出等次要操作在后） -->
         <template #toolbar-right>
-          <el-button type="primary" icon="Plus" @click="$common.linkUrl('/identity/user/edit')">
+          <el-button type="primary" icon="Plus" @click="$nav.linkUrl('/identity/user/edit')">
             新增
           </el-button>
           <el-button type="danger" plain icon="Delete" :disabled="!datas.multipleSelection.length" @click="deleteCheckAll">
@@ -584,7 +584,7 @@ function getStatusType(val: number) {
         </el-table-column>
         <el-table-column fixed="right" label="操作" width="200" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Edit" title="编辑" @click="$common.linkUrl(`/identity/user/edit/${scope.row.id}`)" />
+            <el-button size="small" icon="Edit" title="编辑" @click="$nav.linkUrl(`/identity/user/edit/${scope.row.id}`)" />
             <el-button
               v-if="isLocked(scope.row)"
               size="small"

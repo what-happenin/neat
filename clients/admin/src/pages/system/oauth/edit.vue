@@ -109,7 +109,7 @@ function submitForm() {
       if (datas.model.id > 0) {
         await oauthApi.apiAdminOauthProvidersIdPut(datas.model.id, datas.model as unknown as OAuthProvidersEditDto)
         proxy.$message.success('修改授权平台已成功')
-        proxy.$common.linkUrl('/system/oauth/list')
+        proxy.$nav.linkUrl('/system/oauth/list')
       }
       else {
         await oauthApi.apiAdminOauthProvidersPost(datas.model as unknown as OAuthProvidersEditDto)
@@ -192,7 +192,7 @@ onMounted(() => {
         <el-button type="primary" :loading="datas.loading" @click="submitForm">
           确认保存
         </el-button>
-        <el-button plain @click="$common.back()">
+        <el-button plain @click="$nav.back()">
           返回上一页
         </el-button>
       </template>

@@ -178,7 +178,7 @@ initData()
         @reset="resetSearch"
       >
         <template #actions>
-          <el-button type="primary" icon="Plus" @click="$common.linkUrl('/system/area/edit')">
+          <el-button type="primary" icon="Plus" @click="$nav.linkUrl('/system/area/edit')">
             新增
           </el-button>
           <el-button icon="CopyDocument" @click="datas.showImportDialog = true">
@@ -222,8 +222,8 @@ initData()
 
         <el-table-column fixed="right" label="操作" width="160" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Edit" title="编辑" @click="$common.linkUrl(`/system/area/edit/${scope.row.id}`)" />
-            <el-button size="small" icon="Plus" title="新增子级" @click="$common.linkUrl('/system/area/edit', { parentId: scope.row.id })" />
+            <el-button size="small" icon="Edit" title="编辑" @click="$nav.linkUrl(`/system/area/edit/${scope.row.id}`)" />
+            <el-button size="small" icon="Plus" title="新增子级" @click="$nav.linkUrl('/system/area/edit', { parentId: scope.row.id })" />
             <el-button
               size="small"
               type="danger"

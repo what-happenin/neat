@@ -142,7 +142,7 @@ onMounted(() => {
       >
         <!-- 工具栏（统一靠右） -->
         <template #toolbar-right>
-          <el-button icon="Back" @click="$common.linkUrl('/system/oauth/list')">
+          <el-button icon="Back" @click="$nav.linkUrl('/system/oauth/list')">
             返回
           </el-button>
           <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">

@@ -7,7 +7,7 @@ import { IdentityUserApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import { useUserStore } from '@/stores/user'
-import { Validators } from '@/utils/shared'
+import { Validators } from '@/utils/validate'
 
 /** 异步验证器回调（与 element-plus / async-validator 兼容） */
 type ValidateCallback = (error?: string | Error) => void
@@ -114,7 +114,7 @@ function submitForm() {
         <el-button type="primary" :loading="datas.loading" @click="submitForm">
           确认保存
         </el-button>
-        <el-button plain @click="$common.back()">
+        <el-button plain @click="$nav.back()">
           返回上一页
         </el-button>
       </template>

@@ -4,7 +4,7 @@ import { ElMessage } from 'element-plus'
 import { reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
-import { Validators } from '@/utils/shared'
+import { Validators } from '@/utils/validate'
 import { useUserStore } from '../../stores/user'
 
 /** 异步验证器回调（与 element-plus / async-validator 兼容） */

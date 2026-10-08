@@ -393,7 +393,7 @@ watch(() => props.id, async () => {
           <el-button icon="Refresh" @click="initItems">
             {{ $t('jobs.refresh') }}
           </el-button>
-          <el-button plain icon="ArrowLeft" @click="$common.back()">
+          <el-button plain icon="ArrowLeft" @click="$nav.back()">
             {{ $t('jobs.item.back') }}
           </el-button>
         </template>

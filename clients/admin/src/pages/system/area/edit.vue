@@ -101,7 +101,7 @@ async function submitForm() {
     if (isUpdate) {
       await areaApi.apiAdminSystemAreasAreaIdPut(datas.model.id, datas.model as unknown as AreasEditDto)
       proxy.$message.success('修改地区已成功')
-      proxy.$common.linkUrl('/system/area/list')
+      proxy.$nav.linkUrl('/system/area/list')
     }
     else {
       await areaApi.apiAdminSystemAreasPost(datas.model as unknown as AreasEditDto)
@@ -161,7 +161,7 @@ initData()
         <el-button type="primary" :loading="datas.loading" @click="submitForm">
           确认保存
         </el-button>
-        <el-button plain @click="$common.back()">
+        <el-button plain @click="$nav.back()">
           返回上一页
         </el-button>
       </template>

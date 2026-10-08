@@ -1,5 +1,5 @@
 /**
- * utils/shared/validator.ts 单测：手机号 / 邮箱 / 密码复杂度正则
+ * utils/validate/index.ts 单测：手机号 / 邮箱 / 密码复杂度正则
  *
  * 被测对象：4 个正则常量，以及由它们组装出的 `Validators`（可直接交给 Element Plus 表单的规则对象）。
  *
@@ -16,7 +16,7 @@ import {
   PASSWORD_MEDIUM_REGEX,
   PHONE_REGEX,
   Validators,
-} from './validator'
+} from './index'
 
 // 规则：`^1\d{10}$` —— 必须 1 开头 + 共 11 位纯数字。
 describe('手机号正则 PHONE_REGEX', () => {

@@ -3,7 +3,7 @@ import type { FormInstance } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
 import type { RoleAuthorizeDto } from '@/api/generated/system'
 import type { EnumItem } from '@/stores/enums'
-import type { TreeNode } from '@/utils/shared'
+import type { TreeNode } from '@/utils/tree'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -12,7 +12,7 @@ import { RoleApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import { useEnumStore } from '@/stores/enums'
-import * as TreeUtils from '@/utils/shared'
+import * as TreeUtils from '@/utils/tree'
 
 /** 补上 element-plus 的全局属性 $message 类型（运行期由 ElementPlus 安装注入） */
 type PageProxy = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
@@ -251,7 +251,7 @@ async function submitForm() {
     // dataScope 运行期为枚举数值，与生成 DTO 的枚举联合类型不同，断言仅用于通过类型检查，发送内容不变
     await roleApi.apiAdminIdentityRolesIdAuthorizePut(datas.id, datas.model as unknown as RoleAuthorizeDto)
     proxy.$message.success(t('common.saveSuccess'))
-    // proxy.$common.back()
+    // proxy.$nav.back()
   }
   catch (e) {
     // Error handled by interceptor usually
@@ -349,7 +349,7 @@ onMounted(() => {
         <el-button type="primary" :loading="datas.loading" @click="submitForm">
           {{ $t('common.save') }}
         </el-button>
-        <el-button plain @click="$common.back()">
+        <el-button plain @click="$nav.back()">
           {{ $t('common.back') }}
         </el-button>
       </template>

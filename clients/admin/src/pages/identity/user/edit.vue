@@ -13,12 +13,12 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import UploadImage from '@/components/upload/UploadImage.vue'
 import { useEnumStore } from '@/stores/enums'
-import { Validators } from '@/utils/shared'
+import { Validators } from '@/utils/validate'
 
-/** 补上 element-plus 的全局属性 $message/$common 类型（运行期由 ElementPlus 安装注入） */
+/** 补上 element-plus 的全局属性 $message/$nav 类型（运行期由 ElementPlus 安装注入） */
 type PageProxy = ComponentPublicInstance & {
   $message: typeof import('element-plus')['ElMessage']
-  $common: { linkUrl: (path: string) => void }
+  $nav: { linkUrl: (path: string) => void }
 }
 
 /** 异步验证器回调（与 element-plus / async-validator 兼容） */
@@ -176,7 +176,7 @@ function submitForm() {
       if (isEdit) {
         await identityUserApi.apiAdminIdentityIdentityUsersIdPut(payload.id, payload as unknown as IdentityUsersEditDto)
         proxy.$message.success('修改成功')
-        proxy.$common.linkUrl('/identity/user/list')
+        proxy.$nav.linkUrl('/identity/user/list')
       }
       else {
         await identityUserApi.apiAdminIdentityIdentityUsersPost(payload as unknown as IdentityUsersEditDto)
@@ -322,7 +322,7 @@ onMounted(() => {
         <el-button type="primary" :loading="datas.loading" @click="submitForm">
           确认保存
         </el-button>
-        <el-button plain @click="$common.back()">
+        <el-button plain @click="$nav.back()">
           返回上一页
         </el-button>
       </template>

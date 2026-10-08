@@ -5,7 +5,7 @@ import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
-import { Validators } from '@/utils/shared'
+import { Validators } from '@/utils/validate'
 
 /** 异步验证器回调（与 element-plus / async-validator 兼容） */
 type ValidateCallback = (error?: string | Error) => void

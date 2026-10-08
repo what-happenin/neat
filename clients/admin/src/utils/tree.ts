@@ -30,9 +30,8 @@ export function walk(nodes: TreeNode[], cb: (node: TreeNode) => void, childrenKe
   nodes.forEach((n) => {
     cb && cb(n)
     const children = n[childrenKey]
-    if (Array.isArray(children) && children.length) {
+    if (Array.isArray(children) && children.length)
       walk(children, cb, childrenKey)
-    }
   })
 }
 

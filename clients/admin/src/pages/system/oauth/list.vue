@@ -150,13 +150,13 @@ onMounted(() => {
       >
         <!-- 工具栏（统一靠右） -->
         <template #toolbar-right>
-          <el-button type="primary" icon="Plus" @click="$common.linkUrl('/system/oauth/edit')">
+          <el-button type="primary" icon="Plus" @click="$nav.linkUrl('/system/oauth/edit')">
             新增
           </el-button>
           <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
             删除
           </el-button>
-          <el-button icon="User" @click="$common.linkUrl('/system/oauth/login')">
+          <el-button icon="User" @click="$nav.linkUrl('/system/oauth/login')">
             授权记录
           </el-button>
         </template>
@@ -206,7 +206,7 @@ onMounted(() => {
         </el-table-column>
         <el-table-column fixed="right" label="操作" width="120" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Edit" title="编辑" @click="$common.linkUrl(`/system/oauth/edit/${scope.row.id}`)" />
+            <el-button size="small" icon="Edit" title="编辑" @click="$nav.linkUrl(`/system/oauth/edit/${scope.row.id}`)" />
             <el-button
               size="small"
               type="danger"

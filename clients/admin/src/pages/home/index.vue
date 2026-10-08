@@ -239,22 +239,22 @@ onMounted(() => {
                         </el-link>
                       </el-dropdown-item>
                       <el-dropdown-item>
-                        <el-link :underline="false" icon="House" @click="$common.linkUrl('/')">
+                        <el-link :underline="false" icon="House" @click="$nav.linkUrl('/')">
                           {{ $t('menu.center') }}
                         </el-link>
                       </el-dropdown-item>
                       <el-dropdown-item>
-                        <el-link :underline="false" icon="User" @click="$common.linkUrl('/account/profile')">
+                        <el-link :underline="false" icon="User" @click="$nav.linkUrl('/account/profile')">
                           {{ $t('menu.profile') }}
                         </el-link>
                       </el-dropdown-item>
                       <el-dropdown-item>
-                        <el-link :underline="false" icon="Monitor" @click="$common.linkUrl('/account/sessions')">
+                        <el-link :underline="false" icon="Monitor" @click="$nav.linkUrl('/account/sessions')">
                           {{ $t('menu.sessions') }}
                         </el-link>
                       </el-dropdown-item>
                       <el-dropdown-item>
-                        <el-link :underline="false" icon="Lock" @click="$common.linkUrl('/identity/password')">
+                        <el-link :underline="false" icon="Lock" @click="$nav.linkUrl('/identity/password')">
                           {{ $t('menu.password') }}
                         </el-link>
                       </el-dropdown-item>

@@ -9,17 +9,17 @@ import http from './request/index'
 import router from './router/index'
 import store from './stores/index'
 import { useThemeStore } from './stores/theme'
-import common from './utils/common'
 import { initClientLogging, logger } from './utils/logger'
+import routerNav from './utils/router'
 import 'element-plus/dist/index.css'
 import './assets/scss/style.scss'
 import 'vue3-json-viewer/dist/vue3-json-viewer.css'
 
-// 全局属性类型声明：$api（兼容层）与 $common（公共方法）
+// 全局属性类型声明：$api（兼容层）与 $nav（导航工具）
 declare module 'vue' {
   interface ComponentCustomProperties {
     $api: typeof http
-    $common: typeof common
+    $nav: typeof routerNav
   }
 }
 
@@ -44,5 +44,5 @@ app.use(i18n)
 // 注册按钮级权限指令 v-permission
 app.directive('permission', permission)
 app.config.globalProperties.$api = http
-app.config.globalProperties.$common = common
+app.config.globalProperties.$nav = routerNav
 app.mount('#app')

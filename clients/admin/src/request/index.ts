@@ -1,5 +1,5 @@
 import { getToken, removeToken, setToken } from '../utils/auth'
-import { loadEditor, loadFile, replaceEditor } from '../utils/tools'
+import { loadEditor, loadFile, replaceEditor } from '../utils/url/file-url'
 import config from '/public/config.js'
 
 /**
