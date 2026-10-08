@@ -9,6 +9,7 @@ export default {
   // Global component size (方案 08)
   size: {
     label: 'Interface Size',
+    auto: 'Auto',
     large: 'Large',
     default: 'Default',
     small: 'Compact',

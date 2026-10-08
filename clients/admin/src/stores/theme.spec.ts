@@ -30,7 +30,7 @@ describe('theme store - 组件尺寸（size）', () => {
     const theme = useThemeStore()
     theme.setSize('small')
     expect(theme.size).toBe('small')
-    expect(localStorage.getItem('neat_admin_theme_size')).toBe('small')
+    expect(localStorage.getItem('admin_theme_size')).toBe('small')
   })
 
   it('setSize 切换多次，覆盖上一次持久化值', () => {
@@ -38,7 +38,7 @@ describe('theme store - 组件尺寸（size）', () => {
     theme.setSize('large')
     theme.setSize('small')
     expect(theme.size).toBe('small')
-    expect(localStorage.getItem('neat_admin_theme_size')).toBe('small')
+    expect(localStorage.getItem('admin_theme_size')).toBe('small')
   })
 
   it('setSize 非法值回退默认', () => {
@@ -55,7 +55,7 @@ describe('theme store - 组件尺寸（size）', () => {
         setAttribute: (k: string, v: string) => { attrs.set(k, v) },
       },
     })
-    localStorage.setItem('neat_admin_theme_size', 'compact-invalid')
+    localStorage.setItem('admin_theme_size', 'compact-invalid')
     const theme = useThemeStore()
     theme.init()
     expect(theme.size).toBe(DEFAULT_SIZE)

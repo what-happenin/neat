@@ -7,13 +7,17 @@ export const THEME_STORAGE_KEY = STORAGE_KEYS.theme
 /** 组件尺寸存储键 */
 export const THEME_SIZE_STORAGE_KEY = STORAGE_KEYS.themeSize
 
-/** Element Plus 全局组件尺寸 */
-export type ThemeSize = 'large' | 'default' | 'small'
+/**
+ * Element Plus 全局组件尺寸。
+ * 对齐 ElConfigProvider 的 ComponentSize 联合类型（`"" | "default" | "large" | "small"`）：
+ * `''`（空串）表示"跟随各组件自带默认"，不强制全局尺寸。
+ */
+export type ThemeSize = '' | 'large' | 'default' | 'small'
 
 /** 默认组件尺寸 */
 export const DEFAULT_SIZE: ThemeSize = 'default'
 
-const VALID_SIZES: ThemeSize[] = ['large', 'default', 'small']
+const VALID_SIZES: ThemeSize[] = ['', 'large', 'default', 'small']
 
 /** 读取本地保存的组件尺寸，非法值回退默认 */
 function readSavedSize(): ThemeSize {

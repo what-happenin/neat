@@ -16,8 +16,12 @@ const {
   loadMenu,
 } = useLayoutData()
 
-/** 全局组件尺寸可选项（与 Element Plus size 三档对齐） */
+/**
+ * 全局组件尺寸可选项（对齐 ElConfigProvider 的 4 个 ComponentSize 联合值）。
+ * `''` 表示「跟随各组件自带默认」，其余三档强制全局尺寸。
+ */
 const sizeOptions: Array<{ value: ThemeSize, labelKey: string }> = [
+  { value: '', labelKey: 'theme.size.auto' },
   { value: 'large', labelKey: 'theme.size.large' },
   { value: 'default', labelKey: 'theme.size.default' },
   { value: 'small', labelKey: 'theme.size.small' },
@@ -64,7 +68,7 @@ function handleSizeChange(size: ThemeSize) {
               <li>
                 <el-dropdown trigger="click" @command="handleSizeChange">
                   <span class="el-dropdown-link size-trigger" :title="$t('theme.size.label')">
-                    <i><Operation /></i>
+                    <i><ScaleToOriginal /></i>
                   </span>
                   <template #dropdown>
                     <el-dropdown-menu class="size-menu">

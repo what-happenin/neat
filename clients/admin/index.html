@@ -10,7 +10,7 @@
       // 避免先渲染默认色再跳到目标色。键名与默认值须与 src/stores/theme.js 保持一致。
       (function () {
         try {
-          var theme = localStorage.getItem('neat_admin_theme_color')
+          var theme = localStorage.getItem('admin_theme_color')
           if (theme && theme !== 'classic-black') {
             document.documentElement.setAttribute('data-theme', theme)
           }

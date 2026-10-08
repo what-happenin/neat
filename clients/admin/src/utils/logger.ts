@@ -32,7 +32,7 @@ export interface ClientLogEntry {
 }
 
 /** localStorage 键：待上报的明文日志队列 */
-const QUEUE_KEY = 'neat_admin_client_logs_queue'
+const QUEUE_KEY = 'admin_client_logs_queue'
 /** 攒够 N 条立即上报 */
 const FLUSH_THRESHOLD = 10
 /** 定时上报间隔（毫秒） */

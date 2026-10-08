@@ -11,19 +11,19 @@
 /** 键名集中定义（值变更需同步 index.html 的首屏防闪烁脚本） */
 export const STORAGE_KEYS = {
   /** 登录令牌 */
-  token: 'neat_admin_token',
+  token: 'admin_token',
   /** 主题色（index.html 首屏脚本也读取此键） */
-  theme: 'neat_admin_theme_color',
+  theme: 'admin_theme_color',
   /** 组件尺寸（small/default/large，方案 08） */
-  themeSize: 'neat_admin_theme_size',
+  themeSize: 'admin_theme_size',
   /** 界面语言 */
   lang: 'app_lang',
   /** 上次访问的菜单地址 */
-  menuUrl: 'neat_admin_menu_url',
+  menuUrl: 'admin_menu_url',
   /** 已展开的菜单节点 ID 列表 */
-  menuExpandedIds: 'neat_admin_menu_expanded_ids',
+  menuExpandedIds: 'admin_menu_expanded_ids',
   /** 当前展开的顶级菜单 ID */
-  activeRootMenuId: 'neat_admin_active_root_menu_id',
+  activeRootMenuId: 'admin_active_root_menu_id',
 }
 
 /** 读取字符串 */
