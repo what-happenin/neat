@@ -7,4 +7,11 @@ export default {
   orange: '琥珀橙',
   red: '朱砂红',
   gray: '石墨灰',
+  // 全局组件尺寸（方案 08）
+  size: {
+    label: '界面尺寸',
+    large: '大号',
+    default: '默认',
+    small: '紧凑',
+  },
 }

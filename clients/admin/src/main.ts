@@ -4,7 +4,7 @@ import { createApp } from 'vue'
 import JsonViewer from 'vue3-json-viewer'
 import App from './App.vue'
 import { getPlatformConfig } from './config'
-import { permission } from './directives/permission'
+import { setupDirectives } from './directives'
 import i18n from './locales/index'
 import http from './request/index'
 import router from './router/index'
@@ -42,8 +42,8 @@ Object.keys(ElIcon).forEach((key) => {
 })
 app.use(ElementPlus)
 app.use(i18n)
-// 注册按钮级权限指令 v-permission
-app.directive('permission', permission)
+// 注册自定义指令（v-copy / v-permission 等，统一走 setupDirectives 循环注册）
+setupDirectives(app)
 app.config.globalProperties.$api = http
 app.config.globalProperties.$nav = routerNav
 

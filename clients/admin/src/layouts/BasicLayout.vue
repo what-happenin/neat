@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import type { ThemeSize } from '@/stores/theme'
 import LangSwitch from '@/components/common/LangSwitch.vue'
 import TreeMenu from '@/components/control/TreeMenu.vue'
 import { useLayoutData } from '@/composables/useLayoutData'
@@ -14,6 +15,18 @@ const {
   handleLogout,
   loadMenu,
 } = useLayoutData()
+
+/** 全局组件尺寸可选项（与 Element Plus size 三档对齐） */
+const sizeOptions: Array<{ value: ThemeSize, labelKey: string }> = [
+  { value: 'large', labelKey: 'theme.size.large' },
+  { value: 'default', labelKey: 'theme.size.default' },
+  { value: 'small', labelKey: 'theme.size.small' },
+]
+
+/** 切换全局组件尺寸（ElConfigProvider 联动全站组件，瞬时生效并持久化） */
+function handleSizeChange(size: ThemeSize) {
+  themeStore.setSize(size)
+}
 </script>
 
 <template>
@@ -47,6 +60,28 @@ const {
             <ul class="head-nav-right">
               <li>
                 <LangSwitch style="padding: 0 10px;" />
+              </li>
+              <li>
+                <el-dropdown trigger="click" @command="handleSizeChange">
+                  <span class="el-dropdown-link size-trigger" :title="$t('theme.size.label')">
+                    <i><Operation /></i>
+                  </span>
+                  <template #dropdown>
+                    <el-dropdown-menu class="size-menu">
+                      <el-dropdown-item
+                        v-for="item in sizeOptions"
+                        :key="item.value"
+                        :command="item.value"
+                        :class="{ 'is-active': item.value === themeStore.size }"
+                      >
+                        <span>{{ $t(item.labelKey) }}</span>
+                        <el-icon v-if="item.value === themeStore.size" class="theme-check">
+                          <Check />
+                        </el-icon>
+                      </el-dropdown-item>
+                    </el-dropdown-menu>
+                  </template>
+                </el-dropdown>
               </li>
               <li>
                 <el-dropdown trigger="click" @command="handleThemeChange">

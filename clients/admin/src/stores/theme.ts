@@ -4,6 +4,23 @@ import { getItem, setItem, STORAGE_KEYS } from '../utils/storage'
 /** 持久化键名（index.html 的首屏防闪烁脚本也用这个键，改名需同步） */
 export const THEME_STORAGE_KEY = STORAGE_KEYS.theme
 
+/** 组件尺寸存储键 */
+export const THEME_SIZE_STORAGE_KEY = STORAGE_KEYS.themeSize
+
+/** Element Plus 全局组件尺寸 */
+export type ThemeSize = 'large' | 'default' | 'small'
+
+/** 默认组件尺寸 */
+export const DEFAULT_SIZE: ThemeSize = 'default'
+
+const VALID_SIZES: ThemeSize[] = ['large', 'default', 'small']
+
+/** 读取本地保存的组件尺寸，非法值回退默认 */
+function readSavedSize(): ThemeSize {
+  const saved = getItem(THEME_SIZE_STORAGE_KEY)
+  return saved !== null && (VALID_SIZES as string[]).includes(saved) ? saved as ThemeSize : DEFAULT_SIZE
+}
+
 /** 默认主题：不写 data-theme 属性，直接复用 _variables.scss 的 :root 定义 */
 export const DEFAULT_THEME = 'classic-black'
 
@@ -51,11 +68,14 @@ function applyToDocument(key: string): string {
 
 interface ThemeState {
   current: string
+  /** 全局组件尺寸（Element Plus），随布局密度偏好持久化 */
+  size: ThemeSize
 }
 
 export const useThemeStore = defineStore('theme', {
   state: (): ThemeState => ({
     current: DEFAULT_THEME,
+    size: DEFAULT_SIZE,
   }),
   getters: {
     activeColor: (state): string => {
@@ -64,15 +84,22 @@ export const useThemeStore = defineStore('theme', {
     },
   },
   actions: {
-    /** 应用本地偏好，须在 app.mount 之前调用，避免首屏跳动 */
+    /** 应用本地偏好（主题 + 尺寸），须在 app.mount 之前调用，避免首屏跳动 */
     init() {
       this.current = applyToDocument(readSavedTheme())
+      this.size = readSavedSize()
     },
 
     /** 切换主题并持久化 */
     setTheme(key: string) {
       this.current = applyToDocument(key)
       setItem(THEME_STORAGE_KEY, this.current)
+    },
+
+    /** 切换全局组件尺寸并持久化（非法值回退默认） */
+    setSize(size: ThemeSize) {
+      this.size = VALID_SIZES.includes(size) ? size : DEFAULT_SIZE
+      setItem(THEME_SIZE_STORAGE_KEY, this.size)
     },
   },
 })

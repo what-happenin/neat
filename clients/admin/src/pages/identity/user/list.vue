@@ -490,6 +490,13 @@ function getStatusType(val: number) {
           <template #default="scope">
             <div class="user-info-row">
               <span style="font-weight: bold;">{{ scope.row.userName }}</span>
+              <el-icon
+                v-copy:click="scope.row.userName"
+                class="copy-icon"
+                :title="`复制 ${scope.row.userName}`"
+              >
+                <CopyDocument />
+              </el-icon>
               <el-tag v-if="scope.row.isSuperAdmin" size="small" type="danger" effect="plain" style="margin-left: 5px;">
                 超级
               </el-tag>
@@ -672,5 +679,16 @@ function getStatusType(val: number) {
 :deep(.user-info-row .el-tag) {
   display: flex;
   align-items: center;
+}
+
+/* v-copy 复制按钮：轻微上移对齐文本，hover 给主色反馈 */
+.copy-icon {
+  font-size: 14px;
+  margin-left: 4px;
+  cursor: pointer;
+  color: var(--el-text-color-secondary);
+  &:hover {
+    color: var(--el-color-primary);
+  }
 }
 </style>

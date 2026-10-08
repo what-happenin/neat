@@ -14,6 +14,8 @@ export const STORAGE_KEYS = {
   token: 'neat_admin_token',
   /** 主题色（index.html 首屏脚本也读取此键） */
   theme: 'neat_admin_theme_color',
+  /** 组件尺寸（small/default/large，方案 08） */
+  themeSize: 'neat_admin_theme_size',
   /** 界面语言 */
   lang: 'app_lang',
   /** 上次访问的菜单地址 */
