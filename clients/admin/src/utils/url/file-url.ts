@@ -1,4 +1,4 @@
-import config from '/public/config.js'
+import { getBaseApi } from '@/config'
 
 // URL / 文件地址拼接工具
 // 处理图片/附件的相对路径 → 绝对地址（对接本地/OSS 单活）
@@ -23,7 +23,7 @@ export function loadFile(url?: string | null): string {
     return u
   // 2) 根路径相对地址：拼接后端 baseApi（静态与API同源时可直接返回 u）
   if (u.startsWith('/'))
-    return config.baseApi + u
+    return getBaseApi() + u
   // 3) 其他相对地址：保持不变
   return u
 }
@@ -38,12 +38,12 @@ export function loadEditor(val?: string | null): string {
     return ''
   let newVal = val.replace(IMG_SRC_RE, (match: string, capture: string) => {
     if (!capture.toLowerCase().startsWith('http'))
-      return match.replace(capture, config.baseApi + capture)
+      return match.replace(capture, getBaseApi() + capture)
     return match
   })
   newVal = newVal.replace(SOURCE_SRC_RE, (match: string, capture: string) => {
     if (!capture.toLowerCase().startsWith('http'))
-      return match.replace(capture, config.baseApi + capture)
+      return match.replace(capture, getBaseApi() + capture)
     return match
   })
   return newVal
@@ -58,13 +58,13 @@ export function replaceEditor(val?: string | null): string {
   if (!val)
     return ''
   let newVal = val.replace(IMG_SRC_RE, (match: string, capture: string) => {
-    if (capture.includes(config.baseApi))
-      return match.replace(config.baseApi, '')
+    if (capture.includes(getBaseApi()))
+      return match.replace(getBaseApi(), '')
     return match
   })
   newVal = newVal.replace(SOURCE_SRC_RE, (match: string, capture: string) => {
-    if (capture.includes(config.baseApi))
-      return match.replace(config.baseApi, '')
+    if (capture.includes(getBaseApi()))
+      return match.replace(getBaseApi(), '')
     return match
   })
   return newVal

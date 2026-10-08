@@ -1,5 +1,5 @@
+import { getBaseApi } from '@/config'
 import { getJson, setJson } from './storage'
-import config from '/public/config.js'
 
 /**
  * 前端统一日志器（P1）
@@ -82,7 +82,7 @@ async function flush(): Promise<void> {
   persist(queue.slice(batch.length))
 
   try {
-    const res = await fetch(`${config.baseApi}/api/client/logs`, {
+    const res = await fetch(`${getBaseApi()}/api/client/logs`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(batch),

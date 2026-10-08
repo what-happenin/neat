@@ -2,12 +2,12 @@ import type { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axio
 import type { Tokens } from '../api/generated/auth'
 import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { getBaseApi } from '@/config'
 import { Configuration as AuthConfiguration, AuthorizeApi } from '../api/generated/auth'
 import { AUTH_API_PATHS } from '../constants/api'
 import { useUserStore } from '../stores/user'
 import { getToken, setToken } from '../utils/auth'
 import { getItem, STORAGE_KEYS } from '../utils/storage'
-import config from '/public/config.js'
 
 /**
  * 核心 HTTP 请求模块 (Refactored)
@@ -33,7 +33,7 @@ interface ApiErrorBody {
 
 // 创建 Axios 实例
 const service = axios.create({
-  baseURL: config.baseApi,
+  baseURL: getBaseApi(),
   timeout: 60000, // 60s 超时
   headers: {
     'Content-Type': 'application/json;charset=utf-8',

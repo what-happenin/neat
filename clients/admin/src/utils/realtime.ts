@@ -1,5 +1,5 @@
+import { getBaseApi } from '@/config'
 import { useUserStore } from '../stores/user'
-import config from '/public/config.js'
 
 /** 事件载荷回调 */
 type EventHandler = (payload: unknown) => void
@@ -41,7 +41,7 @@ class RealtimeClient {
     this.manualClose = false
     this.isConnecting = true
 
-    let baseUrl = config.baseApi
+    let baseUrl = getBaseApi()
     if (baseUrl.endsWith('/')) {
       baseUrl = baseUrl.slice(0, -1)
     }

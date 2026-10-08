@@ -3,6 +3,7 @@ import ElementPlus from 'element-plus'
 import { createApp } from 'vue'
 import JsonViewer from 'vue3-json-viewer'
 import App from './App.vue'
+import { getPlatformConfig } from './config'
 import { permission } from './directives/permission'
 import i18n from './locales/index'
 import http from './request/index'
@@ -45,4 +46,9 @@ app.use(i18n)
 app.directive('permission', permission)
 app.config.globalProperties.$api = http
 app.config.globalProperties.$nav = routerNav
-app.mount('#app')
+
+// 全局配置中心：挂载前拉取运行时下发的 platform-config.json 合并进 configState
+// （用 .then 而非顶层 await，兼容 Vite 5 默认 target 的 ES 构建）
+getPlatformConfig().then(() => {
+  app.mount('#app')
+})

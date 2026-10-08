@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
 import { getCurrentInstance } from 'vue'
+import { getBaseApi } from '@/config'
 import { useUserStore } from '../../stores/user'
-import config from '/public/config.js'
 
 /** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
 type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
@@ -16,7 +16,7 @@ function goHangfire() {
     proxy.$message.error('尚未登录或令牌失效')
     return
   }
-  window.location.href = `${config.baseApi}/admin/hangfire?access_token=${encodeURIComponent(token)}`
+  window.location.href = `${getBaseApi()}/admin/hangfire?access_token=${encodeURIComponent(token)}`
 }
 
 function openNew() {
@@ -25,7 +25,7 @@ function openNew() {
     proxy.$message.error('尚未登录或令牌失效')
     return
   }
-  window.open(`${config.baseApi}/admin/hangfire?access_token=${encodeURIComponent(token)}`, '_blank')
+  window.open(`${getBaseApi()}/admin/hangfire?access_token=${encodeURIComponent(token)}`, '_blank')
 }
 </script>
 

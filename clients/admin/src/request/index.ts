@@ -1,6 +1,6 @@
+import { getBaseApi } from '@/config'
 import { getToken, removeToken, setToken } from '../utils/auth'
 import { loadEditor, loadFile, replaceEditor } from '../utils/url/file-url'
-import config from '/public/config.js'
 
 /**
  * [兼容层] 工具方法集合
@@ -9,7 +9,7 @@ import config from '/public/config.js'
 
 export default {
   // API地址
-  baseApi: config.baseApi,
+  baseApi: getBaseApi(),
   // 获取Token
   getToken,
   // 存入Token

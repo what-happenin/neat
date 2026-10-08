@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { onMounted } from 'vue'
-import config from '/public/config.js'
+import { getBaseApi } from '@/config'
 
 function goSwagger() {
-  window.open(`${config.baseApi}/swagger/index.html`, '_blank')
+  window.open(`${getBaseApi()}/swagger/index.html`, '_blank')
 }
 
 onMounted(() => {
