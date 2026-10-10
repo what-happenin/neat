@@ -37,9 +37,20 @@ if (!fs.existsSync(huskyBinDir) && !fs.existsSync(`${huskyBinDir}.CMD`)) {
 }
 
 /** 仓库根：husky 硬性要求在这里执行。 */
-const repoRoot = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: packageDir })
-  .toString()
-  .trim()
+/**
+ * 在非 git 仓库（如 Docker 构建上下文，源码被 COPY 且无 .git 目录）中应优雅跳过，
+ *  否则 git rev-parse 抛异常会中断 pnpm install，导致前端镜像构建失败。
+ */
+let repoRoot
+try {
+  repoRoot = execFileSync('git', ['rev-parse', '--show-toplevel'], { cwd: packageDir })
+    .toString()
+    .trim()
+}
+ catch {
+  log('当前目录不是 git 仓库（常见于 Docker 构建环境），跳过 git 钩子注册。')
+  process.exit(0)
+}
 
 /** 传给 husky 的 hooks 目录：相对仓库根、正斜杠、不含 ".."。 */
 const huskyDir = path.relative(repoRoot, path.join(packageDir, '.husky')).split(path.sep).join('/')

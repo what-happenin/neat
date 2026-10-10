@@ -4,6 +4,11 @@
 FROM node:20-slim as builder
 WORKDIR /app
 
+# 安装 git：node:20-slim 基础镜像默认不含 git，但依赖安装(PnPm prepare)会跑
+# scripts/install-git-hooks.mjs(调用 git rev-parse)，缺 git 会以 ENOTCONN/ENOENT 失败中断构建。
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 # 通过 corepack 安装 pnpm (推荐用于 Node 16+)
 RUN corepack enable && corepack prepare pnpm@latest --activate
 RUN pnpm config set registry https://registry.npmmirror.com
