@@ -10,3 +10,9 @@ allowBuilds:
   vue-demi: true
 shellEmulator: true
 trustPolicy: no-downgrade
+# 构建时 Dockerfile 将默认 registry 切换到国内镜像(npmmirror)，部分包从镜像拉取时
+# 缺少 provenance/trust 证据，被 no-downgrade 误判为 trust downgrade —— 实际是同一官方内容。
+# 此处置项目已确认可信的包白名单，允许这些包从镜像源安装而不触发 no-downgrade 阻断。
+trustPolicyExclude:
+  - vite
+  - undici-types
