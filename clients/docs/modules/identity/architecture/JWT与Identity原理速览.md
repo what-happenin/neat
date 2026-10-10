@@ -1,8 +1,8 @@
 ---
-title: JWT 与 ASP.NET Core Identity 原理速览（Neat 项目）
+title: JWT 与 ASP.NET Core Identity 原理速览
 ---
 
-# JWT 与 ASP.NET Core Identity 原理速览（Neat 项目）
+# JWT 与 ASP.NET Core Identity 原理速览
 
 > 这篇文档不讲具体业务，只回答三个问题：
 > 1）JWT 认证大致是怎么工作的？
