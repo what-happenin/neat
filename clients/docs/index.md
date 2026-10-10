@@ -3,8 +3,8 @@ layout: home
 
 hero:
   name: "简序 · Neat"
-  text: "企业级 .NET 10 + Vue 3 全栈开发底座"
-  tagline: "底座可复用 · 外壳可运营 · 稳定 · 安全"
+  text: "简洁、轻量、灵活的 .NET 10 + Vue 3 全栈开发框架"
+  tagline: "框架轻量灵活 · 稳定 · 安全 · 可复用"
   actions:
     - theme: brand
       text: 快速开始
@@ -27,7 +27,7 @@ features:
     details: 数据访问基座、行级数据权限、读写分离、多数据库与种子数据机制。
     link: /architecture/data-access/
   - title: 业务模块 (Modules)
-    details: Identity、System、DataOrg 等模块设计，构成「简序」SaaS 参考实现。
+    details: Identity、System、DataOrg 等模块设计，作为框架的可复用能力与样例业务。
     link: /modules/
   - title: 项目模板化 (Template)
     details: 快照裁剪法——把底座发布为精简模板，用于快速启动新项目。

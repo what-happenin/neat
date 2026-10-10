@@ -124,7 +124,7 @@ function getSidebarItems(relativePath) {
 export default defineConfig({
   base: '/docs/',
   title: '简序 · Neat',
-  description: '企业级 .NET 8 + Vue 3 全栈开发底座文档中心',
+  description: '简洁、轻量、灵活的 .NET 10 + Vue 3 全栈开发框架文档中心',
   lang: 'zh-CN',
 
   // 暂存区：inbox/ 承载「待整理」文档（待外迁/待重写/待删除），不参与站点构建与发布。
