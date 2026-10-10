@@ -9,6 +9,10 @@ lastUpdated: true
 > **目标**：30分钟内完成任意 ASP.NET Web 项目的 Docker 化部署
 > **策略**：流程固定化、配置模板化、快速复用
 
+> **定位声明**：本文是**通用的 Docker 化部署模板**（路径/服务名均为泛化示例，如 `server/API/`、`app-api`），并非 Neat 仓库当下的实际结构。
+> **Neat 实际**：后端构建入口为 `server/build/docker/Web.Dockerfile`，网关为 `deploy/nginx/Dockerfile`，编排为根目录 `docker-compose.yml`，服务名为 `neat-api`/`neat-gateway`/`neat-sqlserver`/`neat-redis`/`seq`，命令行用 `docker compose`（v2）。
+> 需要 Neat 专属部署看 [Neat 项目部署指南](./Neat项目部署指南.md)。
+
 ---
 
 ## 📋 部署检查清单

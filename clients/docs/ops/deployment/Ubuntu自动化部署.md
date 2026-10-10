@@ -1,35 +1,40 @@
 ---
 title: Ubuntu 自动化部署
-order: 30
+order: 35
 lastUpdated: true
 ---
 
 # Ubuntu 部署与更新指南
 
-本指南用于在 Ubuntu 服务器上部署和更新一个全栈系统（Vue 管理端、.NET 10 API）。
-采用 `docker compose` 全栈容器化部署，配合 `update_app.sh` 脚本实现一键更新。
+本指南用于在 Ubuntu 服务器上部署和更新 Neat（Vue3 管理端 + VitePress 文档站 + .NET 10 API），采用 `docker compose` 全栈容器化部署，配合 `update_app.sh` 脚本实现一键更新。
 
 ## 1. 目录结构
 
-建议在服务器用户主目录下创建项目目录（例如 `~/your-project`）：
+建议在服务器用户主目录下创建项目目录（生产为 `/srv/app/neat`，测试为 `/home/hongjy/neat`）：
 
 ```text
 ~/your-project/
-├── docker-compose.yml       # 服务编排文件
+├── docker-compose.yml              # 服务编排文件
+├── .env                            # 环境变量（复制自 deploy/example.env 并填写）
 ├── deploy/
-│   ├── nginx/               # Nginx 配置与 Dockerfile
-│   │   ├── Dockerfile       # 前端多阶段构建脚本
-│   │   ├── nginx.conf       # 全局配置
-│   │   └── conf.d/          # 站点配置 (web.conf, admin.conf, api.conf)
+│   ├── nginx/                      # 网关 Dockerfile 与 Nginx 配置
 │   ├── scripts/
-│   │   └── update_app.sh    # 一键更新脚本
-│   └── data/                # 数据持久化目录 (自动生成)
-│       └── mssql/           # 数据库文件
-├── server/                  # 后端源码
-├── web/                     # Nuxt 前端源码
-├── admin/                   # Vue 前端源码
+│   │   ├── update_app.sh           # 服务器本机一键更新脚本
+│   │   └── deploy-neat.ps1         # 开发机发布脚本（服务器上无用）
+│   ├── compose/                    # 测试环境差异覆盖文件
+│   ├── data/                       # 数据持久化目录（自动生成）
+│   │   ├── mssql/                  # 数据库文件
+│   │   ├── redis/                  # Redis 持久化
+│   │   └── seq/                    # Seq 日志面板数据
+│   └── logs/nginx/                 # Nginx 日志
+├── server/                         # 后端源码（含 build/docker/Web.Dockerfile）
+├── clients/
+│   ├── admin/                      # Vue3 管理端源码
+│   └── docs/                       # VitePress 文档站源码
 └── ...
 ```
+
+> 注意：前端已无 Nuxt Web 端，只有 `clients/admin`（管理端）与 `clients/docs`（文档站），两者由网关镜像在构建阶段编译。
 
 ## 2. 首次部署
 
@@ -41,110 +46,92 @@ git clone <你的Git仓库地址> your-project
 cd your-project
 ```
 
-### 2.2 检查配置
+### 2.2 配置环境变量
 
-1. **docker-compose.yml**: 确认数据库密码、端口映射是否符合requirements。
-2. **server/API/appsettings.json**: 确认生产环境配置（如连接字符串、百炼 API Key）。
-    * 建议使用 `appsettings.Production.json` 或环境变量覆盖敏感信息。
-
-### 2.3 启动服务
+复制模板并填写，`DB_PASSWORD` 与 `JWT_SECRET_KEY` 为必填：
 
 ```bash
-# 确保日志与数据目录存在（如未随上传带来）
-mkdir -p deploy/logs/nginx deploy/data/mssql
-# 赋予当前用户写权限（如需要）
-chmod -R u+rwX deploy
+cp deploy/example.env .env
+openssl rand -base64 24   # 生成密钥，每次一个
+```
 
-# 2) 把卷目录改给 UID 10001（官方镜像 mssql 用户）
+### 2.3 准备目录与权限
+
+```bash
+# 确保日志与数据目录存在（如未随仓库携带）
+mkdir -p deploy/logs/nginx deploy/data/mssql deploy/data/redis deploy/data/seq
+
+# 把卷目录改给 UID 10001（官方镜像 mssql 用户），否则 SQL Server 无法启动
 sudo chown -R 10001:0 ./deploy/data/mssql
 sudo chmod -R 770      ./deploy/data/mssql
 
 # 赋予脚本执行权限
 chmod +x deploy/scripts/update_app.sh
-
-# 首次启动（也会执行构建）
-./deploy/scripts/update_app.sh
 ```
 
-或者手动启动：
+### 2.4 启动服务
 
 ```bash
-docker compose up -d --build
+# 首次启动（也会执行构建），或手动 docker compose up -d --build
+./deploy/scripts/update_app.sh
 ```
 
 ## 3. 日常更新
 
-当代码有更新（Git 仓库有新提交）时，只需在服务器执行更新脚本。
-
-### 3.1 执行更新脚本
+代码有更新时，在服务器执行更新脚本：
 
 ```bash
 cd ~/your-project
 ./deploy/scripts/update_app.sh
 ```
 
-### 3.2 脚本执行流程
+脚本流程：
 
-1. **Git Pull**: 拉取最新代码。
-2. **Docker Build**: 重新构建 API 和 Nginx 镜像（包含前端编译）。
-3. **Docker Up**: 重启容器（仅重建有变动的服务）。
-4. **Prune**: 清理悬空的旧镜像，释放磁盘空间。
+1. **Git Pull**：拉取最新代码。
+2. **Docker Build**：重新构建 API 与网关镜像（包含前端编译）。
+3. **Docker Up**：`up -d --build --remove-orphans` 重启容器。
+4. **Prune**：`docker image prune -f` 清理悬空旧镜像。
 
 ## 4. 单容器手动管理 (进阶)
 
-当遇到构建失败需要排查，或只需要更新特定服务（如仅前端代码变动）时，无需运行全量更新脚本。可使用以下 Docker Compose 命令精确控制单个容器。
+运行完整更新脚本前，如需仅更新某一服务，可用 Compose 命令精确控制。
 
 ### 4.1 常用服务名速查
 
-* **前端/网关**: `gateway` (包含 Vue 管理端和 Nuxt 用户端)
-* **后端 API**: `api`
-* **数据库**: `sqlserver`
+| 服务 | compose key | 说明 |
+| :-- | :-- | :-- |
+| 前端网关 | `neat-gateway` | Nginx，含 Admin + Docs 静态产物与 API 反代 |
+| 后端 API | `neat-api` | .NET 10 Web API |
+| 数据库 | `neat-sqlserver` | SQL Server 2019 |
+| 缓存 | `neat-redis` | Redis 7.4 |
+| 日志面板 | `seq` | Seq 2024.2 |
 
-### 4.2 单独构建与更新 (最常用)
-
-当你修改了代码，需要重新编译并应用到特定容器时：
+### 4.2 单独构建与更新（最常用）
 
 ```bash
 # 语法：docker compose up -d --build --no-deps [服务名]
-# 参数说明：
-#   --build: 强制根据最新代码重新构建镜像
-#   --no-deps: 不重启依赖它的其他服务 (避免牵一发而动全身)
+# --no-deps：不重启依赖它的其他服务
 
-# 场景 1：前端代码更新 (Nuxt/Vue)
-# 解决 "Nuxt项目构建问题" 后，仅需重跑这一步
-docker compose up -d --build --no-deps neat-gateway
-
-# 场景 2：后端代码更新 (.NET API)
+# 场景 1：后端代码更新 (.NET API)
 docker compose up -d --build --no-deps neat-api
+
+# 场景 2：前端代码更新（Admin / Docs 改动，重编译网关镜像）
+docker compose up -d --build --no-deps neat-gateway
 ```
 
 ### 4.3 单独停止与启动
 
-仅控制容器运行状态，不涉及代码构建。
-
 ```bash
-# 停止特定服务
-docker compose stop neat-[服务名]
-# 示例：docker compose stop neat-api
-
-# 启动特定服务
-docker compose start neat-[服务名]
-
-# 重启特定服务
-docker compose restart neat-[服务名]
+docker compose stop neat-api
+docker compose start neat-api
+docker compose restart neat-gateway
 ```
 
 ### 4.4 查看实时日志
 
-排查特定服务报错时使用。
-
 ```bash
-# 实时跟踪最后 100 行日志 (Ctrl+C 退出)
-docker compose logs -f --tail=100 [服务名]
-
-# 示例：查看前端构建/运行日志
-docker compose logs -f --tail=100 neat-gateway
 docker compose logs -f --tail=100 neat-api
+docker compose logs -f --tail=100 neat-gateway
 docker compose logs -f --tail=100 neat-sqlserver
 ```
 
@@ -152,22 +139,18 @@ docker compose logs -f --tail=100 neat-sqlserver
 
 ### 5.1 容器无法启动
 
-查看日志：
-
 ```bash
-docker compose logs -f [service_name]
-# 例如：
-docker compose logs -f neat-api
+docker compose logs -f --tail=100 <service_name>
 ```
 
 ### 5.2 数据库连接失败
 
-* 检查 `sqlserver` 服务是否健康 (`docker compose ps`)。
-* 检查连接字符串是否指向容器网络内可解析的服务名（例如 `sqlserver`）或正确 IP。
+- 检查 `neat-sqlserver` 是否健康：`docker compose ps`。
+- 检查连接串是否指向容器网络内可解析的服务名 `neat-sqlserver`。
 
 ### 5.3 权限问题
 
-如果脚本提示 Permission denied：
+脚本提示 Permission denied：
 
 ```bash
 chmod +x deploy/scripts/update_app.sh
@@ -175,7 +158,7 @@ chmod +x deploy/scripts/update_app.sh
 
 ### 5.4 端口冲突
 
-如果宿主机 80/443/18080 等端口被占用，请修改 `docker-compose.yml` 中的 `ports` 映射。
+生产环境数据库、网关端口默认注释掉（不对外暴露），由外部 Hub Nginx 反代；测试环境直连 `18080`/`18081`。如需调整，修改 `docker-compose.yml` 或测试覆盖文件中的 `ports`。
 
 ## 6. 高级配置
 
@@ -183,6 +166,6 @@ chmod +x deploy/scripts/update_app.sh
 
 定期备份 `deploy/data/mssql` 目录。
 
-### 6.2 HTTPS 配置
+### 6.2 生产 SSL
 
-在 `deploy/nginx/conf.d` 中修改 Nginx 配置，挂载证书文件到容器中，并开启 443 监听。
+生产走外部 Hub 网关统一 HTTPS，网关镜像本身不直接对外，Nginx 配置见 `deploy/nginx/conf.d`。

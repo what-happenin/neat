@@ -41,15 +41,20 @@ summary: "针对 Neat 项目自动化部署脚本与手动部署流程的逻辑�
 
 ```text
 /srv/app/neat/
-├── server/                    # 后端目录
-│   └── Web/                   # 存放源码或 VS 发布后的包
+├── server/                    # 后端源码（.NET 10），构建入口 server/build/docker/Web.Dockerfile
+├── clients/                   # 前端源码（admin 管理端 + docs 文档站）
 ├── deploy/                    # 💡 部署核心目录 (必须有)
-│   ├── nginx/                 # 前端网关配置
+│   ├── nginx/                 # 网关 Dockerfile 与 Nginx 配置
+│   ├── scripts/               # deploy-neat.ps1 / update_app.sh
+│   ├── compose/               # 测试环境差异覆盖
 │   ├── logs/                  # 日志挂载 (自动生成)
 │   └── data/                  # 数据库挂载 (自动生成)
+├── deploy/example.env → .env  # 环境变量模板与配置
 ├── docker-compose.yml         # 编排核心
 └── ...
 ```
+
+> 部署采用「git 拉取源码 + 服务器 `docker compose up -d --build`」模式，Dockerfile 在镜像内执行 `dotnet publish`，**不需要**本地 VS 发布产物。
 
 ---
 
@@ -59,23 +64,24 @@ summary: "针对 Neat 项目自动化部署脚本与手动部署流程的逻辑�
 
 ### 3.1 更新后端 (.NET/Java 类似)
 
-1. **本地构建**: 在 VS 中点击“发布 (Publish)”，得到包含 `Web.dll` 的文件夹。
-2. **打包上传**: 将文件夹内容压缩，上传至服务器 `/srv/app/neat/server/src/Web/`。
-3. **手动重启**:
+1. **本地构建 (可选)**: 在 VS 中点击"发布 (Publish)"，得到包含 `Web.dll` 的文件夹——但此步仅适用于"发布包"模式。Neat 走源码构建，通常直接改完代码提交即可。
+2. **服务器更新**: 拉取最新代码后重建 API 容器。
 
     ```bash
     cd /srv/app/neat
+    git pull
     docker compose up -d --build neat-api
     ```
 
-### 3.2 更新前端 (Vue/Nuxt)
+### 3.2 更新前端 (Vue3 / VitePress)
 
-1. **本地构建**: 执行 `npm run build`，得到 `dist` 或 `.output` 文件夹。
-2. **上传覆盖**: 将内容上传至服务器 `/srv/app/neat/deploy/nginx/html/`。
-3. **刷新 Nginx**:
+1. **源码提交**: 前端改动提交并入仓库（`clients/admin` / `clients/docs`）。
+2. **重建网关**（网关镜像构建阶段会同时编译 Admin 和 Docs）：
 
     ```bash
-    docker compose restart neat-gateway
+    cd /srv/app/neat
+    git pull
+    docker compose up -d --build neat-gateway
     ```
 
 ---
