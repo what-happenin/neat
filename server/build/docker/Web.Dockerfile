@@ -18,6 +18,12 @@ WORKDIR /src
 
 # --- 优化开始：分层缓存 NuGet 还原 ---
 # 1. 先复制 csproj (及相关配置文件)，保持目录结构
+#    项目使用中央包管理（Directory.Packages.props），csproj 的 PackageReference 不含版本号，
+#    必须在 restore 前把该文件放进镜像，否则 dotnet restore 报 NU1015 找不到版本。
+#    Directory.Build.props / global.json 一并带上，保证 restore 环境与本地一致。
+COPY server/Directory.Packages.props server/
+COPY server/Directory.Build.props server/
+COPY server/global.json server/
 COPY server/src/Web/Web.csproj server/src/Web/
 COPY server/src/Domain/Domain.csproj server/src/Domain/
 COPY server/src/DataAccess/DataAccess.csproj server/src/DataAccess/
