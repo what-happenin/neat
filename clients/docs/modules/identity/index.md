@@ -5,7 +5,7 @@ lastUpdated: true
 category: modules/identity
 ---
 
-# 身份认证与访问控制 (Identity & Access Control)
+# 身份认证与访问控制
 
 > **模块职责**: 负责全系统的用户身份识别、JWT 令牌签发及多维度的访问权限控制（RBAC）。
 

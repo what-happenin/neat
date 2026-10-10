@@ -5,7 +5,7 @@ lastUpdated: true
 category: architecture
 ---
 
-# 架构设计总览 (Architecture Overview)
+# 架构设计总览
 
 > **核心哲学**: System > Willpower (系统胜于意志)。我们通过明确的规范与工具约束，而非依赖开发人员的自律，来保证代码的长期可维护性。
 

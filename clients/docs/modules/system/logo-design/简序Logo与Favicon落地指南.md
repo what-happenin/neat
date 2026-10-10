@@ -1,8 +1,8 @@
 ---
-title: 🎨 简序 (Neat) · 极速 Logo & Favicon 落地指南
+title: 🎨 简序 · 极速 Logo & Favicon 落地指南
 ---
 
-# 🎨 简序 (Neat) · 极速 Logo & Favicon 落地指南
+# 🎨 简序 · 极速 Logo & Favicon 落地指南
 
 > **适用人群**：后端程序员 / 独立开发者（无设计经验）
 > **目标**：1 小时内产出专业级 SVG Logo 和全套 Favicon

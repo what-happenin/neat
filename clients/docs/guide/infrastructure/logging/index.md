@@ -5,7 +5,7 @@ lastUpdated: true
 category: guide/infrastructure
 ---
 
-# 日志系统总览 (Logging System)
+# 日志系统总览
 
 > **核心方案**: 基于 **Serilog** + **Seq** 的结构化日志体系。
 > 我们不仅记录“发生了什么”，还记录“发生在谁身上、在什么环境下、带着什么参数”。

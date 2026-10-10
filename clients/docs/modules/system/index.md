@@ -5,7 +5,7 @@ lastUpdated: true
 category: modules/system
 ---
 
-# 系统管理与底座配置 (System & Configuration)
+# 系统管理与底座配置
 
 > **模块职责**: 提供全系统的基础配置能力，包括菜单导航、组织架构、日志审计及个性化 UI 设置。
 

@@ -1,12 +1,12 @@
 ---
-title: HTTPS配置
+title: HTTPS 配置
 order: 999
 lastUpdated: true
 ---
 
-# 02 Hub Https
+# HTTPS 配置
 
-欢迎访问 02 Hub Https 模块文档。
+欢迎访问 Hub 统一网关 HTTPS 配置模块文档。
 
 ## 目录
 

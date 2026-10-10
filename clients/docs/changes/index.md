@@ -4,7 +4,7 @@ order: 1
 lastUpdated: true
 ---
 
-# 更新日志 (Changelog)
+# 更新日志
 
 本节记录 Neat 各版本的显著变更，是「打 tag」之外的另半步发布纪律——**每个版本对外说清楚改了什么**。
 

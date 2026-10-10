@@ -1,10 +1,10 @@
 ---
-title: 服务接入 Hub 统一网关完整指南 (Docker Compose版)
+title: 服务接入 Hub 统一网关完整指南
 order: 1
 lastUpdated: true
 ---
 
-# 服务接入 Hub 统一网关完整指南 (Docker Compose版)
+# 服务接入 Hub 统一网关完整指南
 
 > **版本**: 1.0.0
 > **更新时间**: 2026-01-10

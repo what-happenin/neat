@@ -1,10 +1,10 @@
 ---
-title: 分布式业务ID (Snowflake) 集成规范
+title: 分布式业务ID集成规范
 order: 1
 lastUpdated: true
 ---
 
-# 分布式业务ID (Snowflake) 集成规范
+# 分布式业务ID集成规范
 
 ## 1. 概述 (Overview)
 

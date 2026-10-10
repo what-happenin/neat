@@ -5,7 +5,7 @@ lastUpdated: true
 category: modules
 ---
 
-# 业务模块总览 (Modules Overview)
+# 业务模块总览
 
 > **设计原则**: 高内聚、低耦合。各业务模块物理独立，通过领域边界清晰划分职责，确保系统功能的平滑扩展。
 
