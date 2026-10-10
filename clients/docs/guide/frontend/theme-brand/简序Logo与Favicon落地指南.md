@@ -1,8 +1,9 @@
 ---
-title: 🎨 简序 · 极速 Logo & Favicon 落地指南
+title: 简序 Logo 与 Favicon 落地指南
+lastUpdated: true
 ---
 
-# 🎨 简序 · 极速 Logo & Favicon 落地指南
+# 简序 Logo 与 Favicon 落地指南
 
 > **适用人群**：后端程序员 / 独立开发者（无设计经验）
 > **目标**：1 小时内产出专业级 SVG Logo 和全套 Favicon
@@ -69,42 +70,32 @@ title: 🎨 简序 · 极速 Logo & Favicon 落地指南
 
 解压 ZIP 包，你只需要以下核心文件：
 
-| 文件名 | 说明 | 存放位置 (建议) |
+| 文件名 | 说明 | 存放位置（admin 为 Vite 工程） |
 | :--- | :--- | :--- |
-| `logo-neat.svg` | **主 Logo** (矢量高清) | `web/public/images/logo.svg` |
-| `favicon.ico` | **浏览器图标** (32x32) | `web/public/favicon.ico` |
-| `apple-touch-icon.png` | **iOS/手机桌面图标** (180x180) | `web/public/apple-touch-icon.png` |
-| `android-chrome-192x192.png` | **安卓/PWA图标** | `web/public/android-chrome-192x192.png` |
+| `logo.svg` | **主 Logo** | `clients/admin/src/assets/` 或 `clients/admin/public/` |
+| `favicon.ico` | **浏览器图标** (32x32) | `clients/admin/public/favicon.ico` |
+| `apple-touch-icon.png` | **iOS/手机桌面图标** (180x180) | `clients/admin/public/` |
+| `android-chrome-192x192.png` | **安卓/PWA图标** | `clients/admin/public/` |
 
-*(注：Nuxt 3 项目通常放在 `public` 根目录下)*
+> 说明：admin 是 Vite（Vue 3）工程，静态资源放 `public/` 会被原样拷到构建产物根目录。旧 Nuxt web 端已废弃，落地目录统一以 `clients/admin/public/` 为准。
 
-### 4.2 代码引用 (Nuxt 3)
+### 4.2 代码引用（Vue3 / Vite）
 
-修改 `nuxt.config.ts` 配置 Head 信息：
+修改 `clients/admin/index.html` 的 `<head>`：
 
-```typescript
-export default defineNuxtConfig({
-  app: {
-    head: {
-      title: '简序 · Neat',
-      link: [
-        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
-        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' }
-      ]
-    }
-  }
-})
+```html
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
 ```
 
 ### 4.3 页面使用 Logo
 
-在 Vue 组件中直接使用 SVG：
+在 Vue 组件中直接使用 public 下的 SVG：
 
 ```vue
 <template>
   <div class="header-logo">
     <!-- 直接引用 public 下的 SVG -->
-    <img src="/images/logo.svg" alt="Neat Logo" class="h-8">
+    <img src="/logo.svg" alt="Neat Logo" class="h-8">
     <span class="ml-2 font-bold text-xl">Neat 简序</span>
   </div>
 </template>

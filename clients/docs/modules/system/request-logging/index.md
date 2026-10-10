@@ -1,6 +1,7 @@
 ---
 title: 请求日志
-order: 999
+order: 30
+lastUpdated: true
 ---
 
 # 请求日志

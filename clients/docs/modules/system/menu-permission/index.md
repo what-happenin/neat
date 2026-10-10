@@ -1,6 +1,7 @@
 ---
 title: 菜单权限
-order: 999
+order: 10
+lastUpdated: true
 ---
 
 # 菜单权限

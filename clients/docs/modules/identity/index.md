@@ -12,9 +12,10 @@ category: modules/identity
 ## 📖 核心文档
 
 - **[架构设计](./architecture/)**: JWT 认证原理、双令牌刷新机制及安全边界。
-- **[身份认证](./authentication/)**: 登录流程、多因子认证（MFA）适配指南。
+- **[身份认证](./authentication/)**: 登录流程、令牌刷新机制。
 - **[用户管理](./user-management/)**: 账号模型、角色定义及成员 UI 重构设计。
-- **[权限授权](./authorization/)**: 接口级权限与数据权限的集成逻辑。
+
+> **说明**：前端登录 / 登出与 Token 对接已归档到「[前端开发](../../guide/frontend/)」目录。
 
 ---
 *最后更新：2026-10-03*

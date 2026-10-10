@@ -1,6 +1,7 @@
 ---
 title: 组织架构
-order: 999
+order: 20
+lastUpdated: true
 ---
 
 # 组织架构
@@ -9,5 +10,4 @@ order: 999
 
 ## 目录
 
-- [01-org-tree-design-deep-dive](./组织架构树形设计与核心算法解析.md)
-- [03-org-management-requirements](./组织管理与数据权限关联需求.md)
+- [组织架构树形设计与核心算法解析](./组织架构树形设计与核心算法解析.md)

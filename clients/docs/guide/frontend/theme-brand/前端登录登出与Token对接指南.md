@@ -17,8 +17,8 @@ title: 前端登录 / 登出与 Token 对接指南
     - 旧版：`admin/src/pages/login/index.vue`
     - 新版账号模块：`admin/src/pages/account/login.vue`
 - Token 管理与请求封装：
-    - `admin/src/request/index.js`
-    - `admin/src/stores/userStore.js`
+    - `admin/src/request/http.ts`
+    - `admin/src/stores/user.ts`
 - 路由守卫：
     - `admin/src/router/index.js`
 
@@ -39,7 +39,7 @@ title: 前端登录 / 登出与 Token 对接指南
 
 ## 2. Token 在前端是怎么存的
 
-核心封装在：`admin/src/request/index.js`
+核心封装在：`admin/src/request/http.ts`
 
 ### 2.1 存储位置与格式
 
@@ -91,7 +91,7 @@ function removeToken() {
 
 ### 2.2 Pinia 中的用户状态
 
-文件：`admin/src/stores/userStore.js`
+文件：`admin/src/stores/user.ts`
 
 关键结构：
 
@@ -208,7 +208,7 @@ router.beforeEach((to, from, next) => {
 
 ## 4. axios 如何自动带上 Authorization 头
 
-所有请求封装在：`admin/src/request/index.js`
+所有请求封装在：`admin/src/request/http.ts`
 
 ### 4.1 请求拦截器：自动加 Bearer Token
 

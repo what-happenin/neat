@@ -1,6 +1,7 @@
 ---
 title: 身份认证
-order: 999
+order: 10
+lastUpdated: true
 ---
 
 # 身份认证
@@ -9,6 +10,6 @@ order: 999
 
 ## 目录
 
-- [01-auth-mechanism-dev-guide](./身份认证开发文档.md)
-- [02-frontend-auth-integration](./前端登录登出与Token对接指南.md)
-- [06-auth-security-enhancement-requirements](./身份认证安全增强需求规格说明书.md)
+- [身份认证开发文档](./身份认证开发文档.md)
+
+> 说明：前端登录 / 登出与 Token 对接见「[前端开发](../../../guide/frontend/)」；身份认证安全增强需求为一篇历史需求规格，已移入 `inbox/`。
