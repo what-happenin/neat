@@ -1,12 +1,12 @@
 ---
 title: AI集成
-order: 999
+order: 130
 lastUpdated: true
 ---
 
-# AI 集成
+# AI集成
 
-欢迎访问 AI 集成 模块文档。
+欢迎访问 AI集成 模块文档。
 
 ## 目录
 

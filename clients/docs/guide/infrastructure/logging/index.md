@@ -1,6 +1,6 @@
 ---
 title: 日志系统总览
-order: 70
+order: 30
 lastUpdated: true
 category: guide/infrastructure
 ---

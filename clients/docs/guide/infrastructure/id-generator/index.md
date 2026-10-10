@@ -1,12 +1,12 @@
 ---
 title: ID生成器
-order: 999
+order: 80
 lastUpdated: true
 ---
 
-# ID 生成器
+# ID生成器
 
-欢迎访问 ID 生成器 模块文档。
+欢迎访问 ID生成器 模块文档。
 
 ## 目录
 
