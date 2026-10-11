@@ -12,6 +12,8 @@
 	<FileVersion>10.0.0.0</FileVersion>
 	<Version>10.0.0</Version>
 	<Description>Core 公共组件方法类库</Description>
+	<!-- 接受 NPOI 2.8+ 的 OSMF EULA 许可（Office 二进制格式规范使用须同意），否则构建报许可告警 -->
+	<AcceptNPOIOSMFLicense>true</AcceptNPOIOSMFLicense>
   </PropertyGroup>
 
   <ItemGroup>
@@ -63,7 +65,7 @@
     <!-- 文档解析与Excel导出（通用层） -->
     <!-- 安全修复：OpenXml 3.0.2 携带 System.IO.Packaging 8.0.0 高危漏洞，3.5.1 已提升到 10.0.2 -->
     <PackageReference Include="DocumentFormat.OpenXml" />
-    <!-- 安全修复：NPOI 2.6.2 携带 SixLabors.ImageSharp 2.1.4 高危漏洞，2.7.6 已提升到 2.1.11（且不引入 SkiaSharp 3） -->
+    <!-- 安全修复：NPOI 2.8.1 已彻底移除 SixLabors.ImageSharp 传递依赖（改用 SkiaSharp 3.x），根治 ImageSharp 2.1.11 的高/中危漏洞 -->
     <PackageReference Include="NPOI" />
     <!-- MiniExcel：高性能 Excel 导入导出库（替代 NPOI） -->
     <PackageReference Include="MiniExcel" />

@@ -41,7 +41,7 @@ namespace Domain.Dtos.System
     /// 字段元数据（供模板按字段循环渲染）
     /// </summary>
     /// <remarks>
-    /// 属性名/类型为 C# 侧；TypeScript / 控件类型 / 是否参与列表/表单由 <see cref="CodeGenService"/> 依据 CLR 类型映射推导。
+    /// 属性名/类型为 C# 侧；TypeScript / 控件类型 / 是否参与列表/表单由 <c>CodeGenService</c> 依据 CLR 类型映射推导。
     /// </remarks>
     public class GenFieldMeta
     {
