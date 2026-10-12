@@ -58,7 +58,7 @@ function handleSizeChange(size: ThemeSize) {
             <div class="head-nav-center">
               <div v-if="!datas.isCollapse || datas.screenWidth > 800" class="logo">
                 <!-- <img src="@/assets/images/logo.png" alt="Logo" /> -->
-                <span>{{ datas.config.webName || 'Neat Admin' }}</span>
+                <span>{{ datas.config.webName || '简序 · Neat' }}</span>
               </div>
             </div>
             <ul class="head-nav-right">
@@ -68,7 +68,7 @@ function handleSizeChange(size: ThemeSize) {
               <li>
                 <el-dropdown trigger="click" @command="handleSizeChange">
                   <span class="el-dropdown-link size-trigger" :title="$t('theme.size.label')">
-                    <i><ScaleToOriginal /></i>
+                    <i class="size-aa-icon"><span class="size-aa-min">a</span><span class="size-aa-major">A</span></i>
                   </span>
                   <template #dropdown>
                     <el-dropdown-menu class="size-menu">
@@ -207,6 +207,20 @@ function handleSizeChange(size: ThemeSize) {
 				margin-left: auto;
 				font-size: 14px;
 			}
+		}
+	}
+	/* 尺寸切换触发图标：大小写字母“aA”，小 a 叠在大 A 前，形成字号示意（替代无自带的 FontSize 图标） */
+	.size-aa-icon {
+		display: inline-flex;
+		align-items: baseline;
+		font-weight: 700;
+		line-height: 1;
+		.size-aa-min {
+			font-size: 13px;
+			margin-right: 1px;
+		}
+		.size-aa-major {
+			font-size: 17px;
 		}
 	}
 	.main-container {

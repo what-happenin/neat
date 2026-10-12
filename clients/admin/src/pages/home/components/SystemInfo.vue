@@ -34,7 +34,7 @@ withDefaults(defineProps<{
           {{ user.lastTime || '2025-01-19 09:30:00' }}
         </el-descriptions-item>
         <el-descriptions-item label="系统名称">
-          {{ config.webName || 'Neat Admin' }}
+          {{ config.webName || '简序 · Neat' }}
         </el-descriptions-item>
         <el-descriptions-item label="系统版本">
           {{ config.webVersion || 'v1.0.0' }}

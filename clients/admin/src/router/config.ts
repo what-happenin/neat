@@ -1,7 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 import BasicLayout from '../layouts/BasicLayout.vue'
 import AccountLogin from '../pages/account/login.vue'
-// import { appRoutes } from './modules'
 
 /**
  * 路由 meta 自定义字段声明（仅声明代码中实际写入/读取的字段）
@@ -132,8 +131,6 @@ const routes: RouteRecordRaw[] = [
           requiresAuth: true,
         },
       },
-      // 聚合的所有业务模块路由
-      // ...appRoutes
     ],
   },
   ...accountRoutes,

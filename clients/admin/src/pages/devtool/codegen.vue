@@ -295,7 +295,7 @@ function highlightCode(fileName: string, content: string): string {
               </el-table-column>
             </el-table>
 
-            <el-form-item>
+            <el-form-item class="form-actions">
               <el-button type="primary" :loading="loading" @click="handlePreview">
                 预览代码
               </el-button>
@@ -348,6 +348,20 @@ function highlightCode(fileName: string, content: string): string {
 }
 .config-card {
   height: 100%;
+}
+/* 复选框组：竖排且拉开行距，便于阅读 */
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* 底部操作按钮：与上方字段清单拉开间距，按钮组内边距统一 */
+.form-actions {
+  margin-top: 4px;
+  :deep(.el-form-item__content) {
+    justify-content: flex-start;
+    gap: 8px;
+  }
 }
 .preview-card {
   height: 100%;

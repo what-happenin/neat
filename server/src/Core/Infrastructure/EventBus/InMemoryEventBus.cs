@@ -166,11 +166,18 @@ namespace Core.Infrastructure.EventBus
 
         public void Dispose()
         {
+            // 幂等释放：启动失败等场景下 Dispose 可能被多次触发，避免对已释放的 CTS 重复 Cancel 抛异常
+            if (_disposed)
+                return;
+            _disposed = true;
+
             _cts.Cancel();
             _channel.Writer.Complete(); // 标记通道不再写入
             _processingTask?.Wait(500); // 优雅等待任务结束
             _cts.Dispose();
             GC.SuppressFinalize(this);
         }
+
+        private bool _disposed = false;
     }
 }

@@ -19,7 +19,7 @@ export default {
       inputName: 'Required, max 200 chars',
       inputAppKey: 'Required, unique recommended',
       inputAppSecret: 'Auto-generated if empty, keep it safe',
-      inputPermissions: 'e.g. read:user write:order, space separated',
+      inputPermissions: 'Allowed permission scopes, e.g. read:user write:order, space separated; empty means no restriction',
       inputRateLimit: 'Max requests per minute, 0 for system default',
       inputSort: 'Smaller number first',
       inputDesc: 'Max 1000 chars',
