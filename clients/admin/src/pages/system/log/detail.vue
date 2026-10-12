@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, getCurrentInstance, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { AuditLogApi } from '@/api/generated/system'
 
@@ -42,8 +42,6 @@ const emits = defineEmits<{
   'update:modelValue': [val: boolean]
 }>()
 
-const { proxy } = getCurrentInstance()!
-
 const auditLogApi = createApi(AuditLogApi)
 
 const visible = computed({
@@ -77,7 +75,7 @@ async function loadData(id: number | string) {
     const res = await auditLogApi.apiAdminSystemAuditLogsIdGet(id as number).then(res => res.data as unknown as AuditLogDetail)
     currentLog.value = res
   }
-  catch (err) {
+  catch {
     // error handled by interceptor
   }
   finally {
@@ -92,7 +90,7 @@ function parseJson(str?: string | null): Record<string, unknown> {
   try {
     return JSON.parse(str)
   }
-  catch (e) {
+  catch {
     return { error: 'Invalid JSON', raw: str }
   }
 }
@@ -105,7 +103,7 @@ const parsedHeaders = computed<ParsedHeader[]>(() => {
     const headers: Record<string, unknown> = JSON.parse(currentLog.value.requestHeaders)
     return Object.keys(headers).map(key => ({ key, value: headers[key] }))
   }
-  catch (e) {
+  catch {
     return []
   }
 })

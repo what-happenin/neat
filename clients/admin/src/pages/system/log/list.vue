@@ -41,7 +41,7 @@ const proTableRef = ref<{ clearSelection: () => void }>()
 const auditLogApi = createApi(AuditLogApi)
 
 // 分页与列表助手
-const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
+const { p, setFromHeaders } = usePagination(10)
 const { fetchApiList } = useListHelpers<AuditLogRow>(proxy.$api)
 
 // 定义属性

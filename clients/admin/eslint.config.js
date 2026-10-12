@@ -34,23 +34,24 @@ export default antfu({
     'ts/no-unsafe-function-type': 'error',
 
     // -----------------------------------------------------------------------
-    // 第 2 组：有存量，先 warn（R10 第二阶段）
-    // 行尾注释是 2026-10-06 开启时的存量条数（试跑口径）。
-    // 策略：清理完一类即将该条转 error；warn 不阻塞提交钩子与 CI（eslint 仅以 error 决定退出码）。
+    // 第 2 组：存量收口（R10 第二阶段 + 2026-10-12 B3 治理收口）
+    // 已清零的规则转 error；仍保留 warn 的仅剩 eqeqeq（3 个 number|string 风险项）、
+    // vue/no-mutating-props（需改 emit）与 vue/custom-event-name-casing（事件契约）。
     // -----------------------------------------------------------------------
-    'eqeqeq': 'warn', // 12
-    'vue/eqeqeq': 'warn', // 4
-    'vue/no-mutating-props': 'warn', // 6：要改成 emit，属设计改动，需单独排期
-    'ts/no-use-before-define': 'warn', // 3
-    'unused-imports/no-unused-vars': 'warn', // 63：多为遗留 catch(e) 与迁移后失效的回调参数，逐个确认后再删
-    'no-unused-vars': 'warn', // 15
-    'vue/no-unused-vars': 'warn', // 1
-    'vue/no-unused-refs': 'warn', // 2
-    'ts/no-empty-object-type': 'warn', // 14
-    'vue/custom-event-name-casing': 'warn', // 4
-    'vue/no-deprecated-v-on-native-modifier': 'warn', // 1
-    'node/handle-callback-err': 'warn', // 1
-    'unicorn/prefer-number-properties': 'warn', // 1
+    // 仍有 3 个「number|string 与 number」宽松比较存量（jobs/item、jobs/list），改 === 会改变运行行为，暂留 warn。
+    'eqeqeq': 'warn', // 剩余 3（风险项）
+    'vue/eqeqeq': 'warn', // 0（与 eqeqeq 归并保留）
+    'vue/no-mutating-props': 'warn', // 6：需改成 emit，属设计改动，单独排期
+    'vue/custom-event-name-casing': 'warn', // 4：ProTable/ProTreeTable 事件名涉及契约，单独排期
+    'ts/no-use-before-define': 'error',
+    'unused-imports/no-unused-vars': 'error',
+    'no-unused-vars': 'error',
+    'vue/no-unused-vars': 'error',
+    'vue/no-unused-refs': 'error',
+    'ts/no-empty-object-type': 'error',
+    'vue/no-deprecated-v-on-native-modifier': 'error',
+    'node/handle-callback-err': 'error',
+    'unicorn/prefer-number-properties': 'error',
 
     // -----------------------------------------------------------------------
     // 第 3 组：刻意保持 off（每条写明理由，避免后人"顺手打开"踩坑）

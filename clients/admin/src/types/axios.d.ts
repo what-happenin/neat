@@ -8,7 +8,7 @@
 import 'axios'
 
 declare module 'axios' {
-  interface AxiosRequestConfig<D = any> {
+  interface AxiosRequestConfig<_D = any> { // eslint-disable-line no-unused-vars
     /** 为 true 时响应拦截器不解包 response.data，返回完整 AxiosResponse */
     returnRaw?: boolean
   }

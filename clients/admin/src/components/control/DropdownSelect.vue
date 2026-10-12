@@ -86,7 +86,7 @@ function handleClear() {
 }
 
 // 选中回调
-function handleClick(item: DropdownSelectNode, node: unknown, tList: unknown) {
+function handleClick(item: DropdownSelectNode, _node: unknown, _tList: unknown) {
   // 虚拟节点（无父级）的特殊处理
   if (item.id === 0) {
     // 索引签名取值为 unknown，节点文案按约定为字符串（运行期不变）
@@ -99,7 +99,7 @@ function handleClick(item: DropdownSelectNode, node: unknown, tList: unknown) {
     return
   }
 
-  if (props.disabledId == item.id) {
+  if (props.disabledId === item.id) {
     proxy.$message({ type: 'error', message: '不能将自己设为父级' })
     tree.value!.setCurrentKey(props.modelValue)
     return false
@@ -114,7 +114,7 @@ function handleClick(item: DropdownSelectNode, node: unknown, tList: unknown) {
 // 迭代遍历树，查找指定 ID 的节点
 function initData(obj: DropdownSelectNode[], targetId: number): boolean {
   for (const item of obj) {
-    if (item.id == targetId) {
+    if (item.id === targetId) {
       datas.title = item[props.propsOptions.label] as string
       try { tree.value && tree.value.setCurrentKey(item.id) }
       catch {}
@@ -168,7 +168,7 @@ watch(() => props.data, (newVal) => {
 })
 
 // 监视 modelValue 赋值的方法（categoryId 变化）
-watch(() => props.modelValue, (newVal) => {
+watch(() => props.modelValue, (_newVal) => {
   nextTick(() => {
     syncSelection()
   })

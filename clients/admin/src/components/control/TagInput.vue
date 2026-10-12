@@ -115,7 +115,6 @@ function handleKeydown(e: KeyboardEvent) {
         </el-tag>
       </div>
       <el-input
-        ref="inputRef"
         v-model="inputValue"
         :placeholder="showPlaceholder ? '输入标签后按 Enter 或逗号添加（最多 10 个）' : ''"
         clearable

@@ -48,7 +48,7 @@ hljs.registerLanguage('javascript', javascript)
 hljs.registerLanguage('xml', xml)
 hljs.registerLanguage('vue', xml) // Vue template as XML/HTML
 
-const { copy, copied, isSupported } = useClipboard()
+const { copy, isSupported } = useClipboard()
 
 const codeGenApi = createApi(CodeGenApi)
 const loading = ref(false)

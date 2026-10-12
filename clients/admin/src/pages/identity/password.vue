@@ -79,7 +79,7 @@ function submitForm() {
       // 后端改密后会写踢出时间戳使旧令牌失效，前端配合登出
       userStore.logout()
     }
-    catch (e) {
+    catch {
       // 错误提示由 http.js 统一处理
     }
     finally {

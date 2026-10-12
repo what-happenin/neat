@@ -152,22 +152,6 @@ function deleteItem(id: number) {
   })
 }
 
-// 批量删除（接口仅支持单个，逐个提示）
-function deleteCheckAll() {
-  const ids = (datas.multipleSelection || []).map(x => x.id)
-  if (!ids?.length) {
-    proxy.$message.warning('请选择要删除的记录')
-    return
-  }
-
-  if (ids.length > 1) {
-    proxy.$message.warning('暂不支持批量删除，请逐个删除')
-    return
-  }
-
-  deleteItem(ids[0])
-}
-
 function handleSelectionChange(val: OrgRow[]) {
   datas.multipleSelection = val
 }

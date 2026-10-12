@@ -64,7 +64,7 @@ function parsePagination(header: unknown): PaginationMeta {
   try {
     return JSON.parse(header as string) as PaginationMeta
   }
-  catch (e) {
+  catch {
     return {}
   }
 }
@@ -85,7 +85,7 @@ async function loadRecentLogs() {
     const meta = parsePagination(res.headers?.['x-pagination'])
     logPage.total = meta.totalCount ?? recentLogs.value.length
   }
-  catch (e) {
+  catch {
     recentLogs.value = []
     logPage.total = 0
   }
@@ -113,7 +113,7 @@ async function saveProfile() {
     ElMessage.success('保存成功')
     await loadProfile()
   }
-  catch (e) {
+  catch {
     // 错误提示由 http.js 统一处理
   }
   finally {
@@ -151,7 +151,7 @@ async function submitCancel() {
     ElMessage.success('账号已注销，即将退出登录')
     userStore.logout()
   }
-  catch (e) {
+  catch {
     // 错误提示由 http.js 统一处理
   }
   finally {

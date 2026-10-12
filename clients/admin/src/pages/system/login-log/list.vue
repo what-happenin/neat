@@ -27,7 +27,7 @@ const proTableRef = ref<{ clearSelection: () => void }>()
 const loginLogApi = createApi(LoginLogApi)
 
 // 分页与列表助手
-const { p, setFromHeaders, onSizeChange, onCurrentChange } = usePagination(10)
+const { p, setFromHeaders } = usePagination(10)
 const { fetchApiList } = useListHelpers<LoginLogRow>(proxy.$api)
 
 // 登录方式枚举（与后端 LoginTypes 对应）

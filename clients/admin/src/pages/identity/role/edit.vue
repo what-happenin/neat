@@ -123,7 +123,7 @@ async function submitForm() {
       closeDialog()
     })
   }
-  catch (e) {
+  catch {
     // Error handled by global interceptor
   }
   finally {

@@ -5,7 +5,7 @@ import { formatFileSize } from '@/utils/file'
 /** 文件详情数据：生成 DTO + 页面既有的 metaJson 字段 */
 type FileDetailData = FileAssetDto & { metaJson?: string | null }
 
-const props = withDefaults(defineProps<{
+withDefaults(defineProps<{
   data?: FileDetailData
 }>(), {
   data: () => ({}),

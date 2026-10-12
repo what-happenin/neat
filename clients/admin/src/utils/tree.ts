@@ -136,7 +136,8 @@ export interface FilterTreeOptions {
 export function filterTreeNode(value: string, data: TreeNode, node: ElTreeNode, options: FilterTreeOptions = {}): boolean {
   const {
     showCheckedOnly = false,
-    childrenKey = 'children',
+    // 说明：childrenKey 在此不消费——递归依赖 el-tree 已构建的 node.childNodes，
+    // 不通过 data[childrenKey] 自行遍历，因此无需从 options 解构（接口字段保留以兼容调用方）。
     resourceKey = 'resource',
     titleKey = 'title',
   } = options

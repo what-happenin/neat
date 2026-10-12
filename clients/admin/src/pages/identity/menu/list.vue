@@ -53,12 +53,6 @@ const menuApi = createApi(MenuApi)
 
 const { confirmDelete } = useConfirmDelete(proxy)
 const { fetchApiList } = useListHelpers<MenuRow>(proxy.$api)
-const { patchField } = usePatchField(
-  // PatchApiMethod 的 id 为 number | string，菜单接口要求 number；运行期始终为 number
-  (id, patch) => menuApi.apiAdminIdentityMenusNavIdPatch(id as number, patch),
-  (val) => { datas.loading = val },
-)
-
 const datas = reactive<{
   loading: boolean
   searchParam: { keyword: string, parentId: number | null, status: number | null | string }
@@ -82,6 +76,11 @@ const datas = reactive<{
   parentId: null,
   multipleSelection: [],
 })
+const { patchField } = usePatchField(
+  // PatchApiMethod 的 id 为 number | string，菜单接口要求 number；运行期始终为 number
+  (id, patch) => menuApi.apiAdminIdentityMenusNavIdPatch(id as number, patch),
+  (val) => { datas.loading = val },
+)
 
 // 搜索栏配置：3 个条件 → 自动走 inline（轻量形态）
 const searchColumns: SearchFormColumn[] = [

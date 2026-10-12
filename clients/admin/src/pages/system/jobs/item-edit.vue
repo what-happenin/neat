@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { FormRules } from 'element-plus'
-import { computed, getCurrentInstance, reactive, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 
 /** 题目 JSON 模型 */
 type QuestionModel = Record<string, unknown>
@@ -26,10 +26,9 @@ const props = withDefaults(defineProps<{
   payload: () => ({}),
   issues: () => [],
 })
-const emits = defineEmits<{
+defineEmits<{
   'update:modelValue': [val: QuestionModel]
 }>()
-const { proxy } = getCurrentInstance()!
 const formRef = ref()
 
 const state = reactive<{

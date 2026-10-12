@@ -35,6 +35,6 @@ declare module '@wangeditor/editor-for-vue' {
   /** 组件事件（包内以宽松 Record<string, any> 声明，此处用 unknown 收窄以禁用 any） */
   type WangeditorEmits = Record<string, (...args: unknown[]) => void>
 
-  export const Editor: DefineComponent<WangeditorEditorProps, {}, {}, {}, {}, {}, {}, WangeditorEmits>
-  export const Toolbar: DefineComponent<WangeditorToolbarProps, {}, {}, {}, {}, {}, {}, WangeditorEmits>
+  export const Editor: DefineComponent<WangeditorEditorProps, object, object, object, object, object, object, WangeditorEmits>
+  export const Toolbar: DefineComponent<WangeditorToolbarProps, object, object, object, object, object, object, WangeditorEmits>
 }

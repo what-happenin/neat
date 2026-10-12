@@ -164,7 +164,6 @@ function toggleCollapse() {
 <template>
   <div class="search-form-container" :class="effectiveLayout">
     <el-form
-      ref="formRef"
       :model="modelValue"
       :label-width="effectiveLayout === 'grid' ? '100px' : '0'"
       class="search-form"

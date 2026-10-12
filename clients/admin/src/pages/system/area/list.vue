@@ -158,7 +158,7 @@ async function submitImport() {
     datas.importModel.jsonData = ''
     initData()
   }
-  catch (e) {
+  catch {
     // 错误提示由 http.js 统一处理
   }
 }

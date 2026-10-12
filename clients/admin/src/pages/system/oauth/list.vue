@@ -37,8 +37,6 @@ const oauthApi = createApi(OAuthProviderApi)
 const { confirmDelete } = useConfirmDelete(proxy)
 const { p, setFromHeaders } = usePagination()
 const { fetchApiList } = useListHelpers<OAuthProviderRow>(proxy.$api)
-const { patchField } = usePatchField((id, patch) => oauthApi.apiAdminOauthProvidersIdPatch(id as number, patch), (val) => { datas.loading = val })
-
 const datas = reactive<{
   loading: boolean
   searchParam: { keyword: string }
@@ -52,6 +50,7 @@ const datas = reactive<{
   listData: [],
   multipleSelection: [],
 })
+const { patchField } = usePatchField((id, patch) => oauthApi.apiAdminOauthProvidersIdPatch(id as number, patch), (val) => { datas.loading = val })
 
 // 搜索栏配置（1 个条件 → Inline 单行）
 const searchColumns: SearchFormColumn[] = [
@@ -167,7 +166,7 @@ onMounted(() => {
         <el-table-column prop="title" label="应用标题" min-width="120" />
         <el-table-column label="应用类型" width="120" align="center">
           <template #default="scope">
-            <el-tag v-if="scope.row.type == 'web'" size="small" effect="dark">
+            <el-tag v-if="scope.row.type === 'web'" size="small" effect="dark">
               网页
             </el-tag>
             <el-tag v-else size="small" type="info" effect="dark">

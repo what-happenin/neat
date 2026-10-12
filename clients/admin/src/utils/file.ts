@@ -17,7 +17,7 @@ const QUOTE_RE = /['"]/g
  */
 export function formatFileSize(bytes: number | null | undefined): string {
   // isNaN 形参声明为 number，此处仅在非 null/undefined 分支执行，故收窄断言
-  if (bytes === undefined || bytes === null || isNaN(bytes as number))
+  if (bytes === undefined || bytes === null || Number.isNaN(bytes as number))
     return '-'
   if (bytes === 0)
     return '0 B'
@@ -331,7 +331,7 @@ export async function exportFile(options: ExportFileOptions): Promise<void> {
             try {
               downloadFileName = decodeURIComponent(rawFileName)
             }
-            catch (e) {
+            catch {
               // 解码失败，使用原始文件名
             }
           }

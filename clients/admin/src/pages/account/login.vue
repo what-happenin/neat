@@ -83,7 +83,7 @@ function submitForm() {
         forceChangePassword: data.forceChangePassword,
       })
     }
-    catch (e) {
+    catch {
       // 错误提示由 http.js 统一处理（含 423 账号锁定）；失败后刷新验证码
       initData()
     }
@@ -108,7 +108,7 @@ initData()
         <div class="title">
           管理员登录
         </div>
-        <el-form ref="loginForm" :model="datas.model" :rules="datas.rules" @submit.native.prevent>
+        <el-form ref="loginForm" :model="datas.model" :rules="datas.rules" @submit.prevent>
           <el-form-item prop="userName">
             <el-input v-model="datas.model.userName" type="text" placeholder="请输入账户名" prefix-icon="User" />
           </el-form-item>

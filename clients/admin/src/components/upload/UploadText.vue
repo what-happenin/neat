@@ -66,7 +66,6 @@ const datas = reactive<{
 
 // 上传前检查
 function handleBefore(file: UploadRawFile) {
-  const isUploadExt = false
   const fileName = file.name
   // 检查是否合法的扩展名
   if (!fileName.includes('.')) {
@@ -75,7 +74,7 @@ function handleBefore(file: UploadRawFile) {
   }
   const ext = fileName.substring(fileName.lastIndexOf('.') + 1, fileName.length).toLowerCase()
   const extArr = props.exts.toLowerCase().split(',') // 允许的扩展名数组
-  const extObj = extArr.find(val => val == ext)
+  const extObj = extArr.find(val => val === ext)
   if (!extObj) {
     ElMessage.error('错误：不支持的上传类型')
     return false
@@ -114,18 +113,18 @@ function handleUpload(data: UploadRequestOptions) {
     })
 }
 // 上传成功
-function handleSuccess(data: UploadTextResult[], file: UploadRawFile) {
+function handleSuccess(data: UploadTextResult[], _file: UploadRawFile) {
   datas.filePath = data[0].filePath
   // 通知更新
   emit('update:modelValue', datas.filePath)
 }
 // 上传进度
-function handleProcess(event: AxiosProgressEvent, file: UploadRawFile) {
+function handleProcess(event: AxiosProgressEvent, _file: UploadRawFile) {
   // 浏览器端上传进度事件始终带 total，断言仅为通过类型检查；run time 不变
   datas.buttonText = `${(event.loaded / event.total! * 100).toFixed(0)}%`
 }
 // 上传失败
-function handleError(err: Error, file: UploadFile, fileList: UploadFile[]) {
+function handleError(err: Error, _file: UploadFile, _fileList: UploadFile[]) {
   ElMessage.error(`错误：${err.message}`)
 }
 // 输入框变化
@@ -143,7 +142,7 @@ function verifyImage(src?: string | null): boolean {
     return false
   }
   const ext = src.substring(startIndex + 1, src.length).toLowerCase()
-  const extObj = imgExtArr.find(val => val == ext)
+  const extObj = imgExtArr.find(val => val === ext)
   if (extObj)
     return true
   return false

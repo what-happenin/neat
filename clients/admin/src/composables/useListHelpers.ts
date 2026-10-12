@@ -109,7 +109,7 @@ export function usePagination(initialSize = 10) {
     let meta: PaginationMeta | null = null
     if (typeof paginationHeader === 'string') {
       try { meta = JSON.parse(paginationHeader) }
-      catch (e) { meta = null }
+      catch { meta = null }
     }
     else if (typeof paginationHeader === 'object') {
       meta = paginationHeader
@@ -142,9 +142,9 @@ export function usePagination(initialSize = 10) {
 
 /**
  * 通用列表辅助：查询串构建 + 统一 API 请求
- * @param api 兼容旧调用传入的 `proxy.$api`，当前实现未直接使用
+ * @param _api 兼容旧调用传入的 `proxy.$api`，当前实现未直接使用
  */
-export function useListHelpers<T = unknown>(api: unknown) {
+export function useListHelpers<T = unknown>(_api: unknown) {
   // 将对象形式的查询条件转为 ['k=v', ...] 数组（过滤空值，保留 0/false）
   const buildQueryParams = (query: Record<string, QueryValue> = {}): string[] => {
     const params: string[] = []
@@ -228,7 +228,7 @@ export function usePatchField(apiMethod: PatchApiMethod, setLoading?: PatchLoadi
       if (onSuccess && typeof onSuccess === 'function')
         onSuccess()
     }
-    catch (err) {
+    catch {
     }
     finally {
       if (setLoading)

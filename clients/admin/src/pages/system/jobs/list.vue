@@ -248,9 +248,7 @@ onUnmounted(() => {
             {{ getJobCategoryText(scope.row.jobCategory) }}
           </template>
         </el-table-column>
-        <el-table-column :label="$t('jobs.category')" prop="jobCategory">
-          <template #default="scope" />
-        </el-table-column>
+        <el-table-column :label="$t('jobs.category')" prop="jobCategory" />
         <el-table-column :label="$t('jobs.status')" prop="status" width="140">
           <template #default="scope">
             <el-tag :type="getJobStatusTagType(scope.row.status)">

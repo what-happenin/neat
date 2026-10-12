@@ -104,7 +104,7 @@ function handleBefore(file: UploadRawFile) {
   return validateBeforeUpload(file, { exts: props.exts, sizeLimitKB: props.size })
 }
 // 选取文件后
-function handleChange(file: UploadFile) {
+function handleChange(_file: UploadFile) {
   // 如果不显示积分弹框，则使用默认积分值并直接上传
   if (!props.showPointDialog) {
     datas.options.allPoint = props.defaultPoint
@@ -176,13 +176,13 @@ function handleSuccess(data: UploadAttachAsset | UploadAttachAsset[], item: Uplo
   emit('update:modelValue', datas.listData)
 }
 // 超出文件限制
-function handleExceed(files: File[], fileList: UploadFile[]) {
+function handleExceed(_files: File[], _fileList: UploadFile[]) {
   // 清空上传控制文件列表
   uploadRef.value!.clearFiles()
   ElMessage.error('错误提示：超出上传最大限制数量')
 }
 // 上传失败
-function handleError(err: Error, file: UploadFile, fileList: UploadFile[]) {
+function handleError(err: Error, _file: UploadFile, _fileList: UploadFile[]) {
   ElMessage.error(`错误提示：上传失败，${err.message}`)
 }
 // 取消上传
@@ -282,7 +282,7 @@ onMounted(() => {
 
 // 监视modelValue赋值的方法
 watchEffect(() => {
-  if (props.modelValue.length > 0 && datas.listData.length == 0) {
+  if (props.modelValue.length > 0 && datas.listData.length === 0) {
     datas.listData = props.modelValue
     datas.listData.forEach((item) => {
       // 等价改写：`!url.indexOf(x) == 0` 在运行期等价于 `url.indexOf(x) !== 0`（非 http/blob 开头的相对地址才加载）

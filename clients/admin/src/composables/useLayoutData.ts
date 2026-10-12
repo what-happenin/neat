@@ -123,14 +123,14 @@ export function useLayoutData() {
       const res = await configApi.apiAdminSystemConfigSiteBaseGet()
       datas.config = (res as unknown as ApiResponse<SiteBaseConfig>).data
     }
-    catch (e) {
+    catch {
       // 无权限或接口异常时不阻断布局渲染（提示由 http.js 统一处理）
     }
     try {
       const res = await identityUserApi.apiAdminIdentityAccountInfoGet()
       datas.adminInfo = (res as unknown as ApiResponse<AdminInfo>).data
     }
-    catch (e) {
+    catch {
       // 同上
     }
   }

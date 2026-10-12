@@ -46,13 +46,6 @@ const roleApi = createApi(RoleApi)
 const { confirmDelete } = useConfirmDelete(proxy)
 const { p, setFromHeaders } = usePagination()
 const { fetchApiList } = useListHelpers<RoleRow>(proxy.$api)
-const { patchField } = usePatchField(
-  // PatchApiMethod 的 id 为 number | string，角色接口要求 number；运行期始终为 number
-  (id, patch) => roleApi.apiAdminIdentityRolesIdPatch(id as number, patch),
-  (val) => { datas.loading = val },
-)
-
-// 定义属性
 const datas = reactive<{
   loading: boolean
   searchParam: { keyword: string, isActive: boolean | null | string }
@@ -73,6 +66,11 @@ const datas = reactive<{
   dialogVisible: false,
   editId: 0,
 })
+const { patchField } = usePatchField(
+  // PatchApiMethod 的 id 为 number | string，角色接口要求 number；运行期始终为 number
+  (id, patch) => roleApi.apiAdminIdentityRolesIdPatch(id as number, patch),
+  (val) => { datas.loading = val },
+)
 
 // 搜索栏配置
 const searchColumns = computed<SearchFormColumn[]>(() => [
@@ -186,7 +184,7 @@ function handleSelectionChange(val: RoleRow[]) {
 
 // 表格行是否可选
 function selectableRow(row: RoleRow, _index: number) {
-  return row.isSystem != 1
+  return row.isSystem !== 1
 }
 
 // 单个删除
@@ -200,7 +198,7 @@ function deleteItem(id: number) {
 
 // 批量删除
 function deleteCheckAll() {
-  if (datas.multipleSelection.length == 0) {
+  if (datas.multipleSelection.length === 0) {
     proxy.$message.error(t('identity.role.tips.selectDelete'))
     return
   }
@@ -285,7 +283,7 @@ onMounted(async () => {
         </el-table-column>
         <el-table-column prop="isSystem" :label="$t('identity.role.isSystem')" width="100" align="center">
           <template #default="scope">
-            <el-tag v-if="scope.row.isSystem == 1" type="warning" effect="plain">
+            <el-tag v-if="scope.row.isSystem === 1" type="warning" effect="plain">
               {{ $t('identity.role.isSystemTrue') }}
             </el-tag>
             <el-tag v-else effect="plain">
@@ -296,7 +294,7 @@ onMounted(async () => {
 
         <el-table-column fixed="right" :label="$t('common.operator')" width="160" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Key" :title="$t('identity.role.authorize')" :disabled="scope.row.name == 'SuperAdmin'" @click="$router.push(`/identity/role/authorize/${scope.row.id}`)" />
+            <el-button size="small" icon="Key" :title="$t('identity.role.authorize')" :disabled="scope.row.name === 'SuperAdmin'" @click="$router.push(`/identity/role/authorize/${scope.row.id}`)" />
             <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
             <el-button
               size="small"
@@ -304,7 +302,7 @@ onMounted(async () => {
               plain
               icon="Delete"
               :title="$t('identity.role.tips.systemRoleDelete')"
-              :disabled="scope.row.isSystem == 1"
+              :disabled="scope.row.isSystem === 1"
               @click="deleteItem(scope.row.id)"
             />
           </template>

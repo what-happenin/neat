@@ -167,7 +167,7 @@ async function submitForm() {
       closeDialog()
     })
   }
-  catch (e) {
+  catch {
     // 错误提示由 http.js 统一处理
   }
   finally {

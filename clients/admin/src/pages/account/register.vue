@@ -38,7 +38,7 @@ async function onSubmit() {
     ElMessage.success('注册成功，请登录（若开启注册审核，需审核通过后方可登录）')
     router.push('/account/login')
   }
-  catch (e) {
+  catch {
     // 错误提示已由 http.js 统一处理
   }
   finally {

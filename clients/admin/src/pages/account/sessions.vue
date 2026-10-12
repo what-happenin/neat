@@ -27,7 +27,7 @@ async function loadSessions() {
     // 生成客户端把返回体标注为 void，运行期实际为会话数组，按运行期形状收窄（不改运行期值）
     sessions.value = (res.data as unknown as SessionRow[]) || []
   }
-  catch (e) {
+  catch {
     sessions.value = []
   }
   finally {
@@ -50,7 +50,7 @@ async function revokeSession(row: SessionRow) {
     ElMessage.success('已踢出该设备')
     loadSessions()
   }
-  catch (e) {
+  catch {
     // 错误提示由 http.js 统一处理
   }
 }

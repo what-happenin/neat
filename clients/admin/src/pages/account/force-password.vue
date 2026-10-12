@@ -79,7 +79,7 @@ function submitForm() {
       // 修改成功后后端强制下线（踢出时间戳），前端配合执行登出
       logout()
     }
-    catch (e) {
+    catch {
       // 错误提示由 http.js 统一处理
     }
     finally {
