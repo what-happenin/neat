@@ -31,23 +31,6 @@ services:
       - app-net
 
   # ==========================================
-  # 1.5 日志服务 (Seq)
-  # ==========================================
-  seq:
-    image: docker.1panel.live/datalust/seq:2024.2
-    container_name: neat-seq
-    environment:
-      - ACCEPT_EULA=Y
-    ports:
-      # 仅绑定宿主机回环地址：日志面板（可能含请求信息）不对外网/局域网暴露，本机浏览器仍可访问
-      - '127.0.0.1:${SEQ_PORT:-5341}:80'
-    volumes:
-      - ./deploy/data/seq:/data
-    restart: unless-stopped
-    networks:
-      - app-net
-
-  # ==========================================
   # 1.6 缓存服务 (Redis)
   # ==========================================
   neat-redis:
@@ -109,6 +92,8 @@ services:
       # 仅当 FileServer 为本地存储模式时写入；走 aliyun-oss 时此目录为空。
       # 不挂载的话，本地存储模式下上传的文件会随容器重建而丢失。
       - ./server/src/Web/wwwroot/upload:/app/wwwroot/upload
+      # Serilog 文件日志：落盘到宿主机，重建不丢、宿主机可直接查看/清理。
+      - ./deploy/logs/app:/app/logs
     # 存活探针：探测 /health/live（不检查任何依赖）。
     # 此处刻意不用 /health（含数据库探测），否则数据库瞬断会让容器被反复重启，把局部故障放大成服务雪崩。
     # start_period 给足 60s：启动时会同步执行全部数据种子（IDataSeeder）。

@@ -1,5 +1,7 @@
 using Serilog;
 using Serilog.Context;
+using System.Reflection;
+using Core.Infrastructure.EventBus;
 using Web.Hosting.Composition;
 using Web.Hosting.Cors;
 using Web.Hosting.Localization;
@@ -45,6 +47,9 @@ namespace Web.Hosting
             services.AddHangfireModule(configuration);
             services.AddIOModule();
             services.AddParsingModule();
+
+            // 其他基础设施能力：事件总线（读 EventBusSettings:Provider，默认 InMemory；扫描 Services 层处理器）
+            services.AddEventBus(configuration, Assembly.Load("Services"));
 
             // Web 关注点
             services.AddControllersModule();

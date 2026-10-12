@@ -27,6 +27,7 @@ namespace Web.Hosting.Composition
             services.Configure<TencentOptions>(configuration.GetSection(TencentOptions.SectionName));
             services.Configure<IdentitySettingsOptions>(configuration.GetSection(IdentitySettingsOptions.SectionName));
             services.Configure<CacheSettingsOptions>(configuration.GetSection(CacheSettingsOptions.SectionName));
+            services.Configure<EventBusSettingsOptions>(configuration.GetSection(EventBusSettingsOptions.SectionName));
 
             return services;
         }

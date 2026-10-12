@@ -6,9 +6,9 @@
 deploy/
 ├── data/           # 数据持久化目录（运行时产物，已忽略）
 │   ├── mssql/      # SQL Server 数据文件 + 引擎日志
-│   ├── redis/      # Redis AOF 持久化
-│   └── seq/        # Seq 日志面板数据
+│   └── redis/      # Redis AOF 持久化
 ├── logs/           # 日志目录（运行时产物，已忽略）
+│   ├── app/        # 后端 API 的 Serilog 文件日志（挂载自容器 /app/logs）
 │   └── nginx/      # Nginx 日志
 ├── nginx/          # Nginx 配置文件
 │   ├── nginx.conf
@@ -30,7 +30,7 @@ deploy/
 ### 📁 数据目录 (`data/`)
 
 - **用途**：Docker 容器的数据持久化
-- **内容**：SQL Server 数据文件（`.mdf` / `.ldf`）、SQL Server 自身引擎日志（`mssql/log/`）、`mssql/secrets/`；以及 Redis 的 AOF 文件、Seq 面板数据
+- **内容**：SQL Server 数据文件（`.mdf` / `.ldf`）、SQL Server 自身引擎日志（`mssql/log/`）、`mssql/secrets/`；以及 Redis 的 AOF 文件
 - **Git 状态**：**已忽略**（不会提交到仓库）
 - **原因**：
     - 数据库文件很大，不适合版本控制
@@ -71,9 +71,9 @@ services:
     volumes:
       - ./deploy/data/redis:/data
 
-  seq:
+  neat-api:
     volumes:
-      - ./deploy/data/seq:/data
+      - ./deploy/logs/app:/app/logs # Serilog 文件日志，落盘到宿主机
 
   neat-gateway:
     volumes:
@@ -204,5 +204,4 @@ openssl rand -base64 24          # 生成 DB_PASSWORD / JWT_SECRET_KEY，每次�
 ## 端口暴露 (Ports)
 
 - `neat-sqlserver` 与 `neat-gateway` 的 `ports` 默认**注释掉**，仅容器网络内互通（`neat-api → neat-sqlserver:1433`）。
-- `seq` 日志面板固定绑定 `127.0.0.1`，只允许宿主机访问，不对外网/局域网暴露。
 - 需要从宿主机或局域网直连数据库调试时，取消 `docker-compose.yml` 中对应 `ports` 注释，并按需调整 `.env` 的 `DB_PORT`。
