@@ -48,10 +48,10 @@ neat/
 
 | 领域 | 技术 |
 | :--- | :--- |
-| **后端** | .NET 10 / ASP.NET Core Web API、EF Core 10、原生 Microsoft DI、Hangfire、Serilog + Seq、内置限流（`System.Threading.RateLimiting`） |
+| **后端** | .NET 10 / ASP.NET Core Web API、EF Core 10、原生 Microsoft DI、Hangfire、Serilog（文件日志）、内置限流（`System.Threading.RateLimiting`） |
 | **管理端** | Vue 3、Vite、Pinia、Element Plus、vue-i18n |
 | **文档站** | VitePress |
-| **数据库** | SQL Server 2019（Docker），读写分离（WriteConnection + ReadConnectionList） |
+| **数据库** | SQL Server 2019（Docker），EF Core CodeFirst。当前单库（单一主连接）；读写分离为预留扩展（后期按需启用） |
 | **工程化** | pnpm、ESLint（@antfu/eslint-config）、husky + lint-staged 提交钩子、Roslynator 分析器、NuGet 中央包管理、GitHub Actions 门禁 |
 
 ---

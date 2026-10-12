@@ -16,6 +16,13 @@
     <GenerateDocumentationFile>True</GenerateDocumentationFile>
   </PropertyGroup>
 
+  <ItemGroup>
+    <Compile Remove="Controllers\**" />
+    <Content Remove="Controllers\**" />
+    <EmbeddedResource Remove="Controllers\**" />
+    <None Remove="Controllers\**" />
+  </ItemGroup>
+
   <!-- 版本统一由 server/Directory.Packages.props（中央包管理）维护，此处只声明引用 -->
   <ItemGroup>
     <PackageReference Include="AutoMapper" />
@@ -51,10 +58,6 @@
     <ProjectReference Include="..\Contracts\Contracts.csproj" />
     <ProjectReference Include="..\Domain\Domain.csproj" />
     <ProjectReference Include="..\Services\Services.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Controllers\Manager\" />
   </ItemGroup>
 
   <ItemGroup>

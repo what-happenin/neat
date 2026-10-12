@@ -32,6 +32,8 @@ dotnet_diagnostic.IDE0270.severity = none
 dotnet_diagnostic.IDE0300.severity = none
 dotnet_diagnostic.IDE0305.severity = none
 dotnet_diagnostic.IDE0290.severity = none
+# Use read-only auto-implemented property：DTO/投影中大量"构造后不再写"的属性，改为只读会给反序列化/映射带来限制，故关闭该建议
+dotnet_diagnostic.IDE0044.severity = none
 
 # 性能警告（忽略部分微优化建议）
 dotnet_diagnostic.CA1860.severity = none

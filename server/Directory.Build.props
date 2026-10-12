@@ -11,10 +11,17 @@
       EnforceCodeStyleInBuild：把「代码风格」（IDE 系列规则）纳入构建告警。
       为什么开：此前为 false，等于 AnalysisLevel=latest 形同虚设——风格类规则一条都不生效，
                 规范只能靠人肉记忆。开启后，格式/风格问题会在构建时以警告形式暴露。
-      注意事项：本项只产生「警告」，不会让构建失败；要让构建失败需另行设置 TreatWarningsAsErrors，
-                那属于后续独立议题（见 clients/docs 的工程化基建使用指南）。
+      结合下方 TreatWarningsAsErrors=true：这些风格告警会被进一步提升为编译错误，真正做到「构建即拦」。
     -->
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!--
+      TreatWarningsAsErrors：把「所有警告」提升为「编译错误」，让分析器 / 代码风格告警真正阻塞构建。
+      为什么开：上一阶段引入 Roslynator 并清零告警后，若不开此开关，告警只是「不 block 构建」的提示，
+                很容易在后续改动里被带坏。开启后，一旦出现 warning 构建即失败，倒逼逐条修复而非压制。
+      注意：NoWarn 里的抑制项（CS1591/CS0108/CS9113/CA1031/NU1608）不受本开关影响，仍不报错。
+    -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 
     <!-- ============================================================
          NoWarn：逐条抑制必须写明「为什么抑制」与「什么条件下解除」
