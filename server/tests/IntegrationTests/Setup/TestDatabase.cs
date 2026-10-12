@@ -1,4 +1,4 @@
-﻿using Core.Enums;
+using Core.Enums;
 using DataAccess.Database;
 using DataAccess.Interceptors;
 using Microsoft.EntityFrameworkCore;
@@ -39,7 +39,7 @@ namespace IntegrationTests.Setup
             var dbOptions = Options.Create(new DbContextOption
             {
                 DBType = DBType.SqlServer,
-                WriteConnection = ConnectionString
+                DefaultConnection = ConnectionString
             });
 
             using var context = new AppDbContext(options, dbOptions, new AuditInterceptor());

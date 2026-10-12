@@ -157,7 +157,7 @@ openssl rand -base64 24          # 生成 DB_PASSWORD / JWT_SECRET_KEY，每次�
 
 **缺失时的行为是刻意的快速失败**：根目录没有 `.env`（或未设置 `DB_PASSWORD`）时 `docker compose` 会直接报错退出并提示配置方式；后端启动时若 JWT 密钥缺失或短于 32 字节，同样启动即失败。仓库与编排中**不存在任何内置默认口令**。
 
-**本地开发**：后端连接串与 JWT 密钥请写入 `server/src/Web/appsettings.Local.json`（已被 `.gitignore` 忽略，加载顺序最后、会覆盖其他 appsettings），或改用环境变量 `ConnectionStrings__WriteConnection` / `IdentitySettings__Jwt__SecretKey`。`neat-secrets.md` 是留给自己存放密钥笔记的位置，同样已被忽略。
+**本地开发**：后端连接串与 JWT 密钥请写入 `server/src/Web/appsettings.Local.json`（已被 `.gitignore` 忽略，加载顺序最后、会覆盖其他 appsettings），或改用环境变量 `ConnectionStrings__DefaultConnection` / `IdentitySettings__Jwt__SecretKey`。`neat-secrets.md` 是留给自己存放密钥笔记的位置，同样已被忽略。
 
 ### 轮换流程 (Rotation)
 

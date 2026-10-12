@@ -18,7 +18,7 @@ namespace DataAccess.Database
         /// <summary>设计时配置根目录（相对仓库根）</summary>
         private const string WebProjectRelativePath = "server/src/Web";
 
-        /// <summary>设计时连接串环境变量（优先级低于 appsettings 中的 ConnectionStrings:WriteConnection）</summary>
+        /// <summary>设计时连接串环境变量（优先级低于 appsettings 中的 ConnectionStrings:DefaultConnection）</summary>
         private const string ConnectionEnvKey = "NEAT_DESIGNTIME_CONNECTION";
 
         /// <summary>创建设计时使用的 AppDbContext</summary>
@@ -36,7 +36,7 @@ namespace DataAccess.Database
                 .AddJsonFile("appsettings.Local.json", optional: true)
                 .Build();
 
-            var connectionString = configuration.GetSection("ConnectionStrings")["WriteConnection"];
+            var connectionString = configuration.GetSection("ConnectionStrings")["DefaultConnection"];
             if (string.IsNullOrWhiteSpace(connectionString))
             {
                 connectionString = Environment.GetEnvironmentVariable(ConnectionEnvKey);
@@ -46,7 +46,7 @@ namespace DataAccess.Database
             {
                 throw new InvalidOperationException(
                     $"未找到设计时数据库连接串。请在 {Path.Combine(basePath, "appsettings.Local.json")} 配置 " +
-                    $"ConnectionStrings:WriteConnection，或设置环境变量 {ConnectionEnvKey}。");
+                    $"ConnectionStrings:DefaultConnection，或设置环境变量 {ConnectionEnvKey}。");
             }
 
             return new AppDbContext(DBType.SqlServer, connectionString);

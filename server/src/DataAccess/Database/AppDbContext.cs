@@ -87,7 +87,7 @@ namespace DataAccess.Database
         {
             var config = dbOptions.Value;
             _dbType = config.DBType;
-            _connectionString = config.WriteConnection;
+            _connectionString = config.DefaultConnection;
             _auditInterceptor = auditInterceptor;
         }
 

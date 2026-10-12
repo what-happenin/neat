@@ -99,7 +99,7 @@ dotnet run --project server/src/Web
 
 > **注意**：JWT 密钥缺失或短于 32 字节、数据库连接串缺失时，应用都会**启动即失败**（刻意的快速失败设计）。
 > 本地开发请把这两项写入 `server/src/Web/appsettings.Local.json`（已被 `.gitignore` 忽略），
-> 或改用环境变量 `IdentitySettings__Jwt__SecretKey` / `ConnectionStrings__WriteConnection` 注入。
+> 或改用环境变量 `IdentitySettings__Jwt__SecretKey` / `ConnectionStrings__DefaultConnection` 注入。
 
 ### 5. 启动管理端与文档
 

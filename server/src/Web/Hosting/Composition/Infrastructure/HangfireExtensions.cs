@@ -16,7 +16,7 @@ namespace Web.Hosting.Composition
                 cfg.SetDataCompatibilityLevel(CompatibilityLevel.Version_180)
                    .UseSimpleAssemblyNameTypeSerializer()
                    .UseRecommendedSerializerSettings()
-                   .UseSqlServerStorage(configuration.GetConnectionString("WriteConnection"), new SqlServerStorageOptions
+                   .UseSqlServerStorage(configuration.GetConnectionString("DefaultConnection"), new SqlServerStorageOptions
                    {
                        QueuePollInterval = TimeSpan.FromSeconds(15),
                        SlidingInvisibilityTimeout = TimeSpan.FromMinutes(5),
