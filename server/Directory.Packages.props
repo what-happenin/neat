@@ -60,8 +60,6 @@
   </ItemGroup>
 
   <ItemGroup Label="DI / 映射 / 模板 / 任务调度（src/Web、src/Domain、src/Services）">
-    <PackageVersion Include="Autofac" Version="7.1.0" />
-    <PackageVersion Include="Autofac.Extensions.DependencyInjection" Version="8.0.0" />
     <PackageVersion Include="AutoMapper" Version="16.2.0" />
     <!-- Scriban：代码生成器 CodeGenService 的模板引擎 -->
     <PackageVersion Include="Scriban" Version="7.5.0" />
