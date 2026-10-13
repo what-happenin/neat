@@ -1,6 +1,7 @@
-﻿using Contracts.Modules.Auth;
+using Contracts;
+using Contracts.Platform.Security;
 using Core.Exceptions;
-using Microsoft.Extensions.Configuration;
+using Domain.Dtos.Config;
 
 namespace Services.Platform.Security
 {
@@ -14,32 +15,31 @@ namespace Services.Platform.Security
     /// 2. LOW：长度 ≥ 6
     /// 3. MEDIUM（默认）：长度 ≥ 8，且同时包含字母与数字
     /// 4. HIGH：长度 ≥ 10，且包含大写、小写、数字、特殊字符
+    ///
+    /// 档位来源：动态安全策略配置（SecurityPolicyConfig.PasswordComplexityLevel），
+    /// 由后台「系统设置-安全设置」维护；保存后清缓存，下次校验即按新档位生效。
     /// </remarks>
-    public class PasswordComplexityValidator : IPasswordComplexityValidator
+    public class PasswordComplexityValidator(IConfigService configService) : IPasswordComplexityValidator
     {
-        /// <summary>配置键：密码复杂度档位</summary>
-        public const string ComplexityLevelKey = "IdentitySettings:Password:ComplexityLevel";
+        private readonly IConfigService _configService = configService;
 
-        private readonly string _level;
-
-        /// <summary>
-        /// 构造函数：读取配置中的复杂度档位，缺省为 MEDIUM
-        /// </summary>
-        /// <param name="configuration">应用配置</param>
-        public PasswordComplexityValidator(IConfiguration configuration)
+        /// <summary>当前生效的复杂度档位（运行时读取，随配置变化）</summary>
+        public async Task<string> GetCurrentLevelAsync()
         {
-            var raw = configuration[ComplexityLevelKey];
-            _level = string.IsNullOrWhiteSpace(raw) ? "MEDIUM" : raw.Trim().ToUpperInvariant();
+            var config = await _configService.GetAsync<SecurityPolicyConfig>();
+            var raw = string.IsNullOrWhiteSpace(config.PasswordComplexityLevel)
+                ? "MEDIUM"
+                : config.PasswordComplexityLevel.Trim().ToUpperInvariant();
+            return raw;
         }
-
-        /// <summary>当前生效的复杂度档位</summary>
-        public string CurrentLevel => _level;
 
         /// <summary>校验密码复杂度，不满足时抛出业务异常</summary>
         /// <param name="password">待校验的明文密码</param>
-        public void Validate(string? password)
+        public async Task ValidateAsync(string? password)
         {
-            if (_level == "NONE")
+            var level = await GetCurrentLevelAsync();
+
+            if (level == "NONE")
             {
                 return;
             }
@@ -49,7 +49,7 @@ namespace Services.Platform.Security
                 throw new ResponseException("密码不能为空");
             }
 
-            switch (_level)
+            switch (level)
             {
                 case "LOW":
                     RequireMinLength(password, 6);

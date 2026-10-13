@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
-import type { AccountRegisterConfig, EmailConfig, SiteBaseConfig, StorageConfig } from '@/api/generated/system'
+import type { AccountRegisterConfig, EmailConfig, SecurityPolicyConfig, SiteBaseConfig, StorageConfig } from '@/api/generated/system'
+import { QuestionFilled } from '@element-plus/icons-vue'
 import { getCurrentInstance, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { ConfigApi } from '@/api/generated/system'
@@ -12,14 +13,10 @@ import UploadText from '@/components/upload/UploadText.vue'
 /** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
 type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
 
-/** 系统设置表单模型：四个配置 DTO 的并集 + 页面自定义标记位与积分字段 */
-type ConfigModel = Partial<SiteBaseConfig & EmailConfig & StorageConfig & AccountRegisterConfig> & {
+/** 系统设置表单模型：各配置 DTO 的并集 + 页面自定义标记位 */
+type ConfigModel = Partial<SiteBaseConfig & EmailConfig & StorageConfig & AccountRegisterConfig & SecurityPolicyConfig> & {
   emailHasPassword?: boolean
   storageHasSecret?: boolean
-  /** 现金兑换比例（注册配置 DTO 未声明，沿用页面既有字段） */
-  pointCashRate?: string | number | null
-  /** 每天登录积分（注册配置 DTO 未声明，沿用页面既有字段） */
-  pointLoginNum?: number | null
 }
 
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
@@ -55,6 +52,11 @@ const datas = reactive<{
     fileRemote: 0,
     watermarkType: 0,
     provider: 'Local',
+    // 安全策略默认档位（后端亦有兜底，此处仅为让下拉可显）
+    passwordComplexityLevel: 'MEDIUM',
+    maxFailedAttempts: 5,
+    lockMinutes: 15,
+    maxSessions: 20,
     // Flags
     emailHasPassword: false,
     storageHasSecret: false,
@@ -66,11 +68,12 @@ async function initData() {
   datas.loading = true
   try {
     // 并行加载所有配置
-    const [siteRes, emailRes, storageRes, memberRes] = await Promise.all([
+    const [siteRes, emailRes, storageRes, memberRes, securityRes] = await Promise.all([
       configApi.apiAdminSystemConfigSiteBaseGet(),
       configApi.apiAdminSystemConfigEmailGet(),
       configApi.apiAdminSystemConfigStorageGet(),
       configApi.apiAdminSystemConfigRegisterGet(),
+      configApi.apiAdminSystemConfigSecurityPolicyGet(),
     ])
 
     // 合并数据到 model（生成客户端 returnRaw 模式返回原始 AxiosResponse，这里按响应体形状收窄，运行期不变）
@@ -89,6 +92,10 @@ async function initData() {
     // Member Map
     const memberData = (memberRes.data as unknown as AccountRegisterConfig) || {}
     Object.assign(datas.model, memberData)
+
+    // Security Map
+    const securityData = (securityRes.data as unknown as SecurityPolicyConfig) || {}
+    Object.assign(datas.model, securityData)
   }
   catch (e) {
     console.error('加载配置失败', e)
@@ -147,10 +154,18 @@ async function saveTab(tabName: string) {
         regRules: datas.model.regRules,
         regRulesTxt: datas.model.regRulesTxt,
         defaultRole: datas.model.defaultRole,
-        pointCashRate: datas.model.pointCashRate,
-        pointLoginNum: datas.model.pointLoginNum,
       }
       res = await configApi.apiAdminSystemConfigRegisterPost(payload as AccountRegisterConfig)
+    }
+    else if (tabName === 'security') {
+      // 提取 SecurityPolicyConfig 字段
+      const payload = {
+        passwordComplexityLevel: datas.model.passwordComplexityLevel,
+        maxFailedAttempts: datas.model.maxFailedAttempts,
+        lockMinutes: datas.model.lockMinutes,
+        maxSessions: datas.model.maxSessions,
+      }
+      res = await configApi.apiAdminSystemConfigSecurityPolicyPost(payload as SecurityPolicyConfig)
     }
     else if (tabName === 'upload') {
       // 提取 StorageConfig 字段
@@ -571,20 +586,71 @@ initData()
               <el-form-item v-if="datas.model.regRules === 1" label="协议内容">
                 <el-input v-model="datas.model.regRulesTxt" type="textarea" :rows="5" placeholder="注册许可协议内容" />
               </el-form-item>
+            </div>
+          </el-tab-pane>
+
+          <!-- 安全设置 -->
+          <el-tab-pane label="安全设置" name="security">
+            <div class="tab-content">
+              <el-divider content-position="left">
+                密码策略
+              </el-divider>
+              <el-form-item label="密码复杂度">
+                <el-select v-model="datas.model.passwordComplexityLevel" style="width: 220px;">
+                  <el-option label="不校验 (NONE)" value="NONE" />
+                  <el-option label="低 (LOW)" value="LOW" />
+                  <el-option label="中 (MEDIUM)" value="MEDIUM" />
+                  <el-option label="高 (HIGH)" value="HIGH" />
+                </el-select>
+                <el-tooltip
+                  content="NONE 不校验；LOW 长度≥6位；MEDIUM 长度≥8位且含字母数字；HIGH 长度≥10位且同时含大写、小写、数字与特殊字符"
+                  placement="top"
+                >
+                  <el-icon class="qtip">
+                    <QuestionFilled />
+                  </el-icon>
+                </el-tooltip>
+              </el-form-item>
 
               <el-divider content-position="left">
-                积分设置
+                登录锁定
               </el-divider>
-              <el-form-item label="每天登录积分">
-                <el-input-number v-model="datas.model.pointLoginNum" :min="0" />
+              <el-form-item label="连续失败锁定次数">
+                <el-input-number v-model="datas.model.maxFailedAttempts" :min="1" :max="99" />
+                <el-tooltip content="同一账号连续登录失败达到该次数即锁定，0 表示不锁定" placement="top">
+                  <el-icon class="qtip">
+                    <QuestionFilled />
+                  </el-icon>
+                </el-tooltip>
               </el-form-item>
-              <el-form-item label="现金兑换比例">
-                <el-input v-model="datas.model.pointCashRate" placeholder="1元等于多少积分，0禁用">
-                  <template #append>
-                    分/元
+              <el-form-item label="锁定时长">
+                <el-input-number v-model="datas.model.lockMinutes" :min="1" :max="1440">
+                  <template #suffix>
+                    分钟
                   </template>
-                </el-input>
+                </el-input-number>
+                <el-tooltip content="账号锁定后需等待该时长才能再次登录" placement="top">
+                  <el-icon class="qtip">
+                    <QuestionFilled />
+                  </el-icon>
+                </el-tooltip>
               </el-form-item>
+
+              <el-divider content-position="left">
+                会话控制
+              </el-divider>
+              <el-form-item label="最大会话数">
+                <el-input-number v-model="datas.model.maxSessions" :min="1" :max="999" />
+                <el-tooltip content="同一账号允许同时在线的会话数量，超出后最早登录的设备会被强制下线" placement="top">
+                  <el-icon class="qtip">
+                    <QuestionFilled />
+                  </el-icon>
+                </el-tooltip>
+              </el-form-item>
+
+              <div class="remark">
+                说明：安全策略保存后立即生效，无需重启服务；修改密码复杂档位后，新设/重置的密码将按新规则校验。
+              </div>
             </div>
           </el-tab-pane>
         </el-tabs>

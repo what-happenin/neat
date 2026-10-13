@@ -169,7 +169,7 @@ namespace Services.Modules.Identity
                 }
 
                 // 后端强校验密码复杂度
-                _passwordComplexityValidator.Validate(modelDto.Password);
+                await _passwordComplexityValidator.ValidateAsync(modelDto.Password);
 
                 // 新增前唯一性检查（必须）
                 if (!string.IsNullOrWhiteSpace(modelDto.UserName)
@@ -332,7 +332,7 @@ namespace Services.Modules.Identity
             if (!string.IsNullOrWhiteSpace(newPassword))
             {
                 // 后端强校验密码复杂度
-                _passwordComplexityValidator.Validate(newPassword);
+                await _passwordComplexityValidator.ValidateAsync(newPassword);
 
                 //生成token，用于重置密码
                 string token = await _userManager.GeneratePasswordResetTokenAsync(user);
@@ -607,7 +607,7 @@ namespace Services.Modules.Identity
                 // 导入行显式给了密码才校验复杂度；兜底弱口令由 ForceChangePassword 强制首次改密兜住
                 if (!string.IsNullOrWhiteSpace(item.Password))
                 {
-                    _passwordComplexityValidator.Validate(item.Password);
+                    await _passwordComplexityValidator.ValidateAsync(item.Password);
                 }
 
                 var password = !string.IsNullOrWhiteSpace(item.Password) ? item.Password : "123456";
@@ -726,7 +726,7 @@ namespace Services.Modules.Identity
                 return;
             }
             // 后端强校验密码复杂度
-            _passwordComplexityValidator.Validate(dto.NewPassword);
+            await _passwordComplexityValidator.ValidateAsync(dto.NewPassword);
 
             var result = await _userManager.ResetPasswordAsync(user, dto.Token, dto.NewPassword);
             if (!result.Succeeded)

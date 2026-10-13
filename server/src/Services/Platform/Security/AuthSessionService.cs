@@ -1,11 +1,12 @@
-﻿using Core.Constants;
+using Core.Constants;
 using Core.Infrastructure.Cache;
+using Contracts;
 using Contracts.Modules.Auth;
 using DataAccess.Repositories;
+using Domain.Dtos.Config;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 
 namespace Services.Platform.Security
 {
@@ -23,18 +24,22 @@ namespace Services.Platform.Security
         ICacheService cacheService,
         IHttpContextAccessor httpContextAccessor,
         IPermissionService permissionService,
-        IOptions<AccountSecurityOptions> securityOptions,
+        IConfigService configService,
         IConfiguration configuration,
         ILogger<AuthSessionService> logger) : BaseService(repository, cacheService), IAuthSessionService
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly IPermissionService _permissionService = permissionService;
-        private readonly AccountSecurityOptions _securityOptions = securityOptions.Value;
+        private readonly IConfigService _configService = configService;
         private readonly IConfiguration _configuration = configuration;
         private readonly ILogger<AuthSessionService> _logger = logger;
 
-        /// <summary>最大会话数（兜底 20，避免配置为 0 时清空所有会话）</summary>
-        private int MaxSessions => _securityOptions.MaxSessions > 0 ? _securityOptions.MaxSessions : 20;
+        /// <summary>最大会话数（动态安全策略配置，保存后立即生效；兜底 20，避免配置为 0 时清空所有会话）</summary>
+        private async Task<int> GetMaxSessionsAsync()
+        {
+            var config = await _configService.GetAsync<SecurityPolicyConfig>();
+            return config.MaxSessions > 0 ? config.MaxSessions : 20;
+        }
 
         /// <summary>强制用户下线：写踢出时间戳、吊销全部会话并清除权限缓存</summary>
         public async Task KickoutAsync(int userId, string? reason = null)
@@ -95,7 +100,7 @@ namespace Services.Platform.Security
             var alive = sessions.Values
                 .Where(x => x.ExpiredTime > DateTime.Now)
                 .OrderByDescending(x => x.LoginTime)
-                .Take(MaxSessions)
+                .Take(await GetMaxSessionsAsync())
                 .ToList();
 
             await SaveSessionsAsync(session.UserId, alive);

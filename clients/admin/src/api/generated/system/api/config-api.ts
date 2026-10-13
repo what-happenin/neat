@@ -26,6 +26,8 @@ import { AccountRegisterConfig } from '../model';
 // @ts-ignore
 import { EmailConfig } from '../model';
 // @ts-ignore
+import { SecurityPolicyConfig } from '../model';
+// @ts-ignore
 import { SiteBaseConfig } from '../model';
 // @ts-ignore
 import { StorageConfig } from '../model';
@@ -173,6 +175,78 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(accountRegisterConfig, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 获取安全策略配置（密码复杂度 / 登录锁定 / 最大会话数）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigSecurityPolicyGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/config/security-policy`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 保存安全策略配置（保存后清缓存，消费方下次读取即生效）
+         * @param {SecurityPolicyConfig} [securityPolicyConfig] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigSecurityPolicyPost: async (securityPolicyConfig?: SecurityPolicyConfig, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/config/security-policy`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(securityPolicyConfig, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -385,6 +459,31 @@ export const ConfigApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 获取安全策略配置（密码复杂度 / 登录锁定 / 最大会话数）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemConfigSecurityPolicyGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigSecurityPolicyGet(options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigSecurityPolicyGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 保存安全策略配置（保存后清缓存，消费方下次读取即生效）
+         * @param {SecurityPolicyConfig} [securityPolicyConfig] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemConfigSecurityPolicyPost(securityPolicyConfig?: SecurityPolicyConfig, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigSecurityPolicyPost(securityPolicyConfig, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigSecurityPolicyPost']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 获取基础站点配置
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -483,6 +582,25 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
         },
         /**
          * 
+         * @summary 获取安全策略配置（密码复杂度 / 登录锁定 / 最大会话数）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigSecurityPolicyGet(options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemConfigSecurityPolicyGet(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 保存安全策略配置（保存后清缓存，消费方下次读取即生效）
+         * @param {SecurityPolicyConfig} [securityPolicyConfig] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigSecurityPolicyPost(securityPolicyConfig?: SecurityPolicyConfig, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemConfigSecurityPolicyPost(securityPolicyConfig, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 获取基础站点配置
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -573,6 +691,29 @@ export class ConfigApi extends BaseAPI {
      */
     public apiAdminSystemConfigRegisterPost(accountRegisterConfig?: AccountRegisterConfig, options?: AxiosRequestConfig) {
         return ConfigApiFp(this.configuration).apiAdminSystemConfigRegisterPost(accountRegisterConfig, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 获取安全策略配置（密码复杂度 / 登录锁定 / 最大会话数）
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ConfigApi
+     */
+    public apiAdminSystemConfigSecurityPolicyGet(options?: AxiosRequestConfig) {
+        return ConfigApiFp(this.configuration).apiAdminSystemConfigSecurityPolicyGet(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 保存安全策略配置（保存后清缓存，消费方下次读取即生效）
+     * @param {SecurityPolicyConfig} [securityPolicyConfig] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ConfigApi
+     */
+    public apiAdminSystemConfigSecurityPolicyPost(securityPolicyConfig?: SecurityPolicyConfig, options?: AxiosRequestConfig) {
+        return ConfigApiFp(this.configuration).apiAdminSystemConfigSecurityPolicyPost(securityPolicyConfig, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

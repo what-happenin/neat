@@ -4,6 +4,7 @@ api.ts
 api/announcement-api.ts
 api/area-api.ts
 api/audit-log-api.ts
+api/client-log-api.ts
 api/code-gen-api.ts
 api/common-api.ts
 api/config-api.ts
@@ -35,6 +36,7 @@ model/announcement-status.ts
 model/areas-edit-dto.ts
 model/areas-import-edit-dto.ts
 model/batch-status-dto.ts
+model/client-log-entry-dto.ts
 model/code-gen-config-dto.ts
 model/create-file-asset-dto.ts
 model/data-scope-mode.ts
@@ -66,6 +68,7 @@ model/realtime-stats-dto.ts
 model/reset-password-by-email-dto.ts
 model/role-authorize-dto.ts
 model/roles-edit-dto.ts
+model/security-policy-config.ts
 model/site-base-config.ts
 model/storage-config.ts
 model/string-string-values-key-value-pair.ts

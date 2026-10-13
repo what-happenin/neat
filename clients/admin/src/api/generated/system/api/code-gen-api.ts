@@ -139,6 +139,44 @@ export const CodeGenApiAxiosParamCreator = function (configuration?: Configurati
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 
+         * @summary 获取某实体的表级元数据（字段配置），供前端字段配置预览
+         * @param {CodeGenConfigDto} [codeGenConfigDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCodeGenTableMetaPost: async (codeGenConfigDto?: CodeGenConfigDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/code-gen/table-meta`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(codeGenConfigDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -187,6 +225,19 @@ export const CodeGenApiFp = function(configuration?: Configuration) {
             const operationBasePath = operationServerMap['CodeGenApi.apiAdminSystemCodeGenPreviewPost']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
+        /**
+         * 
+         * @summary 获取某实体的表级元数据（字段配置），供前端字段配置预览
+         * @param {CodeGenConfigDto} [codeGenConfigDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemCodeGenTableMetaPost(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemCodeGenTableMetaPost(codeGenConfigDto, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['CodeGenApi.apiAdminSystemCodeGenTableMetaPost']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
     }
 };
 
@@ -225,6 +276,16 @@ export const CodeGenApiFactory = function (configuration?: Configuration, basePa
          */
         apiAdminSystemCodeGenPreviewPost(codeGenConfigDto?: CodeGenConfigDto, options?: any): AxiosPromise<void> {
             return localVarFp.apiAdminSystemCodeGenPreviewPost(codeGenConfigDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 获取某实体的表级元数据（字段配置），供前端字段配置预览
+         * @param {CodeGenConfigDto} [codeGenConfigDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCodeGenTableMetaPost(codeGenConfigDto?: CodeGenConfigDto, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemCodeGenTableMetaPost(codeGenConfigDto, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -269,6 +330,18 @@ export class CodeGenApi extends BaseAPI {
      */
     public apiAdminSystemCodeGenPreviewPost(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig) {
         return CodeGenApiFp(this.configuration).apiAdminSystemCodeGenPreviewPost(codeGenConfigDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 获取某实体的表级元数据（字段配置），供前端字段配置预览
+     * @param {CodeGenConfigDto} [codeGenConfigDto] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CodeGenApi
+     */
+    public apiAdminSystemCodeGenTableMetaPost(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig) {
+        return CodeGenApiFp(this.configuration).apiAdminSystemCodeGenTableMetaPost(codeGenConfigDto, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

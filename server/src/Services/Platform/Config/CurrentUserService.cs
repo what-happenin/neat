@@ -1,4 +1,4 @@
-﻿using Core.Enums;
+using Core.Enums;
 using Core.Infrastructure.Cache;
 using Core.Exceptions;
 using Core.Infrastructure.Security.Context;
@@ -85,8 +85,8 @@ namespace Services.Platform.Config
             var user = await RequireCurrentUserAsync();
             var (oldPassword, newPassword) = ValidatePasswordChange(modelDto);
 
-            // 后端强校验密码复杂度（档位由 IdentitySettings:Password:ComplexityLevel 控制）
-            _passwordComplexityValidator.Validate(newPassword);
+            // 后端强校验密码复杂度（档位由动态安全策略配置 SecurityPolicyConfig 控制）
+            await _passwordComplexityValidator.ValidateAsync(newPassword);
 
             if (!await _userManager.CheckPasswordAsync(user, oldPassword))
             {

@@ -109,5 +109,27 @@ namespace Web.Areas.Admin.Controllers.System
             await _configService.SaveConfigAsync(config);
             return Ok();
         }
+
+        /// <summary>
+        /// 获取安全策略配置（密码复杂度 / 登录锁定 / 最大会话数）
+        /// </summary>
+        [HttpGet("security-policy")]
+        [PermissionAuthorize(Permissions.System.Setting.View)]
+        public async Task<IActionResult> GetSecurityPolicy()
+        {
+            var config = await _configService.GetAsync<SecurityPolicyConfig>();
+            return Ok(config);
+        }
+
+        /// <summary>
+        /// 保存安全策略配置（保存后清缓存，消费方下次读取即生效）
+        /// </summary>
+        [HttpPost("security-policy")]
+        [PermissionAuthorize(Permissions.System.Setting.Edit)]
+        public async Task<IActionResult> SaveSecurityPolicy([FromBody] SecurityPolicyConfig config)
+        {
+            await _configService.SaveConfigAsync(config);
+            return Ok();
+        }
     }
 }

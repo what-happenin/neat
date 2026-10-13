@@ -8,6 +8,7 @@ using DataAccess.Repositories;
 using Contracts;
 using Contracts.Modules.Auth;
 using Domain.Dtos.OpenApi;
+using Domain.Dtos.Config;
 using Domain.Enums.System;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Identity;
@@ -41,7 +42,6 @@ namespace Services.Modules.Auth
         ILoginLogService loginLogService,
         IAuthSessionService authSessionService,
         IPasswordComplexityValidator passwordComplexityValidator,
-        IOptions<AccountSecurityOptions> securityOptions,
         RoleManager<ApplicationRole> roleManager,
         IConfigService configService,
         IIdentityUserService identityUserService,
@@ -56,17 +56,24 @@ namespace Services.Modules.Auth
         private readonly ILoginLogService _loginLogService = loginLogService;
         private readonly IAuthSessionService _authSessionService = authSessionService;
         private readonly IPasswordComplexityValidator _passwordComplexityValidator = passwordComplexityValidator;
-        private readonly AccountSecurityOptions _securityOptions = securityOptions.Value;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
         private readonly IConfigService _configService = configService;
         private readonly IIdentityUserService _identityUserService = identityUserService;
         private readonly ILogger<AuthService> _logger = logger;
 
-        /// <summary>连续失败锁定阈值（与 Identity 内置锁定策略同源）</summary>
-        private int MaxFailedAttempts => _securityOptions.MaxFailedAttempts > 0 ? _securityOptions.MaxFailedAttempts : 5;
+        /// <summary>连续失败锁定阈值（动态安全策略配置，保存后立即生效；欠佳时兜底 5）</summary>
+        private async Task<int> GetMaxFailedAttemptsAsync()
+        {
+            var config = await _configService.GetAsync<SecurityPolicyConfig>();
+            return config.MaxFailedAttempts > 0 ? config.MaxFailedAttempts : 5;
+        }
 
-        /// <summary>锁定时长（分钟）</summary>
-        private int LockMinutes => _securityOptions.LockMinutes > 0 ? _securityOptions.LockMinutes : 15;
+        /// <summary>锁定时长（分钟；动态安全策略配置，欠佳时兜底 15）</summary>
+        private async Task<int> GetLockMinutesAsync()
+        {
+            var config = await _configService.GetAsync<SecurityPolicyConfig>();
+            return config.LockMinutes > 0 ? config.LockMinutes : 15;
+        }
 
         /// <summary>公开注册：校验注册开关、保留关键字、审核策略与注册间隔后创建普通用户账号</summary>
         public async Task<UserRegisterResultDto> RegisterAsync(UserRegisterDto dto)
@@ -237,7 +244,7 @@ namespace Services.Modules.Auth
 
             if (user == null) throw new ResponseException("用户不存在或已删除");
 
-            _passwordComplexityValidator.Validate(modelDto.NewPassword);
+            await _passwordComplexityValidator.ValidateAsync(modelDto.NewPassword);
 
             string token = await _userManager.GeneratePasswordResetTokenAsync(user);
             var result = await _userManager.ResetPasswordAsync(user, token, modelDto.NewPassword);
@@ -409,9 +416,11 @@ namespace Services.Modules.Auth
         private async Task EnsureNotLockedAsync(string guardKey)
         {
             var count = await _cacheService.GetAsync<int?>(guardKey) ?? 0;
-            if (count >= MaxFailedAttempts)
+            var maxAttempts = await GetMaxFailedAttemptsAsync();
+            var lockMinutes = await GetLockMinutesAsync();
+            if (count >= maxAttempts)
             {
-                throw new ResponseException($"失败次数过多，账户已锁定，请 {LockMinutes} 分钟后重试", ErrorCode.UserLocked);
+                throw new ResponseException($"失败次数过多，账户已锁定，请 {lockMinutes} 分钟后重试", ErrorCode.UserLocked);
             }
         }
 
@@ -419,11 +428,13 @@ namespace Services.Modules.Auth
         private async Task CountLoginFailureAsync(string guardKey)
         {
             var count = (await _cacheService.GetAsync<int?>(guardKey) ?? 0) + 1;
-            await _cacheService.SetAsync(guardKey, count, TimeSpan.FromMinutes(LockMinutes));
+            var maxAttempts = await GetMaxFailedAttemptsAsync();
+            var lockMinutes = await GetLockMinutesAsync();
+            await _cacheService.SetAsync(guardKey, count, TimeSpan.FromMinutes(lockMinutes));
 
-            if (count >= MaxFailedAttempts)
+            if (count >= maxAttempts)
             {
-                throw new ResponseException($"失败次数过多，账户已锁定 {LockMinutes} 分钟", ErrorCode.UserLocked);
+                throw new ResponseException($"失败次数过多，账户已锁定 {lockMinutes} 分钟", ErrorCode.UserLocked);
             }
         }
 

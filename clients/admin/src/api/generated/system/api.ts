@@ -17,6 +17,7 @@
 export * from './api/announcement-api';
 export * from './api/area-api';
 export * from './api/audit-log-api';
+export * from './api/client-log-api';
 export * from './api/code-gen-api';
 export * from './api/common-api';
 export * from './api/config-api';
