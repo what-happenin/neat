@@ -168,7 +168,7 @@ namespace Services.Modules.Auth
             if (codeSecret != cacheValue)
             {
                 await WriteLoginLogAsync(user?.Id ?? 0, identifier, LoginTypes.Sms, false, "验证码有误");
-                await CountLoginFailureAsync(guardKey);
+                await CountLoginFailureAsync(guardKey, user);
                 throw new ResponseException("验证码有误，请重新获取");
             }
             await _cacheService.RemoveAsync(modelDto.CodeKey ?? string.Empty);
@@ -237,7 +237,7 @@ namespace Services.Modules.Auth
 
             if (codeSecret != cacheValue)
             {
-                await CountLoginFailureAsync(guardKey);
+                await CountLoginFailureAsync(guardKey, user);
                 throw new ResponseException("验证码有误，请重新获取");
             }
             await _cacheService.RemoveAsync(modelDto.CodeKey ?? string.Empty);
@@ -297,7 +297,7 @@ namespace Services.Modules.Auth
             }
 
             await WriteLoginLogAsync(user.Id, identifier, LoginTypes.Password, false, "密码不正确");
-            await CountLoginFailureAsync(guardKey);
+            await CountLoginFailureAsync(guardKey, user);
             throw new ResponseException("用户名或密码不正确");
         }
 
@@ -422,7 +422,9 @@ namespace Services.Modules.Auth
         }
 
         /// <summary>累加失败次数；达到阈值时抛出锁定异常（计数器过期即自动解锁）</summary>
-        private async Task CountLoginFailureAsync(string guardKey)
+        /// <param name="guardKey">防爆破计数缓存键</param>
+        /// <param name="user">账号实体（可选）：提供时达阈值同步写 LockoutEnd 展示镜像，供用户管理列表"锁定状态"列展示</param>
+        private async Task CountLoginFailureAsync(string guardKey, ApplicationUser? user = null)
         {
             var count = (await _cacheService.GetAsync<int?>(guardKey) ?? 0) + 1;
             var maxAttempts = await GetMaxFailedAttemptsAsync();
@@ -431,6 +433,13 @@ namespace Services.Modules.Auth
 
             if (count >= maxAttempts)
             {
+                // 锁定的判定真值在缓存（计数器到期自动解锁）；
+                // LockoutEnd 仅作展示镜像写入 DB，供用户列表/详情按既有字段展示"已锁定"状态。
+                if (user != null)
+                {
+                    await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddMinutes(lockMinutes));
+                }
+
                 throw new ResponseException($"失败次数过多，账户已锁定 {lockMinutes} 分钟", ErrorCode.UserLocked);
             }
         }

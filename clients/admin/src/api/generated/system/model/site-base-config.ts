@@ -92,5 +92,23 @@ export interface SiteBaseConfig {
      * @memberof SiteBaseConfig
      */
     'webCloseReason'?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof SiteBaseConfig
+     */
+    'seoTitle'?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof SiteBaseConfig
+     */
+    'seoKeywords'?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof SiteBaseConfig
+     */
+    'seoDescription'?: string | null;
 }
 

@@ -475,6 +475,10 @@ namespace Services.Modules.Identity
         /// <summary>
         /// 解锁用户
         /// </summary>
+        /// <remarks>
+        /// 锁定判定真值在业务缓存（AuthService 防爆破），LockoutEnd 仅作展示镜像；
+        /// 因此解锁无条件清理展示镜像与 Identity 失败计数，并清空业务防爆破计数器。
+        /// </remarks>
         public async Task<bool> UnlockAsync(int id)
         {
             var user = await _userManager.FindByIdAsync(id.ToString());
@@ -483,11 +487,9 @@ namespace Services.Modules.Identity
                 return false;
             }
 
-            if (await _userManager.IsLockedOutAsync(user))
-            {
-                await _userManager.SetLockoutEndDateAsync(user, null);
-                await _userManager.ResetAccessFailedCountAsync(user);
-            }
+            // 无条件清理展示镜像与 Identity 内置失败计数（不再依赖 IsLockedOutAsync 判断）
+            await _userManager.SetLockoutEndDateAsync(user, null);
+            await _userManager.ResetAccessFailedCountAsync(user);
 
             // 同步清空 Redis/内存 防爆破计数器，避免"解锁了但仍被计数拦下"
             await _authSessionService.ResetLoginFailuresAsync(id);

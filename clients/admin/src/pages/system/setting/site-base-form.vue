@@ -47,6 +47,9 @@ async function save() {
     webIcpRecord: model.webIcpRecord,
     webStatus: model.webStatus,
     webCloseReason: model.webCloseReason,
+    seoTitle: model.seoTitle,
+    seoKeywords: model.seoKeywords,
+    seoDescription: model.seoDescription,
   }
   await configApi.apiAdminSystemConfigSiteBasePost(payload as SiteBaseConfig)
 }
@@ -122,7 +125,15 @@ defineExpose({ load, save })
         </el-form-item>
       </el-col>
       <el-col :span="12">
-        <el-form-item label="管理员邮箱">
+        <el-form-item>
+          <template #label>
+            <span class="label-help">
+              <span>管理员邮箱</span>
+              <el-tooltip content="站点对外联系方式（预留字段，当前系统通知请用邮箱设置中的发件账号）" placement="top" effect="dark">
+                <el-icon class="qtip"><QuestionFilled /></el-icon>
+              </el-tooltip>
+            </span>
+          </template>
           <el-input v-model="model.webMail" placeholder="可空，电子邮箱格式" />
         </el-form-item>
       </el-col>
@@ -156,6 +167,59 @@ defineExpose({ load, save })
             </span>
           </template>
           <el-input v-model="model.webCloseReason" type="textarea" :rows="3" maxlength="512" show-word-limit />
+        </el-form-item>
+      </el-col>
+    </el-row>
+
+    <el-divider content-position="left">
+      SEO 设置
+    </el-divider>
+    <el-row :gutter="16">
+      <el-col :span="12">
+        <el-form-item prop="seoTitle">
+          <template #label>
+            <span class="label-help">
+              <span>SEO标题</span>
+              <el-tooltip content="站点首页 title 与浏览器标签页标题，建议含品牌与核心关键词，一般 30 字内" placement="top" effect="dark">
+                <el-icon class="qtip"><QuestionFilled /></el-icon>
+              </el-tooltip>
+            </span>
+          </template>
+          <el-input v-model="model.seoTitle" maxlength="128" placeholder="站点首页标题，可空（未填时回退主站名称）" />
+        </el-form-item>
+      </el-col>
+      <el-col :span="12">
+        <el-form-item prop="seoKeywords">
+          <template #label>
+            <span class="label-help">
+              <span>SEO关键词</span>
+              <el-tooltip content="站点核心关键词，逗号分隔，供搜索引擎参考" placement="top" effect="dark">
+                <el-icon class="qtip"><QuestionFilled /></el-icon>
+              </el-tooltip>
+            </span>
+          </template>
+          <el-input v-model="model.seoKeywords" maxlength="255" placeholder="关键词1,关键词2，逗号分隔" />
+        </el-form-item>
+      </el-col>
+      <!-- 大段描述独占一行 -->
+      <el-col :span="24">
+        <el-form-item prop="seoDescription">
+          <template #label>
+            <span class="label-help">
+              <span>SEO描述</span>
+              <el-tooltip content="站点简介，展示于搜索结果摘要，建议 80-160 字" placement="top" effect="dark">
+                <el-icon class="qtip"><QuestionFilled /></el-icon>
+              </el-tooltip>
+            </span>
+          </template>
+          <el-input
+            v-model="model.seoDescription"
+            type="textarea"
+            :rows="2"
+            maxlength="512"
+            show-word-limit
+            placeholder="站点简介，供搜索引擎收录摘要"
+          />
         </el-form-item>
       </el-col>
     </el-row>

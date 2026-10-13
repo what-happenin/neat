@@ -118,6 +118,16 @@ defineExpose({ load, save })
           </el-radio-group>
         </el-form-item>
       </el-col>
+      <!-- 存储介质切换风险提示：历史文件不会自动迁移 -->
+      <el-col :span="24">
+        <el-alert
+          type="warning"
+          :closable="false"
+          show-icon
+          title="切换存储介质后，已上传的历史文件不会自动迁移，可能出现旧文件无法访问，请谨慎切换"
+          style="margin-bottom: 8px;"
+        />
+      </el-col>
       <el-col :span="12">
         <el-form-item prop="fileSave">
           <template #label>

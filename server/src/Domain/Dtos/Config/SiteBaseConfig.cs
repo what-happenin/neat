@@ -73,5 +73,26 @@ namespace Domain.Dtos.Config
         /// 关闭原因描述
         /// </summary>
         public string? WebCloseReason { get; set; }
+
+        /// <summary>
+        /// SEO 标题（站点头部 meta title 与浏览器标签页标题）
+        /// </summary>
+        [Display(Name = "SEO标题")]
+        [MaxLength(128, ErrorMessage = "{0}不能超过128字符")]
+        public string? SeoTitle { get; set; }
+
+        /// <summary>
+        /// SEO 关键词（逗号分隔）
+        /// </summary>
+        [Display(Name = "SEO关键词")]
+        [MaxLength(255, ErrorMessage = "{0}不能超过255字符")]
+        public string? SeoKeywords { get; set; }
+
+        /// <summary>
+        /// SEO 描述（站点简介，供搜索引擎收录摘要）
+        /// </summary>
+        [Display(Name = "SEO描述")]
+        [MaxLength(512, ErrorMessage = "{0}不能超过512字符")]
+        public string? SeoDescription { get; set; }
     }
 }
