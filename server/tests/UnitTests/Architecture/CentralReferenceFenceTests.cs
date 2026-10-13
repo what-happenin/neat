@@ -36,6 +36,30 @@ namespace UnitTests.Architecture
 
         [Fact]
         [Trait("Category", "TemplateFence")]
+        public void Contracts_ShouldNotReference_DataAccess()
+        {
+            // C3 横切分层护栏：Contracts 是"业务/平台契约"层，只能依赖横切基础（Core/Domain），
+            // 不得反向依赖数据访问层（DataAccess）乃至上层（Services/Web），否则分层方向被破坏。
+            var contractsProj = Path.Combine(Root, "server", "src", "Contracts", "Contracts.csproj");
+            var text = File.ReadAllText(contractsProj);
+
+            var bannedReferences = new[]
+            {
+                "DataAccess.csproj",
+                "Services.csproj",
+                "Web.csproj",
+            };
+
+            var offenders = bannedReferences
+                .Where(x => text.Contains(x, StringComparison.Ordinal))
+                .ToArray();
+
+            offenders.Should().BeEmpty(
+                $"Contracts.csproj 不得反向引用上层（含 DataAccess/Services/Web），发现：[{string.Join(", ", offenders)}]");
+        }
+
+        [Fact]
+        [Trait("Category", "TemplateFence")]
         public void GlobalUsings_ModuleMarkers_ShouldOnlyReference_DroppedDomains()
         {
             var combined = File.ReadAllText(ServicesGlobalUsings) + "\n" + File.ReadAllText(WebGlobalUsings);
