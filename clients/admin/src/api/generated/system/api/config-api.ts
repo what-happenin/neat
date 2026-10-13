@@ -22,11 +22,9 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
-import { AccountRegisterConfig } from '../model';
+import { AccountSettingConfigDto } from '../model';
 // @ts-ignore
 import { EmailConfig } from '../model';
-// @ts-ignore
-import { SecurityPolicyConfig } from '../model';
 // @ts-ignore
 import { SiteBaseConfig } from '../model';
 // @ts-ignore
@@ -37,6 +35,78 @@ import { StorageConfig } from '../model';
  */
 export const ConfigApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * 
+         * @summary 获取账号设置（注册设置 + 安全策略聚合，供「系统设置-账号设置」Tab 单接口读取）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigAccountGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/config/account`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 保存账号设置（注册设置 + 安全策略聚合，分别落库，与既有双行存储兼容）
+         * @param {AccountSettingConfigDto} [accountSettingConfigDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigAccountPost: async (accountSettingConfigDto?: AccountSettingConfigDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/config/account`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(accountSettingConfigDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * 
          * @summary 获取邮件配置
@@ -103,150 +173,6 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(emailConfig, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @summary 获取账户注册设置
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiAdminSystemConfigRegisterGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/config/register`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @summary 保存账户注册设置
-         * @param {AccountRegisterConfig} [accountRegisterConfig] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiAdminSystemConfigRegisterPost: async (accountRegisterConfig?: AccountRegisterConfig, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/config/register`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(accountRegisterConfig, localVarRequestOptions, configuration)
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @summary 获取安全策略配置（密码复杂度 / 登录锁定 / 最大会话数）
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiAdminSystemConfigSecurityPolicyGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/config/security-policy`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
-         * @summary 保存安全策略配置（保存后清缓存，消费方下次读取即生效）
-         * @param {SecurityPolicyConfig} [securityPolicyConfig] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiAdminSystemConfigSecurityPolicyPost: async (securityPolicyConfig?: SecurityPolicyConfig, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/config/security-policy`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-
-    
-            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
-
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-            localVarRequestOptions.data = serializeDataIfNeeded(securityPolicyConfig, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -409,6 +335,31 @@ export const ConfigApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary 获取账号设置（注册设置 + 安全策略聚合，供「系统设置-账号设置」Tab 单接口读取）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemConfigAccountGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigAccountGet(options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigAccountGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 保存账号设置（注册设置 + 安全策略聚合，分别落库，与既有双行存储兼容）
+         * @param {AccountSettingConfigDto} [accountSettingConfigDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemConfigAccountPost(accountSettingConfigDto?: AccountSettingConfigDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigAccountPost(accountSettingConfigDto, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigAccountPost']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 获取邮件配置
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -430,56 +381,6 @@ export const ConfigApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigEmailPost(emailConfig, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigEmailPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
-         * @summary 获取账户注册设置
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async apiAdminSystemConfigRegisterGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigRegisterGet(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigRegisterGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
-         * @summary 保存账户注册设置
-         * @param {AccountRegisterConfig} [accountRegisterConfig] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async apiAdminSystemConfigRegisterPost(accountRegisterConfig?: AccountRegisterConfig, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigRegisterPost(accountRegisterConfig, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigRegisterPost']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
-         * @summary 获取安全策略配置（密码复杂度 / 登录锁定 / 最大会话数）
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async apiAdminSystemConfigSecurityPolicyGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigSecurityPolicyGet(options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigSecurityPolicyGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
-         * @summary 保存安全策略配置（保存后清缓存，消费方下次读取即生效）
-         * @param {SecurityPolicyConfig} [securityPolicyConfig] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        async apiAdminSystemConfigSecurityPolicyPost(securityPolicyConfig?: SecurityPolicyConfig, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigSecurityPolicyPost(securityPolicyConfig, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigSecurityPolicyPost']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
         /**
@@ -544,6 +445,25 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
     return {
         /**
          * 
+         * @summary 获取账号设置（注册设置 + 安全策略聚合，供「系统设置-账号设置」Tab 单接口读取）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigAccountGet(options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemConfigAccountGet(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 保存账号设置（注册设置 + 安全策略聚合，分别落库，与既有双行存储兼容）
+         * @param {AccountSettingConfigDto} [accountSettingConfigDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigAccountPost(accountSettingConfigDto?: AccountSettingConfigDto, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemConfigAccountPost(accountSettingConfigDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 获取邮件配置
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -560,44 +480,6 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
          */
         apiAdminSystemConfigEmailPost(emailConfig?: EmailConfig, options?: any): AxiosPromise<void> {
             return localVarFp.apiAdminSystemConfigEmailPost(emailConfig, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 获取账户注册设置
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiAdminSystemConfigRegisterGet(options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminSystemConfigRegisterGet(options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 保存账户注册设置
-         * @param {AccountRegisterConfig} [accountRegisterConfig] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiAdminSystemConfigRegisterPost(accountRegisterConfig?: AccountRegisterConfig, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminSystemConfigRegisterPost(accountRegisterConfig, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 获取安全策略配置（密码复杂度 / 登录锁定 / 最大会话数）
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiAdminSystemConfigSecurityPolicyGet(options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminSystemConfigSecurityPolicyGet(options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
-         * @summary 保存安全策略配置（保存后清缓存，消费方下次读取即生效）
-         * @param {SecurityPolicyConfig} [securityPolicyConfig] 
-         * @param {*} [options] Override http request option.
-         * @throws {RequiredError}
-         */
-        apiAdminSystemConfigSecurityPolicyPost(securityPolicyConfig?: SecurityPolicyConfig, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminSystemConfigSecurityPolicyPost(securityPolicyConfig, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -649,6 +531,29 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
 export class ConfigApi extends BaseAPI {
     /**
      * 
+     * @summary 获取账号设置（注册设置 + 安全策略聚合，供「系统设置-账号设置」Tab 单接口读取）
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ConfigApi
+     */
+    public apiAdminSystemConfigAccountGet(options?: AxiosRequestConfig) {
+        return ConfigApiFp(this.configuration).apiAdminSystemConfigAccountGet(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 保存账号设置（注册设置 + 安全策略聚合，分别落库，与既有双行存储兼容）
+     * @param {AccountSettingConfigDto} [accountSettingConfigDto] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ConfigApi
+     */
+    public apiAdminSystemConfigAccountPost(accountSettingConfigDto?: AccountSettingConfigDto, options?: AxiosRequestConfig) {
+        return ConfigApiFp(this.configuration).apiAdminSystemConfigAccountPost(accountSettingConfigDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @summary 获取邮件配置
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -668,52 +573,6 @@ export class ConfigApi extends BaseAPI {
      */
     public apiAdminSystemConfigEmailPost(emailConfig?: EmailConfig, options?: AxiosRequestConfig) {
         return ConfigApiFp(this.configuration).apiAdminSystemConfigEmailPost(emailConfig, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 获取账户注册设置
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof ConfigApi
-     */
-    public apiAdminSystemConfigRegisterGet(options?: AxiosRequestConfig) {
-        return ConfigApiFp(this.configuration).apiAdminSystemConfigRegisterGet(options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 保存账户注册设置
-     * @param {AccountRegisterConfig} [accountRegisterConfig] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof ConfigApi
-     */
-    public apiAdminSystemConfigRegisterPost(accountRegisterConfig?: AccountRegisterConfig, options?: AxiosRequestConfig) {
-        return ConfigApiFp(this.configuration).apiAdminSystemConfigRegisterPost(accountRegisterConfig, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 获取安全策略配置（密码复杂度 / 登录锁定 / 最大会话数）
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof ConfigApi
-     */
-    public apiAdminSystemConfigSecurityPolicyGet(options?: AxiosRequestConfig) {
-        return ConfigApiFp(this.configuration).apiAdminSystemConfigSecurityPolicyGet(options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 保存安全策略配置（保存后清缓存，消费方下次读取即生效）
-     * @param {SecurityPolicyConfig} [securityPolicyConfig] 
-     * @param {*} [options] Override http request option.
-     * @throws {RequiredError}
-     * @memberof ConfigApi
-     */
-    public apiAdminSystemConfigSecurityPolicyPost(securityPolicyConfig?: SecurityPolicyConfig, options?: AxiosRequestConfig) {
-        return ConfigApiFp(this.configuration).apiAdminSystemConfigSecurityPolicyPost(securityPolicyConfig, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

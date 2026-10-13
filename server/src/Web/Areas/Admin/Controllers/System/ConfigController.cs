@@ -89,46 +89,31 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
-        /// 获取账户注册设置
+        /// 获取账号设置（注册设置 + 安全策略聚合，供「系统设置-账号设置」Tab 单接口读取）
         /// </summary>
-        [HttpGet("register")]
+        [HttpGet("account")]
         [PermissionAuthorize(Permissions.System.Setting.View)]
-        public async Task<IActionResult> GetRegister()
+        public async Task<IActionResult> GetAccount()
         {
-            var config = await _configService.GetAsync<AccountRegisterConfig>();
+            // 注意：不直接 GetAsync<AccountSettingConfigDto>（会按类名查 Type="AccountSetting" 行），
+            // 而是读取既有两条配置行（AccountRegister / SecurityPolicy）组装返回，与既有存储兼容。
+            var config = new AccountSettingConfigDto
+            {
+                Register = await _configService.GetAsync<AccountRegisterConfig>(),
+                SecurityPolicy = await _configService.GetAsync<SecurityPolicyConfig>(),
+            };
             return Ok(config);
         }
 
         /// <summary>
-        /// 保存账户注册设置
+        /// 保存账号设置（注册设置 + 安全策略聚合，分别落库，与既有双行存储兼容）
         /// </summary>
-        [HttpPost("register")]
+        [HttpPost("account")]
         [PermissionAuthorize(Permissions.System.Setting.Edit)]
-        public async Task<IActionResult> SaveRegister([FromBody] AccountRegisterConfig config)
+        public async Task<IActionResult> SaveAccount([FromBody] AccountSettingConfigDto config)
         {
-            await _configService.SaveConfigAsync(config);
-            return Ok();
-        }
-
-        /// <summary>
-        /// 获取安全策略配置（密码复杂度 / 登录锁定 / 最大会话数）
-        /// </summary>
-        [HttpGet("security-policy")]
-        [PermissionAuthorize(Permissions.System.Setting.View)]
-        public async Task<IActionResult> GetSecurityPolicy()
-        {
-            var config = await _configService.GetAsync<SecurityPolicyConfig>();
-            return Ok(config);
-        }
-
-        /// <summary>
-        /// 保存安全策略配置（保存后清缓存，消费方下次读取即生效）
-        /// </summary>
-        [HttpPost("security-policy")]
-        [PermissionAuthorize(Permissions.System.Setting.Edit)]
-        public async Task<IActionResult> SaveSecurityPolicy([FromBody] SecurityPolicyConfig config)
-        {
-            await _configService.SaveConfigAsync(config);
+            await _configService.SaveConfigAsync(config.Register ?? new AccountRegisterConfig());
+            await _configService.SaveConfigAsync(config.SecurityPolicy ?? new SecurityPolicyConfig());
             return Ok();
         }
     }

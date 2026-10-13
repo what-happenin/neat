@@ -1,5 +1,6 @@
 export * from './account-cancel-dto';
 export * from './account-register-config';
+export * from './account-setting-config-dto';
 export * from './announcement-req-dto';
 export * from './announcement-scope';
 export * from './announcement-status';

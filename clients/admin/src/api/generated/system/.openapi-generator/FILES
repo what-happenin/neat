@@ -30,6 +30,7 @@ git_push.sh
 index.ts
 model/account-cancel-dto.ts
 model/account-register-config.ts
+model/account-setting-config-dto.ts
 model/announcement-req-dto.ts
 model/announcement-scope.ts
 model/announcement-status.ts

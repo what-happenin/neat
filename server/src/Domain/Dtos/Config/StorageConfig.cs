@@ -6,7 +6,7 @@ namespace Domain.Dtos.Config
     public class StorageConfig
     {
         /// <summary>
-        /// 文件服务器类型：localhost | aliyun-oss
+        /// 文件服务器标识：Local | AliyunOss（仅作记录/展示；实际存储介质由 appsettings 的 FileServer 启动时决定，见 StorageExtensions）
         /// </summary>
         public string Provider { get; set; } = "Local";
 
