@@ -1,4 +1,4 @@
-﻿using Web.Handler;
+using Web.Handler;
 using Core.Constants;
 using Contracts.Modules.Auth;
 using DataAccess.Database;
@@ -24,34 +24,21 @@ namespace Web.Hosting.Composition
             // IdentityUser配置
             services.Configure<IdentityOptions>(options =>
             {
-                var identitySettings = configuration.GetSection("IdentitySettings");
-
                 options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._@+中文";
 
-                // 密码策略
-                var passwordSettings = identitySettings.GetSection("Password");
-                options.Password.RequiredLength = passwordSettings.GetValue("RequiredLength", 6);
-                options.Password.RequireNonAlphanumeric = passwordSettings.GetValue("RequireNonAlphanumeric", false);
-                options.Password.RequireUppercase = passwordSettings.GetValue("RequireUppercase", false);
-                options.Password.RequireLowercase = passwordSettings.GetValue("RequireLowercase", false);
-
-                // 账户锁定策略
-                var lockoutSettings = identitySettings.GetSection("Lockout");
-                options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(lockoutSettings.GetValue<double>("DefaultLockoutTimeSpan", 15));
-                options.Lockout.MaxFailedAccessAttempts = lockoutSettings.GetValue("MaxFailedAccessAttempts", 5);
-                options.Lockout.AllowedForNewUsers = lockoutSettings.GetValue("AllowedForNewUsers", true);
-            });
-
-            // 账号安全策略（防爆破阈值/锁定时长/最大会话数）
-            // 阈值与 Identity 内置锁定策略同源，避免"两套阈值打架"导致提示与实际锁定不一致。
-            services.Configure<AccountSecurityOptions>(options =>
-            {
-                var identitySettings = configuration.GetSection("IdentitySettings");
-                var lockoutSettings = identitySettings.GetSection("Lockout");
-
-                options.MaxFailedAttempts = lockoutSettings.GetValue("MaxFailedAccessAttempts", 5);
-                options.LockMinutes = (int)lockoutSettings.GetValue("DefaultLockoutTimeSpan", 15d);
-                options.MaxSessions = identitySettings.GetSection("Security").GetValue("MaxSessions", 20);
+                // 密码/锁定策略由业务侧动态配置统一把关（SecurityPolicyConfig，后台可改、保存即生效）：
+                // 1. 密码复杂度校验（PasswordComplexityValidator 四档）覆盖新增/重置/导入/找回/改密全部路径；
+                //    IdentityOptions.Password 默认值并不宽松（6 位 + 大小写 + 数字 + 特殊字符全要求），
+                //    必须显式放平，否则后台改档位会被框架内置规则二次拦截（"改了没效果"）。
+                // 2. 登录锁定（AuthService 防爆破计数）阈值读取同一动态配置，IdentityOptions.Lockout 亦显式放平，
+                //    且 CheckPasswordSignInAsync 已传 lockoutOnFailure: false，杜绝双轨计数。
+                options.Password.RequiredLength = 1;
+                options.Password.RequireNonAlphanumeric = false;
+                options.Password.RequireLowercase = false;
+                options.Password.RequireUppercase = false;
+                options.Password.RequireDigit = false;
+                options.Lockout.MaxFailedAccessAttempts = 0;
+                options.Lockout.AllowedForNewUsers = false;
             });
 
             // 注册Identity服务

@@ -283,20 +283,17 @@ namespace Services.Modules.Auth
             await _cacheService.RemoveAsync(codeKey ?? string.Empty);
         }
 
-        /// <summary>密码校验：走 Identity 的 CheckPasswordSignInAsync，自带锁定计数；失败即抛异常</summary>
+        /// <summary>密码校验：仅做密码比对（不触发 Identity 内置锁定计数，防止与业务动态锁定双轨打架）；失败即抛异常</summary>
+        /// <remarks>
+        /// 锁定统一由业务侧防爆破承担（EnsureNotLockedAsync / CountLoginFailureAsync，阈值读 SecurityPolicyConfig 动态配置）：
+        /// 若此处传入 lockoutOnFailure: true，Identity 内置锁定将按 appsettings 固化阈值再锁一次，造成"两套阈值打架"。
+        /// </remarks>
         private async Task VerifyPasswordAsync(ApplicationUser user, string identifier, string guardKey, string password)
         {
-            var loginResult = await _signInManager.CheckPasswordSignInAsync(user, password, true);
+            var loginResult = await _signInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure: false);
             if (loginResult.Succeeded)
             {
                 return;
-            }
-
-            if (loginResult.IsLockedOut)
-            {
-                await WriteLoginLogAsync(user.Id, identifier, LoginTypes.Password, false, "账户已锁定");
-                var time = user.LockoutEnd?.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
-                throw new ResponseException($"账户已锁定，请于 {time} 后重试", ErrorCode.UserLocked);
             }
 
             await WriteLoginLogAsync(user.Id, identifier, LoginTypes.Password, false, "密码不正确");
