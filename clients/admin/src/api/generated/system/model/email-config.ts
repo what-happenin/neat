@@ -25,7 +25,7 @@ export interface EmailConfig {
      * @type {string}
      * @memberof EmailConfig
      */
-    'emailSmtp'?: string | null;
+    'emailSmtp': string;
     /**
      * 
      * @type {number}
@@ -37,19 +37,19 @@ export interface EmailConfig {
      * @type {number}
      * @memberof EmailConfig
      */
-    'emailPort'?: number | null;
+    'emailPort': number;
     /**
      * 
      * @type {string}
      * @memberof EmailConfig
      */
-    'emailFrom'?: string | null;
+    'emailFrom': string;
     /**
      * 
      * @type {string}
      * @memberof EmailConfig
      */
-    'emailUserName'?: string | null;
+    'emailUserName': string;
     /**
      * 
      * @type {string}

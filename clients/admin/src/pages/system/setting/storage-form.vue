@@ -6,7 +6,7 @@ import { reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { ConfigApi } from '@/api/generated/system'
 
-/** 上传设置配置子表单：本地/OSS 存储 + 文件类型/大小/尺寸/缩略图/水印 */
+/** 上传设置配置子表单：文件类型/大小/尺寸/缩略图/水印（存储介质由服务器静态配置决定，不在此设置） */
 defineOptions({ name: 'StorageForm' })
 
 const configApi = createApi(ConfigApi)
@@ -17,19 +17,16 @@ const rules: FormRules = {
   fileExtension: [{ required: true, message: '请填写文件上传类型', trigger: 'blur' }],
 }
 
-const model = reactive<Partial<StorageConfig & { storageHasSecret?: boolean }>>({
+const model = reactive<Partial<StorageConfig>>({
   fileSave: 2,
   fileRemote: 0,
   watermarkType: 0,
-  provider: 'Local',
-  storageHasSecret: false,
 })
 
 async function load() {
   const res = await configApi.apiAdminSystemConfigStorageGet()
   const data = (res.data as unknown as StorageConfig) || {}
   Object.assign(model, data)
-  model.storageHasSecret = data.hasSecret
 }
 
 async function save() {
@@ -38,9 +35,6 @@ async function save() {
     throw new Error('表单校验未通过')
   }
   const {
-    provider,
-    bucketName,
-    publicDomain,
     filePath,
     fileSave,
     fileRemote,
@@ -64,9 +58,6 @@ async function save() {
     watermarkFontSize,
   } = model
   const payload = {
-    provider,
-    bucketName,
-    publicDomain,
     filePath,
     fileSave,
     fileRemote,
@@ -102,31 +93,15 @@ defineExpose({ load, save })
         <span>上传与存储</span>
       </template>
       <el-row :gutter="16">
-        <el-col :xs="24" :sm="12">
-          <el-form-item prop="provider">
-            <template #label>
-              <span class="label-help">
-                <span>文件服务器</span>
-                <el-tooltip content="上传文件的存储介质：本地磁盘或阿里云 OSS" placement="top" effect="dark">
-                  <el-icon class="qtip"><QuestionFilled /></el-icon>
-                </el-tooltip>
-              </span>
-            </template>
-            <div class="provider-wrap">
-              <el-radio-group v-model="model.provider">
-                <el-radio-button value="Local">
-                  本地存储
-                </el-radio-button>
-                <el-radio-button value="AliyunOss">
-                  阿里云 OSS
-                </el-radio-button>
-              </el-radio-group>
-              <!-- 存储介质切换风险提示：仅记录标识，实际介质由服务器配置决定 -->
-              <div class="switch-tip">
-                ⚠ 此处仅记录存储标识；实际存储介质由服务器配置（FileServer）决定，切换需运维改配置并重启，且历史文件不自动迁移
-              </div>
-            </div>
-          </el-form-item>
+        <!-- 存储介质说明：由服务器静态配置决定，后台不可切换 -->
+        <el-col :span="24">
+          <el-alert
+            type="info"
+            :closable="false"
+            show-icon
+            title="上传文件的存储介质（本地磁盘 / 阿里云 OSS）由服务器配置 FileServer 决定，请勿在后台修改；切换介质需运维改配置并重启，且历史文件不自动迁移"
+            style="margin-bottom: 8px;"
+          />
         </el-col>
         <el-col :xs="24" :sm="12">
           <el-form-item prop="fileSave">
@@ -144,46 +119,6 @@ defineExpose({ load, save })
             </el-select>
           </el-form-item>
         </el-col>
-
-        <!-- OSS 配置 -->
-        <template v-if="model.provider === 'AliyunOss'">
-          <el-col :xs="24" :sm="12">
-            <el-form-item label="密钥配置">
-              <el-tag v-if="model.storageHasSecret" type="success">
-                ✅ 密钥已通过环境变量配置
-              </el-tag>
-              <el-tag v-else type="danger">
-                ❌ 未检测到环境变量密钥
-              </el-tag>
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :sm="12">
-            <el-form-item prop="bucketName">
-              <template #label>
-                <span class="label-help">
-                  <span>Bucket 名称</span>
-                  <el-tooltip content="阿里云 OSS 存储空间名称" placement="top" effect="dark">
-                    <el-icon class="qtip"><QuestionFilled /></el-icon>
-                  </el-tooltip>
-                </span>
-              </template>
-              <el-input v-model="model.bucketName" placeholder="Bucket Name" />
-            </el-form-item>
-          </el-col>
-          <el-col :span="24">
-            <el-form-item prop="publicDomain">
-              <template #label>
-                <span class="label-help">
-                  <span>访问域名</span>
-                  <el-tooltip content="OSS 文件的对外访问域名，建议使用 CDN/自定义域名" placement="top" effect="dark">
-                    <el-icon class="qtip"><QuestionFilled /></el-icon>
-                  </el-tooltip>
-                </span>
-              </template>
-              <el-input v-model="model.publicDomain" placeholder="建议配置CDN/自定义域名，示例：https://static.xxx.com" />
-            </el-form-item>
-          </el-col>
-        </template>
 
         <el-col :xs="24" :sm="12">
           <el-form-item prop="filePath" label="上传目录名">
@@ -406,17 +341,6 @@ defineExpose({ load, save })
 .label-help {
 	display: inline-flex;
 	align-items: center;
-}
-.provider-wrap {
-	display: flex;
-	flex-direction: column;
-	row-gap: 4px;
-	width: 100%;
-}
-.switch-tip {
-	color: #e6a23c;
-	font-size: 12px;
-	line-height: 1.4;
 }
 .setting-card {
 	margin-bottom: 16px;

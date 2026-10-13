@@ -25,30 +25,6 @@ export interface StorageConfig {
      * @type {string}
      * @memberof StorageConfig
      */
-    'provider'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof StorageConfig
-     */
-    'bucketName'?: string | null;
-    /**
-     * 
-     * @type {string}
-     * @memberof StorageConfig
-     */
-    'publicDomain'?: string | null;
-    /**
-     * 
-     * @type {boolean}
-     * @memberof StorageConfig
-     */
-    'hasSecret'?: boolean;
-    /**
-     * 
-     * @type {string}
-     * @memberof StorageConfig
-     */
     'filePath'?: string | null;
     /**
      * 

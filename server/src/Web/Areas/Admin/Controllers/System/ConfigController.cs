@@ -64,16 +64,16 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
-        /// 获取存储配置
+        /// 获取存储配置（上传规则：目录/类型/大小/缩略图/水印）
         /// </summary>
+        /// <remarks>
+        /// 存储介质（本地/OSS）与 OSS Bucket/域名由服务器静态配置（FileServer + Aliyun:Oss）决定，不在此接口返回。
+        /// </remarks>
         [HttpGet("storage")]
         [PermissionAuthorize(Permissions.System.Setting.View)]
         public async Task<IActionResult> GetStorage()
         {
             var config = await _configService.GetAsync<StorageConfig>();
-            // 检查环境变量
-            config.HasSecret = !string.IsNullOrEmpty(_configuration["Aliyun:AccessKeySecret"])
-                            || !string.IsNullOrEmpty(_configuration["Qiniu:SecretKey"]);
             return Ok(config);
         }
 

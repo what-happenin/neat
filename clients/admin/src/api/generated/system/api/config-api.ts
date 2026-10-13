@@ -252,8 +252,8 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
             };
         },
         /**
-         * 
-         * @summary 获取存储配置
+         * 存储介质（本地/OSS）与 OSS Bucket/域名由服务器静态配置（FileServer + Aliyun:Oss）决定，不在此接口返回。
+         * @summary 获取存储配置（上传规则：目录/类型/大小/缩略图/水印）
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -409,8 +409,8 @@ export const ConfigApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
         /**
-         * 
-         * @summary 获取存储配置
+         * 存储介质（本地/OSS）与 OSS Bucket/域名由服务器静态配置（FileServer + Aliyun:Oss）决定，不在此接口返回。
+         * @summary 获取存储配置（上传规则：目录/类型/大小/缩略图/水印）
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -501,8 +501,8 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
             return localVarFp.apiAdminSystemConfigSiteBasePost(siteBaseConfig, options).then((request) => request(axios, basePath));
         },
         /**
-         * 
-         * @summary 获取存储配置
+         * 存储介质（本地/OSS）与 OSS Bucket/域名由服务器静态配置（FileServer + Aliyun:Oss）决定，不在此接口返回。
+         * @summary 获取存储配置（上传规则：目录/类型/大小/缩略图/水印）
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
@@ -599,8 +599,8 @@ export class ConfigApi extends BaseAPI {
     }
 
     /**
-     * 
-     * @summary 获取存储配置
+     * 存储介质（本地/OSS）与 OSS Bucket/域名由服务器静态配置（FileServer + Aliyun:Oss）决定，不在此接口返回。
+     * @summary 获取存储配置（上传规则：目录/类型/大小/缩略图/水印）
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof ConfigApi

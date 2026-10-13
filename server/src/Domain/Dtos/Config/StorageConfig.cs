@@ -5,27 +5,8 @@ namespace Domain.Dtos.Config
     /// </summary>
     public class StorageConfig
     {
-        /// <summary>
-        /// 文件服务器标识：Local | AliyunOss（仅作记录/展示；实际存储介质由 appsettings 的 FileServer 启动时决定，见 StorageExtensions）
-        /// </summary>
-        public string Provider { get; set; } = "Local";
-
-        /// <summary>
-        /// 阿里云OSS Bucket 名称
-        /// </summary>
-        public string? BucketName { get; set; }
-
-        /// <summary>
-        /// 公网访问域名（CDN或自定义域名）
-        /// </summary>
-        public string? PublicDomain { get; set; }
-
-        /// <summary>
-        /// 是否已配置密钥 (从环境变量检测)
-        /// </summary>
-        public bool HasSecret { get; set; }
-
-        // AccessKeyId 和 Secret 已移除，改为从环境变量获取
+        // 存储介质（本地/OSS）与 OSS Bucket/Bucket 域名等由服务器静态配置（FileServer + Aliyun:Oss）决定，
+        // 不属于后台动态配置，故不在此 DTO 声明（避免"改了没用"的误导）。
 
         #region 附件上传设置
         /// <summary>

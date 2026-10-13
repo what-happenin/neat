@@ -37,12 +37,12 @@ async function save() {
     throw new Error('表单校验未通过')
   }
   const payload = {
-    emailSmtp: model.emailSmtp,
-    emailSSL: model.emailSSL,
-    emailPort: model.emailPort,
-    emailFrom: model.emailFrom,
-    emailUserName: model.emailUserName,
-    emailNickname: model.emailNickname,
+    emailSmtp: model.emailSmtp ?? '',
+    emailSSL: model.emailSSL ?? 0,
+    emailPort: model.emailPort ?? 25,
+    emailFrom: model.emailFrom ?? '',
+    emailUserName: model.emailUserName ?? '',
+    emailNickname: model.emailNickname ?? '',
   }
   await configApi.apiAdminSystemConfigEmailPost(payload)
 }
