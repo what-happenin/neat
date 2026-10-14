@@ -21,6 +21,7 @@ export * from './api/client-log-api';
 export * from './api/code-gen-api';
 export * from './api/common-api';
 export * from './api/config-api';
+export * from './api/dashboard-api';
 export * from './api/file-asset-api';
 export * from './api/identity-user-api';
 export * from './api/job-api';

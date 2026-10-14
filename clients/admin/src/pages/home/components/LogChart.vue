@@ -1,24 +1,28 @@
 <!--
   LogChart.vue
-  功能：日志统计图表，展示系统健康度。
-  包含：
+  功能：系统健康度饼图（正常/异常比例），数据由父组件通过 data prop 传入
   - ECharts 饼图渲染
-  - 正常/异常 比例展示
+  - 正常/异常 由后端 health 接口按审计日志 2xx 统计
   - 自动适配主题颜色（由 useEcharts 管理响应式与清理）
 -->
 <script setup lang="ts">
 import type { EChartsOption } from 'echarts'
-import { ref } from 'vue'
+import type { SystemHealthDto } from '@/api/generated/system'
+import { ref, watch } from 'vue'
 import { useEcharts } from '@/composables/useEcharts'
 
-defineProps<{
+const props = withDefaults(defineProps<{
   title?: string
-}>()
+  /** 系统健康度数据（近 7 天审计日志 2xx 为正常） */
+  data?: SystemHealthDto
+}>(), {
+  data: () => ({ normal: 0, abnormal: 0 }),
+})
 
 const chartRef = ref<HTMLDivElement | null>(null)
 
 // 统一由 useEcharts 管理初始化 / ResizeObserver / 卸载 dispose
-useEcharts(chartRef, {
+const { setOption } = useEcharts(chartRef, {
   buildOption: (): EChartsOption => {
     // 获取 CSS 变量颜色
     const style = getComputedStyle(document.documentElement)
@@ -60,14 +64,21 @@ useEcharts(chartRef, {
             show: false,
           },
           data: [
-            { value: 980, name: '正常', itemStyle: { color: successColor } },
-            { value: 20, name: '异常', itemStyle: { color: dangerColor } },
+            { value: props.data?.normal ?? 0, name: '正常', itemStyle: { color: successColor } },
+            { value: props.data?.abnormal ?? 0, name: '异常', itemStyle: { color: dangerColor } },
           ],
         },
       ],
     }
   },
 })
+
+// 数据变化时重绘
+watch(
+  () => props.data,
+  () => setOption(),
+  { deep: true },
+)
 </script>
 
 <template>
@@ -86,6 +97,11 @@ useEcharts(chartRef, {
   height: 100%;
   display: flex;
   flex-direction: column;
+}
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 :deep(.el-card__header) {
     padding: 10px 15px;

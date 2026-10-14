@@ -1,20 +1,23 @@
 <!--
   SystemInfo.vue
-  功能：系统信息展示卡片。
-  包含：
-  - 显示用户登录信息 (IP, 时间)
-  - 显示系统版本与环境信息
-  - 响应式列表展示
+  功能：系统信息展示卡片（真实数据：用户登录信息 + 站点配置 + 运行环境）
+  - 登录 IP / 登录时间（user，缺省显示 --）
+  - 系统名称 / 版本（config，缺省显示 --）
+  - 运行环境 / 数据库 / 磁盘使用率（environment，取不到显示 --）
 -->
 <script setup lang="ts">
 import type { DashboardConfig, DashboardUser } from '../dashboard.vue'
+import type { SystemEnvironmentDto } from '@/api/generated/system'
 
 withDefaults(defineProps<{
   user?: DashboardUser
   config?: DashboardConfig
+  /** 运行环境信息（来自 environment 接口，允许缺失） */
+  environment?: SystemEnvironmentDto
 }>(), {
   user: () => ({}),
   config: () => ({}),
+  environment: () => ({}),
 })
 </script>
 
@@ -28,26 +31,31 @@ withDefaults(defineProps<{
     <div class="info-content">
       <el-descriptions :column="1" border size="small">
         <el-descriptions-item label="登录IP">
-          {{ user.lastIp || '192.168.1.10' }}
+          {{ user.lastIp || '--' }}
         </el-descriptions-item>
         <el-descriptions-item label="登录时间">
-          {{ user.lastTime || '2025-01-19 09:30:00' }}
+          {{ user.lastTime || '--' }}
         </el-descriptions-item>
         <el-descriptions-item label="系统名称">
-          {{ config.webName || '简序 · Neat' }}
+          {{ config.webName || '--' }}
         </el-descriptions-item>
         <el-descriptions-item label="系统版本">
-          {{ config.webVersion || 'v1.0.0' }}
+          {{ config.webVersion || '--' }}
         </el-descriptions-item>
         <el-descriptions-item label="运行环境">
-          .NET 8.0 / Win Server 2022
+          {{ environment.runtime ? `${environment.runtime} / ${environment.osDescription}` : '--' }}
         </el-descriptions-item>
         <el-descriptions-item label="数据库">
-          PostgreSQL 16.0
+          {{ environment.databaseType || '--' }}
         </el-descriptions-item>
-        <!-- <el-descriptions-item label="缓存服务">Redis 7.2 (Cluster)</el-descriptions-item> -->
         <el-descriptions-item label="磁盘使用">
-          <el-progress :percentage="45" :stroke-width="15" :text-inside="true" />
+          <el-progress
+            v-if="environment.diskUsedPercent != null"
+            :percentage="environment.diskUsedPercent"
+            :stroke-width="15"
+            :text-inside="true"
+          />
+          <span v-else>--</span>
         </el-descriptions-item>
       </el-descriptions>
     </div>

@@ -8,6 +8,7 @@ api/client-log-api.ts
 api/code-gen-api.ts
 api/common-api.ts
 api/config-api.ts
+api/dashboard-api.ts
 api/file-asset-api.ts
 api/identity-user-api.ts
 api/job-api.ts
@@ -40,7 +41,9 @@ model/batch-status-dto.ts
 model/client-log-entry-dto.ts
 model/code-gen-config-dto.ts
 model/create-file-asset-dto.ts
+model/dashboard-overview-dto.ts
 model/data-scope-mode.ts
+model/distribution-item-dto.ts
 model/email-config.ts
 model/enable-status.ts
 model/file-asset-dto.ts
@@ -73,6 +76,9 @@ model/security-policy-config.ts
 model/site-base-config.ts
 model/storage-config.ts
 model/string-string-values-key-value-pair.ts
+model/system-environment-dto.ts
+model/system-health-dto.ts
+model/trend-point-dto.ts
 model/update-job-item-partial-dto.ts
 model/user-account-status.ts
 model/user-message-req-dto.ts

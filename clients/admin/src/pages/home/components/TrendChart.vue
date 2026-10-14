@@ -1,65 +1,49 @@
 <!--
   TrendChart.vue
-  功能：趋势图表组件，用于展示时间维度的统计数据。
-  包含：
-  - 7日/30日/一年 切换功能
+  功能：登录趋势图表（折线图），数据由父组件通过 data prop 传入
+  - 7日/30日/一年 切换（发起 range-change 事件，由父组件重新拉取数据）
   - ECharts 折线图渲染
   - 渐变色区域填充
   - 响应式与卸载清理由 useEcharts 管理
 -->
 <script setup lang="ts">
 import type { EChartsOption } from 'echarts'
+import type { TrendPointDto } from '@/api/generated/system'
 import * as echarts from 'echarts'
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useEcharts } from '@/composables/useEcharts'
 
-defineProps<{
+const props = withDefaults(defineProps<{
   title?: string
+  /** 登录趋势数据（后端 yyyy-MM-dd，按日期升序） */
+  data?: TrendPointDto[]
+}>(), {
+  data: () => [],
+})
+
+const emit = defineEmits<{
+  /** 区间切换（参数为天数：7/30/365） */
+  (e: 'rangeChange', days: number): void
 }>()
 
+/** 当前区间（与父组件请求的天数对应） */
 const dateRange = ref('30d')
 const chartRef = ref<HTMLDivElement | null>(null)
 
-// Mock Data Generators
-function getDays(count: number): string[] {
-  const days: string[] = []
-  for (let i = count - 1; i >= 0; i--) {
-    const d = new Date()
-    d.setDate(d.getDate() - i)
-    days.push(`${d.getMonth() + 1}-${d.getDate()}`)
-  }
-  return days
+/** 区间标签 → 天数映射 */
+const RangeDays: Record<string, number> = { '7d': 7, '30d': 30, '1y': 365 }
+
+/** 日期显示格式化：30 天内显示 MM-dd，一年内显示 yyyy-MM */
+function formatX(date: string | null | undefined): string {
+  const value = date ?? ''
+  const isYear = dateRange.value === '1y'
+  return isYear ? value.slice(0, 7) : value.slice(5)
 }
 
-function getMonths(): string[] {
-  const months: string[] = []
-  const today = new Date()
-  for (let i = 11; i >= 0; i--) {
-    const d = new Date(today.getFullYear(), today.getMonth() - i, 1)
-    months.push(`${d.getFullYear()}-${d.getMonth() + 1}`)
-  }
-  return months
-}
-
-function getData(count: number): number[] {
-  const value = Math.floor(Math.random() * 200) + 50
-  return Array.from({ length: count }).fill(value) as number[]
-}
-
-// 根据当前日期范围构建 option（dateRange 变化时重绘）
+/** 根据外部数据构建 option（data 变化或区间切换时重绘） */
 function buildTrendOption(): EChartsOption {
-  let xData: string[]
-  let yData: number[]
-
-  if (dateRange.value === '1y') {
-    xData = getMonths()
-    yData = getData(12)
-  }
-  else {
-    const count = dateRange.value === '7d' ? 7 : 30
-    xData = getDays(count)
-    yData = getData(count)
-  }
+  const xData = props.data.map(item => formatX(item.date))
+  const yData = props.data.map(item => item.loginCount ?? 0)
 
   // 获取 CSS 变量颜色
   const style = getComputedStyle(document.documentElement)
@@ -84,13 +68,14 @@ function buildTrendOption(): EChartsOption {
     },
     yAxis: {
       type: 'value',
+      minInterval: 1,
       axisLine: { show: false },
       axisTick: { show: false },
       splitLine: { lineStyle: { color: '#E4E7ED', type: 'dashed' } },
     },
     series: [
       {
-        name: '访问量',
+        name: '登录次数',
         type: 'line',
         smooth: true,
         showSymbol: false,
@@ -113,9 +98,16 @@ const { setOption } = useEcharts(chartRef, {
   buildOption: buildTrendOption,
 })
 
-// 切换日期范围时重绘
+// 数据变化时重绘（切换区间由父组件回填新数据）
+watch(
+  () => props.data,
+  () => setOption(),
+  { deep: true },
+)
+
+// 切换区间：通知父组件按天数重新拉取
 function handleDateChange() {
-  setOption()
+  emit('rangeChange', RangeDays[dateRange.value] ?? 30)
 }
 </script>
 
