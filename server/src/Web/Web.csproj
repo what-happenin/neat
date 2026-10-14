@@ -32,7 +32,9 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" />
     <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" />
+    <PackageReference Include="OpenAI" />
     <PackageReference Include="Quartz.AspNetCore" />
     <PackageReference Include="Scriban" />
     <PackageReference Include="Serilog.AspNetCore" />

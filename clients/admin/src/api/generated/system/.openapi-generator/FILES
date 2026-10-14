@@ -1,6 +1,7 @@
 .gitignore
 .npmignore
 api.ts
+api/ai-api.ts
 api/announcement-api.ts
 api/area-api.ts
 api/audit-log-api.ts
@@ -32,6 +33,11 @@ index.ts
 model/account-cancel-dto.ts
 model/account-register-config.ts
 model/account-setting-config-dto.ts
+model/ai-chat-message-dto.ts
+model/ai-chat-request-dto.ts
+model/ai-chat-response-dto.ts
+model/ai-image-request-dto.ts
+model/ai-image-response-dto.ts
 model/announcement-req-dto.ts
 model/announcement-scope.ts
 model/announcement-status.ts

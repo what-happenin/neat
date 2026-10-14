@@ -19,6 +19,7 @@ namespace DataAccess.Seeders.System
             {
                 var list = new List<MenuNode>();
                 list.AddRange(GetHomeMenus());
+                list.AddRange(GetAiMenus());
                 list.AddRange(GetSystemMenus());
                 return list;
             }

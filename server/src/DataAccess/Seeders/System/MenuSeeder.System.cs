@@ -15,6 +15,21 @@ namespace DataAccess.Seeders.System
             };
         }
 
+        /// <summary>
+        /// AI 能力菜单（AI 助手：对话 + 文生图）
+        /// </summary>
+        private static List<MenuNode> GetAiMenus()
+        {
+            return new List<MenuNode>
+            {
+                new MenuNode(900, "AI 助手", "ai_root", "", "", "MagicStick", "ai/assistant.vue", "/ai/assistant", "Ai", "show")
+                {
+                    SortOrder = 70,
+                    IsSystem = false
+                }
+            };
+        }
+
         private static List<MenuNode> GetSystemMenus()
         {
             var root = new MenuNode(800, "系统管理", "sys_root", "", "", "Setting", "ParentView", "", "Setting", "show")

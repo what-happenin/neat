@@ -24,6 +24,7 @@
   <ItemGroup>
     <PackageReference Include="HtmlAgilityPack" />
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.Extensions.AI" />
     <!-- Scriban 模板引擎（代码生成器 CodeGenService 使用） -->
     <PackageReference Include="Scriban" />
     <!-- Hangfire 核心 API（用于 IRecurringJobManager 等类型） -->

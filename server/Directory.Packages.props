@@ -1,5 +1,4 @@
 <Project>
-
   <!--
     中央包管理 (Central Package Management, CPM)
     =====================================================================
@@ -22,14 +21,16 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
-
   <ItemGroup Label="静态分析器（全解决方案统一启用，见 Directory.Build.props）">
     <!-- Roslynator：轻量级 Roslyn 分析器，覆盖命名、结构、复杂度、可简化写法等 StyleCop/Sonar 同类规则。
          选它而非 SonarAnalyzer 的原因：规则集更聚焦「可读性与可维护性」，噪音更可控，且无 Sonar 服务端依赖。
          升级条件：升级后需重新评估告警量，必要时在 server/.globalconfig 中调整具体规则的 severity。 -->
+    <PackageVersion Include="Microsoft.Extensions.AI" Version="10.11.0" />
+    <PackageVersion Include="Microsoft.Extensions.AI.Abstractions" Version="10.11.0" />
+    <PackageVersion Include="Microsoft.Extensions.AI.OpenAI" Version="10.11.0" />
+    <PackageVersion Include="OpenAI" Version="2.14.0" />
     <PackageVersion Include="Roslynator.Analyzers" Version="5.0.1" />
   </ItemGroup>
-
   <ItemGroup Label="测试基础设施（tests/UnitTests、tests/IntegrationTests）">
     <PackageVersion Include="Bogus" Version="35.6.5" />
     <PackageVersion Include="coverlet.collector" Version="6.0.0" />
@@ -39,7 +40,6 @@
     <PackageVersion Include="xunit" Version="2.5.3" />
     <PackageVersion Include="xunit.runner.visualstudio" Version="2.5.3" />
   </ItemGroup>
-
   <ItemGroup Label="EF Core / 数据库驱动（src/DataAccess、tests/IntegrationTests）">
     <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.0" />
@@ -51,14 +51,12 @@
          待 Pomelo 发布 EF Core 10 版本后一并升级，并移除 Directory.Build.props 中的 NU1608 抑制 -->
     <PackageVersion Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
   </ItemGroup>
-
   <ItemGroup Label="ASP.NET Core 扩展（src/Web、src/Contracts、src/Services）">
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.JsonPatch" Version="10.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.0" />
   </ItemGroup>
-
   <ItemGroup Label="DI / 映射 / 模板 / 任务调度（src/Web、src/Domain、src/Services）">
     <PackageVersion Include="AutoMapper" Version="16.2.0" />
     <!-- Scriban：代码生成器 CodeGenService 的模板引擎 -->
@@ -67,27 +65,23 @@
     <PackageVersion Include="Swashbuckle.AspNetCore" Version="6.4.0" />
     <PackageVersion Include="UAParser" Version="3.1.47" />
   </ItemGroup>
-
   <ItemGroup Label="Hangfire 定时任务（src/Core、src/Services、src/Web）">
     <PackageVersion Include="Hangfire.Core" Version="1.8.15" />
     <PackageVersion Include="Hangfire.AspNetCore" Version="1.8.15" />
     <PackageVersion Include="Hangfire.SqlServer" Version="1.8.15" />
   </ItemGroup>
-
   <ItemGroup Label="日志（src/Web）">
     <PackageVersion Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageVersion Include="Serilog.Enrichers.Environment" Version="3.0.1" />
     <PackageVersion Include="Serilog.Enrichers.Thread" Version="4.0.0" />
     <PackageVersion Include="Serilog.Formatting.Compact" Version="3.0.0" />
   </ItemGroup>
-
   <ItemGroup Label="配置与宿主（src/Core）">
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Binder" Version="10.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.2" />
   </ItemGroup>
-
   <ItemGroup Label="文档 / 表格 / PDF / 图像（src/Core、src/Services）">
     <PackageVersion Include="CsvHelper" Version="33.0.1" />
     <PackageVersion Include="DocumentFormat.OpenXml" Version="3.5.1" />
@@ -102,7 +96,6 @@
     <!-- Linux 运行时原生依赖：静态链接版，免系统字体库 -->
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
   </ItemGroup>
-
   <ItemGroup Label="邮件 / 短信 / 云服务 SDK（src/Core）">
     <PackageVersion Include="AlibabaCloud.SDK.Dypnsapi20170525" Version="2.0.0" />
     <PackageVersion Include="AlibabaCloud.SDK.Dysmsapi20170525" Version="2.0.24" />
@@ -118,12 +111,10 @@
     <PackageVersion Include="RestSharp" Version="112.0.0" />
     <PackageVersion Include="TencentCloudSDK.Sms" Version="3.0.996" />
   </ItemGroup>
-
   <ItemGroup Label="安全覆盖：提升传递依赖到已修复版本（src/Core）">
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.12" />
     <PackageVersion Include="System.Security.Cryptography.Xml" Version="10.0.12" />
   </ItemGroup>
-
   <ItemGroup Label="其它基础设施（src/Core）">
     <!-- Microsoft.AspNetCore.Http 2.1.34：历史遗留引用，仅用于共享类型；升级会牵动全仓，暂冻结 -->
     <PackageVersion Include="Microsoft.AspNetCore.Http" Version="2.1.34" />
@@ -132,11 +123,9 @@
     <!-- 全局唯一 ID 生成（Snowflake 封装） -->
     <PackageVersion Include="IdGen" Version="3.0.7" />
   </ItemGroup>
-
   <ItemGroup Label="事件总线 RabbitMQ（src/Core）">
     <!-- RabbitMQ.Client 6.x：同步 API，轻量，贴合本项目手写 InMemoryEventBus 的风格；
          选它而非 MassTransit 的原因：只需发布/订阅最小闭环，不想引入整套消息管线（重试/死信/Saga 后续按需再补）。 -->
     <PackageVersion Include="RabbitMQ.Client" Version="6.8.1" />
   </ItemGroup>
-
 </Project>

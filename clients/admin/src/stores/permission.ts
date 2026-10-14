@@ -225,12 +225,7 @@ export const usePermissionStore = defineStore('permissionStore', {
             componentPath += '.vue'
           }
           const fullComponentPath = `../pages/${componentPath}`
-          let componentLoader = modules[fullComponentPath]
-
-          // 兼容历史菜单数据：首页组件曾命名为 home/index.vue，现已更名为 home/dashboard.vue
-          if (!componentLoader && componentPath.startsWith('home/index')) {
-            componentLoader = modules[fullComponentPath.replace('home/index', 'home/dashboard')]
-          }
+          const componentLoader = modules[fullComponentPath]
 
           if (componentLoader) {
             const route: DynamicRoute = {
