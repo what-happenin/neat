@@ -1,22 +1,47 @@
-<!--
-  assistant.vue
-  功能：AI 助手（双 Tab：AI 对话 / AI 生图）
-  - 对话：消息气泡 + 输入发送，会话为前端内存态（1.0 不持久化）
-  - 生图：描述输入 + 尺寸选择 + 图片网格预览
--->
 <script setup lang="ts">
+import type { Component } from 'vue'
+import type { AiModuleKey } from './data'
 import type { AiChatMessageDto, AiImageResponseDto } from '@/api/generated/system'
 import { ElMessage } from 'element-plus'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { AiApi } from '@/api/generated/system'
+import PageContainer from '@/components/layout/PageContainer.vue'
+import PageForm from '@/components/layout/PageForm.vue'
+import AiChatPanel from './components/AiChatPanel.vue'
+import AiImageStudio from './components/AiImageStudio.vue'
+import AiKnowledgePanel from './components/AiKnowledgePanel.vue'
+import AiModuleNav from './components/AiModuleNav.vue'
+import AiPromptLibrary from './components/AiPromptLibrary.vue'
+import {
+  aiKnowledgeItems,
+  
+  aiModules,
+  aiPromptTemplates,
+  aiStylePresets
+} from './data'
 
 const aiApi = createApi(AiApi)
+const activeModule = ref<AiModuleKey>('chat')
+
+interface ChatMessage extends AiChatMessageDto {
+  id: string
+  streaming?: boolean
+}
+
+interface ChatSession {
+  id: string
+  title: string
+  summary: string
+  updatedAt: string
+  messages: ChatMessage[]
+}
 
 /** 对话消息列表（user/assistant） */
-const messages = ref<AiChatMessageDto[]>([])
 const input = ref('')
 const sending = ref(false)
+const sessions = ref<ChatSession[]>([])
+const activeSessionId = ref('')
 
 /** 文生图状态 */
 const prompt = ref('')
@@ -31,6 +56,95 @@ const sizeOptions = [
   { label: '720 × 1280（竖版）', value: '720*1280' },
 ]
 
+initializeSessions()
+
+function initializeSessions() {
+  const firstSession = createSession('新对话')
+  sessions.value = [firstSession]
+  activeSessionId.value = firstSession.id
+}
+
+function createSession(title = '新对话'): ChatSession {
+  return {
+    id: `session_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    title,
+    summary: '点击左下方输入框开始提问',
+    updatedAt: '刚刚',
+    messages: [],
+  }
+}
+
+function createMessage(role: 'user' | 'assistant', content: string, streaming = false): ChatMessage {
+  return {
+    id: `msg_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+    role,
+    content,
+    streaming,
+  }
+}
+
+function currentTimeLabel(): string {
+  return new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })
+}
+
+function patchSession(sessionId: string, updater: (session: ChatSession) => ChatSession) {
+  sessions.value = sessions.value.map(session =>
+    session.id === sessionId ? updater(session) : session,
+  )
+}
+
+function createNewSession() {
+  const session = createSession()
+  sessions.value = [session, ...sessions.value]
+  activeSessionId.value = session.id
+  input.value = ''
+}
+
+function selectSession(sessionId: string) {
+  activeSessionId.value = sessionId
+}
+
+function updateSessionMeta(sessionId: string, latestText: string) {
+  patchSession(sessionId, session => ({
+    ...session,
+    title: session.messages.filter(message => message.role === 'user').length <= 1
+      ? latestText.slice(0, 16) || session.title
+      : session.title,
+    summary: latestText.slice(0, 24) || session.summary,
+    updatedAt: currentTimeLabel(),
+  }))
+}
+
+function setStreamingMessage(sessionId: string, messageId: string, content: string, streaming: boolean) {
+  patchSession(sessionId, session => ({
+    ...session,
+    messages: session.messages.map(message =>
+      message.id === messageId ? { ...message, content, streaming } : message,
+    ),
+    updatedAt: currentTimeLabel(),
+  }))
+}
+
+async function playTypingEffect(sessionId: string, messageId: string, fullText: string) {
+  const text = fullText || '（模型未返回内容）'
+  let partial = ''
+  for (const char of text) {
+    partial += char
+    setStreamingMessage(sessionId, messageId, partial, true)
+    await new Promise(resolve => setTimeout(resolve, 18))
+  }
+  setStreamingMessage(sessionId, messageId, text, false)
+  updateSessionMeta(sessionId, text)
+}
+
+const activeSession = computed(() =>
+  sessions.value.find(session => session.id === activeSessionId.value) ?? sessions.value[0],
+)
+
+const chatModules = computed(() =>
+  aiModules.filter(item => item.key !== 'chat'),
+)
+
 /** 从响应中提取可读错误信息（http 拦截器已统一弹错，此处兜底展示） */
 function errorText(error: unknown): string {
   const detail = (error as { response?: { data?: { message?: string } } })?.response?.data?.message
@@ -40,17 +154,34 @@ function errorText(error: unknown): string {
 /** 发送对话消息 */
 async function sendMessage() {
   const text = input.value.trim()
-  if (!text || sending.value)
+  const session = activeSession.value
+  if (!text || sending.value || !session)
     return
-  messages.value.push({ role: 'user', content: text })
+
+  const userMessage = createMessage('user', text)
+  const assistantMessage = createMessage('assistant', '', true)
+  const requestMessages: AiChatMessageDto[] = [
+    ...session.messages.map(message => ({ role: message.role, content: message.content })),
+    { role: 'user', content: text },
+  ]
+
+  patchSession(session.id, currentSession => ({
+    ...currentSession,
+    messages: [...currentSession.messages, userMessage, assistantMessage],
+    title: currentSession.messages.length === 0 ? text.slice(0, 16) || currentSession.title : currentSession.title,
+    summary: '正在等待回复...',
+    updatedAt: currentTimeLabel(),
+  }))
   input.value = ''
   sending.value = true
   try {
-    const res = await aiApi.apiAdminAiChatPost({ messages: messages.value })
-    messages.value.push({ role: 'assistant', content: res.data.content ?? '（模型未返回内容）' })
+    const res = await aiApi.apiAdminAiChatPost({ messages: requestMessages })
+    await playTypingEffect(session.id, assistantMessage.id, res.data.content ?? '（模型未返回内容）')
   }
   catch (error) {
-    messages.value.push({ role: 'assistant', content: errorText(error) })
+    const text = errorText(error)
+    setStreamingMessage(session.id, assistantMessage.id, text, false)
+    updateSessionMeta(session.id, text)
   }
   finally {
     sending.value = false
@@ -77,197 +208,137 @@ async function generateImage() {
     generating.value = false
   }
 }
-</script>
 
-<script lang="ts">
-export default {
-  data() {
-    return {
-      activeTab: 'chat',
-    }
+function handleOpenModule(key: string) {
+  activeModule.value = key
+}
+
+function handleUseTemplate(template: { content: string }) {
+  input.value = template.content
+  activeModule.value = 'chat'
+}
+
+function handleUseStylePreset(preset: { prompt: string }) {
+  prompt.value = preset.prompt
+  activeModule.value = 'image'
+}
+
+const modulesByKey = Object.fromEntries(aiModules.map(item => [item.key, item])) as Record<AiModuleKey, (typeof aiModules)[number]>
+
+const moduleRegistry: Record<
+  AiModuleKey,
+  {
+    title: string
+    component: Component
+    getProps: () => Record<string, unknown>
+    getEvents: () => Record<string, (...args: any[]) => void>
+  }
+> = {
+  chat: {
+    title: modulesByKey.chat.title,
+    component: AiChatPanel,
+    getProps: () => ({
+      input: input.value,
+      sending: sending.value,
+      messages: activeSession.value?.messages ?? [],
+      templates: aiPromptTemplates,
+      sessions: sessions.value,
+      activeSessionId: activeSessionId.value,
+      modules: chatModules.value,
+    }),
+    getEvents: () => ({
+      'send': sendMessage,
+      'useTemplate': handleUseTemplate,
+      selectSession,
+      'createSession': createNewSession,
+      'openModule': handleOpenModule,
+      'update:input': (value: string) => {
+        input.value = value
+      },
+    }),
+  },
+  prompts: {
+    title: modulesByKey.prompts.title,
+    component: AiPromptLibrary,
+    getProps: () => ({
+      templates: aiPromptTemplates,
+    }),
+    getEvents: () => ({
+      useTemplate: handleUseTemplate,
+    }),
+  },
+  knowledge: {
+    title: modulesByKey.knowledge.title,
+    component: AiKnowledgePanel,
+    getProps: () => ({
+      items: aiKnowledgeItems,
+    }),
+    getEvents: () => ({}),
+  },
+  image: {
+    title: modulesByKey.image.title,
+    component: AiImageStudio,
+    getProps: () => ({
+      prompt: prompt.value,
+      size: size.value,
+      generating: generating.value,
+      images: images.value,
+      sizeOptions,
+      stylePresets: aiStylePresets,
+    }),
+    getEvents: () => ({
+      'generate': generateImage,
+      'usePreset': handleUseStylePreset,
+      'update:prompt': (value: string) => {
+        prompt.value = value
+      },
+      'update:size': (value: string) => {
+        size.value = value
+      },
+    }),
   },
 }
+
+const currentModule = computed(() => moduleRegistry[activeModule.value])
+const currentTitle = computed(() => currentModule.value.title)
+const currentProps = computed(() => currentModule.value.getProps())
+const currentEvents = computed(() => currentModule.value.getEvents())
 </script>
 
 <template>
-  <div class="ai-container">
-    <el-card shadow="never" class="ai-card" :body-style="{ height: '100%' }">
-      <el-tabs v-model="activeTab" class="ai-tabs">
-        <el-tab-pane label="AI 对话" name="chat">
-          <div class="chat-panel">
-            <el-scrollbar class="chat-messages">
-              <template v-if="messages.length > 0">
-                <div
-                  v-for="(message, index) in messages"
-                  :key="index"
-                  class="message-row"
-                  :class="message.role === 'user' ? 'is-user' : 'is-assistant'"
-                >
-                  <div class="bubble">
-                    {{ message.content }}
-                  </div>
-                </div>
-              </template>
-              <el-empty v-else description="开始与 AI 对话" :image-size="80" />
-            </el-scrollbar>
-            <div class="chat-input">
-              <el-input
-                v-model="input"
-                type="textarea"
-                :rows="2"
-                placeholder="输入你的问题，回车发送（Ctrl+Enter 换行）"
-                resize="none"
-                @keydown.enter.exact.prevent="sendMessage"
-              />
-              <el-button type="primary" :loading="sending" :disabled="!input.trim()" @click="sendMessage">
-                发送
-              </el-button>
-            </div>
-          </div>
-        </el-tab-pane>
+  <PageContainer :breadcrumbs="[{ title: 'AI 模块' }, { title: currentTitle }]">
+    <PageForm :title="currentTitle">
+      <el-alert
+        type="info"
+        :closable="false"
+        show-icon
+        title="当前先重点看 AI 对话界面效果，同时为提示词库、知识库和生图工坊保留扩展入口。"
+        style="margin-bottom: 16px;"
+      />
 
-        <el-tab-pane label="AI 生图" name="image">
-          <div class="image-panel">
-            <div class="image-input">
-              <el-input
-                v-model="prompt"
-                type="textarea"
-                :rows="4"
-                placeholder="描述你想生成的图片，例如：一只戴着程序员帽子的柴犬，赛博朋克风格"
-                resize="none"
+      <div class="ai-container">
+        <el-row :gutter="16">
+          <el-col :xs="24" :xl="7">
+            <AiModuleNav :items="aiModules" :active-key="activeModule" @select="handleOpenModule" />
+          </el-col>
+
+          <el-col :xs="24" :xl="17">
+            <KeepAlive>
+              <component
+                :is="currentModule.component"
+                v-bind="currentProps"
+                v-on="currentEvents"
               />
-              <div class="image-actions">
-                <el-select v-model="size" style="width: 180px;">
-                  <el-option
-                    v-for="option in sizeOptions"
-                    :key="option.value"
-                    :label="option.label"
-                    :value="option.value"
-                  />
-                </el-select>
-                <el-button type="primary" :loading="generating" :disabled="!prompt.trim()" @click="generateImage">
-                  生成图片
-                </el-button>
-              </div>
-            </div>
-            <div class="image-result">
-              <el-empty v-if="images.length === 0 && !generating" description="生成结果将展示在这里" :image-size="80" />
-              <div v-else-if="images.length > 0" class="image-grid">
-                <el-image
-                  v-for="(url, index) in images"
-                  :key="index"
-                  :src="url"
-                  :preview-src-list="images"
-                  :initial-index="index"
-                  fit="cover"
-                  class="image-item"
-                />
-              </div>
-            </div>
-          </div>
-        </el-tab-pane>
-      </el-tabs>
-    </el-card>
-  </div>
+            </KeepAlive>
+          </el-col>
+        </el-row>
+      </div>
+    </PageForm>
+  </PageContainer>
 </template>
 
 <style scoped lang="scss">
 .ai-container {
-  padding: 15px;
-  height: 100%;
-  box-sizing: border-box;
-}
-
-.ai-card {
-  height: 100%;
-  box-sizing: border-box;
-}
-
-.ai-tabs {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.chat-panel,
-.image-panel {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-}
-
-.chat-messages {
-  flex: 1;
-  margin-bottom: 12px;
-  border: 1px solid var(--el-border-color-light);
-  border-radius: 6px;
-  padding: 12px;
-  box-sizing: border-box;
-}
-
-.message-row {
-  display: flex;
-  margin-bottom: 12px;
-
-  &.is-user {
-    justify-content: flex-end;
-
-    .bubble {
-      background: var(--el-color-primary-light-9);
-      border: 1px solid var(--el-color-primary-light-5);
-    }
-  }
-
-  &.is-assistant {
-    justify-content: flex-start;
-
-    .bubble {
-      background: var(--el-fill-color-light);
-    }
-  }
-}
-
-.bubble {
-  max-width: 70%;
-  padding: 8px 12px;
-  border-radius: 8px;
-  line-height: 1.6;
-  white-space: pre-wrap;
-  word-break: break-word;
-}
-
-.chat-input {
-  display: flex;
-  gap: 12px;
-  align-items: flex-end;
-}
-
-.image-input {
-  flex-shrink: 0;
-  margin-bottom: 12px;
-}
-
-.image-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 8px;
-}
-
-.image-result {
-  flex: 1;
-  min-height: 0;
-}
-
-.image-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 12px;
-}
-
-.image-item {
-  width: 100%;
-  height: 220px;
-  border-radius: 6px;
+  min-height: 760px;
 }
 </style>
