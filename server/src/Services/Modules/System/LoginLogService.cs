@@ -22,7 +22,10 @@ namespace Services.Modules.System
     {
         private readonly ILogger<LoginLogService> _logger = logger;
 
-        /// <summary>记录一条登录日志（写库失败仅告警）</summary>
+        /// <summary>
+        /// 记录一条登录日志
+        /// </summary>
+        /// <param name="log">登录日志数据</param>
         public async Task RecordAsync(LoginLogDto log)
         {
             try
@@ -48,7 +51,12 @@ namespace Services.Modules.System
             }
         }
 
-        /// <summary>分页查询指定用户的登录日志（个人中心"最近登录"）</summary>
+        /// <summary>
+        /// 分页查询指定用户的登录日志（个人中心"最近登录"）
+        /// </summary>
+        /// <param name="pageParam">分页参数</param>
+        /// <param name="userId">用户ID</param>
+        /// <returns>该用户登录日志分页结果（按登录时间倒序）</returns>
         public async Task<PaginationList<LoginLogDto>> GetUserPageAsync(PageParameter pageParam, int userId)
         {
             if (userId <= 0)
@@ -79,7 +87,13 @@ namespace Services.Modules.System
             return PaginationList<LoginLogDto>.Create(page.PageIndex, page.PageSize, page.TotalCount, items);
         }
 
-        /// <summary>后台分页查询登录日志（支持登录标识与结果筛选）</summary>
+        /// <summary>
+        /// 后台分页查询登录日志
+        /// </summary>
+        /// <param name="pageParam">分页参数</param>
+        /// <param name="userName">登录标识关键字（可选）</param>
+        /// <param name="isSuccess">是否成功（可选）</param>
+        /// <returns>登录日志分页结果</returns>
         public async Task<PaginationList<LoginLogDto>> GetPageAsync(PageParameter pageParam, string? userName, bool? isSuccess)
         {
             var query = _repository.Query<LoginLog>(asNoTracking: true);
@@ -115,7 +129,44 @@ namespace Services.Modules.System
             return PaginationList<LoginLogDto>.Create(page.PageIndex, page.PageSize, page.TotalCount, items);
         }
 
-        /// <summary>按列宽截断，避免入库超长报错</summary>
+        /// <summary>
+        /// 清理指定天数前的登录日志（周期任务调用，分页删除防长事务）
+        /// </summary>
+        /// <param name="daysAgo">保留天数（删除此天数之前的日志）</param>
+        /// <returns>实际删除条数</returns>
+        public async Task<int> CleanupLogsAsync(int daysAgo)
+        {
+            const int batchSize = 500;
+            var threshold = DateTime.Now.AddDays(-daysAgo);
+            var total = 0;
+
+            while (true)
+            {
+                // 取最旧的 batchSize 条（配合 IX_LoginLog_Time 索引，删除游标稳定后移）
+                var batch = await _repository.Query<LoginLog>(asNoTracking: true)
+                    .Where(x => x.LoginTime < threshold)
+                    .OrderBy(x => x.LoginTime)
+                    .Take(batchSize)
+                    .ToListAsync();
+
+                if (batch.Count == 0)
+                {
+                    break;
+                }
+
+                await _repository.DeleteRangeAsync(batch);
+                total += batch.Count;
+            }
+
+            return total;
+        }
+
+        /// <summary>
+        /// 按列宽截断，避免入库超长报错
+        /// </summary>
+        /// <param name="value">原始字符串</param>
+        /// <param name="maxLength">最大允许长度</param>
+        /// <returns>截断后的字符串（为空则原样返回）</returns>
         private static string? Truncate(string? value, int maxLength)
         {
             if (string.IsNullOrEmpty(value))

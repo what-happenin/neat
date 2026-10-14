@@ -1019,6 +1019,27 @@ namespace Services.Modules.Identity
             return phone.Length >= 7 ? $"{phone[..3]}****{phone[^4..]}" : "****";
         }
 
+        #region 周期任务 (Scheduled Cleanup)
+
+        /// <summary>
+        /// 清理过期刷新令牌：将令牌已过期且仍持有令牌用户的刷新令牌置空（周期任务调用）
+        /// </summary>
+        /// <returns>置空令牌的用户数</returns>
+        public async Task<int> CleanupExpiredRefreshTokensAsync()
+        {
+            var threshold = DateTime.Now;
+            // 单条 SQL 批量更新；软删除/数据权限过滤由全局作业过滤器兜底
+            return await _repository.ExecuteUpdateAsync<ApplicationUser>(
+                user => user.RefreshToken != null
+                        && user.RefreshTokenExpiredTime != null
+                        && user.RefreshTokenExpiredTime < threshold,
+                setter => setter
+                    .SetProperty(user => user.RefreshToken, (string?)null)
+                    .SetProperty(user => user.RefreshTokenExpiredTime, (DateTime?)null));
+        }
+
+        #endregion
+
         #endregion
     }
 }

@@ -4,6 +4,7 @@ using Contracts;
 using System.Linq.Expressions;
 using Core.Extensions;
 using Core.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace Services.Modules.System
 {
@@ -114,18 +115,35 @@ namespace Services.Modules.System
             => await _repository.AddAsync(entity);
 
         /// <summary>
-        /// 清理旧日志
+        /// 清理旧日志（周期任务调用：分页删除，单批 500 条防长事务）
         /// </summary>
-        public async Task<int> CleanupLogsAsync(int daysAgo = 30)
+        /// <param name="daysAgo">保留天数（删除此天数之前的日志）</param>
+        /// <returns>实际删除条数</returns>
+        public async Task<int> CleanupLogsAsync(int daysAgo)
         {
-            // TODO: 后期改为从配置读取保留天数
+            const int batchSize = 500;
             var thresholdDate = DateTime.Now.AddDays(-daysAgo);
+            var total = 0;
 
-            // 使用批量删除 (如果 Repository 支持，或者直接操作 DbSet)
-            // 这里使用 DeleteAsync 接受 Expression
-            await _repository.DeleteAsync<AuditLogs>(x => x.CreatedTime < thresholdDate);
+            while (true)
+            {
+                // 取最旧的 batchSize 条（配合 IX_CreatedTime 索引，删除游标稳定后移）
+                var batch = await _repository.Query<AuditLogs>(asNoTracking: true)
+                    .Where(x => x.CreatedTime < thresholdDate)
+                    .OrderBy(x => x.CreatedTime)
+                    .Take(batchSize)
+                    .ToListAsync();
 
-            return 0; // Repository.DeleteAsync 通常不返回影响行数，或者根据实际情况调整
+                if (batch.Count == 0)
+                {
+                    break;
+                }
+
+                await _repository.DeleteRangeAsync(batch);
+                total += batch.Count;
+            }
+
+            return total;
         }
     }
 }

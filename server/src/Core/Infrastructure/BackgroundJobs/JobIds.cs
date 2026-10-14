@@ -6,8 +6,17 @@ namespace Core.Infrastructure.BackgroundJobs
     public static class JobIds
     {
         public const string DailyStatsAggregation = "stats:daily-aggregation";
-        public const string ClearExpiredVerifications = "auth:clear-expired-verifications";
+
+        /// <summary>
+        /// 系统日志清理（周期与开关由 appsettings RecurringJobs 配置驱动）
+        /// </summary>
         public const string CleanupLogs = "system:cleanup-logs";
+
+        /// <summary>
+        /// 过期刷新令牌清理（周期与开关由 appsettings RecurringJobs 配置驱动）
+        /// </summary>
+        public const string CleanupExpiredRefreshTokens = "auth:cleanup-expired-refresh-tokens";
+
         public const string RefreshCaches = "system:refresh-caches";
     }
 }

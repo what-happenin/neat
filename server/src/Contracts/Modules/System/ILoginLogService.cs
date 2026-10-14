@@ -34,5 +34,12 @@ namespace Contracts.Modules.System
         /// <param name="isSuccess">是否成功（可选）</param>
         /// <returns>登录日志分页结果</returns>
         Task<PaginationList<LoginLogDto>> GetPageAsync(PageParameter pageParam, string? userName, bool? isSuccess);
+
+        /// <summary>
+        /// 清理指定天数前的登录日志（周期任务调用，分页删除防长事务）
+        /// </summary>
+        /// <param name="daysAgo">保留天数（删除此天数之前的日志）</param>
+        /// <returns>实际删除条数</returns>
+        Task<int> CleanupLogsAsync(int daysAgo);
     }
 }

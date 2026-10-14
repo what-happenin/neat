@@ -2,6 +2,8 @@ using Web.Filters;
 using Core.Infrastructure.BackgroundJobs;
 using Hangfire;
 using Hangfire.SqlServer;
+using Microsoft.Extensions.Options;
+using Services.Platform.BackgroundJobs.Jobs.System;
 using Services.Platform.BackgroundJobs.Scheduling;
 
 namespace Web.Hosting.Composition
@@ -34,6 +36,13 @@ namespace Web.Hosting.Composition
                 options.Queues = new[] { "default" };
             });
 
+            // 周期任务配置从 appsettings.json 的 RecurringJobs 节点读取（Id/Cron/Enabled/Args）
+            services.Configure<RecurringJobsOptions>(configuration.GetSection(RecurringJobsOptions.SectionName));
+
+            // 周期任务类注册进 DI，供 Hangfire 作业激活器解析构造函数依赖
+            services.AddTransient<CleanupLogsJob>();
+            services.AddTransient<CleanupExpiredRefreshTokensJob>();
+
             return services;
         }
 
@@ -51,11 +60,13 @@ namespace Web.Hosting.Composition
             // 注册全局异常日志过滤器 (替代 SafeJobRunner)
             GlobalJobFilters.Filters.Add(new LogFailureFilter(app.ApplicationServices.GetRequiredService<ILogger<LogFailureFilter>>()));
 
-            // 应用启动时注册周期性任务
+            // 应用启动时按 RecurringJobs 配置注册周期性任务（调整周期/开关改配置即可）
             using (var scope = app.ApplicationServices.CreateScope())
             {
                 var recurring = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
-                HangfireJobRegistrar.RegisterRecurringJobs(recurring);
+                var options = scope.ServiceProvider.GetRequiredService<IOptions<RecurringJobsOptions>>().Value;
+                var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("HangfireJobRegistrar");
+                HangfireJobRegistrar.RegisterRecurringJobs(recurring, options, logger);
             }
 
             return app;

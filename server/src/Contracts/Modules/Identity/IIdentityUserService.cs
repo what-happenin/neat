@@ -112,5 +112,15 @@ namespace Contracts.Modules.Identity
         Task<bool> SelfCancelAccountAsync(AccountCancelDto dto);
 
         #endregion
+
+        #region 周期任务 (Scheduled Cleanup)
+
+        /// <summary>
+        /// 清理过期刷新令牌：将令牌已过期且仍持有令牌用户的刷新令牌置空（周期任务调用）
+        /// </summary>
+        /// <returns>置空令牌的用户数</returns>
+        Task<int> CleanupExpiredRefreshTokensAsync();
+
+        #endregion
     }
 }
