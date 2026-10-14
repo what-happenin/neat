@@ -8,7 +8,7 @@
 <script setup lang="ts">
 import type { EChartsOption } from 'echarts'
 import type { SystemHealthDto } from '@/api/generated/system'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useEcharts } from '@/composables/useEcharts'
 
 const props = withDefaults(defineProps<{
@@ -18,6 +18,9 @@ const props = withDefaults(defineProps<{
 }>(), {
   data: () => ({ normal: 0, abnormal: 0 }),
 })
+
+/** 无数据（正常与异常均为 0） */
+const isEmpty = computed(() => (props.data?.normal ?? 0) + (props.data?.abnormal ?? 0) === 0)
 
 const chartRef = ref<HTMLDivElement | null>(null)
 
@@ -88,7 +91,13 @@ watch(
         <span>{{ title }}</span>
       </div>
     </template>
-    <div ref="chartRef" style="width: 100%; height: 100%;" />
+    <div class="chart-body">
+      <!-- 图表容器常驻：useEcharts 仅 onMounted 初始化一次，切换 v-if 会导致实例丢失 -->
+      <div ref="chartRef" style="width: 100%; height: 100%;" />
+      <div v-if="isEmpty" class="chart-empty">
+        暂无数据
+      </div>
+    </div>
   </el-card>
 </template>
 
@@ -97,6 +106,22 @@ watch(
   height: 100%;
   display: flex;
   flex-direction: column;
+}
+.chart-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+  background: var(--el-bg-color);
 }
 .card-header {
   display: flex;

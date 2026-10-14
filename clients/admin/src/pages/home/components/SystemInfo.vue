@@ -8,8 +8,9 @@
 <script setup lang="ts">
 import type { DashboardConfig, DashboardUser } from '../dashboard.vue'
 import type { SystemEnvironmentDto } from '@/api/generated/system'
+import { computed } from 'vue'
 
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   user?: DashboardUser
   config?: DashboardConfig
   /** 运行环境信息（来自 environment 接口，允许缺失） */
@@ -18,6 +19,12 @@ withDefaults(defineProps<{
   user: () => ({}),
   config: () => ({}),
   environment: () => ({}),
+})
+
+/** 运行环境描述：runtime 与 OS 拼接，缺段自动过滤，避免出现 "xx / undefined" */
+const environmentText = computed(() => {
+  const parts = [props.environment?.runtime, props.environment?.osDescription].filter(Boolean) as string[]
+  return parts.length > 0 ? parts.join(' / ') : '--'
 })
 </script>
 
@@ -31,10 +38,10 @@ withDefaults(defineProps<{
     <div class="info-content">
       <el-descriptions :column="1" border size="small">
         <el-descriptions-item label="登录IP">
-          {{ user.lastIp || '--' }}
+          {{ user.lastLoginIp || '--' }}
         </el-descriptions-item>
         <el-descriptions-item label="登录时间">
-          {{ user.lastTime || '--' }}
+          {{ user.lastLoginTime || '--' }}
         </el-descriptions-item>
         <el-descriptions-item label="系统名称">
           {{ config.webName || '--' }}
@@ -43,7 +50,7 @@ withDefaults(defineProps<{
           {{ config.webVersion || '--' }}
         </el-descriptions-item>
         <el-descriptions-item label="运行环境">
-          {{ environment.runtime ? `${environment.runtime} / ${environment.osDescription}` : '--' }}
+          {{ environmentText }}
         </el-descriptions-item>
         <el-descriptions-item label="数据库">
           {{ environment.databaseType || '--' }}

@@ -8,7 +8,7 @@ namespace DataAccess.Seeders.System
         {
             return new List<MenuNode>
             {
-                new MenuNode(100, "首页", "home_root", "system:home:view", "/", "HomeFilled", "home/index.vue", "/", "Home", "show")
+                new MenuNode(100, "首页", "home_root", "system:home:view", "/", "HomeFilled", "home/dashboard.vue", "/", "Home", "show")
                 {
                     SortOrder = 10, IsSystem = true
                 }
@@ -17,7 +17,7 @@ namespace DataAccess.Seeders.System
 
         private static List<MenuNode> GetSystemMenus()
         {
-            var root = new MenuNode(800, "系统管理", "sys_root", "", "", "Setting", "home/index.vue", "", "Setting", "show")
+            var root = new MenuNode(800, "系统管理", "sys_root", "", "", "Setting", "ParentView", "", "Setting", "show")
             {
                 SortOrder = 80,
                 IsSystem = true

@@ -125,32 +125,32 @@ function handleSizeChange(size: ThemeSize) {
                   <template #dropdown>
                     <el-dropdown-menu class="menu-dropdown">
                       <el-dropdown-item>
-                        <el-link :underline="false" icon="Cloudy" :href="datas.config.webUrl" target="_blank">
+                        <el-link underline="never" icon="Cloudy" :href="datas.config.webUrl" target="_blank">
                           {{ $t('menu.preview') }}
                         </el-link>
                       </el-dropdown-item>
                       <el-dropdown-item>
-                        <el-link :underline="false" icon="House" @click="$nav.linkUrl('/')">
+                        <el-link underline="never" icon="House" @click="$nav.linkUrl('/')">
                           {{ $t('menu.home') }}
                         </el-link>
                       </el-dropdown-item>
                       <el-dropdown-item>
-                        <el-link :underline="false" icon="User" @click="$nav.linkUrl('/account/profile')">
+                        <el-link underline="never" icon="User" @click="$nav.linkUrl('/account/profile')">
                           {{ $t('menu.profile') }}
                         </el-link>
                       </el-dropdown-item>
                       <el-dropdown-item>
-                        <el-link :underline="false" icon="Monitor" @click="$nav.linkUrl('/account/sessions')">
+                        <el-link underline="never" icon="Monitor" @click="$nav.linkUrl('/account/sessions')">
                           {{ $t('menu.sessions') }}
                         </el-link>
                       </el-dropdown-item>
                       <el-dropdown-item>
-                        <el-link :underline="false" icon="Lock" @click="$nav.linkUrl('/identity/password')">
+                        <el-link underline="never" icon="Lock" @click="$nav.linkUrl('/identity/password')">
                           {{ $t('menu.password') }}
                         </el-link>
                       </el-dropdown-item>
                       <el-dropdown-item>
-                        <el-link :underline="false" icon="SwitchButton" @click="handleLogout">
+                        <el-link underline="never" icon="SwitchButton" @click="handleLogout">
                           {{ $t('menu.logout') }}
                         </el-link>
                       </el-dropdown-item>

@@ -10,7 +10,7 @@
 import type { EChartsOption } from 'echarts'
 import type { TrendPointDto } from '@/api/generated/system'
 import * as echarts from 'echarts'
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useEcharts } from '@/composables/useEcharts'
 
 const props = withDefaults(defineProps<{
@@ -32,6 +32,9 @@ const chartRef = ref<HTMLDivElement | null>(null)
 
 /** 区间标签 → 天数映射 */
 const RangeDays: Record<string, number> = { '7d': 7, '30d': 30, '1y': 365 }
+
+/** 无数据（接口未返回或为空） */
+const isEmpty = computed(() => props.data.length === 0)
 
 /** 日期显示格式化：30 天内显示 MM-dd，一年内显示 yyyy-MM */
 function formatX(date: string | null | undefined): string {
@@ -129,7 +132,13 @@ function handleDateChange() {
         </el-radio-group>
       </div>
     </template>
-    <div ref="chartRef" style="width: 100%; height: 100%;" />
+    <div class="chart-body">
+      <!-- 图表容器常驻：useEcharts 仅 onMounted 初始化一次，切换 v-if 会导致实例丢失 -->
+      <div ref="chartRef" style="width: 100%; height: 100%;" />
+      <div v-if="isEmpty" class="chart-empty">
+        暂无数据
+      </div>
+    </div>
   </el-card>
 </template>
 
@@ -138,6 +147,22 @@ function handleDateChange() {
   height: 100%;
   display: flex;
   flex-direction: column;
+}
+.chart-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+  background: var(--el-bg-color);
 }
 .card-header {
   display: flex;

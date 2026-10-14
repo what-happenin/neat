@@ -11,13 +11,11 @@ import SystemInfo from './components/SystemInfo.vue'
 import TrendChart from './components/TrendChart.vue'
 import UpdateLog from './components/UpdateLog.vue'
 
-/** 首页透传的用户信息（由 Home 布局经 router-view 传入，允许缺失） */
+/** 首页透传的用户信息（来自 account/info 接口，经路由传入，允许缺失） */
 export interface DashboardUser {
   lastLoginTime?: string
   lastLoginIp?: string
   createdTime?: string
-  lastIp?: string
-  lastTime?: string
   avatar?: string
   userName?: string
 }
@@ -46,15 +44,18 @@ interface StatItem {
   color: string
 }
 
+/** 顶部统计卡片基础配置（数值来自 overview 接口，标签/图标/配色固定） */
+const STAT_CARD_BASE = [
+  { title: '今日活跃', unit: '人', icon: 'UserFilled', color: 'var(--el-color-primary)' },
+  { title: '用户总数', unit: '位', icon: 'User', color: 'var(--el-color-success)' },
+  { title: '组织数量', unit: '个', icon: 'OfficeBuilding', color: 'var(--el-color-warning)' },
+  { title: '近7天操作', unit: '次', icon: 'Timer', color: 'var(--el-color-info)' },
+] as const
+
 const dashboardApi = createApi(DashboardApi)
 
 // 顶部统计卡（真实数据，来自 overview 接口）
-const stats = ref<StatItem[]>([
-  { title: '今日活跃', value: 0, unit: '人', icon: 'UserFilled', color: 'var(--el-color-primary)' },
-  { title: '用户总数', value: 0, unit: '位', icon: 'User', color: 'var(--el-color-success)' },
-  { title: '组织数量', value: 0, unit: '个', icon: 'OfficeBuilding', color: 'var(--el-color-warning)' },
-  { title: '近7天操作', value: 0, unit: '次', icon: 'Timer', color: 'var(--el-color-info)' },
-])
+const stats = ref<StatItem[]>(STAT_CARD_BASE.map(item => ({ ...item, value: 0 })))
 
 // 浏览器分布（真实数据，来自 login-ua 接口）
 const pieData = ref<ChartPieDataItem[]>([])
@@ -76,10 +77,10 @@ async function loadOverview() {
     const res = await dashboardApi.apiAdminStatisticsDashboardOverviewGet()
     const overview = res.data
     stats.value = [
-      { title: '今日活跃', value: overview.todayActiveUsers ?? 0, unit: '人', icon: 'UserFilled', color: 'var(--el-color-primary)' },
-      { title: '用户总数', value: overview.userTotal ?? 0, unit: '位', icon: 'User', color: 'var(--el-color-success)' },
-      { title: '组织数量', value: overview.orgTotal ?? 0, unit: '个', icon: 'OfficeBuilding', color: 'var(--el-color-warning)' },
-      { title: '近7天操作', value: overview.operation7d ?? 0, unit: '次', icon: 'Timer', color: 'var(--el-color-info)' },
+      { ...STAT_CARD_BASE[0], value: overview.todayActiveUsers ?? 0 },
+      { ...STAT_CARD_BASE[1], value: overview.userTotal ?? 0 },
+      { ...STAT_CARD_BASE[2], value: overview.orgTotal ?? 0 },
+      { ...STAT_CARD_BASE[3], value: overview.operation7d ?? 0 },
     ]
   }
   catch {
@@ -98,14 +99,22 @@ async function loadDistribution() {
   }
 }
 
+/** 趋势请求序号：快速切换区间时丢弃过期响应，避免旧数据覆盖新数据 */
+let trendRequestSeq = 0
+
 /** 拉取登录趋势数据（切换 7d/30d/1y 时复用） */
 async function loadTrends(days: number) {
+  const seq = ++trendRequestSeq
   try {
     const res = await dashboardApi.apiAdminStatisticsDashboardTrendsGet(days)
+    // 已有更新的请求在途，丢弃本次过期响应
+    if (seq !== trendRequestSeq)
+      return
     trendData.value = res.data ?? []
   }
   catch {
-    trendData.value = []
+    if (seq === trendRequestSeq)
+      trendData.value = []
   }
 }
 
@@ -138,8 +147,8 @@ function handleRangeChange(days: number) {
 
 onMounted(async () => {
   loading.value = true
-  // 各接口独立加载、独立兜底，互不阻塞
-  await Promise.allSettled([loadOverview(), loadDistribution(), loadTrends(30), loadHealth(), loadEnvironment()])
+  // 各加载函数内部已独立 try/catch 兜底，Promise.all 不会因单接口失败中断
+  await Promise.all([loadOverview(), loadDistribution(), loadTrends(30), loadHealth(), loadEnvironment()])
   loading.value = false
 })
 </script>
