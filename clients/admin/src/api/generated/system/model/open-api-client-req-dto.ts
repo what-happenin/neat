@@ -37,7 +37,7 @@ export interface OpenApiClientReqDto {
      * @type {string}
      * @memberof OpenApiClientReqDto
      */
-    'appSecret': string;
+    'appSecret'?: string | null;
     /**
      * 
      * @type {string}

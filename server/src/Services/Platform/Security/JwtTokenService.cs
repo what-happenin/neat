@@ -2,6 +2,7 @@ using Core.Enums;
 using Core.Exceptions;
 using Core.Extensions;
 using Core.Infrastructure.Cache;
+using Core.Infrastructure.Security.Crypto;
 using Core.Constants;
 using DataAccess.Repositories;
 using Contracts.Modules.Auth;
@@ -33,12 +34,14 @@ namespace Services.Platform.Security
         IHttpContextAccessor httpContextAccessor,
         UserManager<ApplicationUser> userManager,
         ICacheService cacheService,
-        IAuthSessionService authSessionService) : BaseService(repository, cacheService), ITokenService
+        IAuthSessionService authSessionService,
+        OpenApiSecretProtector openApiSecretProtector) : BaseService(repository, cacheService), ITokenService
     {
         private readonly IConfiguration _configuration = configuration;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly IAuthSessionService _authSessionService = authSessionService;
+        private readonly OpenApiSecretProtector _openApiSecretProtector = openApiSecretProtector;
 
         /// <summary>
         /// 刷新Token
@@ -81,7 +84,25 @@ namespace Services.Platform.Security
         {
             var client = await _repository.Query<OpenApiClient>(asNoTracking: true)
                 .FirstOrDefaultAsync(x => x.AppKey == clientId && x.IsActive);
-            if (client == null || client.AppSecret != clientSecret)
+            if (client == null)
+            {
+                return null;
+            }
+
+            // AppSecret 加密存储，校验前先解密；历史明文/解密失败按凭据无效处理（管理员重置密钥即可）
+            string? storedSecret;
+            try
+            {
+                storedSecret = _openApiSecretProtector.Decrypt(client.AppSecret);
+            }
+            catch (InvalidOperationException)
+            {
+                storedSecret = null;
+            }
+
+            if (storedSecret == null
+                || string.IsNullOrEmpty(clientSecret)
+                || !storedSecret.Equals(clientSecret, StringComparison.Ordinal))
             {
                 return null;
             }

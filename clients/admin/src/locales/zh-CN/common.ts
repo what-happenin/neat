@@ -12,6 +12,8 @@ export default {
   back: '返回',
   confirm: '确定',
   close: '关闭',
+  copy: '复制',
+  copied: '已复制',
   loading: '加载中...',
   success: '操作成功',
   error: '操作失败',

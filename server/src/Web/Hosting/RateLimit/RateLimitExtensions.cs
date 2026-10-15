@@ -1,5 +1,6 @@
 using System.Threading.RateLimiting;
 using Core.Enums;
+using Core.Infrastructure.Security.OpenApi;
 using Core.Models;
 using Core.Options;
 using Microsoft.Extensions.Options;
@@ -188,9 +189,9 @@ namespace Web.Hosting.RateLimit
                         });
                 });
 
-                // 6. OpenApi 策略：按 client_id 分段。G6 的"按 SysApp/OpenApiClient.RateLimitPerMinute 动态额度"
-                //    当前仅保留字段与配置骨架（AppKey 分区工厂同步、读取需异步 EF，暂不联库），
-                //    将来上 Redis/多实例时与 G5 同批用缓存解析器接入，此处以配置默认额度兜底。
+                // 6. OpenApi 策略：按 client_id 分段，额度优取客户端动态 RateLimitPerMinute（走内存缓存），缺省回落全局默认。
+                //    缓存由 OpenApiClientService 在新增/编辑/验签时写入（避免限流回调同步委托里 await 查库）。
+                //    注意：限流中间件必须排在认证之后（见 WebModule），此处才能读到 V3 签名/令牌中的 client_id 声明。
                 options.AddPolicy("OpenApiPerClient", context =>
                 {
                     var c = current();
@@ -200,11 +201,18 @@ namespace Web.Hosting.RateLimit
                         ? $"anon:{context.Connection.RemoteIpAddress}"
                         : $"client:{clientId}";
 
+                    // 动态额度：命中的客户端额度优先；未命中（未录入缓存/额度为 null）回落全局默认
+                    var limit = !string.IsNullOrWhiteSpace(clientId)
+                        && OpenApiRateLimitCache.TryGet(clientId, out var cachedLimit)
+                        && cachedLimit is > 0
+                        ? cachedLimit.Value
+                        : defaultLimit;
+
                     return RateLimitPartition.GetFixedWindowLimiter(
                         partitionKey,
                         _ => new FixedWindowRateLimiterOptions
                         {
-                            PermitLimit = defaultLimit,
+                            PermitLimit = limit,
                             Window = TimeSpan.FromSeconds(window),
                             QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
                             QueueLimit = 0

@@ -48,5 +48,17 @@ namespace Contracts.Modules.System
         /// 根据条件删除客户端（物理删除）
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<OpenApiClient, bool>> funcWhere);
+
+        /// <summary>
+        /// 重置客户端密钥：重新生成并加密写库，返回包含一次性明文（CreatedSecret）的 DTO
+        /// </summary>
+        Task<OpenApiClientDto> ResetSecretAsync(long id);
+
+        /// <summary>
+        /// 取启用客户端的加密集身份（解密后的明文密钥 + 声明），供开放接口 V3 验签使用
+        /// </summary>
+        /// <param name="appKey">客户端 AppKey</param>
+        /// <returns>客户端不存在/未启用/无法解密时 AppSecret 为 null</returns>
+        Task<OpenApiClientSecretResult?> GetActiveClientSecretByAppKeyAsync(string appKey);
     }
 }

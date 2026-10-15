@@ -320,6 +320,44 @@ export const OpenApiClientApiAxiosParamCreator = function (configuration?: Confi
         },
         /**
          * 
+         * @summary 重置客户端密钥：重新生成并加密写库；明文密钥仅本接口返回一次，调用方需立即保存
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemOpenapiClientsIdResetSecretPost: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('apiAdminSystemOpenapiClientsIdResetSecretPost', 'id', id)
+            const localVarPath = `/api/admin/system/openapi-clients/{id}/reset-secret`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary 客户端下拉/选择（轻量，不分页，受 limit 约束）
          * @param {boolean} [isActive] 
          * @param {number} [ownerUserId] 
@@ -531,6 +569,19 @@ export const OpenApiClientApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 重置客户端密钥：重新生成并加密写库；明文密钥仅本接口返回一次，调用方需立即保存
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemOpenapiClientsIdResetSecretPost(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<OpenApiClientDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemOpenapiClientsIdResetSecretPost(id, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['OpenApiClientApi.apiAdminSystemOpenapiClientsIdResetSecretPost']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 客户端下拉/选择（轻量，不分页，受 limit 约束）
          * @param {boolean} [isActive] 
          * @param {number} [ownerUserId] 
@@ -642,6 +693,16 @@ export const OpenApiClientApiFactory = function (configuration?: Configuration, 
          */
         apiAdminSystemOpenapiClientsIdPut(id: number, openApiClientReqDto?: OpenApiClientReqDto, options?: any): AxiosPromise<void> {
             return localVarFp.apiAdminSystemOpenapiClientsIdPut(id, openApiClientReqDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 重置客户端密钥：重新生成并加密写库；明文密钥仅本接口返回一次，调用方需立即保存
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemOpenapiClientsIdResetSecretPost(id: number, options?: any): AxiosPromise<OpenApiClientDto> {
+            return localVarFp.apiAdminSystemOpenapiClientsIdResetSecretPost(id, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -761,6 +822,18 @@ export class OpenApiClientApi extends BaseAPI {
      */
     public apiAdminSystemOpenapiClientsIdPut(id: number, openApiClientReqDto?: OpenApiClientReqDto, options?: AxiosRequestConfig) {
         return OpenApiClientApiFp(this.configuration).apiAdminSystemOpenapiClientsIdPut(id, openApiClientReqDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 重置客户端密钥：重新生成并加密写库；明文密钥仅本接口返回一次，调用方需立即保存
+     * @param {number} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OpenApiClientApi
+     */
+    public apiAdminSystemOpenapiClientsIdResetSecretPost(id: number, options?: AxiosRequestConfig) {
+        return OpenApiClientApiFp(this.configuration).apiAdminSystemOpenapiClientsIdResetSecretPost(id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

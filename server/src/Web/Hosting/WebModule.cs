@@ -103,14 +103,16 @@ namespace Web.Hosting
             // 5) 全局异常
             app.UseMiddleware<GlobalExceptionMiddleware>();
 
-            // 6) 路由 / 跨域 / IP 黑名单 / 限流
+            // 6) 路由 / 跨域 / IP 黑名单
             app.UseRouting();
             app.UseCors("cors");
             app.UseMiddleware<IpBlockMiddleware>();
-            app.UseRateLimiter();
 
-            // 7) 认证 → 数据权限 → 实时 → 授权（顺序不可换）
+            // 7) 认证 → 限流 → 数据权限 → 实时 → 授权（顺序不可换）
+            //    限流必须排在认证之后：OpenApiPerClient / GeneralPolicy 等策略要读 context.User 中的
+            //    client_id / sub 声明，认证在前才能拿到；登录防爆破类（StrictPolicy 按 IP）不受影响。
             app.UseAuthentication();
+            app.UseRateLimiter();
             app.UseDataScopeMiddleware();
             app.UseRealtime();
             app.UseAuthorization();

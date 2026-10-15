@@ -3,6 +3,7 @@ using Core.Constants;
 using Contracts.Modules.Auth;
 using DataAccess.Database;
 using Domain.Dtos.Identity;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -135,6 +136,13 @@ namespace Web.Hosting.Composition
                     return Task.CompletedTask;
                 };
             });
+
+            // 开放平台 V3 签名认证 scheme：仅开放域接口通过 [Authorize(AuthenticationSchemes = "OpenApiSignature")]
+            // 显式启用，不改变默认 JWT 认证链路（登录域不受影响）
+            services.AddAuthentication()
+                .AddScheme<AuthenticationSchemeOptions, Areas.OpenApi.Infrastructure.OpenApiSignatureHandler>(
+                    Areas.OpenApi.Infrastructure.OpenApiSignatureDefaults.AuthenticationScheme,
+                    null);
 
             // 注入资源授权处理Handler
             services.AddTransient<IAuthorizationHandler, PermissionAuthorizationHandler>();

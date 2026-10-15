@@ -5,9 +5,10 @@ namespace Domain.Dtos.System
 {
     /// <summary>
     /// 开放平台客户端（显示）DTO
-    /// 说明：面向管理端返回的客户端凭据信息（不包含敏感字段）。
+    /// 说明：面向管理端返回的客户端凭据信息。独立于 ReqDto 声明，**故意不包含 AppSecret**，
+    /// 保证列表/详情任意时刻响应体中无明文密钥；唯一例外是创建/重置接口的短暂回显字段 <see cref="CreatedSecret"/>。
     /// </summary>
-    public class OpenApiClientDto : OpenApiClientReqDto
+    public class OpenApiClientDto
     {
         /// <summary>
         /// 主键ID
@@ -20,6 +21,40 @@ namespace Domain.Dtos.System
         /// </summary>
         [Display(Name = "创建时间")]
         public DateTime CreatedTime { get; set; }
+
+        [Display(Name = "应用名称")]
+        [StringLength(200)]
+        public string Name { get; set; } = string.Empty;
+
+        [Display(Name = "应用Key")]
+        [StringLength(100)]
+        public string AppKey { get; set; } = string.Empty;
+
+        [Display(Name = "权限范围")]
+        [StringLength(500)]
+        public string? Permissions { get; set; }
+
+        [Display(Name = "拥有者用户ID")]
+        public int? OwnerUserId { get; set; }
+
+        [Display(Name = "是否启用")]
+        public bool IsActive { get; set; } = true;
+
+        [Display(Name = "每分钟限流次数")]
+        public int? RateLimitPerMinute { get; set; }
+
+        [Display(Name = "排序")]
+        public int SortOrder { get; set; } = 0;
+
+        [Display(Name = "备注")]
+        [StringLength(500)]
+        public string? Remark { get; set; }
+
+        /// <summary>
+        /// 创建/重置时仅返回一次的明文密钥；其余场景恒为 null
+        /// </summary>
+        [Display(Name = "一次性明文密钥")]
+        public string? CreatedSecret { get; set; }
     }
 
     /// <summary>
@@ -39,9 +74,8 @@ namespace Domain.Dtos.System
         public string AppKey { get; set; } = string.Empty;
 
         [Display(Name = "应用密钥")]
-        [Required]
         [StringLength(512, ErrorMessage = "AppSecret 长度不能超过512个字符")]
-        public string AppSecret { get; set; } = string.Empty;
+        public string? AppSecret { get; set; }
 
         [Display(Name = "权限范围")]
         [StringLength(500, ErrorMessage = "权限范围长度不能超过500个字符")]
@@ -84,5 +118,27 @@ namespace Domain.Dtos.System
         /// 选项数量上限（仅 Options 接口使用）
         /// </summary>
         public int Limit { get; set; } = 1000;
+    }
+
+    /// <summary>
+    /// 开放接口 V3 签名验签所需的客户端身份结果
+    /// 说明：仅服务端内部使用，用于取启用客户端并解出其明文密钥参与 HMAC 计算，不对外暴露。
+    /// </summary>
+    public class OpenApiClientSecretResult
+    {
+        /// <summary>
+        /// 客户端主键ID（用于 app_id 声明）
+        /// </summary>
+        public long Id { get; set; }
+
+        /// <summary>
+        /// 解密后的明文密钥；客户端不存在/未启用/无法解密时为 null
+        /// </summary>
+        public string? AppSecret { get; set; }
+
+        /// <summary>
+        /// 权限范围声明（仅记录，不参与授权）
+        /// </summary>
+        public string? Scope { get; set; }
     }
 }

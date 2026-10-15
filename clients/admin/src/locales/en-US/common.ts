@@ -8,6 +8,8 @@ export default {
   save: 'Save',
   cancel: 'Cancel',
   confirm: 'Confirm',
+  copy: 'Copy',
+  copied: 'Copied',
   loading: 'Loading...',
   success: 'Operation Success',
   error: 'Operation Failed',

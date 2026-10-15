@@ -22,22 +22,28 @@
 export interface OpenApiClientDto {
     /**
      * 
-     * @type {string}
+     * @type {number}
      * @memberof OpenApiClientDto
      */
-    'name': string;
+    'id'?: number;
     /**
      * 
      * @type {string}
      * @memberof OpenApiClientDto
      */
-    'appKey': string;
+    'createdTime'?: string;
     /**
      * 
      * @type {string}
      * @memberof OpenApiClientDto
      */
-    'appSecret': string;
+    'name'?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof OpenApiClientDto
+     */
+    'appKey'?: string | null;
     /**
      * 
      * @type {string}
@@ -76,15 +82,9 @@ export interface OpenApiClientDto {
     'remark'?: string | null;
     /**
      * 
-     * @type {number}
-     * @memberof OpenApiClientDto
-     */
-    'id'?: number;
-    /**
-     * 
      * @type {string}
      * @memberof OpenApiClientDto
      */
-    'createdTime'?: string;
+    'createdSecret'?: string | null;
 }
 

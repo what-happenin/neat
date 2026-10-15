@@ -152,6 +152,19 @@ namespace Web.Areas.Admin.Controllers.System
             return NoContent();
         }
 
+        /// <summary>
+        /// 重置客户端密钥：重新生成并加密写库；明文密钥仅本接口返回一次，调用方需立即保存
+        /// </summary>
+        [HttpPost("{id:long}/reset-secret")]
+        [PermissionAuthorize(Permissions.OpenApi.Client.Edit)]
+        [ProducesResponseType(typeof(OpenApiClientDto), StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status404NotFound)]
+        public async Task<ActionResult<OpenApiClientDto>> ResetSecret([FromRoute] long id)
+        {
+            var result = await _openApiClientService.ResetSecretAsync(id);
+            return Ok(result);
+        }
+
         #endregion
     }
 }

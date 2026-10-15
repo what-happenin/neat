@@ -1,4 +1,5 @@
 {
   "System.OpenApiClient.NotFound": "开放平台客户端[{0}]不存在或已删除",
-  "System.OpenApiClient.AppKeyExists": "AppKey 已存在"
+  "System.OpenApiClient.AppKeyExists": "AppKey 已存在",
+  "System.OpenApiClient.SecretLocked": "AppKey 与 AppSecret 是签名凭据，编辑场景禁止修改，请使用重置密钥功能"
 }
