@@ -22,9 +22,9 @@ namespace Contracts.Modules.Notification
         Task<PaginationList<UserMessageDto>> GetPageAsync(PageParameter pageParam, UserMessageParameter searchParam);
 
         /// <summary>
-        /// 新增站内信
+        /// 新增站内信（支持多接收人；<paramref name="senderId"/> 为空时按系统通知 0 处理）
         /// </summary>
-        Task<UserMessage> AddAsync(UserMessageReqDto reqDto);
+        Task<UserMessage> AddAsync(UserMessageReqDto reqDto, int? senderId = null);
 
         /// <summary>
         /// 按ID更新站内信
@@ -52,9 +52,19 @@ namespace Contracts.Modules.Notification
         Task<bool> MarkAsReadBatchAsync(List<long> ids);
 
         /// <summary>
+        /// 一键将指定用户的全部未读消息置为已读
+        /// </summary>
+        Task<bool> MarkAllAsReadAsync(int userId);
+
+        /// <summary>
         /// 获取我的未读消息数量
         /// </summary>
         Task<int> GetUnreadCountAsync(int userId);
+
+        /// <summary>
+        /// 清理历史站内信：已读 + 普通优先级 + 早于截止时间 + 无业务关联（BizId 为空），分批物理删除避免长事务锁表
+        /// </summary>
+        Task<int> CleanupExpiredAsync(DateTime cutoff, int batchSize = 5000);
 
         /// <summary>
         /// 按 ID 取站内信实体

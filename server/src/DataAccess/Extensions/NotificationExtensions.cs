@@ -49,6 +49,26 @@ namespace DataAccess.Extensions
                 return query;
             }
 
+            if (searchParam.UserId.HasValue)
+            {
+                query = query.Where(x => x.UserId == searchParam.UserId.Value);
+            }
+
+            if (searchParam.SenderId.HasValue)
+            {
+                query = query.Where(x => x.SenderId == searchParam.SenderId.Value);
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchParam.SendChannels))
+            {
+                query = query.Where(x => x.SendChannels != null && x.SendChannels.Contains(searchParam.SendChannels));
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchParam.BizType))
+            {
+                query = query.Where(x => x.BizType == searchParam.BizType);
+            }
+
             if (searchParam.Type.HasValue)
             {
                 query = query.Where(x => x.Type == searchParam.Type.Value);

@@ -2,6 +2,7 @@
 import type { ThemeSize } from '@/stores/theme'
 import LangSwitch from '@/components/common/LangSwitch.vue'
 import TreeMenu from '@/components/control/TreeMenu.vue'
+import NotificationBell from '@/components/notification/NotificationBell.vue'
 import { useLayoutData } from '@/composables/useLayoutData'
 
 // 基础布局：app shell（侧栏 + 顶栏 + 内容区 router-view）。
@@ -62,6 +63,9 @@ function handleSizeChange(size: ThemeSize) {
               </div>
             </div>
             <ul class="head-nav-right">
+              <li>
+                <NotificationBell />
+              </li>
               <li>
                 <LangSwitch style="padding: 0 10px;" />
               </li>

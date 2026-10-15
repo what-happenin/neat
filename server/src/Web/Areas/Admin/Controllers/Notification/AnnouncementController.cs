@@ -8,6 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 using Core.Exceptions;
 using Domain.Entities.Notification;
 using Domain.Dtos.Notification;
+using Domain.Enums.Notification;
 using Core.Infrastructure.Serialization;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Core.Constants;
@@ -152,6 +153,17 @@ namespace Web.Areas.Admin.Controllers.Notification
                 throw new ResponseException(_textProvider.Get("Common.InvalidParameter"));
             }
             await _announcementService.DeleteAsync(q => ids.Contains(q.Id));
+            return NoContent();
+        }
+
+        /// <summary>
+        /// 变更公告状态（发布/撤回；发布时自动向范围内用户推送站内信与 SSE 新消息）
+        /// </summary>
+        [HttpPut("{id:long}/status")]
+        [PermissionAuthorize(Permissions.Notification.Announcement.Edit)]
+        public async Task<IActionResult> ChangeStatus([FromRoute] long id, [FromQuery] AnnouncementStatus status)
+        {
+            await _announcementService.ChangeStatusAsync(id, status);
             return NoContent();
         }
 

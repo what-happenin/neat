@@ -54,6 +54,18 @@ namespace DataAccess.Repositories
         }
 
         /// <summary>
+        /// 批量物理删除（EF Core <c>ExecuteDelete</c>，直接下发 DELETE 语句，不经过变更跟踪与拦截器）。
+        /// </summary>
+        /// <remarks>
+        /// 注意：批量删除不会触发审计拦截器；对软删实体（ISoftDeletable）本方法绕开软删逻辑直接物理删除，
+        /// 仅用于明确声明"无审计追溯"的历史数据清理场景（如超期站内信清理）。
+        /// </remarks>
+        public virtual async Task<int> ExecuteDeleteAsync<T>(Expression<Func<T, bool>> funcWhere) where T : class
+        {
+            return await _context.Set<T>().Where(funcWhere).ExecuteDeleteAsync();
+        }
+
+        /// <summary>
         /// 请求级绕过数据权限全局查询过滤器（幂等，等价于在 DbContext 上设置 BypassQueryFilters）。
         /// </summary>
         /// <remarks>

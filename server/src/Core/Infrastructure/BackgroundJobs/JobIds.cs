@@ -17,6 +17,11 @@ namespace Core.Infrastructure.BackgroundJobs
         /// </summary>
         public const string CleanupExpiredRefreshTokens = "auth:cleanup-expired-refresh-tokens";
 
+        /// <summary>
+        /// 历史站内信清理（周期与开关由 appsettings RecurringJobs 配置驱动）
+        /// </summary>
+        public const string CleanupUserMessages = "notification:cleanup-user-messages";
+
         public const string RefreshCaches = "system:refresh-caches";
     }
 }

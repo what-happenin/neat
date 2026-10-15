@@ -1036,6 +1036,23 @@ namespace DataAccess.Migrations
                         .HasColumnType("datetime2")
                         .HasComment("阅读时间");
 
+                    b.Property<string>("SendChannels")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("实际触达渠道，逗号分隔（IN_APP,SSE,SMS）");
+
+                    b.Property<int?>("SenderId")
+                        .HasColumnType("int")
+                        .HasComment("发送人ID（0 表示系统自动通知）");
+
+                    b.Property<int>("SmsRetryCount")
+                        .HasColumnType("int")
+                        .HasComment("短信重试次数");
+
+                    b.Property<int?>("SmsStatus")
+                        .HasColumnType("int")
+                        .HasComment("短信发送状态");
+
                     b.Property<string>("Title")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -1061,6 +1078,8 @@ namespace DataAccess.Migrations
                     b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
 
                     b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
+
+                    b.HasIndex(new[] { "UserId", "IsRead", "CreatedTime" }, "IX_UserMessage_UserId_IsRead_CreatedTime");
 
                     b.ToTable("UserMessage", null, t =>
                         {

@@ -3,6 +3,7 @@ using Core.Infrastructure.BackgroundJobs;
 using Hangfire;
 using Microsoft.Extensions.Logging;
 using Services.Platform.BackgroundJobs.Jobs.System;
+using Services.Platform.BackgroundJobs.Jobs.Notification;
 
 namespace Services.Platform.BackgroundJobs.Scheduling
 {
@@ -38,6 +39,9 @@ namespace Services.Platform.BackgroundJobs.Scheduling
                         break;
                     case JobIds.CleanupExpiredRefreshTokens:
                         Register<CleanupExpiredRefreshTokensJob>(manager, item, static job => job.ExecuteAsync());
+                        break;
+                    case JobIds.CleanupUserMessages:
+                        Register<CleanupUserMessagesJob>(manager, item, static job => job.ExecuteAsync());
                         break;
                     default:
                         logger.LogWarning("周期任务配置包含未知 JobId：{JobId}，已忽略", item.Id);

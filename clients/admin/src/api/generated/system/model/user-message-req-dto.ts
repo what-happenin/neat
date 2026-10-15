@@ -28,10 +28,10 @@ import { UserMessageType } from './user-message-type';
 export interface UserMessageReqDto {
     /**
      * 
-     * @type {number}
+     * @type {Array<number>}
      * @memberof UserMessageReqDto
      */
-    'userId': number;
+    'userIds': Array<number>;
     /**
      * 
      * @type {string}

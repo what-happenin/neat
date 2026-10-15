@@ -16,6 +16,36 @@ namespace Domain.Dtos.Notification
         public int UserId { get; set; }
 
         /// <summary>
+        /// 发送人ID
+        /// </summary>
+        [Display(Name = "发送人ID")]
+        public int? SenderId { get; set; }
+
+        /// <summary>
+        /// 发送人显示名（系统通知 / 用户姓名，由服务端联表补充）
+        /// </summary>
+        [Display(Name = "发送人")]
+        public string? SenderName { get; set; }
+
+        /// <summary>
+        /// 实际触达渠道（逗号分隔）
+        /// </summary>
+        [Display(Name = "触达渠道")]
+        public string? SendChannels { get; set; }
+
+        /// <summary>
+        /// 短信发送状态
+        /// </summary>
+        [Display(Name = "短信状态")]
+        public SmsSendStatus? SmsStatus { get; set; }
+
+        /// <summary>
+        /// 短信重试次数
+        /// </summary>
+        [Display(Name = "短信重试次数")]
+        public int SmsRetryCount { get; set; }
+
+        /// <summary>
         /// 标题
         /// </summary>
         [Display(Name = "标题")]
@@ -70,11 +100,12 @@ namespace Domain.Dtos.Notification
     public class UserMessageReqDto
     {
         /// <summary>
-        /// 接收人ID
+        /// 接收人 ID 列表（支持多选发送；管理端按人群发送、公告联动批量插均由上层组装）
         /// </summary>
-        [Display(Name = "接收人ID")]
+        [Display(Name = "接收人")]
         [Required(ErrorMessage = "接收人不可为空")]
-        public int UserId { get; set; }
+        [MinLength(1, ErrorMessage = "接收人不可为空")]
+        public List<int> UserIds { get; set; } = [];
 
         /// <summary>
         /// 标题
@@ -128,6 +159,21 @@ namespace Domain.Dtos.Notification
         public bool? IsRead { get; set; }
         public DateTime? StartDate { get; set; }
         public DateTime? EndDate { get; set; }
+
+        /// <summary>
+        /// 发送人ID（管理列表筛选用）
+        /// </summary>
+        public int? SenderId { get; set; }
+
+        /// <summary>
+        /// 触达渠道（管理列表筛选用，精确匹配逗号分隔串，如 "IN_APP,SSE"）
+        /// </summary>
+        public string? SendChannels { get; set; }
+
+        /// <summary>
+        /// 业务类型（BizType，管理列表筛选用）
+        /// </summary>
+        public string? BizType { get; set; }
 
         /// <summary>
         /// 限制条数

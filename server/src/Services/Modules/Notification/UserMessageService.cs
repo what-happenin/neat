@@ -7,6 +7,7 @@ using Contracts.Modules.Notification;
 using Microsoft.EntityFrameworkCore;
 using Domain.Entities.Notification;
 using Domain.Dtos.Notification;
+using Domain.Enums.Notification;
 using System.Linq.Expressions;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using DataAccess.Extensions;
@@ -74,21 +75,44 @@ namespace Services.Modules.Notification
             var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : "-CreatedTime";
             query = LinqExtensions.OrderByBatch(query, orderBy);
 
+            // 分页：AutoMapper 无 PaginationList 容器映射，需先映射 Items 再手动组装（对齐 RoleService 写法）
             var list = await PaginationList<UserMessage>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
-            return _mapper.Map<PaginationList<UserMessageDto>>(list);
+            var dtoItems = _mapper.Map<List<UserMessageDto>>(list.Items);
+            return PaginationList<UserMessageDto>.Create(list.PageIndex, list.PageSize, list.TotalCount, dtoItems);
         }
 
         /// <summary>
-        /// 新增消息
+        /// 新增站内信（支持多接收人；SenderId 为空时按系统通知 0 处理）
         /// </summary>
-        /// <param name="reqDto">消息请求 DTO</param>
-        /// <returns>新增的实体</returns>
-        public async Task<UserMessage> AddAsync(UserMessageReqDto reqDto)
+        /// <param name="reqDto">消息请求 DTO（UserIds 多选接收人）</param>
+        /// <param name="senderId">发送人 ID（系统自动通知传 null 或 0）</param>
+        /// <returns>首个接收人的站内信实体</returns>
+        public async Task<UserMessage> AddAsync(UserMessageReqDto reqDto, int? senderId = null)
         {
-            var entity = _mapper.Map<UserMessage>(reqDto);
-            await _repository.AddAsync(entity, autoSave: false);
+            var receiverIds = reqDto.UserIds.Distinct().ToList();
+            if (receiverIds.Count == 0)
+            {
+                throw new ResponseException("接收人不可为空");
+            }
+
+            // 站内信默认触达渠道为应用内（IN_APP）；SSE/短信等由上层渠道组件另行推送
+            var sender = senderId ?? 0;
+            var entities = receiverIds.Select(userId => new UserMessage
+            {
+                UserId = userId,
+                SenderId = sender,
+                SendChannels = "IN_APP",
+                Title = reqDto.Title,
+                Content = reqDto.Content,
+                Type = reqDto.Type,
+                Priority = reqDto.Priority,
+                BizType = reqDto.BizType,
+                BizId = reqDto.BizId
+            }).ToList();
+
+            await _repository.AddRangeAsync(entities, autoSave: false);
             await _repository.SaveChangesAsync();
-            return entity;
+            return entities.First();
         }
 
         /// <summary>
@@ -179,6 +203,61 @@ namespace Services.Modules.Notification
                     .SetProperty(b => b.ReadTime, DateTime.Now));
 
             return count > 0;
+        }
+
+        /// <summary>
+        /// 一键将指定用户的全部未读消息置为已读
+        /// </summary>
+        /// <param name="userId">用户 ID</param>
+        /// <returns>是否更新了任何记录</returns>
+        public async Task<bool> MarkAllAsReadAsync(int userId)
+        {
+            var count = await _repository.ExecuteUpdateAsync<UserMessage>(
+                x => x.UserId == userId && !x.IsRead,
+                s => s
+                    .SetProperty(b => b.IsRead, true)
+                    .SetProperty(b => b.ReadTime, DateTime.Now));
+
+            return count > 0;
+        }
+
+        /// <summary>
+        /// 清理历史站内信：已读 + 普通优先级 + 早于截止时间 + 无业务关联（BizId 为空）的消息，
+        /// 分批物理删除避免一次性长事务锁表。
+        /// </summary>
+        /// <param name="cutoff">截止时间（早于该时间的消息才清理）</param>
+        /// <param name="batchSize">每批删除数量上限</param>
+        /// <returns>实际删除总条数</returns>
+        public async Task<int> CleanupExpiredAsync(DateTime cutoff, int batchSize = 5000)
+        {
+            var totalDeleted = 0;
+            while (true)
+            {
+                // 取一批待删主键（已读 + 普通优先级 + 超期 + 无业务关联）
+                var batchIds = await _repository.Query<UserMessage>(asNoTracking: true)
+                    .Where(x => x.IsRead
+                        && x.Priority == MessagePriority.Normal
+                        && x.CreatedTime < cutoff
+                        && (x.BizId == null || x.BizId == ""))
+                    .OrderBy(x => x.Id)
+                    .Select(x => x.Id)
+                    .Take(batchSize)
+                    .ToListAsync();
+
+                if (batchIds.Count == 0)
+                {
+                    break;
+                }
+
+                totalDeleted += await _repository.ExecuteDeleteAsync<UserMessage>(x => batchIds.Contains(x.Id));
+
+                // 剩余不足一批说明已清理完
+                if (batchIds.Count < batchSize)
+                {
+                    break;
+                }
+            }
+            return totalDeleted;
         }
 
         /// <summary>

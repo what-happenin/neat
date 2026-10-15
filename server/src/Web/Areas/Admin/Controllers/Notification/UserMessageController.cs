@@ -97,7 +97,7 @@ namespace Web.Areas.Admin.Controllers.Notification
                 return ValidationProblem(ModelState);
             }
 
-            var newEntity = await _userMessageService.AddAsync(reqDto);
+            var newEntity = await _userMessageService.AddAsync(reqDto, GetCurrentUserId());
             var result = _mapper.Map<UserMessageDto>(newEntity);
             return Ok(result);
         }
@@ -241,6 +241,18 @@ namespace Web.Areas.Admin.Controllers.Notification
             // 简单实现，未校验所有权
             // 建议后续在 Service 层增加 UserId 校验
             await _userMessageService.MarkAsReadBatchAsync(ids);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// 一键全部已读（我的消息）
+        /// </summary>
+        [HttpPut("mine/read-all")]
+        [Authorize]
+        public async Task<IActionResult> MarkMyMessagesReadAll()
+        {
+            var userId = GetCurrentUserId();
+            await _userMessageService.MarkAllAsReadAsync(userId);
             return NoContent();
         }
 

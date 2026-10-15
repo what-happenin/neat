@@ -1,5 +1,6 @@
 using Contracts.Modules.Notification;
 using Core.Infrastructure.Realtime.Abstractions;
+using Core.Infrastructure.Realtime.Constants;
 using Domain.Dtos.Notification;
 
 namespace Services.Modules.Notification.Channels
@@ -20,8 +21,8 @@ namespace Services.Modules.Notification.Channels
             try
             {
                 // SSE 推送给指定用户
-                // eventName: "Notification" (前端需监听此事件)
-                await _realtimeService.SendToUserAsync(message.UserId.ToString(), "Notification", message);
+                // eventName: "notification.new"（前端实时通道监听此事件刷新未读角标；与公告联动推送的载荷结构保持一致）
+                await _realtimeService.SendToUserAsync(message.UserId.ToString(), RealtimeConstants.EventNotificationNew, message);
                 return true;
             }
             catch

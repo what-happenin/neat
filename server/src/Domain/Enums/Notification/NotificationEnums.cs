@@ -3,6 +3,47 @@ using System.ComponentModel;
 namespace Domain.Enums.Notification
 {
     /// <summary>
+    /// 站内信短信发送状态
+    /// </summary>
+    public enum SmsSendStatus
+    {
+        /// <summary>
+        /// 未使用短信（默认）
+        /// </summary>
+        [Description("未使用")]
+        Unused = 0,
+
+        /// <summary>
+        /// 待发送
+        /// </summary>
+        [Description("待发送")]
+        Pending = 1,
+
+        /// <summary>
+        /// 发送成功
+        /// </summary>
+        [Description("发送成功")]
+        Success = 2,
+
+        /// <summary>
+        /// 发送失败
+        /// </summary>
+        [Description("发送失败")]
+        Failed = 3
+    }
+
+    /// <summary>
+    /// 站内信业务类型常量（BizType 取值，用于消息与业务实体的关联跳转）
+    /// </summary>
+    public static class MessageBizTypes
+    {
+        /// <summary>
+        /// 公告：由发布公告自动生成的站内信
+        /// </summary>
+        public const string Announcement = "ANNOUNCEMENT";
+    }
+
+    /// <summary>
     /// 通知模板类型
     /// </summary>
     public enum NotifyTemplateType
