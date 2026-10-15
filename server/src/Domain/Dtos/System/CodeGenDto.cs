@@ -98,6 +98,9 @@ namespace Domain.Dtos.System
         /// <summary>实体类名（如 OpenApiClient）</summary>
         public string EntityName { get; set; } = string.Empty;
 
+        /// <summary>实体基类名（如 FullAuditableEntity<long>），供 Entity 模板还原继承关系</summary>
+        public string BaseEntityType { get; set; } = string.Empty;
+
         /// <summary>模块名（如 System），用于命名空间与路径分组</summary>
         public string ModuleName { get; set; } = string.Empty;
 

@@ -20,7 +20,7 @@ namespace Contracts.Modules.{{ ModuleName }}
         Task<PaginationList<{{ FeatureName }}Dto>> GetPageAsync(PageParameter pageParam, {{ FeatureName }}Parameter searchParam);
 
         /// <summary>按 ID 查询{{ ChineseName }}详情</summary>
-        Task<{{ FeatureName }}Dto?> GetByIdAsync(long id);
+        Task<{{ FeatureName }}Dto> GetByIdAsync(long id);
 
         /// <summary>新增{{ ChineseName }}</summary>
         Task<{{ FeatureName }}Dto> AddAsync({{ FeatureName }}ReqDto reqDto);

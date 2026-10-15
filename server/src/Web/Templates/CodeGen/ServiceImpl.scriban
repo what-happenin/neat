@@ -46,7 +46,7 @@ namespace Services.Modules.{{ ModuleName }}
             var finalLimit = Math.Min(Math.Max(searchParam.Limit, 1), 100);
             var take = finalLimit + 1;
             var rows = await q
-                .Select(static a => new OptionDto { Id = a.Id, Name = a.Name })
+                .Select(static a => new OptionDto { Id = a.Id{{ if OptionsLabelField != "" }}, Name = a.{{ OptionsLabelField }}{{ else }}, Name = "ID:" + a.Id{{ end }} })
                 .Take(take)
                 .ToListAsync();
             var hasMore = rows.Count > finalLimit;
@@ -65,10 +65,8 @@ namespace Services.Modules.{{ ModuleName }}
             if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
             {
                 query = query.Where(x =>
-{{- for field in Table.Fields }}
-{{- if field.ClrType == "string" }}
+{{- for field in StringFields }}
                     (x.{{ field.Name }} != null && x.{{ field.Name }}.Contains(searchParam.Keyword)){{ if !for.last }} ||{{ end }}
-{{- end }}
 {{- end }}
                 );
             }

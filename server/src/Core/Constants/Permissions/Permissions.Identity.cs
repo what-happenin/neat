@@ -5,7 +5,7 @@ namespace Core.Constants
         /// <summary>
         /// Identity 保留域：账号/角色/菜单/组织。前缀域段与实体所在域（Domain/Entities/Identity）对齐。
         /// </summary>
-        public static class Identity
+        public static partial class Identity
         {
             public static class User
             {

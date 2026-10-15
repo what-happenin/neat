@@ -7,9 +7,9 @@ namespace Domain.Entities.{{ ModuleName }}
 {
     [Table("{{ FeatureName }}")]
     [Comment("{{ ChineseName }}")]
-    public class {{ EntityName }} : AuditableEntity
+    public class {{ EntityName }} : {{ BaseEntityType }}
     {
-{{- for field in Table.Fields }}
+{{- for field in Fields }}
 
         /// <summary>
         /// {{ field.Comment }}

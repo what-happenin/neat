@@ -6,7 +6,7 @@ namespace Core.Constants
         /// OpenApi 保留域（开放平台）
         /// 对应 SysApp→OpenApiClient 改名：权限码域段与实体去向对齐。
         /// </summary>
-        public static class OpenApi
+        public static partial class OpenApi
         {
             public static class Client
             {

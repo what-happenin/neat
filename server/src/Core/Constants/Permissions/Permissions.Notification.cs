@@ -5,7 +5,7 @@ namespace Core.Constants
         /// <summary>
         /// Notification 保留域：公告/用户消息/通知模板。前缀域段与实体所在域对齐。
         /// </summary>
-        public static class Notification
+        public static partial class Notification
         {
             public static class Announcement
             {

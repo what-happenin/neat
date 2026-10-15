@@ -7,7 +7,7 @@ IF OBJECT_ID(N'{{ FeatureName }}', N'U') IS NULL
 BEGIN
     CREATE TABLE [dbo].[{{ FeatureName }}] (
         [Id] BIGINT IDENTITY(1,1) NOT NULL CONSTRAINT [PK_{{ FeatureName }}] PRIMARY KEY CLUSTERED,
-{{- for field in Table.Fields }}
+{{- for field in Fields }}
         [{{ field.ColumnName }}] {{ " " }}[{{ if field.MaxLength > 0 && field.ClrType == "string" }}NVARCHAR({{ field.MaxLength }}){{ else if field.ClrType == "string" }}NVARCHAR(255){{ else if field.ClrType == "int" }}INT{{ else if field.ClrType == "long" }}BIGINT{{ else if field.ClrType == "decimal" }}DECIMAL(18,2){{ else if field.ClrType == "double" || field.ClrType == "float" }}FLOAT{{ else if field.ClrType == "bool" }}BIT{{ else if field.ClrType == "DateTime" }}DATETIME2{{ else }}NVARCHAR(255){{ end }}]{{ if field.IsNullable }} NULL{{ else }} NOT NULL{{ end }},
 {{- end }}
         [CreatedTime] DATETIME2 NOT NULL CONSTRAINT [DF_{{ FeatureName }}_CreatedTime] DEFAULT (GETDATE()),

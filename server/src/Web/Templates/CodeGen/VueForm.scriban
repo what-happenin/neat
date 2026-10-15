@@ -50,7 +50,7 @@ const dialogVisible = computed({
 function createDefaultModel(id = 0): {{ FeatureName }}FormModel {
   return {
     id,
-{{- for field in Table.Fields }}
+{{- for field in Fields }}
     {{ field.CamelName }}: {{ if field.TsType == "boolean" }}false{{ else if field.ClrType == "string" }}''{{ else }}undefined{{ end }},
 {{- end }}
   }
@@ -64,7 +64,7 @@ const datas = reactive<{
   loading: false,
   model: createDefaultModel(props.id),
   rules: {
-{{- for field in Table.Fields }}
+{{- for field in Fields }}
 {{- if field.IsRequired }}
     {{ field.CamelName }}: [
       { required: true, message: '{{ field.Comment }}不能为空', trigger: 'blur' },
@@ -164,7 +164,7 @@ onMounted(async () => {
       <PageForm pure>
         <el-form ref="formRef" :model="datas.model" :rules="datas.rules" label-width="120px" @submit.prevent>
           <el-row :gutter="20">
-{{- for field in Table.Fields }}
+{{- for field in Fields }}
 {{- if field.ClrType == "bool" || field.ControlType == "switch" }}
             <el-col :span="12">
               <el-form-item :label="'{{ field.Comment }}'" prop="'{{ field.CamelName }}'">

@@ -153,6 +153,7 @@ namespace Services.Modules.System
             var table = new GenTableMeta
             {
                 EntityName = entityName,
+                BaseEntityType = FormatBaseType(entityType.BaseType),
                 ModuleName = moduleName,
                 FeatureName = featureName,
                 ChineseName = chineseName,
@@ -179,11 +180,11 @@ namespace Services.Modules.System
             // 主键：属性名为 Id（是否审计字段优先级更高）
             var isPk = !isAudit && name == "Id";
 
-            // CLR 类型
+            // CLR 类型（统一为 C# 关键字小写形式，模板判断统一用小写：string/int/bool/long 等）
             var underlying = Nullable.GetUnderlyingType(prop.PropertyType);
             var isNullable = underlying != null || (prop.PropertyType.IsClass && prop.PropertyType != typeof(string))
                 || prop.PropertyType == typeof(string);
-            var clrType = underlying?.Name ?? prop.PropertyType.Name;
+            var clrType = NormalizeClrType(underlying?.Name ?? prop.PropertyType.Name);
 
             // 枚举按 int 承载（DTO/参数/前端统一用 number，规避生成时的类型名解析）
             if (prop.PropertyType.IsEnum || (underlying?.IsEnum ?? false))
@@ -202,8 +203,10 @@ namespace Services.Modules.System
                 required = true;
             }
 
-            var lenAttr = prop.GetCustomAttribute<StringLengthAttribute>();
-            var maxLength = lenAttr?.MaximumLength ?? 0;
+            // 长度约束：优先 StringLength（面向 DTO），其次 MaxLength（实体标注，如 [MaxLength(200)]）
+            var stringLength = prop.GetCustomAttribute<StringLengthAttribute>()?.MaximumLength;
+            var maxLengthAttr = prop.GetCustomAttribute<MaxLengthAttribute>();
+            var maxLength = stringLength ?? (maxLengthAttr != null ? maxLengthAttr.Length : 0);
 
             var field = new GenFieldMeta
             {
@@ -222,6 +225,59 @@ namespace Services.Modules.System
                 CsNullableType = BuildCsNullableType(prop.PropertyType, clrType, isNullable, name),
             };
             return field;
+        }
+
+        /// <summary>
+        /// 解析下拉选项的显示字段：优先 Name/Title/xxxName 名称类 string 字段；找不到则返回空串（模板用 Id 兜底）。
+        /// 避免实体无 Name 字段时生成 `a.Name` 编译失败（如 JobItem 这类无名称字段的表）。
+        /// </summary>
+        private static string ResolveOptionsLabelField(IEnumerable<GenFieldMeta> fields)
+        {
+            var nameCandidates = fields
+                .Where(f => f.ClrType == "string")
+                .Select(f => f.Name)
+                .Where(n => n == "Name" || n == "Title" || n.EndsWith("Name", StringComparison.Ordinal))
+                .ToList();
+            return nameCandidates.Count > 0
+                ? (nameCandidates.Contains("Name") ? "Name" : nameCandidates[0])
+                : string.Empty;
+        }
+
+        /// <summary>
+        /// 将反射类型名统一为 C# 关键字小写（String→string、Int32→int、Boolean→bool 等），
+        /// 保证模板中 `ClrType == "string"` 这类判断跨反射结果稳定命中。
+        /// </summary>
+        private static string NormalizeClrType(string raw)
+            => raw switch
+            {
+                "String" => "string",
+                "Boolean" => "bool",
+                "Int32" => "int",
+                "Int64" => "long",
+                "Decimal" => "decimal",
+                "Double" => "double",
+                "Single" => "float",
+                _ => raw, // DateTime / Guid / 其它引用类型保持原名
+            };
+
+        /// <summary>格式化实体基类（泛型展开真实参数，如 FullAuditableEntity&lt;long&gt;，避免反射反引号名）</summary>
+        private static string FormatBaseType(Type? baseType)
+        {
+            if (baseType == null)
+                return "Entity";
+            if (!baseType.IsGenericType)
+                return baseType.Name;
+            var generic = baseType.Name.Split('`')[0];
+            var args = string.Join(", ", baseType.GetGenericArguments().Select(FormatTypeName));
+            return $"{generic}<{args}>";
+        }
+
+        /// <summary>反射类型名 → C# 代码类型名（值类型映射关键字）</summary>
+        private static string FormatTypeName(Type type)
+        {
+            if (type.IsGenericType)
+                return $"{type.Name.Split('`')[0]}<{string.Join(", ", type.GetGenericArguments().Select(FormatTypeName))}>";
+            return NormalizeClrType(type.Name);
         }
 
         /// <summary>构建 C# 的属性声明类型（含可空）</summary>
@@ -366,6 +422,11 @@ namespace Services.Modules.System
         // ====================================================================================
 
         /// <summary>构建 Scriban 上下文，注入表数据与内置辅助函数</summary>
+        /// <remarks>
+        /// 关键约定：Scriban 对 ScriptObject 中的 .NET POCO 成员反射不可靠（实测 7.5.0 无法访问
+        /// <c>Table.Fields</c> 等对象属性，会静默输出空），因此字段类数据必须扁平化为
+        /// <c>ScriptArray&lt;ScriptObject&gt;</c>（字典树）注入，模板统一使用 <c>Fields</c>/<c>AllFields</c>。
+        /// </remarks>
         private static TemplateContext BuildTemplateContext(GenTableMeta table, CodeGenConfigDto config)
         {
             var scriptObject = new ScriptObject();
@@ -381,12 +442,47 @@ namespace Services.Modules.System
             scriptObject.Add("Route", table.Route);
             scriptObject.Add("Title", table.Title);
             scriptObject.Add("ApiNamespace", table.ApiNamespace);
+            scriptObject.Add("BaseEntityType", table.BaseEntityType);
+            // 下拉选项的显示字段：优先名称类字段（Name/Title/xxxName），无则用 Id 兜底（"ID:" + 实体 Id）
+            scriptObject.Add("OptionsLabelField", ResolveOptionsLabelField(table.Fields));
+            // 字段扁平化（Scriban 字典树，避免 .NET 对象反射失败导致字段遗漏）
+            scriptObject.Add("Fields", ToFieldScriptArray(table.Fields));
+            scriptObject.Add("AllFields", ToFieldScriptArray(table.AllFields));
+            // 字符串字段子集：关键词模糊查询 OR 连接，for.last 语义必须基于过滤后的集合
+            scriptObject.Add("StringFields", ToFieldScriptArray(table.Fields.Where(f => f.ClrType == "string")));
+            scriptObject.Add("HasString", table.HasString);
+            scriptObject.Add("HasRequired", table.HasRequired);
             // 唯一字段（用户勾选，生成 ExistsAsync 防重校验）
             scriptObject.Add("UniqueFields", config.UniqueFields ?? []);
 
             var context = new TemplateContext();
             context.PushGlobal(scriptObject);
             return context;
+        }
+
+        /// <summary>把字段元数据转换为 Scriban 字典数组（Keys 与 GenFieldMeta 属性一一对应，模板直接字段名访问）</summary>
+        private static ScriptArray ToFieldScriptArray(IEnumerable<GenFieldMeta> fields)
+        {
+            var array = new ScriptArray();
+            foreach (var f in fields)
+            {
+                var o = new ScriptObject();
+                o.Add("Name", f.Name);
+                o.Add("CamelName", f.CamelName);
+                o.Add("ClrType", f.ClrType);
+                o.Add("IsNullable", f.IsNullable);
+                o.Add("IsPrimaryKey", f.IsPrimaryKey);
+                o.Add("IsAuditField", f.IsAuditField);
+                o.Add("Comment", f.Comment);
+                o.Add("IsRequired", f.IsRequired);
+                o.Add("MaxLength", f.MaxLength);
+                o.Add("ColumnName", f.ColumnName);
+                o.Add("CsNullableType", f.CsNullableType);
+                o.Add("TsType", f.TsType);
+                o.Add("ControlType", f.ControlType);
+                array.Add(o);
+            }
+            return array;
         }
 
         /// <summary>渲染并（可选）写入所有文件；按生成开关过滤（Service/Controller/Vue 可通过配置开关控制）</summary>
@@ -434,10 +530,8 @@ namespace Services.Modules.System
             AddFile(files, table, config, context, write, overwrite: true, "DbSet", "DbSetRegister.cs.scriban",
                 $"database/scripts/release/{table.FeatureName}DbSet.cs");
 
-            // 权限码：独立于 Service 开关，任何代码生成都产出。
-            // 同模块已有权限文件时跳过覆盖（避免破坏既有权限类），预览可查看本功能待合并的类，手动合并。
-            AddFile(files, table, config, context, write, overwrite: false, "Permission", "Permission.scriban",
-                $"server/src/Core/Constants/Permissions/Permissions.{table.ModuleName}.cs");
+            // 权限码：独立于 Service 开关，任何代码生成都产出（见 AddPermissionFile 的落盘策略）
+            AddPermissionFile(files, table, context, write);
 
             // 前端：列表页 / 编辑页
             if (config.GenerateVuePages)
@@ -449,6 +543,106 @@ namespace Services.Modules.System
             }
 
             return files;
+        }
+
+        /// <summary>
+        /// 权限码落盘策略（模板输出为 Feature 类片段）：
+        /// 1. 模块权限文件（Permissions.{Module}.cs）不存在 → 首次生成完整文件（namespace + partial class 包装）；
+        /// 2. 已存在（手工维护/历史生成）→ 追加到独立合并文件 Permissions.{Module}.Gen.cs——
+        ///    利用 `partial class Permissions` 跨文件扩展，新功能权限码零手动合并、立即可编译。
+        /// </summary>
+        private void AddPermissionFile(List<GenPreviewDto> files, GenTableMeta table, TemplateContext context, bool write)
+        {
+            var fragment = Render(fileName: "Permission.scriban",
+                templateContent: GetTemplateContent("Permission.scriban"), context);
+            var module = table.ModuleName;
+            var primaryRel = $"server/src/Core/Constants/Permissions/Permissions.{module}.cs";
+            var genRel = $"server/src/Core/Constants/Permissions/Permissions.{module}.Gen.cs";
+
+            files.Add(new GenPreviewDto
+            {
+                FileName = "Permission",
+                FilePath = $"{primaryRel} 或 {genRel}（待合并片段）",
+                Content = fragment
+            });
+            if (!write)
+                return;
+
+            var root = RepositoryRoot();
+            var primaryAbs = Path.GetFullPath(Path.Combine(root, primaryRel.Replace('\\', Path.DirectorySeparatorChar)));
+            if (!File.Exists(primaryAbs))
+            {
+                WriteSafe(primaryRel, WrapPermissionFragment(module, fragment), overwrite: false);
+                return;
+            }
+
+            // 已有模块权限文件 → 追加到 Gen 合并文件
+            var genAbs = Path.GetFullPath(Path.Combine(root, genRel.Replace('\\', Path.DirectorySeparatorChar)));
+            if (File.Exists(genAbs))
+            {
+                // 幂等：同功能重复生成时不再重复插入相同权限类（模板中 `{` 在下一行，marker 只匹配类名行）
+                var existing = File.ReadAllText(genAbs);
+                if (!existing.Contains($"public static class {table.FeatureName}", StringComparison.Ordinal))
+                {
+                    File.WriteAllText(genAbs, AppendPermissionFragment(existing, module, fragment), Encoding.UTF8);
+                }
+            }
+            else
+            {
+                WriteSafe(genRel, WrapPermissionFragment(module, fragment), overwrite: false);
+            }
+        }
+
+        /// <summary>
+        /// 用 Feature 片段组装完整权限文件（namespace + partial class + 模块嵌套类 + 片段）。
+        /// 产物形如：Permissions.System.JobItem，与 Controller 的 [PermissionAuthorize(Permissions.{Module}.{Feature}.View)] 对齐。
+        /// </summary>
+        private static string WrapPermissionFragment(string module, string fragment)
+            => "namespace Core.Constants\n{\n    public partial class Permissions\n    {\n"
+               + "        public static partial class " + module + "\n        {\n"
+               + fragment.TrimEnd() + "\n        }\n    }\n}\n";
+
+        /// <summary>
+        /// 把 Feature 片段追加进 Gen 合并文件：
+        /// 模块类（public static class {Module}）已存在 → 括号匹配定位其闭合大括号，在其内插入 Feature；
+        /// 模块类不存在 → 以"模块嵌套类"整体插入 partial class Permissions 内。
+        /// </summary>
+        private static string AppendPermissionFragment(string existing, string module, string fragment)
+        {
+            var moduleMarker = $"public static partial class {module}";
+            var moduleStart = existing.IndexOf(moduleMarker, StringComparison.Ordinal);
+            if (moduleStart < 0)
+            {
+                // 无模块类：整体插入（含模块 wrapper）
+                var moduleBlock = "        public static partial class " + module + "\n        {\n"
+                                  + fragment.TrimEnd() + "\n        }";
+                var permClose = FindClosingBrace(existing, existing.IndexOf("public partial class Permissions", StringComparison.Ordinal));
+                return existing.Insert(permClose, "\n" + moduleBlock);
+            }
+
+            // 模块类已存在：在其闭括号前插入 Feature 片段
+            var moduleClose = FindClosingBrace(existing, moduleStart);
+            return existing.Insert(moduleClose, "\n" + fragment.TrimEnd());
+        }
+
+        /// <summary>从指定起始位置返回第一个平衡闭合大括号的索引（括号必须在同一字符串内平衡）</summary>
+        private static int FindClosingBrace(string text, int start)
+        {
+            var open = text.IndexOf('{', start);
+            if (open < 0)
+                return text.Length;
+            var depth = 0;
+            for (var i = open; i < text.Length; i++)
+            {
+                if (text[i] == '{') depth++;
+                else if (text[i] == '}')
+                {
+                    depth--;
+                    if (depth == 0)
+                        return i;
+                }
+            }
+            return text.Length;
         }
 
         /// <summary>渲染单文件；write=true 时物理写入（前置路径白名单 + 防穿越）</summary>

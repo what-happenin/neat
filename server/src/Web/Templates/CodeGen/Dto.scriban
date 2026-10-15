@@ -26,7 +26,7 @@ namespace Domain.Dtos.{{ ModuleName }}
     /// </summary>
     public class {{ FeatureName }}ReqDto
     {
-{{- for field in Table.Fields }}
+{{- for field in Fields }}
 
         /// <summary>
         /// {{ field.Comment }}
@@ -51,7 +51,7 @@ namespace Domain.Dtos.{{ ModuleName }}
         /// 选项数量上限（仅 Options 接口使用）
         /// </summary>
         public int Limit { get; set; } = 1000;
-{{- for field in Table.Fields }}
+{{- for field in Fields }}
 {{- if field.ClrType != "string" && field.ClrType != "bool" && field.ClrType != "DateTime" }}
 
         /// <summary>

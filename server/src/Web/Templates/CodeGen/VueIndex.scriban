@@ -210,7 +210,7 @@ onMounted(() => initData())
             <span class="grey" v-text="scope.row.id" />
           </template>
         </el-table-column>
-        {{- for field in Table.Fields }}{{ if !field.IsAuditField && !field.IsPrimaryKey }}
+        {{- for field in Fields }}{{ if !field.IsAuditField && !field.IsPrimaryKey }}
         <el-table-column :label="'{{ field.Comment }}'" prop="{{ field.CamelName }}" min-width="140" />
         {{- end }}{{ end }}
         <el-table-column prop="createdTime" label="创建时间" width="180" sortable="custom" />

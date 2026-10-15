@@ -6,7 +6,7 @@ namespace Core.Constants
         /// System 保留域：平台内核能力（地区/日志/文件/开发者工具/设置/任务）。
         /// 前缀域段与保留域白名单对齐（TemplateFence.KeepDomains）。
         /// </summary>
-        public static class System
+        public static partial class System
         {
             public static class Area
             {
