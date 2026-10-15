@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { AiModuleItem } from '../data'
+import type { AiModuleItem, AiModuleKey } from '../data'
 
 const props = defineProps<{
   items: AiModuleItem[]
@@ -7,7 +7,7 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits<{
-  select: [key: string]
+  select: [key: AiModuleKey]
 }>()
 
 const statusMap: Record<AiModuleItem['status'], { label: string, type: '' | 'success' | 'warning' | 'info' }> = {
@@ -16,7 +16,7 @@ const statusMap: Record<AiModuleItem['status'], { label: string, type: '' | 'suc
   planned: { label: '规划中', type: 'info' },
 }
 
-function selectModule(key: string) {
+function selectModule(key: AiModuleKey) {
   emit('select', key)
 }
 </script>

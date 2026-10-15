@@ -209,7 +209,7 @@ async function generateImage() {
   }
 }
 
-function handleOpenModule(key: string) {
+function handleOpenModule(key: AiModuleKey) {
   activeModule.value = key
 }
 

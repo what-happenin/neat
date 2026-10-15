@@ -40,7 +40,6 @@ namespace Services.Modules.Notification
         /// 获取公告列表
         /// </summary>
         /// <param name="searchParam">查询参数</param>
-        /// <param name="writeAndRead">读写策略</param>
         /// <returns>公告列表DTO</returns>
         public async Task<IEnumerable<AnnouncementDto>> GetListAsync(AnnouncementParameter searchParam)
         {
@@ -65,7 +64,6 @@ namespace Services.Modules.Notification
         /// </summary>
         /// <param name="pageParam">分页参数</param>
         /// <param name="searchParam">查询参数</param>
-        /// <param name="writeAndRead">读写策略</param>
         /// <returns>分页结果</returns>
         public async Task<PaginationList<AnnouncementDto>> GetPageAsync(PageParameter pageParam, AnnouncementParameter searchParam)
         {

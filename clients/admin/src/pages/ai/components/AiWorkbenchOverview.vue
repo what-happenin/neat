@@ -60,7 +60,7 @@ const emit = defineEmits<{
       </template>
 
       <el-row :gutter="16">
-        <el-col v-for="item in modules.filter(module => module.key !== 'overview')" :key="item.key" :xs="24" :md="12" :xl="8">
+        <el-col v-for="item in modules.filter(module => String(module.key) !== 'overview')" :key="item.key" :xs="24" :md="12" :xl="8">
           <div class="module-card">
             <div class="module-title">
               {{ item.title }}
