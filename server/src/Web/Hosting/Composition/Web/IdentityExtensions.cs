@@ -140,8 +140,8 @@ namespace Web.Hosting.Composition
             // 开放平台 V3 签名认证 scheme：仅开放域接口通过 [Authorize(AuthenticationSchemes = "OpenApiSignature")]
             // 显式启用，不改变默认 JWT 认证链路（登录域不受影响）
             services.AddAuthentication()
-                .AddScheme<AuthenticationSchemeOptions, Areas.OpenApi.Infrastructure.OpenApiSignatureHandler>(
-                    Areas.OpenApi.Infrastructure.OpenApiSignatureDefaults.AuthenticationScheme,
+                .AddScheme<AuthenticationSchemeOptions, Hosting.OpenApi.OpenApiSignatureHandler>(
+                    Hosting.OpenApi.OpenApiSignatureDefaults.AuthenticationScheme,
                     null);
 
             // 注入资源授权处理Handler

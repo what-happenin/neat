@@ -1,0 +1,16 @@
+namespace Core.Constants
+{
+    public partial class Permissions
+    {
+        /// <summary>
+        /// {{ ModuleName }} 模块：{{ ChineseName }}权限码（按动作分级）
+        /// </summary>
+        public static class {{ FeatureName }}
+        {
+            public const string View = "{{ ModuleName | string.downcase }}:{{ FeatureKebab }}:view";
+            public const string Add = "{{ ModuleName | string.downcase }}:{{ FeatureKebab }}:add";
+            public const string Edit = "{{ ModuleName | string.downcase }}:{{ FeatureKebab }}:edit";
+            public const string Delete = "{{ ModuleName | string.downcase }}:{{ FeatureKebab }}:delete";
+        }
+    }
+}

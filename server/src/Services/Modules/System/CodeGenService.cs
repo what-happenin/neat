@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.IO;
@@ -42,7 +43,7 @@ namespace Services.Modules.System
         /// <summary>输出路径白名单（相对仓库根）</summary>
         private static readonly string[] WriteAllowedPrefixes =
         [
-            "server/src/", "clients/src/", "database/scripts/"
+            "server/src/", "clients/admin/src/", "database/scripts/"
         ];
 
         public CodeGenService(IWebHostEnvironment env)
@@ -58,6 +59,10 @@ namespace Services.Modules.System
 
             var entities = assembly.GetTypes()
                 .Where(t => t.IsClass && !t.IsAbstract
+                    && !typeof(IDisposable).IsAssignableFrom(t)
+                    && !t.GetCustomAttributes<NotMappedAttribute>().Any()
+                    && !t.GetCustomAttributes<ObsoleteAttribute>().Any()
+                    && !t.Name.EndsWith("Dto", StringComparison.Ordinal)
                     && (t.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEntity<>))
                         || (t.Namespace?.StartsWith("Domain.Entities") == true && t.GetProperty("Id") != null)))
                 .Select(t => new EntityDto
@@ -88,7 +93,7 @@ namespace Services.Modules.System
                 ?? throw new ResponseException($"未找到实体[{config.EntityName}]");
 
             var table = BuildTableMeta(type, config);
-            var context = BuildTemplateContext(table);
+            var context = BuildTemplateContext(table, config);
 
             return RenderFiles(table, config, context, write: false);
         }
@@ -105,7 +110,7 @@ namespace Services.Modules.System
             var type = ResolveEntityType(config.EntityName)
                 ?? throw new ResponseException($"未找到实体[{config.EntityName}]");
             var table = BuildTableMeta(type, config);
-            var context = BuildTemplateContext(table);
+            var context = BuildTemplateContext(table, config);
 
             var files = RenderFiles(table, config, context, write: true);
             _ = files;
@@ -302,8 +307,17 @@ namespace Services.Modules.System
                 "bool" or "Boolean" => "switch",
                 "DateTime" => IsDateOnly(name) ? "date" : "datetime",
                 "decimal" or "Decimal" or "double" or "Double" or "float" or "Single" or "int" or "Int32" or "long" or "Int64" or "Enum" => "number",
-                _ => "input", // string
+                _ => IsLongText(name) ? "textarea" : "input", // string
             };
+
+        /// <summary>长文本字段判定：名称命中备注/描述/正文类约定，或 [StringLength] 超长</summary>
+        private static bool IsLongText(string name)
+            => name.StartsWith("Remark", StringComparison.Ordinal)
+            || name.StartsWith("Description", StringComparison.Ordinal)
+            || name.StartsWith("Content", StringComparison.Ordinal)
+            || name.StartsWith("Note", StringComparison.Ordinal)
+            || name.StartsWith("Summary", StringComparison.Ordinal)
+            || name.StartsWith("Body", StringComparison.Ordinal);
 
         private static bool IsDateOnly(string name)
             => Regex.IsMatch(name, "Date$", RegexOptions.IgnoreCase) && !Regex.IsMatch(name, "Time$", RegexOptions.IgnoreCase);
@@ -352,7 +366,7 @@ namespace Services.Modules.System
         // ====================================================================================
 
         /// <summary>构建 Scriban 上下文，注入表数据与内置辅助函数</summary>
-        private static TemplateContext BuildTemplateContext(GenTableMeta table)
+        private static TemplateContext BuildTemplateContext(GenTableMeta table, CodeGenConfigDto config)
         {
             var scriptObject = new ScriptObject();
             scriptObject.Add("Table", table);
@@ -367,6 +381,8 @@ namespace Services.Modules.System
             scriptObject.Add("Route", table.Route);
             scriptObject.Add("Title", table.Title);
             scriptObject.Add("ApiNamespace", table.ApiNamespace);
+            // 唯一字段（用户勾选，生成 ExistsAsync 防重校验）
+            scriptObject.Add("UniqueFields", config.UniqueFields ?? []);
 
             var context = new TemplateContext();
             context.PushGlobal(scriptObject);
@@ -379,55 +395,64 @@ namespace Services.Modules.System
             var files = new List<GenPreviewDto>();
 
             // ---- 后端：实体 ----（数据源即实体反射，若目标文件已存在则跳过写入，避免破坏源实体；Preview 仍展示供比对）----
-            AddFile(files, table, context, write, overwrite: false, "Entity", "Entity.scriban",
+            AddFile(files, table, config, context, write, overwrite: false, "Entity", "Entity.scriban",
                 $"server/src/Domain/Entities/{table.ModuleName}/{table.EntityName}.cs");
 
             // 后端：DTO（含 Req / Parameter）
-            AddFile(files, table, context, write, overwrite: true, "Dto", "Dto.scriban",
+            AddFile(files, table, config, context, write, overwrite: true, "Dto", "Dto.scriban",
                 $"server/src/Domain/Dtos/{table.ModuleName}/{table.FeatureName}Dtos.cs");
 
             // 后端：Service 接口 + 实现
             if (config.GenerateService)
             {
-                AddFile(files, table, context, write, overwrite: true, "IService", "Service.scriban",
+                AddFile(files, table, config, context, write, overwrite: true, "IService", "Service.scriban",
                     $"server/src/Contracts/Modules/{table.ModuleName}/I{table.FeatureName}Service.cs");
-                AddFile(files, table, context, write, overwrite: true, "ServiceImpl", "ServiceImpl.scriban",
+                AddFile(files, table, config, context, write, overwrite: true, "ServiceImpl", "ServiceImpl.scriban",
                     $"server/src/Services/Modules/{table.ModuleName}/{table.FeatureName}Service.cs");
             }
 
             // 后端：Controller
             if (config.GenerateController)
             {
-                AddFile(files, table, context, write, overwrite: true, "Controller", "Controller.scriban",
+                AddFile(files, table, config, context, write, overwrite: true, "Controller", "Controller.scriban",
                     $"server/src/Web/Areas/Admin/Controllers/{table.ModuleName}/{table.FeatureName}Controller.cs");
             }
 
             // 后端：AutoMapper Profile
-            AddFile(files, table, context, write, overwrite: true, "Profile", "Profile.scriban",
+            AddFile(files, table, config, context, write, overwrite: true, "Profile", "Profile.scriban",
                 $"server/src/Domain/Profiles/{table.ModuleName}/{table.FeatureName}Profile.cs");
 
             // 后端：EF 表配置（独立类，注册方式见文件头部注释）
-            AddFile(files, table, context, write, overwrite: true, "TableConfig", "TableConfig.scriban",
+            AddFile(files, table, config, context, write, overwrite: true, "TableConfig", "TableConfig.scriban",
                 $"server/src/DataAccess/Configurations/{table.FeatureName}TableConfiguration.cs");
 
-            // 数据库：建表脚本
-            AddFile(files, table, context, write, overwrite: true, "Sql", "Table.sql.scriban",
-                $"database/scripts/v0.1.1/{table.FeatureName}Table.sql");
+            // 数据库：建表脚本（参考脚本，落 release；正式建表走 EF Migration）
+            AddFile(files, table, config, context, write, overwrite: true, "Sql", "Table.sql.scriban",
+                $"database/scripts/release/{table.FeatureName}Table.sql");
+
+            // 数据库：DbSet 注册片段（可粘贴到 AppDbContext，更多见生成说明）
+            AddFile(files, table, config, context, write, overwrite: true, "DbSet", "DbSetRegister.cs.scriban",
+                $"database/scripts/release/{table.FeatureName}DbSet.cs");
+
+            // 权限码：独立于 Service 开关，任何代码生成都产出。
+            // 同模块已有权限文件时跳过覆盖（避免破坏既有权限类），预览可查看本功能待合并的类，手动合并。
+            AddFile(files, table, config, context, write, overwrite: false, "Permission", "Permission.scriban",
+                $"server/src/Core/Constants/Permissions/Permissions.{table.ModuleName}.cs");
 
             // 前端：列表页 / 编辑页
             if (config.GenerateVuePages)
             {
-                AddFile(files, table, context, write, overwrite: true, "VueList", "VueIndex.scriban",
-                    $"clients/src/pages/{table.ModuleKebab}/{table.FeatureKebab}/list.vue");
-                AddFile(files, table, context, write, overwrite: true, "VueEdit", "VueForm.scriban",
-                    $"clients/src/pages/{table.ModuleKebab}/{table.FeatureKebab}/edit.vue");
+                AddFile(files, table, config, context, write, overwrite: true, "VueList", "VueIndex.scriban",
+                    $"clients/admin/src/pages/{table.ModuleKebab}/{table.FeatureKebab}/list.vue");
+                AddFile(files, table, config, context, write, overwrite: true, "VueEdit", "VueForm.scriban",
+                    $"clients/admin/src/pages/{table.ModuleKebab}/{table.FeatureKebab}/edit.vue");
             }
 
             return files;
         }
 
         /// <summary>渲染单文件；write=true 时物理写入（前置路径白名单 + 防穿越）</summary>
-        private void AddFile(List<GenPreviewDto> files, GenTableMeta table, TemplateContext context,
+        private void AddFile(List<GenPreviewDto> files, GenTableMeta table, CodeGenConfigDto config, TemplateContext context,
             bool write, bool overwrite, string tag, string templateName, string relPath)
         {
             var content = Render(fileName: templateName, templateContent: GetTemplateContent(templateName), context);
@@ -477,9 +502,17 @@ namespace Services.Modules.System
             return $"// Template not found: {templateName}";
         }
 
-        /// <summary>获取解决方案仓库根目录</summary>
+        /// <summary>获取解决方案仓库根目录（复用 RepositoryRoot，统一向上查找）</summary>
         private string GetSolutionRoot()
         {
+            var root = RepositoryRoot();
+            var sln = Directory.GetFiles(root, "*.sln").FirstOrDefault();
+            if (sln != null)
+            {
+                return Directory.GetParent(sln)?.FullName ?? root;
+            }
+
+            // 仓库存根无 sln（多解决方案/子目录）时，从运行目录向上找 sln 兜底
             var current = AppDomain.CurrentDomain.BaseDirectory;
             while (!string.IsNullOrEmpty(current))
             {
@@ -487,8 +520,7 @@ namespace Services.Modules.System
                     return Directory.GetParent(current)?.FullName ?? current;
                 current = Directory.GetParent(current)?.FullName;
             }
-            var serverRoot = Path.GetFullPath(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "../../../../../"));
-            return Directory.GetParent(serverRoot)?.FullName ?? serverRoot;
+            return root;
         }
 
         /// <summary>
@@ -510,7 +542,7 @@ namespace Services.Modules.System
             if (!target.StartsWith(Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase))
                 throw new ResponseException($"目标路径越界：{relPath}");
 
-            // 白名单：只允许 server/src、clients/src、database/scripts 前缀
+            // 白名单：只允许 server/src、clients/admin/src、database/scripts 前缀
             if (!WriteAllowedPrefixes.Any(p => rel.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
                 throw new ResponseException($"目标路径不在白名单内：{relPath}");
 

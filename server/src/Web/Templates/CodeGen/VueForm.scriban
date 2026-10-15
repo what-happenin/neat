@@ -1,105 +1,249 @@
 <script setup lang="ts">
+import type { FormInstance, FormRules } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
-import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
-import service from '@/request/http'
-import { useRoute, useRouter } from 'vue-router'
-import { ElMessage } from 'element-plus'
-import PageContainer from '@/components/layout/PageContainer.vue'
+import type { {{ FeatureName }}ReqDto } from '@/api/generated/system'
+import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
+import { createApi } from '@/api/client-factory'
+import { {{ FeatureName }}Api } from '@/api/generated/system'
+import PageForm from '@/components/layout/PageForm.vue'
 
-// ---- 生成常量（CodeGen 注入）----
-const basePath = '{{ Route }}'
-const chineseName = '{{ ChineseName }}'
+/** 补上 element-plus 全局属性类型（项目未引入 element-plus/global） */
+type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
 
-type ProxyWithMessage = ComponentPublicInstance & {
-  $message: typeof ElMessage
+/** {{ ChineseName }}表单模型：生成 DTO + 页面既有的 id 字段 */
+type {{ FeatureName }}FormModel = {{ FeatureName }}ReqDto & {
+  id: number
 }
+
+const props = withDefaults(defineProps<{
+  modelValue?: boolean
+  asDialog?: boolean
+  id?: number
+}>(), {
+  modelValue: false,
+  asDialog: true,
+  id: 0,
+})
+
+const emits = defineEmits<{
+  'update:modelValue': [val: boolean]
+  'saved': [payload: {{ FeatureName }}FormModel]
+  'closed': []
+}>()
+
+const {{ FeatureCamel }}Api = createApi({{ FeatureName }}Api)
+
+// ---------------------------------------------------------------------------
+// {{ ChineseName }} 编辑弹窗（CodeGen 生成，对齐 openapi-client/edit.vue 形态）
+// 注意：下方 {{ FeatureCamel }}Api.xxx 为占位调用。代码生成后必须先跑 openapi 生成脚本
+// （clients/admin: pnpm gen:system）刷新 generated 契约，再修正方法名与参数。
+// 替换规则：方法名形如 apiAdmin{{ ModuleName }}{{ FeatureName }}sIdGet / ...IdPut / ...Post。
+// ---------------------------------------------------------------------------
+
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
-const route = useRoute()
-const router = useRouter()
-const id = Number(route.params.id || 0)
+const formRef = ref<FormInstance | null>(null)
+const dialogVisible = computed({
+  get: () => props.modelValue,
+  set: val => emits('update:modelValue', val),
+})
 
-const formRef = ref()
-const form = reactive<Record<string, any>>({})
-const saving = ref(false)
-
-function initEmpty() {
-  {{- for field in Table.Fields }}
-  {{ if field.TsType == "boolean" }}form['{{ field.CamelName }}'] = false{{ else if field.ControlType == "number" }}form['{{ field.CamelName }}'] = undefined{{ else }}form['{{ field.CamelName }}'] = ''{{ end }}
-  {{- end }}
-}
-
-async function loadDetail() {
-  try {
-    const res: any = await service.get(basePath + '/' + id, { returnRaw: true } as never)
-    const row = res?.data || {}
-    {{- for field in Table.Fields }}
-    form['{{ field.CamelName }}'] = row['{{ field.CamelName }}']
-    {{- end }}
-  }
-  catch (e) {
-    console.error('{{ FeatureName }} load error', e)
-    proxy.$message?.error('加载' + chineseName + '详情失败')
+function createDefaultModel(id = 0): {{ FeatureName }}FormModel {
+  return {
+    id,
+{{- for field in Table.Fields }}
+    {{ field.CamelName }}: {{ if field.TsType == "boolean" }}false{{ else if field.ClrType == "string" }}''{{ else }}undefined{{ end }},
+{{- end }}
   }
 }
 
-async function save() {
-  saving.value = true
+const datas = reactive<{
+  loading: boolean
+  model: {{ FeatureName }}FormModel
+  rules: FormRules
+}>({
+  loading: false,
+  model: createDefaultModel(props.id),
+  rules: {
+{{- for field in Table.Fields }}
+{{- if field.IsRequired }}
+    {{ field.CamelName }}: [
+      { required: true, message: '{{ field.Comment }}不能为空', trigger: 'blur' },
+    ],
+{{- end }}
+{{- end }}
+  },
+})
+
+const dialogTitle = computed(() =>
+  datas.model.id > 0 ? '编辑{{ ChineseName }}' : '新增{{ ChineseName }}',
+)
+
+const currentId = computed(() => props.id || 0)
+
+// 加载详情
+async function initData() {
+  if (currentId.value) {
+    datas.loading = true
+    try {
+      // 生成说明 >>> 对齐契约后改为：await {{ FeatureCamel }}Api.apiAdmin{{ ModuleName }}{{ FeatureName }}sIdGet(currentId.value)
+      const res: any = await {{ FeatureCamel }}Api.apiAdmin{{ ModuleName }}{{ FeatureName }}sIdGet(currentId.value)
+      datas.model = (res?.data ?? res) as unknown as {{ FeatureName }}FormModel
+    }
+    finally {
+      datas.loading = false
+    }
+  }
+}
+
+// 提交
+async function submitForm() {
+  if (!formRef.value) return
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid) return
+
+  const payload = { ...datas.model }
+  const isEdit = Boolean(currentId.value || (datas.model.id && datas.model.id > 0))
+  const targetId = currentId.value || datas.model.id || 0
+
+  datas.loading = true
   try {
-    if (id) {
-      await service.put(basePath + '/' + id, form)
+    if (isEdit) {
+      // 生成说明 >>> 对齐契约后改为：await {{ FeatureCamel }}Api.apiAdmin{{ ModuleName }}{{ FeatureName }}sIdPut(targetId, payload)
+      await {{ FeatureCamel }}Api.apiAdmin{{ ModuleName }}{{ FeatureName }}sIdPut(targetId, payload)
     }
     else {
-      await service.post(basePath, form)
+      // 生成说明 >>> 对齐契约后改为：await {{ FeatureCamel }}Api.apiAdmin{{ ModuleName }}{{ FeatureName }}sPost(payload)
+      const res: any = await {{ FeatureCamel }}Api.apiAdmin{{ ModuleName }}{{ FeatureName }}sPost(payload)
+      datas.model = (res?.data ?? res) as unknown as {{ FeatureName }}FormModel
     }
-    ElMessage.success('保存成功')
-    router.back()
+    proxy.$message.success('保存成功')
+    emits('saved', payload)
+    closeDialog()
   }
-  catch (e) {
-    console.error('{{ FeatureName }} save error', e)
-    proxy.$message?.error('保存' + chineseName + '失败')
+  catch {
+    // 错误处理由全局拦截器负责
   }
   finally {
-    saving.value = false
+    datas.loading = false
   }
 }
 
-onMounted(() => {
-  initEmpty()
-  if (id)
-    loadDetail()
+function closeDialog() {
+  emits('update:modelValue', false)
+}
+
+function handleClosed() {
+  emits('closed')
+}
+
+watch(() => [props.id, props.modelValue] as [number, boolean], async ([nid, vis]) => {
+  if (props.asDialog && vis) {
+    datas.model = createDefaultModel(nid || 0)
+    await initData()
+  }
+})
+
+onMounted(async () => {
+  if (!props.asDialog) {
+    await initData()
+  }
 })
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: chineseName }]">
-    <el-card shadow="never" class="edit-card">
-      <el-form ref="formRef" :model="form" label-width="120px" @submit.prevent>
+  <div class="dialog-box">
+    <el-dialog
+      v-model="dialogVisible"
+      :title="dialogTitle"
+      top="15vh"
+      width="720px"
+      append-to-body
+      destroy-on-close
+      @closed="handleClosed"
+    >
+      <PageForm pure>
+        <el-form ref="formRef" :model="datas.model" :rules="datas.rules" label-width="120px" @submit.prevent>
+          <el-row :gutter="20">
 {{- for field in Table.Fields }}
-        <el-form-item label="{{ field.Comment }}" {{ if field.IsRequired }}required{{ end }}>
-{{- if field.ControlType == "switch" }}
-          <el-switch v-model="form['{{ field.CamelName }}']" :active-value="true" :inactive-value="false" />
-{{- else if field.ControlType == "number" }}
-          <el-input-number v-model="form['{{ field.CamelName }}']" :controls="false" style="width: 100%" />
-{{- else if field.ControlType == "date" || field.ControlType == "datetime" }}
-          <el-date-picker v-model="form['{{ field.CamelName }}']" type="{{ field.ControlType }}" value-format="YYYY-MM-DD HH:mm:ss" style="width: 100%" />
+{{- if field.ClrType == "bool" || field.ControlType == "switch" }}
+            <el-col :span="12">
+              <el-form-item :label="'{{ field.Comment }}'" prop="'{{ field.CamelName }}'">
+                <el-switch v-model="datas.model.{{ field.CamelName }}" :active-value="true" :inactive-value="false" />
+              </el-form-item>
+            </el-col>
+{{- else if field.ControlType == "number" || field.ControlType == "int" }}
+            <el-col :span="12">
+              <el-form-item :label="'{{ field.Comment }}'" prop="'{{ field.CamelName }}'">
+                <el-input-number
+                  v-model="datas.model.{{ field.CamelName }}"
+                  :min="0"
+                  :precision="0"
+                  style="width: 100%"
+                />
+              </el-form-item>
+            </el-col>
+{{- else if field.ControlType == "date" }}
+            <el-col :span="12">
+              <el-form-item :label="'{{ field.Comment }}'" prop="'{{ field.CamelName }}'">
+                <el-date-picker
+                  v-model="datas.model.{{ field.CamelName }}"
+                  type="date"
+                  value-format="YYYY-MM-DD"
+                  style="width: 100%"
+                />
+              </el-form-item>
+            </el-col>
+{{- else if field.ControlType == "datetime" }}
+            <el-col :span="12">
+              <el-form-item :label="'{{ field.Comment }}'" prop="'{{ field.CamelName }}'">
+                <el-date-picker
+                  v-model="datas.model.{{ field.CamelName }}"
+                  type="datetime"
+                  value-format="YYYY-MM-DD HH:mm:ss"
+                  style="width: 100%"
+                />
+              </el-form-item>
+            </el-col>
+{{- else if field.ControlType == "textarea" }}
+            <el-col :span="12">
+              <el-form-item :label="'{{ field.Comment }}'" prop="'{{ field.CamelName }}'">
+                <el-input
+                  v-model="datas.model.{{ field.CamelName }}"
+                  type="textarea"
+                  :rows="3"
+                  placeholder="请输入{{ field.Comment }}"
+                />
+              </el-form-item>
+            </el-col>
 {{- else }}
-          <el-input v-model="form['{{ field.CamelName }}']" {{ if field.MaxLength > 0 }}maxlength="{{ field.MaxLength }}" show-word-limit{{ end }} placeholder="请输入" />
+            <el-col :span="12">
+              <el-form-item :label="'{{ field.Comment }}'" prop="'{{ field.CamelName }}'">
+                <el-input
+                  v-model="datas.model.{{ field.CamelName }}"
+                  placeholder="请输入{{ field.Comment }}"
+                />
+              </el-form-item>
+            </el-col>
 {{- end }}
-        </el-form-item>
 {{- end }}
+          </el-row>
+        </el-form>
+      </PageForm>
 
-        <el-form-item>
-          <el-button type="primary" :loading="saving" @click="save">保存</el-button>
-          <el-button @click="router.back()">返回</el-button>
-        </el-form-item>
-      </el-form>
-    </el-card>
-  </PageContainer>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button @click="closeDialog">
+            取消
+          </el-button>
+          <el-button type="primary" :loading="datas.loading" @click="submitForm">
+            确定
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
+  </div>
 </template>
 
 <style scoped lang="scss">
-.edit-card {
-  border: none;
-  max-width: 720px;
-}
+@use "@/assets/scss/utils/tokens" as *;
 </style>

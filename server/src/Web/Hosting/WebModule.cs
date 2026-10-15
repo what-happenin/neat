@@ -5,7 +5,6 @@ using Core.Infrastructure.EventBus;
 using Web.Hosting.Composition;
 using Web.Hosting.Cors;
 using Web.Hosting.Localization;
-using Web.Hosting.OpenApi;
 using Web.Hosting.RateLimit;
 using Web.Hosting.Trace;
 using Web.Hosting.Middlewares;

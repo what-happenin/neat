@@ -40,6 +40,7 @@ interface CodeGenForm {
   generateService: boolean
   generateController: boolean
   generateVuePages: boolean
+  uniqueFields: string[]
 }
 
 // 注册需要的语言
@@ -65,6 +66,7 @@ const config = reactive<CodeGenForm>({
   generateService: true,
   generateController: true,
   generateVuePages: true,
+  uniqueFields: [],
 })
 
 onMounted(() => {
@@ -87,6 +89,15 @@ async function loadFieldMeta() {
   catch (err) {
     console.error('table-meta 加载失败', err)
   }
+}
+
+/** 切换字段是否唯一（对应 CodeGenConfigDto.UniqueFields，生成 ExistsAsync 防重校验） */
+function toggleUnique(fieldName: string, checked: boolean) {
+  const idx = config.uniqueFields.indexOf(fieldName)
+  if (checked && idx < 0)
+    config.uniqueFields.push(fieldName)
+  else if (!checked && idx >= 0)
+    config.uniqueFields.splice(idx, 1)
 }
 
 async function loadEntities() {
@@ -291,6 +302,14 @@ function highlightCode(fileName: string, content: string): string {
                   <el-tag v-else size="small" type="info">
                     否
                   </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="唯一" width="60" align="center">
+                <template #default="scope">
+                  <el-checkbox
+                    :model-value="config.uniqueFields.includes(scope.row.name)"
+                    @change="(val: boolean | string | number) => toggleUnique(scope.row.name, Boolean(val))"
+                  />
                 </template>
               </el-table-column>
             </el-table>

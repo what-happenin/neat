@@ -15,6 +15,11 @@ namespace Domain.Dtos.System
         public bool GenerateController { get; set; } = true;
         public bool GenerateVueApi { get; set; } = true;
         public bool GenerateVuePages { get; set; } = true; // List & Edit
+
+        /// <summary>
+        /// 唯一字段（C# 属性名列表）：勾选的字段在 Add/Update 时生成 ExistsAsync 防重校验
+        /// </summary>
+        public List<string> UniqueFields { get; set; } = [];
     }
 
     /// <summary>

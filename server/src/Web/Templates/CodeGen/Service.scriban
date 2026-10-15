@@ -1,6 +1,8 @@
 using System.Linq.Expressions;
+using Microsoft.AspNetCore.JsonPatch;
 using Domain.Abstractions.Dtos;
 using Domain.Dtos.{{ ModuleName }};
+using Domain.Dtos.Common;
 using Domain.Entities.{{ ModuleName }};
 using Core.Models;
 
@@ -11,6 +13,9 @@ namespace Contracts.Modules.{{ ModuleName }}
     /// </summary>
     public interface I{{ FeatureName }}Service
     {
+        /// <summary>下拉/选择（轻量，不分页，受 limit 约束）</summary>
+        Task<OptionsResult<OptionDto>> GetOptionsAsync({{ FeatureName }}Parameter searchParam);
+
         /// <summary>分页查询{{ ChineseName }}</summary>
         Task<PaginationList<{{ FeatureName }}Dto>> GetPageAsync(PageParameter pageParam, {{ FeatureName }}Parameter searchParam);
 
@@ -22,6 +27,9 @@ namespace Contracts.Modules.{{ ModuleName }}
 
         /// <summary>按 ID 更新{{ ChineseName }}</summary>
         Task<bool> UpdateAsync(long id, {{ FeatureName }}ReqDto reqDto);
+
+        /// <summary>局部更新{{ ChineseName }}（JSON Patch，供行内快改用）</summary>
+        Task<bool> PatchAsync(long id, JsonPatchDocument<{{ FeatureName }}ReqDto> patchDoc);
 
         /// <summary>按条件删除{{ ChineseName }}</summary>
         Task<bool> DeleteAsync(Expression<Func<{{ EntityName }}, bool>> funcWhere);

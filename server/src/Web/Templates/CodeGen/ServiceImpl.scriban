@@ -1,10 +1,14 @@
 using AutoMapper;
 using Core.Exceptions;
+using Core.Extensions;
 using DataAccess.Repositories;
 using Core.Models;
+using System.ComponentModel.DataAnnotations;
 using System.Linq.Expressions;
+using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.EntityFrameworkCore;
 using Domain.Abstractions.Dtos;
+using Domain.Dtos.Common;
 using Domain.Entities.{{ ModuleName }};
 using Domain.Dtos.{{ ModuleName }};
 using Contracts.Modules.{{ ModuleName }};
@@ -14,8 +18,18 @@ namespace Services.Modules.{{ ModuleName }}
     /// <summary>
     /// {{ ChineseName }}服务实现
     /// </summary>
+    /// <remarks>
+    /// 生成代码说明：
+    /// 1. 支持自定义排序：分页按 searchParam.OrderBy（如 "SortOrder,-Id"）排序，缺省按 Id。
+    /// 2. 唯一性校验：codegen.vue 中勾选"唯一"的字段，Add/Update 生成 ExistsAsync 防重校验。
+    /// 3. 缓存清理：写操作后调用 <see cref="Repository.RemoveCacheAsync{T}(bool)"/>，
+    ///    若实体接入了项目缓存请保留；原生查询缓存未开启时可去掉。
+    /// 4. 事务：当前写操作为单表粒度，未强制包 <c>IUnitOfWork</c>；若后续业务需要多表级联写入，
+    ///    请在对应方法内用 <c>_repository.UnitOfWork.BeginTransactionAsync()</c> 自行包裹。
+    /// </remarks>
     public class {{ FeatureName }}Service : I{{ FeatureName }}Service
     {
+        private const string DefaultSortOrder = "Id";
         private readonly Repository _repository;
         private readonly IMapper _mapper;
 
@@ -26,21 +40,43 @@ namespace Services.Modules.{{ ModuleName }}
         }
 
         /// <inheritdoc />
+        public async Task<OptionsResult<OptionDto>> GetOptionsAsync({{ FeatureName }}Parameter searchParam)
+        {
+            var q = _repository.Query<{{ EntityName }}>().AsNoTracking();
+            var finalLimit = Math.Min(Math.Max(searchParam.Limit, 1), 100);
+            var take = finalLimit + 1;
+            var rows = await q
+                .Select(static a => new OptionDto { Id = a.Id, Name = a.Name })
+                .Take(take)
+                .ToListAsync();
+            var hasMore = rows.Count > finalLimit;
+            return new OptionsResult<OptionDto>
+            {
+                Items = hasMore ? rows.Take(rows.Count - 1).ToList() : rows,
+                HasMore = hasMore
+            };
+        }
+
+        /// <inheritdoc />
         public async Task<PaginationList<{{ FeatureName }}Dto>> GetPageAsync(PageParameter pageParam, {{ FeatureName }}Parameter searchParam)
         {
             var query = _repository.Query<{{ EntityName }}>();
 {{- if HasString }}
             if (!string.IsNullOrWhiteSpace(searchParam.Keyword))
             {
+                query = query.Where(x =>
 {{- for field in Table.Fields }}
 {{- if field.ClrType == "string" }}
-                query = query.Where(x => x.{{ field.Name }} != null && x.{{ field.Name }}.Contains(searchParam.Keyword));
+                    (x.{{ field.Name }} != null && x.{{ field.Name }}.Contains(searchParam.Keyword)){{ if !for.last }} ||{{ end }}
 {{- end }}
 {{- end }}
+                );
             }
 {{- end }}
 
-            query = query.OrderBy(x => x.Id);
+            // 自定义排序：searchParam.OrderBy（如 "SortOrder,-Id"）优先，缺省按 Id
+            var orderBy = !string.IsNullOrWhiteSpace(searchParam.OrderBy) ? searchParam.OrderBy : DefaultSortOrder;
+            query = LinqExtensions.OrderByBatch(query, orderBy);
 
             var page = await PaginationList<{{ EntityName }}>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
             var items = _mapper.Map<List<{{ FeatureName }}Dto>>(page.Items);
@@ -58,8 +94,17 @@ namespace Services.Modules.{{ ModuleName }}
         /// <inheritdoc />
         public async Task<{{ FeatureName }}Dto> AddAsync({{ FeatureName }}ReqDto reqDto)
         {
+{{- for uname in UniqueFields }}
+            // 唯一性校验：{{ uname }}
+            if (await _repository.ExistsAsync<{{ EntityName }}>(x => x.{{ uname }} == reqDto.{{ uname }}))
+            {
+                throw new ResponseException($"{{ ChineseName }}[{reqDto.{{ uname }}}]已存在");
+            }
+{{- end }}
+
             var entity = _mapper.Map<{{ EntityName }}>(reqDto);
             await _repository.AddAsync(entity);
+            await _repository.RemoveCacheAsync<{{ EntityName }}>(true);
             return _mapper.Map<{{ FeatureName }}Dto>(entity);
         }
 
@@ -68,8 +113,57 @@ namespace Services.Modules.{{ ModuleName }}
         {
             var model = await _repository.QueryAsync<{{ EntityName }}>(x => x.Id == id)
                 ?? throw new ResponseException($"{{ ChineseName }}[{id}]不存在或已删除");
+
+{{- for uname in UniqueFields }}
+            // 唯一性校验（排除自身）：{{ uname }}
+            if (await _repository.ExistsAsync<{{ EntityName }}>(x => x.Id != id && x.{{ uname }} == reqDto.{{ uname }}))
+            {
+                throw new ResponseException($"{{ ChineseName }}[{reqDto.{{ uname }}}]已存在");
+            }
+{{- end }}
+
             _mapper.Map(reqDto, model);
-            return await _repository.SaveAsync();
+            var result = await _repository.SaveAsync();
+            if (result)
+            {
+                await _repository.RemoveCacheAsync<{{ EntityName }}>(true);
+            }
+            return result;
+        }
+
+        /// <inheritdoc />
+        public async Task<bool> PatchAsync(long id, JsonPatchDocument<{{ FeatureName }}ReqDto> patchDoc)
+        {
+            var model = await _repository.QueryAsync<{{ EntityName }}>(x => x.Id == id)
+                ?? throw new ResponseException($"{{ ChineseName }}[{id}]不存在或已删除");
+
+            // 主键路径不允许出现在 patch 操作中
+            var forbidden = patchDoc.Operations.Any(op =>
+                !string.IsNullOrWhiteSpace(op.path)
+                && op.path.Contains("id", StringComparison.OrdinalIgnoreCase));
+            if (forbidden)
+            {
+                throw new ResponseException("主键不允许局部更新");
+            }
+
+            var dtoToPatch = _mapper.Map<{{ FeatureName }}ReqDto>(model);
+            patchDoc.ApplyTo(dtoToPatch);
+
+            var validationContext = new ValidationContext(dtoToPatch);
+            var validationResults = new List<ValidationResult>();
+            if (!Validator.TryValidateObject(dtoToPatch, validationContext, validationResults, true))
+            {
+                var errors = string.Join("; ", validationResults.Select(r => r.ErrorMessage));
+                throw new ResponseException(errors);
+            }
+
+            _mapper.Map(dtoToPatch, model);
+            var result = await _repository.SaveAsync();
+            if (result)
+            {
+                await _repository.RemoveCacheAsync<{{ EntityName }}>(true);
+            }
+            return result;
         }
 
         /// <inheritdoc />
@@ -80,8 +174,14 @@ namespace Services.Modules.{{ ModuleName }}
             {
                 return false;
             }
+
             await _repository.DeleteRangeAsync(list, autoSave: false);
-            return await _repository.SaveAsync();
+            var result = await _repository.SaveAsync();
+            if (result)
+            {
+                await _repository.RemoveCacheAsync<{{ EntityName }}>(true);
+            }
+            return result;
         }
     }
 }

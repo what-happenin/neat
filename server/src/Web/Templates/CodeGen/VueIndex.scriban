@@ -1,139 +1,220 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
-import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
-import service from '@/request/http'
-import { useRouter } from 'vue-router'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import type { {{ FeatureName }}Dto } from '@/api/generated/system'
+import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
+import type { SortChange } from '@/composables/useListHelpers'
+import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { createApi } from '@/api/client-factory'
+import { {{ FeatureName }}Api } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
+import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
+import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination, usePatchField } from '@/composables/useListHelpers'
+import EditDialog from './edit.vue'
 
-// ---- 生成常量（CodeGen 注入）----
-const basePath = '{{ Route }}'
-const chineseName = '{{ ChineseName }}'
-
+/** 补上 element-plus 全局属性类型（项目未引入 element-plus/global） */
 type ProxyWithMessage = ComponentPublicInstance & {
-  $message: typeof ElMessage
-  $confirm: typeof ElMessageBox['confirm']
+  $message: typeof import('element-plus')['ElMessage']
+  $confirm: typeof import('element-plus')['ElMessageBox']['confirm']
 }
-const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
-const router = useRouter()
-const proTableRef = ref<{ clearSelection: () => void }>()
 
-const datas = reactive({
+/** 表格组件 ref 暴露的最小方法集 */
+interface ProTableExposed {
+  clearSelection: () => void
+}
+
+const {{ FeatureCamel }}Api = createApi({{ FeatureName }}Api)
+
+// ---------------------------------------------------------------------------
+// {{ ChineseName }} 列表页（CodeGen 生成，内联中文）
+// 注意：下方 {{ FeatureCamel }}Api.xxx 为占位调用。代码生成后必须先跑 openapi 生成脚本
+// （clients/admin: pnpm gen:system）刷新 generated 契约，再按下述契约签名修正方法名与参数。
+// 替换规则：方法名形如 apiAdmin{{ ModuleName }}{{ FeatureName }}sGet / ...IdPatch / ... 等。
+// ---------------------------------------------------------------------------
+
+const DEFAULT_ORDER_BY = 'Id' // 默认排序
+
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const proTableRef = ref<ProTableExposed>()
+
+const { confirmDelete } = useConfirmDelete(proxy)
+const { p, setFromHeaders } = usePagination(10)
+const { fetchApiList } = useListHelpers<{{ FeatureName }}Dto>(proxy.$api)
+
+// 页面响应式数据
+const datas = reactive<{
+  loading: boolean
+  searchParam: { keyword: string, isActive: number | string | null }
+  listData: {{ FeatureName }}Dto[]
+  multipleSelection: {{ FeatureName }}Dto[]
+  dialogVisible: boolean
+  editId: number
+  orderBy: string
+}>({
   loading: false,
-  keyword: '',
-  listData: [] as any[],
-  total: 0,
-  pageIndex: 1,
-  pageSize: 10,
-  multipleSelection: [] as any[],
+  searchParam: { keyword: '', isActive: null },
+  listData: [],
+  multipleSelection: [],
+  dialogVisible: false,
+  editId: 0,
+  orderBy: DEFAULT_ORDER_BY,
 })
 
-function handleSelectionChange(val: any[]) {
-  datas.multipleSelection = val
+// 快速编辑（行内开关 / 数字，挂 PATCH 接口）
+const { patchField } = usePatchField(
+  (id, patch) => {{ FeatureCamel }}Api.apiAdmin{{ ModuleName }}{{ FeatureName }}sIdPatch(id as number, patch),
+  (val) => { datas.loading = val },
+)
+
+function updateField(id: number, field: string, value: unknown) {
+  patchField(id, field, value, initData)
 }
 
+// 搜索栏配置
+const searchColumns = computed<SearchFormColumn[]>(() => [
+  { prop: 'keyword', label: '{{ ChineseName }}名称', placeholder: '请输入关键字' },
+  { prop: 'isActive', label: '状态', type: 'select', options: [{ label: '启用', value: 1 }, { label: '禁用', value: 0 }], placeholder: '请选择' },
+])
+
+// 初始化/刷新列表
 async function initData() {
-  datas.loading = true
-  try {
-    const res: any = await service.get(basePath, {
-      params: { keyword: datas.keyword || undefined, pageIndex: datas.pageIndex, pageSize: datas.pageSize },
-      returnRaw: true,
-    } as never)
-    datas.listData = Array.isArray(res?.data) ? res.data : []
-    const header = res?.headers?.['x-pagination']
-    if (header) {
-      const meta = typeof header === 'string' ? JSON.parse(header) : header
-      datas.total = meta?.totalCount ?? 0
-    }
+  const query = {
+    keyword: datas.searchParam.keyword,
+    orderBy: datas.orderBy,
   }
-  catch (e) {
-    console.error('{{ FeatureName }} list error', e)
-    proxy.$message?.error('加载' + chineseName + '列表失败')
-  }
-  finally {
-    datas.loading = false
-  }
+  await fetchApiList({
+    // 生成说明 >>> 方法与参数对齐 generated 契约后，将占位改为真实调用，例如：
+    apiMethod: (params) => {
+      const q = params as { keyword?: string, orderBy?: string, pageIndex?: number, pageSize?: number }
+      return {{ FeatureCamel }}Api.apiAdmin{{ ModuleName }}{{ FeatureName }}sGet(
+        undefined, // isActive
+        undefined, // keyword（按实际契约调整）
+        q.orderBy, // orderBy
+        undefined, // fields
+        undefined, // format
+        q.pageIndex, // pageIndex
+        q.pageSize, // pageSize
+      )
+    },
+    params: query,
+    makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
+    onBefore: () => { datas.loading = true },
+    onSuccess: ({ items, headers }) => {
+      datas.listData = items || []
+      setFromHeaders(headers && headers['x-pagination'] as string | undefined)
+    },
+    onError: () => { datas.listData = [] },
+    onFinally: () => { datas.loading = false },
+  })
 }
 
 function resetSearch() {
-  datas.keyword = ''
-  datas.pageIndex = 1
+  datas.searchParam = { keyword: '', isActive: null }
   initData()
 }
 
-function openEdit(id?: number) {
-  router.push(id == null ? '/system/{{ FeatureKebab }}/edit' : '/system/{{ FeatureKebab }}/edit/' + id)
+// 表格排序
+function onSortChange({ prop, order }: SortChange) {
+  datas.orderBy = buildOrderByFromSort(
+    { prop, order },
+    { defaultOrderBy: DEFAULT_ORDER_BY, mapField: { id: 'Id', createdTime: 'CreatedTime' } },
+  )
+  initData()
 }
 
-async function deleteItem(id: number) {
-  try {
-    await proxy.$confirm('确认删除该记录吗？', '删除确认', { type: 'warning' })
-    await service.delete(basePath + '/' + id)
-    ElMessage.success('删除成功')
-    initData()
-  }
-  catch {
-    // 用户取消
-  }
+// 多选
+function handleSelectionChange(val: {{ FeatureName }}Dto[]) {
+  datas.multipleSelection = val
 }
 
-async function deleteCheckAll() {
-  if (!datas.multipleSelection.length) {
-    proxy.$message?.warning('请先选择要删除的记录')
+// 删除单个
+function deleteItem(id: number) {
+  confirmDelete({
+    apiMethod: () => {{ FeatureCamel }}Api.apiAdmin{{ ModuleName }}{{ FeatureName }}sIdDelete(id),
+    onSuccess: () => initData(),
+  })
+}
+
+// 批量删除
+function deleteCheckAll() {
+  const ids = datas.multipleSelection.map(x => x.id)
+  if (!ids.length) {
+    proxy.$message.warning('请先选择要删除的记录')
     return
   }
-  const ids = datas.multipleSelection.map(x => x.id).join(',')
-  try {
-    await proxy.$confirm('确认批量删除选中的记录吗？', '删除确认', { type: 'warning' })
-    await service.delete(basePath, { params: { ids } } as never)
-    ElMessage.success('删除成功')
-    proTableRef.value?.clearSelection?.()
-    initData()
-  }
-  catch {
-    // 用户取消
-  }
+  confirmDelete({
+    apiMethod: () => {{ FeatureCamel }}Api.apiAdmin{{ ModuleName }}{{ FeatureName }}sBatchDelete(ids),
+    onSuccess: () => {
+      proTableRef.value?.clearSelection()
+      initData()
+    },
+  })
+}
+
+// 打开新增/编辑弹窗
+function openAdd() {
+  datas.editId = 0
+  datas.dialogVisible = true
+}
+
+function openEdit(id: number) {
+  datas.editId = id
+  datas.dialogVisible = true
+}
+
+function handleSaved() {
+  initData()
 }
 
 onMounted(() => initData())
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: chineseName }]">
+  <PageContainer :breadcrumbs="[{ title: '系统设置' }, { title: '{{ ChineseName }}管理' }]">
     <el-card shadow="never" class="search-card">
-      <div class="search-bar">
-        <el-input v-model="datas.keyword" placeholder="关键字搜索" clearable style="width: 240px" @keyup.enter="initData" />
-        <el-button type="primary" icon="Search" @click="initData">查询</el-button>
-        <el-button icon="Refresh" @click="resetSearch">重置</el-button>
-      </div>
+      <SearchForm
+        v-model="datas.searchParam"
+        :columns="searchColumns"
+        layout="inline"
+        @search="initData"
+        @reset="resetSearch"
+      />
     </el-card>
 
     <el-card shadow="never" class="table-card">
       <ProTable
         ref="proTableRef"
-        v-model:page="datas.pageIndex"
-        v-model:page-size="datas.pageSize"
+        v-model:page="p.pageIndex"
+        v-model:page-size="p.pageSize"
         :data="datas.listData"
         :loading="datas.loading"
-        :total="datas.total"
+        :total="p.totalCount"
         :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
         @refresh="initData"
         @selection-change="handleSelectionChange"
+        @sort-change="onSortChange"
       >
+        <!-- 生成说明 >>> 以下表格列按需微调（展示字段 / 宽度 / 行内快改控件） -->
         <template #toolbar-right>
-          <el-button type="primary" icon="Plus" @click="openEdit()">新增</el-button>
-          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">删除</el-button>
+          <el-button type="primary" icon="Plus" @click="openAdd">
+            新增
+          </el-button>
+          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+            删除
+          </el-button>
         </template>
 
         <el-table-column type="selection" width="50" />
-        <el-table-column fixed prop="id" label="ID" width="80" align="center" />
-{{- for field in Table.Fields }}
-        <el-table-column :prop="'{{ field.CamelName }}'" :label="'{{ field.Comment }}'" min-width="140" show-overflow-tooltip />
-{{- end }}
-        <el-table-column prop="createdTime" label="创建时间" width="170" />
-
-        <el-table-column fixed="right" label="操作" width="120" align="center">
+        <el-table-column label="ID" prop="id" width="80" sortable="custom">
+          <template #default="scope">
+            <span class="grey" v-text="scope.row.id" />
+          </template>
+        </el-table-column>
+        {{- for field in Table.Fields }}{{ if !field.IsAuditField && !field.IsPrimaryKey }}
+        <el-table-column :label="'{{ field.Comment }}'" prop="{{ field.CamelName }}" min-width="140" />
+        {{- end }}{{ end }}
+        <el-table-column prop="createdTime" label="创建时间" width="180" sortable="custom" />
+        <el-table-column fixed="right" label="操作" width="120">
           <template #default="scope">
             <el-button size="small" icon="Edit" title="编辑" @click="openEdit(scope.row.id)" />
             <el-button size="small" plain type="danger" icon="Delete" title="删除" @click="deleteItem(scope.row.id)" />
@@ -141,14 +222,14 @@ onMounted(() => initData())
         </el-table-column>
       </ProTable>
     </el-card>
+
+    <EditDialog :id="datas.editId" v-model="datas.dialogVisible" :as-dialog="true" @saved="handleSaved" />
   </PageContainer>
 </template>
 
 <style scoped lang="scss">
-.search-bar {
-  display: flex;
-  gap: 8px;
-  align-items: center;
+.search-card {
+  margin-bottom: var(--app-margin);
 }
 .table-card {
   border: none;
