@@ -5,10 +5,10 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  crypto-js: ^4.2.0
-  shell-quote: ^1.11.0
   basic-ftp: ^6.2.1
+  crypto-js: ^4.2.0
   glob: ^10.5.0
+  shell-quote: ^1.11.0
 
 importers:
 

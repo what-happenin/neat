@@ -3,10 +3,10 @@ import type { ComponentPublicInstance } from 'vue'
 import { getCurrentInstance, onMounted, ref } from 'vue'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
-import AccountForm from './setting/account-form.vue'
-import EmailForm from './setting/email-form.vue'
-import SiteBaseForm from './setting/site-base-form.vue'
-import StorageForm from './setting/storage-form.vue'
+import AccountForm from './setting/AccountForm.vue'
+import EmailForm from './setting/EmailForm.vue'
+import SiteBaseForm from './setting/SiteBaseForm.vue'
+import StorageForm from './setting/StorageForm.vue'
 
 /** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
 type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }

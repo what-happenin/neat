@@ -16,18 +16,25 @@ namespace DataAccess.Seeders.System
         }
 
         /// <summary>
-        /// AI 能力菜单（AI 助手：对话 + 文生图）
+        /// AI 能力菜单（父级「AI 助手」+ 两个子菜单：AI 对话 / 生图工坊）
+        /// 子菜单权限码留空 = 所有管理员可见（与父级同权，暂不细化按钮级权限）；
+        /// 组件路径与 pages/ai/{chat,image}/*.vue 对应，由前端 import.meta.glob 懒加载。
         /// </summary>
         private static List<MenuNode> GetAiMenus()
         {
-            return new List<MenuNode>
+            var root = new MenuNode(900, "AI 助手", "ai_root", "", "", "MagicStick", "ParentView", "", "Ai", "show")
             {
-                new MenuNode(900, "AI 助手", "ai_root", "", "", "MagicStick", "ai/assistant.vue", "/ai/assistant", "Ai", "show")
-                {
-                    SortOrder = 70,
-                    IsSystem = false
-                }
+                SortOrder = 70,
+                IsSystem = false
             };
+
+            // AI 对话：会话侧栏 + 聊天区（本地会话历史 + 图片/视频附件 + 打字机回复）
+            root.AddChild(new MenuNode(901, "AI 对话", "ai_chat", "", "/ai/chat", "ChatDotRound", "ai/chat/list.vue", "/ai/chat", "AiChat", "show") { SortOrder = 10 });
+
+            // 生图工坊：提示词 + 尺寸 → 文生图 + 本地历史
+            root.AddChild(new MenuNode(902, "生图工坊", "ai_image", "", "/ai/image", "Picture", "ai/image/list.vue", "/ai/image", "AiImage", "show") { SortOrder = 20 });
+
+            return new List<MenuNode> { root };
         }
 
         private static List<MenuNode> GetSystemMenus()

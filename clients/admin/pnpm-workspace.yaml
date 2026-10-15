@@ -1,18 +1,18 @@
-# pnpm v11+ 默认开启 strictDepBuilds：未列入 allowBuilds 的依赖构建脚本会被拦截，
-# 导致 `pnpm install` 以 ERR_PNPM_IGNORED_BUILDS 失败（这些包需要 postinstall 就位二进制/产物）。
-# 已提交锁文件视为可信基线，此处按名字显式放行；如后续新增需要构建脚本的依赖，
-# 按 pnpm 报错提示补入本列表即可。
-allowBuilds:
-  '@openapitools/openapi-generator-cli': true
-  '@parcel/watcher': true
-  es5-ext: true
-  esbuild: true
-  vue-demi: true
+# AI 工具的 pnpm 设置（替代 package.json 的 pnpm 字段，满足 eslint 规则 pnpm/json-prefer-workspace-settings）
+# 注意：pnpm-workspace.yaml 中 settings 为顶层字段，不要再包一层 pnpm:
+# overrides：强制把安全审计发现的传递依赖提升到已修复版本（2026-10）：
+#   crypto-js 4.2.0    ← logan-web 传递（GHSA-xwcq-pm8m-c4vf 等）
+#   shell-quote 1.11.0 ← @openapitools/openapi-generator-cli 传递（GHSA-pqg4-j6r4-53mv）
+#   basic-ftp 6.2.1    ← openapi-generator-cli 传递（GHSA-c475-qrg2-pj4r）
+#   glob 10.5.0        ← @vitest/coverage-v8 传递（GHSA-5j98-mcp5-4vw2）
+# onlyBuiltDependencies：esbuild 需要在安装时运行下载二进制的脚本（pnpm10 默认禁构建脚本）
+# shellEmulator / trustPolicy：项目 eslint 规则强制显式声明（模拟 shell 执行脚本；禁止降级信任策略）
 shellEmulator: true
 trustPolicy: no-downgrade
-# 构建时 Dockerfile 将默认 registry 切换到国内镜像(npmmirror)，部分包从镜像拉取时
-# 缺少 provenance/trust 证据，被 no-downgrade 误判为 trust downgrade —— 实际是同一官方内容。
-# 此处置项目已确认可信的包白名单，允许这些包从镜像源安装而不触发 no-downgrade 阻断。
-trustPolicyExclude:
-  - vite
-  - undici-types
+overrides:
+  basic-ftp: ^6.2.1
+  crypto-js: ^4.2.0
+  glob: ^10.5.0
+  shell-quote: ^1.11.0
+onlyBuiltDependencies:
+  - esbuild
