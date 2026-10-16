@@ -3,7 +3,8 @@ using Core.Infrastructure.BackgroundJobs;
 using Hangfire;
 using Hangfire.SqlServer;
 using Microsoft.Extensions.Options;
-using Services.Platform.BackgroundJobs.Jobs.System;
+using Services.Platform.BackgroundJobs.Jobs.OnDemand.System;
+using Services.Platform.BackgroundJobs.Jobs.Recurring.System;
 using Services.Platform.BackgroundJobs.Scheduling;
 
 namespace Web.Hosting.Composition
@@ -42,6 +43,9 @@ namespace Web.Hosting.Composition
             // 周期任务类注册进 DI，供 Hangfire 作业激活器解析构造函数依赖
             services.AddTransient<CleanupLogsJob>();
             services.AddTransient<CleanupExpiredRefreshTokensJob>();
+
+            // 一次性后台作业（行政区划文件导入）
+            services.AddTransient<AreaImportJob>();
 
             return services;
         }

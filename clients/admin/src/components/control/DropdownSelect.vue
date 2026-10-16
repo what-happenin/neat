@@ -32,12 +32,18 @@ export interface DropdownSelectProps {
   disabled?: boolean
   /** 禁止选中的节点 id（不能将自己设为父级） */
   disabledId?: number
-  /** 树数据 */
+  /** 树数据（非 lazy 一次性数据源） */
   data?: DropdownSelectNode[]
   /** el-tree 字段映射 */
   propsOptions?: DropdownSelectPropsOptions
   /** 是否可清空 */
   clearable?: boolean
+  /** 懒加载模式（用于大数据量树形，如地区按级加载） */
+  lazy?: boolean
+  /** 懒加载回调：node 为 el-tree 的 Node，level 0 根节点时加载顶级，否则按 node.data.id 加载子级 */
+  load?: (node: unknown, resolve: (children: DropdownSelectNode[]) => void) => void
+  /** 回显文案覆盖（lazy 模式数据未全量加载，由外部提供父级名称确保选中项正确显示） */
+  modelLabel?: string
 }
 
 /** DropdownSelect 事件 */
@@ -59,6 +65,9 @@ const props = withDefaults(defineProps<DropdownSelectProps>(), {
     children: 'children',
   }),
   clearable: false,
+  lazy: false,
+  load: undefined,
+  modelLabel: '',
 })
 const emits = defineEmits<DropdownSelectEmits>()
 // 获取全局属性（setup 阶段组件实例与公共实例必然存在，断言仅为通过类型检查，运行期不变）
@@ -143,6 +152,19 @@ function handleNullValue() {
 
 // 统一的初始化逻辑：当 data 和 modelValue 都准备好时执行
 function syncSelection() {
+  // lazy 模式：数据按级加载，选中回显由 modelLabel 覆盖（外部提供父级名称）
+  // 顶层为 0 的"无父级"占位仍然可用
+  if (props.lazy) {
+    if (props.modelLabel) {
+      datas.title = props.modelLabel
+      return
+    }
+    if (props.modelValue === null && props.data.length > 0) {
+      handleNullValue()
+    }
+    return
+  }
+
   if (!tree.value || props.data.length === 0)
     return
 
@@ -191,8 +213,10 @@ watch(() => props.modelValue, (_newVal) => {
             ref="tree"
             :data="props.data"
             :props="props.propsOptions"
+            :lazy="props.lazy"
+            :load="props.lazy ? props.load : undefined"
             node-key="id"
-            default-expand-all
+            :default-expand-all="!props.lazy"
             :current-node-key="props.modelValue"
             :highlight-current="true"
             :expand-on-click-node="false"

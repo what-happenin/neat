@@ -13,6 +13,7 @@ namespace Domain.Entities.System
     [Comment("全国省市区")]
     [Index(nameof(ParentId))]
     [Index(nameof(SortOrder))]
+    [Index(nameof(Code), IsUnique = true)]
     public class Areas : CategoryEntity<int>
     {
     }

@@ -3,10 +3,10 @@ using Hangfire;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 
-namespace Services.Platform.BackgroundJobs.Jobs.System
+namespace Services.Platform.BackgroundJobs.Jobs.Recurring.System
 {
     /// <summary>
-    /// 系统日志清理任务：仅作调度入口，清理逻辑委托给登录日志/审计日志服务（周期与开关由 RecurringJobs 配置驱动）
+    /// 系统日志清理任务（周期任务）：仅作调度入口，清理逻辑委托给登录日志/审计日志服务（周期与开关由 RecurringJobs 配置驱动）
     /// </summary>
     public class CleanupLogsJob(ILoginLogService loginLogService, IAuditLogService auditLogService,
         IOptions<RecurringJobsOptions> options, ILogger<CleanupLogsJob> logger)

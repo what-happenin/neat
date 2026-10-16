@@ -14,8 +14,10 @@ namespace Domain.Profiles
             //将源数据映射到DTO
             CreateMap<Areas, AreasDto>();
             CreateMap<Areas, AreasEditDto>();
+            CreateMap<Areas, AreaOptionDto>();
             //将DTO映射到源数据
             CreateMap<AreasEditDto, Areas>();
+            // 导入 DTO 与实体同名字段（Code/Name/Children）自动匹配，无需显式配置
         }
     }
 }

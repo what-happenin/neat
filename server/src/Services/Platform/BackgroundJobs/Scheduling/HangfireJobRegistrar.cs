@@ -2,8 +2,8 @@ using System.Linq.Expressions;
 using Core.Infrastructure.BackgroundJobs;
 using Hangfire;
 using Microsoft.Extensions.Logging;
-using Services.Platform.BackgroundJobs.Jobs.System;
-using Services.Platform.BackgroundJobs.Jobs.Notification;
+using Services.Platform.BackgroundJobs.Jobs.Recurring.System;
+using Services.Platform.BackgroundJobs.Jobs.Recurring.Notification;
 
 namespace Services.Platform.BackgroundJobs.Scheduling
 {

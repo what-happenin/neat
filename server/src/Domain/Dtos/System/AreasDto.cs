@@ -1,7 +1,67 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
+using Core.Infrastructure.Serialization;
 
 namespace Domain.Dtos.System
 {
+    /// <summary>
+    /// 行政区划导入数据解析（兼容 slightlee 包装形态 {meta,data:[...]} 与顶层数组形态）。
+    /// </summary>
+    public static class AreasImportFormats
+    {
+        /// <summary>
+        /// 解析导入 JSON（字符串）：优先顶层数组；否则回退包装对象取 data 字段
+        /// </summary>
+        public static List<AreasImportDto>? Parse(string? json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return null;
+            }
+            // 顶层数组形态
+            var list = json.DeserializeJson<List<AreasImportDto>>();
+            if (list is { Count: > 0 })
+            {
+                return list;
+            }
+            // slightlee 包装形态：{ "meta":..., "data":[...] }
+            return json.DeserializeJson<AreasImportPayloadDto>()?.Data;
+        }
+
+        /// <summary>
+        /// 解析导入 JSON（字节）：优先顶层数组；否则回退包装对象取 data 字段
+        /// </summary>
+        public static List<AreasImportDto>? Parse(byte[]? json)
+        {
+            if (json is null || json.Length == 0)
+            {
+                return null;
+            }
+            var list = json.DeserializeJson<List<AreasImportDto>>();
+            if (list is { Count: > 0 })
+            {
+                return list;
+            }
+            return json.DeserializeJson<AreasImportPayloadDto>()?.Data;
+        }
+    }
+
+    /// <summary>
+    /// 行政区划导入数据包装形态（slightlee/regions-data 输出的 {meta,data} 结构）
+    /// </summary>
+    public class AreasImportPayloadDto
+    {
+        /// <summary>
+        /// 元信息（爬取时间、总数等，仅载体，不参与导入）
+        /// </summary>
+        public object? Meta { get; set; }
+
+        /// <summary>
+        /// 行政区划数据列表
+        /// </summary>
+        public List<AreasImportDto>? Data { get; set; }
+    }
+
     /// <summary>
     /// 省市区(显示)
     /// </summary>
@@ -18,6 +78,12 @@ namespace Domain.Dtos.System
         /// </summary>
         [Display(Name = "层级")]
         public int Level { get; set; } = 1;
+
+        /// <summary>
+        /// 是否启用（false = 已废止，列表灰化显示）
+        /// </summary>
+        [Display(Name = "是否启用")]
+        public bool IsActive { get; set; } = true;
 
         /// <summary>
         /// 子地区列表
@@ -45,6 +111,14 @@ namespace Domain.Dtos.System
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
+        /// 行政区划代码（2/4/6/9/12 位数字；可空表示自定义区划）
+        /// </summary>
+        [Display(Name = "行政区划代码")]
+        [StringLength(12)]
+        [RegularExpression(@"^(\d{2}|\d{4}|\d{6}|\d{9}|\d{12})$", ErrorMessage = "行政区划代码须为 2/4/6/9/12 位数字")]
+        public string? Code { get; set; }
+
+        /// <summary>
         /// 排序值 - 数值越小越靠前
         /// </summary>
         [Display(Name = "排序")]
@@ -57,6 +131,13 @@ namespace Domain.Dtos.System
     public class AreasImportDto
     {
         /// <summary>
+        /// 行政区划代码（可空；为空则不参与幂等，仅作直接新增）
+        /// </summary>
+        [Display(Name = "行政区划代码")]
+        [StringLength(12)]
+        public string? Code { get; set; }
+
+        /// <summary>
         /// 地区名称
         /// </summary>
         [Display(Name = "地区名称")]
@@ -65,7 +146,28 @@ namespace Domain.Dtos.System
         public string? Name { get; set; }
 
         /// <summary>
-        /// 子地区列表
+        /// 父级行政区划代码（扁平形态；与 slightlee 的 parent_code 同义，两者取其一即可）
+        /// </summary>
+        [Display(Name = "父级行政区划代码")]
+        [StringLength(12)]
+        public string? Parent { get; set; }
+
+        /// <summary>
+        /// 父级行政区划代码（兼容 slightlee 原始字段名 parent_code）
+        /// </summary>
+        [Display(Name = "父级行政区划代码")]
+        [StringLength(12)]
+        [JsonPropertyName("parent_code")]
+        public string? ParentCode { get; set; }
+
+        /// <summary>
+        /// 层级（扁平形态：1 省 / 2 市 / 3 区 / 4 镇）
+        /// </summary>
+        [Display(Name = "层级")]
+        public int? Level { get; set; }
+
+        /// <summary>
+        /// 子地区列表（树形形态）
         /// </summary>
         public List<AreasImportDto> Children { get; set; } = [];
     }

@@ -43,6 +43,11 @@ namespace Contracts.Modules.System
         Task<Areas?> GetByKeywordAsync(string keyword);
 
         /// <summary>
+        /// 按行政区划代码精确匹配地区
+        /// </summary>
+        Task<Areas?> GetByCodeAsync(string code);
+
+        /// <summary>
         /// 新增地区（落库并返回带主键的实体）
         /// </summary>
         Task<Areas> CreateAsync(Areas entity);
@@ -63,8 +68,33 @@ namespace Contracts.Modules.System
         Task<bool> DeleteAsync(Expression<Func<Areas, bool>> funcWhere);
 
         /// <summary>
-        /// 批量导入数据
+        /// 按名称或行政区划代码模糊搜索地区（返回命中节点及其上级名称链）
+        /// </summary>
+        Task<IEnumerable<AreaSearchDto>> SearchAsync(string keyword);
+
+        /// <summary>
+        /// 按父级行政区划代码取一级子地区（级联选项；parentCode 为空取省级；带缓存）
+        /// </summary>
+        Task<IEnumerable<AreaOptionDto>> GetOptionsByParentCodeAsync(string? parentCode);
+
+        /// <summary>
+        /// 批量导入数据（幂等 upsert：按 Code 判重，不存在则新增，存在则更新；无 Code 的自定义区划不参与）
         /// </summary>
         Task<bool> ImportAsync(List<AreasImportDto> listDto);
+
+        /// <summary>
+        /// 批量导入并统计（供后台作业使用：批量落库 + 返回新增/更新计数）
+        /// </summary>
+        Task<AreaImportResultDto> ImportWithSummaryAsync(List<AreasImportDto> listDto);
+
+        /// <summary>
+        /// 记录文件导入作业进度（由后台作业写入缓存，供前端轮询）
+        /// </summary>
+        Task SetImportStatusAsync(string jobId, AreaImportStatusDto status);
+
+        /// <summary>
+        /// 读取文件导入作业进度（前端轮询）
+        /// </summary>
+        Task<AreaImportStatusDto?> GetImportStatusAsync(string jobId);
     }
 }

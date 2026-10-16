@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
-import type { AreasImportEditDto } from '@/api/generated/system'
+import type { AreaImportStatusDto, AreasImportEditDto } from '@/api/generated/system'
 import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
 import { getCurrentInstance, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
@@ -10,7 +10,7 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTreeTable from '@/components/table/ProTreeTable.vue'
-import { useConfirmDelete, useListHelpers, usePatchField } from '@/composables/useListHelpers'
+import { useConfirmDelete } from '@/composables/useListHelpers'
 
 /** 补上 element-plus 的全局属性 $message / $confirm 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
 type ProxyWithMessage = ComponentPublicInstance & {
@@ -18,14 +18,27 @@ type ProxyWithMessage = ComponentPublicInstance & {
   $confirm: typeof import('element-plus')['ElMessageBox']['confirm']
 }
 
-/** 地区树行（后端返回 id/name/sortOrder 及树形 children） */
+/** 地区树行（后端返回 id/name/code/level/isActive/children 及树形 children） */
 interface AreaRow {
   id: number
+  code?: string
   name: string
+  level?: number
+  isActive?: boolean
   sortOrder?: number
   parentId?: number
   children?: AreaRow[]
   [key: string]: unknown
+}
+
+/** 搜索命中行（AreaSearchDto：含上级名称链） */
+interface AreaSearchRow {
+  id: number
+  code?: string
+  name: string
+  level?: number
+  isActive?: boolean
+  parentNames?: string[]
 }
 
 /** 树表组件 ref 暴露的最小方法集 */
@@ -35,7 +48,8 @@ interface ProTreeTableExposed {
 
 /*
   页面：地区管理（树列表）
-  规范：PageContainer + SearchForm（Inline，搜索与操作同行）+ ProTreeTable（树表，默认全展开）
+  规范：PageContainer + SearchForm（Inline，搜索与操作同行）+ ProTreeTable（树表，默认折叠、展开时按级拉取）
+  导入：文件上传走异步作业（Hangfire），前端轮询 taskId 展示进度；复制粘贴仅限小量自定义区划
 */
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
 const tableRef = ref<ProTreeTableExposed>()
@@ -43,23 +57,38 @@ const importFormRef = ref<FormInstance | null>(null)
 const areaApi = createApi(AreaApi)
 
 const { confirmDelete } = useConfirmDelete(proxy)
-const { fetchApiList } = useListHelpers<AreaRow>(proxy.$api)
 
 const datas = reactive<{
   loading: boolean
   showImportDialog: boolean
+  importTab: string // 导入弹窗当前页签：file / text
+  importFile: File | null // 待上传文件
+  importTaskId: string // 异步导入任务标识
+  importStatus: AreaImportStatusDto | null // 异步导入进度
+  importing: boolean // 轮询进行中
+  pollTimer: number | null
   searchParam: { keyword: string }
-  listData: AreaRow[]
+  listData: AreaRow[] // 树数据（懒加载：仅顶级，展开时拉取子级）
+  searchResults: AreaSearchRow[] // 搜索命中（扁平展示）
+  searching: boolean
   multipleSelection: AreaRow[]
   importModel: AreasImportEditDto
   rules: FormRules
 }>({
   loading: false,
   showImportDialog: false, // 导入窗口
+  importTab: 'file',
+  importFile: null,
+  importTaskId: '',
+  importStatus: null,
+  importing: false,
+  pollTimer: null,
   searchParam: {
     keyword: '',
   },
   listData: [],
+  searchResults: [],
+  searching: false,
   multipleSelection: [],
   importModel: {
     jsonData: '',
@@ -71,55 +100,82 @@ const datas = reactive<{
   },
 })
 
-const { patchField } = usePatchField(
-  (id, patch) => areaApi.apiAdminSystemAreasAreaIdPatch(id as number, patch),
-  (val) => { datas.loading = val },
-)
-
-// 搜索栏配置（1 个条件 → Inline 单行）
+// 搜索栏配置（名称或行政区划代码）
 const searchColumns: SearchFormColumn[] = [
-  { prop: 'keyword', label: '关键字', placeholder: '地区名称' },
+  { prop: 'keyword', label: '关键字', placeholder: '地区名称或行政区划代码' },
 ]
 
-// 加载数据
+/** 是否有搜索结果在展示（有则表格切换为扁平搜索结果） */
+const isSearchMode = ref(false)
+
+// 按级加载子级（无缓存管理端接口每次刷新；命中行带 hasChildren 供树组展开箭头使用）
+async function loadAreaChildren(row: AreaRow, node: unknown, resolve: (children: AreaRow[]) => void) {
+  try {
+    const res = await areaApi.apiAdminSystemAreasViewTopGet(row.id)
+    const children = (res.data as unknown as AreaRow[]) || []
+    // 补 hasChildren：非乡镇级（Level<4）视为可继续展开
+    children.forEach((c) => { c.hasChildren = (c.level ?? 1) < 4 })
+    resolve(children)
+  }
+  catch {
+    resolve([])
+  }
+}
+
+// 加载顶级数据（省份）
 async function initData() {
-  await fetchApiList({
-    apiMethod: (params) => {
-      const q = params as { keyword?: string }
-      return areaApi.apiAdminSystemAreasGet(q.keyword || undefined)
-    },
-    params: {
-      keyword: datas.searchParam.keyword,
-    },
-    onBefore: () => { datas.loading = true },
-    onSuccess: ({ items }) => { datas.listData = items || [] },
-    onError: () => { datas.listData = [] },
-    onFinally: () => { datas.loading = false },
-  })
+  datas.loading = true
+  try {
+    const res = await areaApi.apiAdminSystemAreasViewTopGet(0)
+    const list = (res.data as unknown as AreaRow[]) || []
+    list.forEach((c) => { c.hasChildren = (c.level ?? 1) < 4 })
+    datas.listData = list
+  }
+  catch {
+    datas.listData = []
+  }
+  finally {
+    datas.loading = false
+  }
+}
+
+// 搜索（名称或 Code → 扁平结果 + 上级链）
+async function doSearch() {
+  const keyword = (datas.searchParam.keyword || '').trim()
+  if (!keyword) {
+    isSearchMode.value = false
+    initData()
+    return
+  }
+  datas.searching = true
+  try {
+    const res = await areaApi.apiAdminSystemAreasSearchGet(keyword)
+    datas.searchResults = (res.data as unknown as AreaSearchRow[]) || []
+    isSearchMode.value = true
+  }
+  catch {
+    datas.searchResults = []
+  }
+  finally {
+    datas.searching = false
+  }
 }
 
 // 重置搜索
 function resetSearch() {
   datas.searchParam = { keyword: '' }
+  isSearchMode.value = false
   initData()
 }
 
-// 局部更新（排序号）
-async function updateField(id: number, path: string, val: unknown) {
-  await patchField(id, path, val)
-  if (path === '/sortOrder') {
-    initData()
-  }
-}
-
-// 单个删除
+// 删除
 function deleteItem(id: number) {
   confirmDelete({
     apiMethod: () => areaApi.apiAdminSystemAreasAreaIdDelete(id),
     successMsg: '已删除成功',
     onSuccess: () => {
       tableRef.value?.clearSelection()
-      initData()
+      resetSearch()
     },
   })
 }
@@ -136,7 +192,7 @@ function deleteCheckAll() {
     successMsg: '已删除成功',
     onSuccess: () => {
       tableRef.value?.clearSelection()
-      initData()
+      resetSearch()
     },
   })
 }
@@ -145,8 +201,96 @@ function handleSelectionChange(val: AreaRow[]) {
   datas.multipleSelection = val
 }
 
-// 确认批量导入
-async function submitImport() {
+// ============ 导入：文件上传（异步作业 + 轮询） ============
+
+// 选择文件（限制 .json，大小 ≤ 20MB）
+function handleFileChange(file: File) {
+  if (!file.name.toLowerCase().endsWith('.json')) {
+    proxy.$message.warning('请选择 .json 格式的文件')
+    datas.importFile = null
+    return
+  }
+  if (file.size > 20 * 1024 * 1024) {
+    proxy.$message.warning('文件过大（>20MB），请使用服务端脚本导入')
+    datas.importFile = null
+    return
+  }
+  datas.importFile = file
+}
+
+// 提交文件导入：上传 → 拿到 taskId → 轮询状态
+async function submitFileImport() {
+  if (!datas.importFile) {
+    proxy.$message.warning('请先选择 JSON 文件')
+    return
+  }
+  datas.importing = true
+  // 生成 API 的 multipart 参数：FormData 携带 file 字段
+  const formData = new FormData()
+  formData.append('file', datas.importFile)
+  try {
+    const res = await areaApi.apiAdminSystemAreasImportFilePost(formData)
+    const body = res.data as unknown as { taskId?: string }
+    if (!body?.taskId) {
+      throw new Error('导入任务未创建成功')
+    }
+    datas.importTaskId = body.taskId
+    datas.importStatus = { status: 'running', message: '文件已上传，正在导入…' }
+    startPoll()
+  }
+  catch {
+    datas.importing = false
+  }
+}
+
+// 轮询导入状态（每 2 秒），直到 done/failed
+function startPoll() {
+  stopPoll()
+  datas.pollTimer = window.setInterval(async () => {
+    try {
+      const res = await areaApi.apiAdminSystemAreasImportStatusGet(datas.importTaskId)
+      const status = res.data as unknown as AreaImportStatusDto
+      datas.importStatus = status
+      if (status.status === 'done') {
+        stopPoll()
+        datas.importing = false
+        proxy.$message.success(status.message || '导入完成')
+        datas.showImportDialog = false
+        resetSearch()
+      }
+      else if (status.status === 'failed') {
+        stopPoll()
+        datas.importing = false
+        proxy.$message.error(status.message || '导入失败')
+      }
+    }
+    catch {
+      // 网络抖动：继续轮询，不中断
+    }
+  }, 2000)
+}
+
+function stopPoll() {
+  if (datas.pollTimer) {
+    window.clearInterval(datas.pollTimer)
+    datas.pollTimer = null
+  }
+}
+
+// 取消/关闭导入弹窗时停止轮询
+function closeImportDialog() {
+  stopPoll()
+  datas.showImportDialog = false
+  datas.importing = false
+  datas.importFile = null
+  datas.importTaskId = ''
+  datas.importStatus = null
+}
+
+// ============ 导入：复制粘贴（小量） ============
+
+// 确认批量导入（复制粘贴）
+async function submitPasteImport() {
   const valid = await importFormRef.value?.validate().catch(() => false)
   if (!valid)
     return
@@ -156,11 +300,16 @@ async function submitImport() {
     proxy.$message.success('批量导入已成功')
     datas.showImportDialog = false
     datas.importModel.jsonData = ''
-    initData()
+    resetSearch()
   }
   catch {
     // 错误提示由 http.js 统一处理
   }
+}
+
+// 级别文案
+function levelText(level?: number): string {
+  return ({ 1: '省级', 2: '市级', 3: '区/县级', 4: '乡镇级' } as Record<number, string>)[level ?? 0] || '—'
 }
 
 // 执行初始化方法
@@ -174,7 +323,7 @@ initData()
       <SearchForm
         v-model="datas.searchParam"
         :columns="searchColumns"
-        @search="initData"
+        @search="doSearch"
         @reset="resetSearch"
       >
         <template #actions>
@@ -191,32 +340,54 @@ initData()
       </SearchForm>
     </el-card>
 
-    <!-- 表格区域（树列表） -->
+    <!-- 表格区域：搜索命中切换为扁平结果；否则为懒加载树 -->
     <el-card shadow="never" class="table-card">
       <ProTreeTable
+        v-if="!isSearchMode"
         ref="tableRef"
         :data="datas.listData"
         :loading="datas.loading"
         :show-toolbar="false"
-        :default-expand-all="true"
+        :auto-expand-max-depth="0"
+        :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
+        row-key="id"
+        lazy
+        :load="loadAreaChildren"
         :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="50" />
 
-        <el-table-column prop="name" label="地区名称" min-width="200" />
-
-        <el-table-column label="排序" width="160" align="center">
+        <el-table-column prop="name" label="地区名称" min-width="220">
           <template #default="scope">
-            <el-input-number
-              v-model="scope.row.sortOrder"
-              size="small"
-              :min="0"
-              :max="99999999"
-              controls-position="right"
-              style="width: 120px"
-              @change="updateField(scope.row.id, '/sortOrder', scope.row.sortOrder)"
-            />
+            <span :class="{ 'is-disabled': scope.row.isActive === false }">{{ scope.row.name }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="code" label="行政区划代码" width="140" align="center" />
+
+        <el-table-column label="级别" width="100" align="center">
+          <template #default="scope">
+            <el-tag size="small" effect="plain">
+              {{ levelText(scope.row.level) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="状态" width="90" align="center">
+          <template #default="scope">
+            <el-tag v-if="scope.row.isActive !== false" size="small" type="success" effect="light">
+              启用
+            </el-tag>
+            <el-tag v-else size="small" type="info" effect="plain">
+              已废止
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="排序" width="150" align="center">
+          <template #default="scope">
+            <span>{{ scope.row.sortOrder ?? 99 }}</span>
           </template>
         </el-table-column>
 
@@ -235,41 +406,158 @@ initData()
           </template>
         </el-table-column>
       </ProTreeTable>
+
+      <!-- 搜索结果扁平表格 -->
+      <el-table
+        v-else
+        v-loading="datas.searching"
+        :data="datas.searchResults"
+        :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
+        border
+        stripe
+        style="width: 100%"
+      >
+        <el-table-column prop="name" label="地区名称" min-width="200">
+          <template #default="scope">
+            <span :class="{ 'is-disabled': scope.row.isActive === false }">{{ scope.row.name }}</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column prop="code" label="行政区划代码" width="140" align="center" />
+
+        <el-table-column label="级别" width="100" align="center">
+          <template #default="scope">
+            <el-tag size="small" effect="plain">
+              {{ levelText(scope.row.level) }}
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="上级路径" min-width="260">
+          <template #default="scope">
+            <span v-if="scope.row.parentNames && scope.row.parentNames.length">
+              {{ scope.row.parentNames.join(' / ') }}
+            </span>
+            <span v-else>—</span>
+          </template>
+        </el-table-column>
+
+        <el-table-column label="状态" width="90" align="center">
+          <template #default="scope">
+            <el-tag v-if="scope.row.isActive !== false" size="small" type="success" effect="light">
+              启用
+            </el-tag>
+            <el-tag v-else size="small" type="info" effect="plain">
+              已废止
+            </el-tag>
+          </template>
+        </el-table-column>
+
+        <el-table-column fixed="right" label="操作" width="90" align="center">
+          <template #default="scope">
+            <el-button size="small" icon="Edit" title="编辑" @click="$nav.linkUrl(`/system/area/edit/${scope.row.id}`)" />
+          </template>
+        </el-table-column>
+      </el-table>
     </el-card>
 
     <!-- 批量导入弹窗 -->
-    <el-dialog v-model="datas.showImportDialog" title="批量导入" fullscreen>
-      <PageForm pure>
-        <el-form
-          ref="importFormRef"
-          :model="datas.importModel"
-          :rules="datas.rules"
-          label-width="100px"
-        >
-          <el-form-item label="导入说明">
-            <p class="grey">
-              批量导入功能非常耗时，请谨慎使用。
-            </p>
-            <p class="grey" style="line-height:24px;">
-              请进入 https://github.com/modood/Administrative-divisions-of-China 下载带编码的JSON数据，例如三级联动的：pca-code.json，数据格式如：{"code":"1001","name":"北京"}，将JSON格式数据复制粘贴到以下编辑框内确认导入。
-            </p>
-          </el-form-item>
-          <el-form-item label="JSON数据" prop="jsonData">
-            <el-input v-model="datas.importModel.jsonData" type="textarea" :rows="18" show-word-limit placeholder="JSON地区数据，不可为空" />
-          </el-form-item>
-        </el-form>
-      </PageForm>
+    <el-dialog v-model="datas.showImportDialog" title="批量导入" fullscreen @closed="stopPoll">
+      <el-tabs v-model="datas.importTab">
+        <!-- 页签1：文件上传（异步作业） -->
+        <el-tab-pane label="上传文件" name="file">
+          <PageForm pure>
+            <el-form label-width="100px">
+              <el-form-item label="导入说明">
+                <p class="grey" style="line-height:24px;">
+                  标准行政区划数据（省市区）推荐上传 slightlee/regions-data 导出的 JSON 文件（数据来源：国家地名信息库，网址 https://github.com/slightlee/regions-data）。
+                  支持扁平结构（含 code/name/parent_code/level 字段）或树形结构（含 children 字段）。
+                </p>
+                <p class="grey" style="line-height:24px;">
+                  导入在后台异步执行，不会卡住页面；按行政区划代码幂等合并（存在则更新、不存在则新增），无 code 的记录作为自定义区划新增，不会被标准数据覆盖。完成后会提示「新增/更新」条数。
+                </p>
+              </el-form-item>
+              <el-form-item label="选择文件">
+                <input
+                  type="file"
+                  accept=".json"
+                  :disabled="datas.importing"
+                  @change="(e: Event) => handleFileChange((e.target as HTMLInputElement).files?.[0]!)"
+                >
+              </el-form-item>
+              <el-form-item v-if="datas.importing || datas.importStatus" label="导入进度">
+                <div style="width:100%">
+                  <el-progress
+                    v-if="datas.importStatus?.status === 'running'"
+                    :percentage="50"
+                    :indeterminate="true"
+                    :duration="2"
+                    :show-text="false"
+                  />
+                  <el-alert
+                    v-if="datas.importStatus?.status === 'running'"
+                    type="info"
+                    :closable="false"
+                    show-icon
+                    :title="datas.importStatus.message || '正在导入，请稍候…'"
+                  />
+                  <el-alert
+                    v-else-if="datas.importStatus?.status === 'done'"
+                    type="success"
+                    :closable="false"
+                    show-icon
+                    :title="datas.importStatus.message || '导入完成'"
+                  />
+                  <el-alert
+                    v-else-if="datas.importStatus?.status === 'failed'"
+                    type="error"
+                    :closable="false"
+                    show-icon
+                    :title="datas.importStatus.message || '导入失败'"
+                  />
+                </div>
+              </el-form-item>
+            </el-form>
+          </PageForm>
+          <div class="dialog-footer" style="margin-top:18px;">
+            <el-button type="primary" :loading="datas.importing" :disabled="!datas.importFile" @click="submitFileImport">
+              上传并导入
+            </el-button>
+            <el-button type="warning" @click="closeImportDialog">
+              关 闭
+            </el-button>
+          </div>
+        </el-tab-pane>
 
-      <template #footer>
-        <div class="dialog-footer">
-          <el-button type="primary" icon="Edit" @click="submitImport">
-            确 定
-          </el-button>
-          <el-button type="warning" @click="datas.showImportDialog = false">
-            取 消
-          </el-button>
-        </div>
-      </template>
+        <!-- 页签2：复制粘贴（小量） -->
+        <el-tab-pane label="复制粘贴" name="text">
+          <PageForm pure>
+            <el-form
+              ref="importFormRef"
+              :model="datas.importModel"
+              :rules="datas.rules"
+              label-width="100px"
+            >
+              <el-form-item label="导入说明">
+                <p class="grey" style="line-height:24px;">
+                  仅适用于小量自定义区划（建议 ≤ 1000 条）。标准数据量大，请改用「上传文件」页签。支持两种格式：扁平结构 {"code":"110000","name":"北京市","parent_code":null,"level":1}，或树形结构 {"code":"110000","name":"北京市","children":[...]}。
+                </p>
+              </el-form-item>
+              <el-form-item label="JSON数据" prop="jsonData">
+                <el-input v-model="datas.importModel.jsonData" type="textarea" :rows="18" show-word-limit placeholder="JSON地区数据，不可为空" />
+              </el-form-item>
+            </el-form>
+          </PageForm>
+          <div class="dialog-footer" style="margin-top:18px;">
+            <el-button type="primary" @click="submitPasteImport">
+              确 定
+            </el-button>
+            <el-button type="warning" @click="closeImportDialog">
+              取 消
+            </el-button>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
     </el-dialog>
   </PageContainer>
 </template>
@@ -283,5 +571,11 @@ initData()
 
 .table-card {
   border: none;
+}
+
+/* 停用/已废止行灰化 */
+.is-disabled {
+  color: var(--el-text-color-disabled);
+  text-decoration: line-through;
 }
 </style>

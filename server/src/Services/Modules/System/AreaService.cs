@@ -56,6 +56,41 @@ namespace Services.Modules.System
             => await _repository.QueryAsync<Areas>(x => x.Name != null && x.Name.Contains(keyword));
 
         /// <inheritdoc />
+        public async Task<Areas?> GetByCodeAsync(string code)
+            => await _repository.QueryAsync<Areas>(x => x.Code != null && x.Code.Equals(code));
+
+        /// <inheritdoc />
+        public async Task<IEnumerable<AreaOptionDto>> GetOptionsByParentCodeAsync(string? parentCode)
+        {
+            // 级联选项全局使用同一缓存键：parentCode 为空 = 省级候选
+            var cacheKey = $"Area:Options:{(string.IsNullOrWhiteSpace(parentCode) ? "root" : parentCode.Trim())}";
+            return await _cacheService.GetOrSetAsync(cacheKey, async () =>
+            {
+                // 定位父级实体（通过 Code），取它的 Id 查一级子级
+                var parentId = 0;
+                if (!string.IsNullOrWhiteSpace(parentCode))
+                {
+                    var parent = await GetByCodeAsync(parentCode.Trim());
+                    if (parent is null)
+                    {
+                        return new List<AreaOptionDto>();
+                    }
+                    parentId = parent.Id;
+                }
+                var children = await GetChildrenAsync(parentId, 0, null);
+                return children.Select(x => new AreaOptionDto
+                {
+                    Id = x.Id,
+                    Code = x.Code,
+                    Name = x.Name,
+                    Level = x.Level,
+                    ParentId = x.ParentId ?? 0,
+                    IsActive = x.IsActive,
+                }).ToList();
+            }) ?? [];
+        }
+
+        /// <inheritdoc />
         public async Task<Areas> CreateAsync(Areas entity)
         {
             await _repository.AddAsync(entity); // 落库并回填自增主键
@@ -100,10 +135,172 @@ namespace Services.Modules.System
         /// <inheritdoc />
         public async Task<bool> ImportAsync(List<AreasImportDto> listDto)
         {
-            await ImportNodesAsync(listDto, parentId: 0, level: 1, parentPath: "/");
-            await _repository.RemoveCacheAsync<Areas>();
+            await ImportWithSummaryAsync(listDto);
             return true;
         }
+
+        /// <inheritdoc />
+        public async Task<AreaImportResultDto> ImportWithSummaryAsync(List<AreasImportDto> listDto)
+        {
+            // 幂等 upsert：按 Code 判重——存在则更新名称/层级/父级/路径，不存在则新增；
+            // 无 Code 的节点按自定义区划直接新增（标准导入仅 upsert 有 Code 的节点，绝不动库中无 Code 记录）
+            // 批量策略：扁平化后按层级排序；新增分批 AddRange+Save 回填主键；最后统一计算 ParentId/Path 一次提交
+            var flat = FlattenImport(listDto);
+            if (flat.Count == 0)
+            {
+                return new AreaImportResultDto();
+            }
+
+            // 库中已有带 Code 的节点（一次性加载，供幂等判重 + updatedCount 统计）
+            var allExisting = await LoadAllAsync();
+            var existingCodes = allExisting.Where(x => !string.IsNullOrEmpty(x.Code))
+                .Select(x => x.Code!)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            // code -> entity（新增 + 已有统一进此字典）
+            var codeToEntity = new Dictionary<string, Areas>(StringComparer.OrdinalIgnoreCase);
+            foreach (var area in allExisting.Where(x => !string.IsNullOrEmpty(x.Code)))
+            {
+                codeToEntity[area.Code!] = area;
+            }
+
+            // 1) 按层级升序，先把不存在的 Code 插入（分批 AddRange 回填主键）
+            var orderedFlat = flat.OrderBy(x => x.Level).ThenBy(x => x.Code, StringComparer.OrdinalIgnoreCase)
+                .Where(x => !string.IsNullOrEmpty(x.Code)).ToList();
+            var pendingNew = new List<Areas>();
+            foreach (var node in orderedFlat)
+            {
+                if (codeToEntity.ContainsKey(node.Code!))
+                {
+                    continue;
+                }
+                var entity = new Areas
+                {
+                    ParentId = 0,
+                    Name = node.Name ?? string.Empty,
+                    Level = node.Level,
+                    SortOrder = 99,
+                    Code = node.Code,
+                };
+                pendingNew.Add(entity);
+                codeToEntity[node.Code!] = entity;
+            }
+
+            const int BatchSize = 1000;
+            for (int i = 0; i < pendingNew.Count; i += BatchSize)
+            {
+                await _repository.AddRangeAsync(pendingNew.Skip(i).Take(BatchSize), autoSave: false);
+                await SaveAsync(); // 回填自增主键
+            }
+            var insertedCount = pendingNew.Count;
+
+            // 2) 统一计算 ParentId 与 Path（父先子后，路径缓存复用），已有节点幂等更新
+            var pathCache = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            var updatedCount = 0;
+            foreach (var node in orderedFlat)
+            {
+                if (!codeToEntity.TryGetValue(node.Code!, out var entity))
+                {
+                    continue;
+                }
+                var exists = existingCodes.Contains(node.Code!);
+                var parentCode = node.Parent;
+                var parentId = 0;
+                if (!string.IsNullOrEmpty(parentCode) && codeToEntity.TryGetValue(parentCode, out var parent))
+                {
+                    parentId = parent.Id;
+                }
+
+                entity.Name = node.Name ?? entity.Name;
+                entity.Level = node.Level;
+                entity.IsActive = true;
+                entity.Enable = true;
+                entity.ParentId = parentId;
+                var parentPath = parentId > 0 && !string.IsNullOrEmpty(parentCode)
+                    ? pathCache.GetValueOrDefault(parentCode, "")
+                    : "";
+                entity.Path = parentId > 0 ? $"{parentPath}{entity.Id}/" : $"/{entity.Id}/";
+                pathCache[node.Code!] = entity.Path;
+
+                if (exists)
+                {
+                    updatedCount++;
+                }
+            }
+
+            // 3) 无 Code 的自定义区划：作为根级新增（沿用旧行为，逐个落库维护自身路径）
+            foreach (var node in flat.Where(x => string.IsNullOrEmpty(x.Code)))
+            {
+                var entity = new Areas
+                {
+                    ParentId = 0,
+                    Name = node.Name ?? string.Empty,
+                    Level = 1,
+                    SortOrder = 99,
+                };
+                await _repository.AddAsync(entity);
+                entity.Path = $"/{entity.Id}/";
+                await SaveAsync();
+                insertedCount++;
+            }
+
+            await SaveWithCacheAsync();
+            return new AreaImportResultDto { Inserted = insertedCount, Updated = updatedCount };
+        }
+
+        /// <summary>扁平化导入数据（兼容树形 children / 扁平 parent(_code)+level 两种形态），层级从数据源或计算所得</summary>
+        private static List<PlattenedAreaNode> FlattenImport(List<AreasImportDto> listDto)
+        {
+            var result = new List<PlattenedAreaNode>();
+            foreach (var root in listDto)
+            {
+                FlattenRecursive(root, parentCode: root.Parent ?? root.ParentCode, level: root.Level ?? 1, result);
+            }
+            // 去重：同一 Code 出现两次取第一条（防御脏数据）——保留首个
+            return result
+                .Where(x => !string.IsNullOrEmpty(x.Code))
+                .GroupBy(x => x.Code!)
+                .Select(g => g.First())
+                .Concat(result.Where(x => string.IsNullOrEmpty(x.Code)))
+                .ToList();
+        }
+
+        private static void FlattenRecursive(AreasImportDto node, string? parentCode, int level, List<PlattenedAreaNode> acc)
+        {
+            acc.Add(new PlattenedAreaNode
+            {
+                Code = node.Code,
+                Name = node.Name,
+                Parent = parentCode,
+                Level = level,
+            });
+            if (node.Children is { Count: > 0 })
+            {
+                foreach (var child in node.Children)
+                {
+                    FlattenRecursive(child, node.Code, level + 1, acc);
+                }
+            }
+        }
+
+        /// <summary>导入扁平节点中间形态</summary>
+        private sealed class PlattenedAreaNode
+        {
+            public string? Code { get; set; }
+            public string? Name { get; set; }
+            public string? Parent { get; set; }
+            public int Level { get; set; } = 1;
+        }
+
+        /// <inheritdoc />
+        public Task SetImportStatusAsync(string jobId, AreaImportStatusDto status)
+            => _cacheService.SetAsync(ImportStatusCacheKey(jobId), status, TimeSpan.FromHours(24));
+
+        /// <inheritdoc />
+        public Task<AreaImportStatusDto?> GetImportStatusAsync(string jobId)
+            => _cacheService.GetAsync<AreaImportStatusDto>(ImportStatusCacheKey(jobId));
+
+        private static string ImportStatusCacheKey(string jobId)
+            => $"Area:Import:{jobId}";
 
         private static string ListCacheKey(string scope) => $"{nameof(Areas)}:List:{scope}";
 
@@ -151,29 +348,43 @@ namespace Services.Modules.System
             return collected;
         }
 
-        /// <summary>按层级递归写入行政区划，Path 形如 /1/2/3/，依赖自增主键回填</summary>
-        private async Task ImportNodesAsync(List<AreasImportDto> nodes, int parentId, int level, string parentPath)
+        /// <inheritdoc />
+        public async Task<IEnumerable<AreaSearchDto>> SearchAsync(string keyword)
         {
-            foreach (var node in nodes)
+            if (string.IsNullOrWhiteSpace(keyword))
             {
-                var model = new Areas
-                {
-                    ParentId = parentId,
-                    Name = node.Name ?? string.Empty,
-                    Level = level,
-                    Path = parentPath
-                };
-                await _repository.AddAsync(model, autoSave: false);
-                await SaveAsync();
-
-                model.Path = $"{parentPath}{model.Id}/";
-                await SaveAsync();
-
-                if (node.Children is { Count: > 0 })
-                {
-                    await ImportNodesAsync(node.Children, model.Id, level + 1, model.Path);
-                }
+                return [];
             }
+            var all = await LoadAllAsync();
+            var keywordTrim = keyword.Trim();
+
+            var hits = all.Where(x =>
+                x.Name.Contains(keywordTrim, StringComparison.OrdinalIgnoreCase)
+                || (x.Code != null && x.Code.Contains(keywordTrim, StringComparison.OrdinalIgnoreCase)));
+
+            var byId = all.ToDictionary(x => x.Id);
+            var result = new List<AreaSearchDto>();
+            foreach (var hit in hits)
+            {
+                // 沿 ParentId 向上收集上级名称链（顶级→父级），不含自身
+                var parents = new List<string>();
+                var currentParentId = hit.ParentId;
+                while (currentParentId.HasValue && byId.TryGetValue(currentParentId.Value, out var parent))
+                {
+                    parents.Insert(0, parent.Name);
+                    currentParentId = parent.ParentId;
+                }
+                result.Add(new AreaSearchDto
+                {
+                    Id = hit.Id,
+                    Code = hit.Code,
+                    Name = hit.Name,
+                    Level = hit.Level,
+                    IsActive = hit.IsActive,
+                    ParentNames = parents,
+                });
+            }
+            return result;
         }
 
         /// <inheritdoc />

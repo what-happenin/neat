@@ -1,4 +1,5 @@
 using AutoMapper;
+using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Web.Filters;
 using Core.Extensions;
@@ -8,6 +9,7 @@ using Contracts;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
+using Services.Platform.BackgroundJobs.Jobs.OnDemand.System;
 // 业务实体 Areas（地区）与 ASP.NET Core 的 Areas 命名空间重名，用别名消除歧义
 using AreaEntity = Domain.Entities.System.Areas;
 
@@ -20,10 +22,11 @@ namespace Web.Areas.Admin.Controllers.System
     [Route("api/admin/system/areas")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class AreaController(IAreaService areaService, IMapper mapper) : ControllerBase
+    public class AreaController(IAreaService areaService, IMapper mapper, IWebHostEnvironment hostEnv) : ControllerBase
     {
         private readonly IAreaService _areaService = areaService;
         private readonly IMapper _mapper = mapper;
+        private readonly IWebHostEnvironment _hostEnv = hostEnv;
 
         /// <summary>
         /// 按 ID 取单个地区
@@ -69,6 +72,33 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
+        /// 名称/行政区划代码模糊搜索（返回命中节点及上级名称链）
+        /// 示例：/admin/area/search?keyword=天河
+        /// </summary>
+        [HttpGet("search")]
+        [PermissionAuthorize(Permissions.System.Area.View)]
+        public async Task<IActionResult> Search([FromQuery] BaseParameter param)
+        {
+            EnsureFieldsValid(param);
+            var list = await _areaService.SearchAsync(param.Keyword ?? string.Empty);
+            return Ok(list.ShapeData(param.Fields));
+        }
+
+        /// <summary>
+        /// 按父级行政区划代码取级联选项（parentCode 为空取省级；带缓存）
+        /// 示例：/client/area/options?parentCode=330000
+        /// </summary>
+        [HttpGet("/client/area/options")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetClientOptions([FromQuery] BaseParameter param)
+        {
+            EnsureFieldsValid(param);
+            var parentCode = string.IsNullOrWhiteSpace(param.Keyword) ? null : param.Keyword!.Trim();
+            var list = await _areaService.GetOptionsByParentCodeAsync(parentCode);
+            return Ok(list.ShapeData(param.Fields));
+        }
+
+        /// <summary>
         /// 新增一条地区
         /// 示例：/admin/area/
         /// </summary>
@@ -77,6 +107,7 @@ namespace Web.Areas.Admin.Controllers.System
         public async Task<IActionResult> Add([FromBody] AreasEditDto modelDto)
         {
             var model = _mapper.Map<AreaEntity>(modelDto);
+            await EnsureCodeUniqueAsync(model.Code, excludeId: 0);
             // 路径依赖自增主键，需先落库拿到 Id 再回填层级与路径
             await _areaService.CreateAsync(model);
             await _areaService.ApplyPathAsync(model);
@@ -93,6 +124,7 @@ namespace Web.Areas.Admin.Controllers.System
         public async Task<IActionResult> Update([FromRoute] int areaId, [FromBody] AreasEditDto modelDto)
         {
             var model = await RequireAreaAsync(areaId, $"地区{areaId}不存在或已删除");
+            await EnsureCodeUniqueAsync(modelDto.Code, areaId);
             var previousParentId = model.ParentId ?? 0;
             _mapper.Map(modelDto, model);
             if ((model.ParentId ?? 0) != previousParentId)
@@ -168,10 +200,61 @@ namespace Web.Areas.Admin.Controllers.System
         [PermissionAuthorize(Permissions.System.Area.Add)]
         public async Task<IActionResult> Import([FromBody] AreasImportEditDto modelDto)
         {
-            var list = modelDto.JsonData.DeserializeJson<List<AreasImportDto>>()
+            var list = AreasImportFormats.Parse(modelDto.JsonData)
                 ?? throw new ResponseException("数据格式有误，请检查重试");
             await _areaService.ImportAsync(list);
             return NoContent();
+        }
+
+        /// <summary>
+        /// 文件上传导入行政区划 JSON（异步作业：立即返回 taskId，前端轮询状态）
+        /// 示例：/admin/area/import/file
+        /// </summary>
+        [HttpPost("import/file")]
+        [PermissionAuthorize(Permissions.System.Area.Add)]
+        public IActionResult ImportByFile(IFormFile uploadFile)
+        {
+            if (uploadFile == null || uploadFile.Length == 0)
+            {
+                throw new ResponseException("请选择要上传的 JSON 文件");
+            }
+            const long maxFileSize = 20L * 1024 * 1024;
+            if (uploadFile.Length > maxFileSize)
+            {
+                throw new ResponseException("文件过大（>20MB），请使用服务端脚本导入");
+            }
+
+            // 1) 临时落盘（上传目录，作业内流式读取后自动删除）
+            var tempDir = global::System.IO.Path.Combine(_hostEnv.WebRootPath ?? global::System.IO.Path.GetTempPath(), "upload", "temp");
+            global::System.IO.Directory.CreateDirectory(tempDir);
+            var tempFile = global::System.IO.Path.Combine(tempDir, $"{Guid.NewGuid():N}.json");
+            using (var stream = global::System.IO.File.Create(tempFile))
+            {
+                uploadFile.CopyTo(stream);
+            }
+
+            // 2) 入队异步作业（taskId 关联进度缓存，前端轮询）
+            var taskId = Guid.NewGuid().ToString("N");
+            BackgroundJob.Enqueue<AreaImportJob>(job => job.ExecuteAsync(taskId, tempFile));
+
+            // 3) 立即返回 taskId
+            return Ok(new { taskId });
+        }
+
+        /// <summary>
+        /// 查询文件导入作业进度（前端轮询）
+        /// 示例：/admin/area/import/status?taskId=xxx
+        /// </summary>
+        [HttpGet("import/status")]
+        [PermissionAuthorize(Permissions.System.Area.View)]
+        public async Task<IActionResult> ImportStatus([FromQuery] string taskId)
+        {
+            if (string.IsNullOrWhiteSpace(taskId))
+            {
+                throw new ResponseException("taskId 不可为空");
+            }
+            var status = await _areaService.GetImportStatusAsync(taskId);
+            return Ok(status ?? new AreaImportStatusDto { Status = "pending", Message = "作业已入队，等待执行" });
         }
 
         /// <summary>
@@ -206,6 +289,20 @@ namespace Web.Areas.Admin.Controllers.System
 
         private async Task<AreaEntity> RequireAreaAsync(int areaId, string message)
             => await _areaService.GetEntityAsync(areaId) ?? throw new ResponseException(message);
+
+        /// <summary>校验行政区划代码唯一性（Code 为空跳过；编辑时排除自身）</summary>
+        private async Task EnsureCodeUniqueAsync(string? code, int excludeId)
+        {
+            if (string.IsNullOrWhiteSpace(code))
+            {
+                return;
+            }
+            var existing = await _areaService.GetByCodeAsync(code.Trim());
+            if (existing != null && existing.Id != excludeId)
+            {
+                throw new ResponseException($"行政区划代码[{code}]已存在，请更换");
+            }
+        }
 
         /// <summary>关键字精确匹配地区；未命中返回 -1，表示查不出任何下级</summary>
         private async Task<int> ResolveExactParentIdAsync(string? keyword)
