@@ -157,11 +157,13 @@ export default {
     help: {
       type: 'Only registers the channel attribute (Email/SMS/WeChat); no external channel sending in this phase.',
       callIndex: 'Unique identifier used by business code to call the template; not recommended to change after creation.',
-      content: 'Fill in static content directly; use {{variable}} placeholders when dynamic rendering is enabled later.',
+      content: 'Fill in static content directly. Variables can be wrapped with curly braces and replaced automatically before sending.',
     },
   },
   scopeSelector: {
     deptPlaceholder: 'Select departments (multiple)',
     rolePlaceholder: 'Select roles (multiple)',
+    loadFailed: 'Failed to load scope options. Check network or permissions.',
   },
+  searchKeyword: 'Please enter search keyword',
 }

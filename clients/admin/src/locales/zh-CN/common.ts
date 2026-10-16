@@ -25,7 +25,7 @@ export default {
   collapseAll: '收起',
 
   placeholder: {
-    input: '请输入',
+    input: '请输入查询关键词',
     select: '请选择',
   },
   status: {

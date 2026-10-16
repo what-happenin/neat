@@ -124,6 +124,16 @@ function formatSender(item: InboxItem) {
   return item.senderName || t('notification.bell.user', { id: item.senderId })
 }
 
+/** 时间展示：完整年月日 + 时分（YYYY-MM-DD HH:mm），与铃铛抽屉一致 */
+function formatTime(iso?: string): string {
+  if (!iso)
+    return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime()))
+    return iso
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+}
+
 /** 优先级 tag 类型：0 普通(info)、1 高(danger)、2 低(primary) */
 function priorityType(val?: number) {
   if (val === 1)
@@ -219,7 +229,8 @@ onMounted(() => {
             @click="openDetail(item)"
           >
             <div class="inbox-item-main">
-              <span v-if="!item.isRead" class="unread-dot" :title="$t('notification.inbox.unreadDot')" />
+              <!-- 未读圆点始终占位：未读红色、已读透明，保证标题对齐 -->
+              <span class="unread-dot" :class="{ 'is-hidden': item.isRead }" :title="item.isRead ? '' : $t('notification.inbox.unreadDot')" />
               <span class="inbox-item-title">{{ item.title }}</span>
               <el-tag :type="priorityType(item.priority)" size="small">
                 {{ priorityLabel(item.priority) }}
@@ -233,7 +244,7 @@ onMounted(() => {
             </div>
             <div class="inbox-item-meta">
               <span>{{ formatSender(item) }}</span>
-              <span>{{ item.createdTime }}</span>
+              <span>{{ formatTime(item.createdTime) }}</span>
             </div>
           </div>
         </div>
@@ -264,7 +275,7 @@ onMounted(() => {
           </h3>
           <div class="detail-meta">
             <span>{{ formatSender(datas.detail) }}</span>
-            <span>{{ datas.detail.createdTime }}</span>
+            <span>{{ formatTime(datas.detail.createdTime) }}</span>
           </div>
         </div>
         <div class="detail-content">
@@ -325,6 +336,12 @@ onMounted(() => {
   height: 8px;
   border-radius: 50%;
   background: var(--el-color-danger);
+  transition: background-color 0.2s;
+
+  /* 已读时保持占位、透明（保证标题对齐） */
+  &.is-hidden {
+    background: transparent;
+  }
 }
 
 .inbox-item-title {

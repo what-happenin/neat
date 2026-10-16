@@ -107,21 +107,14 @@ function groupLabel(date: Date): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
 }
 
-/** 时间展示：今天只显示 HH:mm，否则 M-D HH:mm */
+/** 时间展示：完整年月日 + 时分（YYYY-MM-DD HH:mm），与消息中心一致 */
 function formatTime(iso?: string): string {
   if (!iso)
     return ''
   const d = new Date(iso)
   if (Number.isNaN(d.getTime()))
     return iso
-  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
-  const now = new Date()
-  const sameDay = d.getFullYear() === now.getFullYear()
-    && d.getMonth() === now.getMonth()
-    && d.getDate() === now.getDate()
-  if (sameDay)
-    return hm
-  return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${hm}`
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
 /** 按时间分组的最近消息（保持创建时间倒序） */
@@ -219,7 +212,7 @@ onUnmounted(() => {
         :value="unreadCount"
         :max="99"
         :hidden="unreadCount === 0"
-        :offset="[8, 4]"
+        :offset="[6, 4]"
         class="bell-badge"
       >
         <el-button
@@ -265,7 +258,8 @@ onUnmounted(() => {
             @click="markRead(item)"
           >
             <div class="bell-item-head">
-              <span v-if="!item.isRead" class="unread-dot" :title="t('notification.inbox.unreadDot')" />
+              <!-- 未读圆点始终占位：未读红色、已读透明，保证有/无圆点时标题对齐 -->
+              <span class="unread-dot" :class="{ 'is-hidden': item.isRead }" :title="item.isRead ? '' : $t('notification.inbox.unreadDot')" />
               <span class="bell-item-title">{{ item.title }}</span>
               <el-tag :type="priorityType(item.priority)" size="small" class="bell-item-tag">
                 {{ priorityLabel(item.priority) }}
@@ -297,13 +291,14 @@ onUnmounted(() => {
 
 <style scoped lang="scss">
 /* 铃铛定位上下文：顶栏 li 宽度与按钮一致时，角标不再被相邻元素/容器裁掉 */
+/* 左右留白与语言切换（padding 0 10px）一致，避免与头像贴合 */
 .bell-wrap {
   position: relative;
   display: inline-flex;
   align-items: center;
   height: 46px;
   z-index: 5;
-  margin: 0 4px;
+  margin: 0 10px;
 }
 
 /* 铃铛触发按钮：点击区域与头像布局保持同高 */
@@ -318,11 +313,16 @@ onUnmounted(() => {
   }
 }
 
-/* 数字角标：透传样式保证完整显示在顶栏范围内（scoped 下需 :deep） */
+/* 数字角标：透传样式保证完整显示在顶栏范围内（scoped 下需 :deep）；尺寸收紧使提醒点更小巧 */
 .bell-badge {
   :deep(.el-badge__content) {
-    top: 8px;
-    right: 4px;
+    top: 10px;
+    right: 20px;
+    font-size: 11px;
+    height: 16px;
+    min-width: 16px;
+    line-height: 16px;
+    padding: 0 5px;
   }
 }
 
@@ -382,6 +382,12 @@ onUnmounted(() => {
   height: 8px;
   border-radius: 50%;
   background: var(--el-color-danger);
+  transition: background-color 0.2s;
+
+  /* 已读时保持占位、透明（保证标题对齐） */
+  &.is-hidden {
+    background: transparent;
+  }
 }
 
 .bell-item-title {

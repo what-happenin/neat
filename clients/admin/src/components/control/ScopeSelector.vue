@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ElMessage } from 'element-plus'
 /*
   通用人群范围选择器（ScopeSelector）
   用途：公告发布范围、站内信按人群发送等场景的"部门树多选 / 角色多选"。
@@ -6,6 +7,7 @@
   组件内部用 number[] 多选承载，双向保持。后续其它"按人群"场景可直接复用本组件。
 */
 import { onMounted, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { OrgApi, RoleApi } from '@/api/generated/system'
 import TreeSelect from './TreeSelect.vue'
@@ -42,8 +44,10 @@ const emit = defineEmits<{
 
 const orgApi = createApi(OrgApi)
 const roleApi = createApi(RoleApi)
+const { t } = useI18n()
 
 const loading = ref(false)
+const roleLoading = ref(false)
 const orgTree = ref<OrgTreeNode[]>([])
 const roleOptions = ref<RoleOption[]>([])
 const selected = ref<number[]>(idsFromStr(props.modelValue))
@@ -80,25 +84,35 @@ async function loadDepartments() {
     orgTree.value = (res.data as unknown as OrgTreeNode[]) || []
   }
   catch {
-    // 错误由全局拦截器统一处理
+    ElMessage.error(t('notification.scopeSelector.loadFailed'))
   }
   finally {
     loading.value = false
   }
 }
 
-/** 加载角色列表（全量拉取可用角色，量级小） */
-async function loadRoles() {
-  loading.value = true
+/** 加载角色列表（远程搜索 + 分页；limit 100 为后端分页上限） */
+async function searchRoles(keyword = '') {
+  roleLoading.value = true
   try {
-    const res = await roleApi.apiAdminIdentityRolesGet(true, 500)
+    const res = await roleApi.apiAdminIdentityRolesGet(
+      true, // isActive
+      100, // limit：后端分页上限（PageParameter.maxPageSize）
+      keyword.trim() || undefined, // keyword 搜索词
+      undefined, // status
+      'Title', // orderBy
+      undefined, // fields
+      undefined, // format
+      1, // pageIndex
+      20, // pageSize
+    )
     roleOptions.value = (res.data as unknown as RoleOption[]) || []
   }
   catch {
-    // 错误由全局拦截器统一处理
+    ElMessage.error(t('notification.scopeSelector.loadFailed'))
   }
   finally {
-    loading.value = false
+    roleLoading.value = false
   }
 }
 
@@ -112,7 +126,7 @@ onMounted(() => {
     loadDepartments()
   }
   else {
-    loadRoles()
+    searchRoles()
   }
 })
 </script>
@@ -132,12 +146,15 @@ onMounted(() => {
       @change="handleChange"
     />
 
-    <!-- 角色：列表多选 -->
+    <!-- 角色：列表多选（远程搜索） -->
     <el-select
       v-else
       v-model="selected"
       multiple
       filterable
+      remote
+      :remote-method="searchRoles"
+      :loading="roleLoading"
       :placeholder="placeholder || $t('notification.scopeSelector.rolePlaceholder')"
       style="width: 100%"
       @change="handleChange"
