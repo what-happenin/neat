@@ -64,9 +64,6 @@ function handleSizeChange(size: ThemeSize) {
             </div>
             <ul class="head-nav-right">
               <li>
-                <NotificationBell />
-              </li>
-              <li>
                 <LangSwitch style="padding: 0 10px;" />
               </li>
               <li>
@@ -113,6 +110,10 @@ function handleSizeChange(size: ThemeSize) {
                     </el-dropdown-menu>
                   </template>
                 </el-dropdown>
+              </li>
+              <li>
+                <!-- 通知铃铛：放在主题色切换右侧、头像旁（消息入口贴近账户区） -->
+                <NotificationBell />
               </li>
               <li>
                 <div class="avatar">

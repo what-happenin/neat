@@ -170,8 +170,13 @@ namespace Services.Modules.Notification
             var changed = await _repository.SaveChangesAsync() > 0;
 
             // 公告发布联动（先落库再联动，保证公告状态对用户可见）
+            // 语义：已过期的公告发布时不再生成联动站内信（公告仍作为历史记录保留）
             if (changed && status == AnnouncementStatus.Published && oldStatus != AnnouncementStatus.Published)
             {
+                if (entity.ExpireTime.HasValue && entity.ExpireTime.Value <= DateTime.Now)
+                {
+                    return changed;
+                }
                 await PublishLinkedUserMessagesAsync(entity);
             }
 

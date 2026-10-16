@@ -326,28 +326,28 @@ onMounted(() => {
 
         <el-table-column fixed="right" :label="$t('common.operator')" width="170" align="center">
           <template #default="scope">
-            <el-button
-              v-if="scope.row.status !== 1"
-              size="small"
-              type="primary"
-              plain
-              icon="Promotion"
-              :title="$t('notification.announcement.publish')"
-              @click="changeStatus(scope.row, 1)"
-            >
-              {{ $t('notification.announcement.publish') }}
-            </el-button>
-            <el-button
-              v-else
-              size="small"
-              type="warning"
-              plain
-              icon="RefreshLeft"
-              :title="$t('notification.announcement.withdraw')"
-              @click="changeStatus(scope.row, 2)"
-            >
-              {{ $t('notification.announcement.withdraw') }}
-            </el-button>
+            <el-tooltip v-if="scope.row.status !== 1" :content="$t('notification.announcement.tips.publishTip')" placement="top">
+              <el-button
+                size="small"
+                type="primary"
+                plain
+                icon="Promotion"
+                @click="changeStatus(scope.row, 1)"
+              >
+                {{ $t('notification.announcement.publish') }}
+              </el-button>
+            </el-tooltip>
+            <el-tooltip v-else :content="$t('notification.announcement.tips.withdrawTip')" placement="top">
+              <el-button
+                size="small"
+                type="warning"
+                plain
+                icon="RefreshLeft"
+                @click="changeStatus(scope.row, 2)"
+              >
+                {{ $t('notification.announcement.withdraw') }}
+              </el-button>
+            </el-tooltip>
             <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
             <el-button
               size="small"

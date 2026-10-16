@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
 import { Bell } from '@element-plus/icons-vue'
-import { getCurrentInstance, onMounted, onUnmounted, ref } from 'vue'
+import { computed, getCurrentInstance, onMounted, onUnmounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { createApi } from '@/api/client-factory'
@@ -27,12 +27,20 @@ interface InboxItem {
   bizId?: string | null
 }
 
+/** 抽屉内按时间分组的一段 */
+interface InboxGroup {
+  label: string
+  items: InboxItem[]
+}
+
 const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
 const router = useRouter()
 const userMessageApi = createApi(UserMessageApi)
 
 const unreadCount = ref(0)
+/** 未读之外的真实消息总数（来自 x-pagination 头，抽屉只展示最近 10 条） */
+const totalCount = ref(0)
 const drawerVisible = ref(false)
 const loading = ref(false)
 const items = ref<InboxItem[]>([])
@@ -49,19 +57,34 @@ async function refreshUnreadCount() {
   }
 }
 
-/** 拉取最近 10 条我的消息（抽屉展示） */
+/** 拉取最近 10 条我的消息（抽屉展示，非全量；总数从分页头取） */
 async function loadLatest() {
   loading.value = true
   try {
     const res = await userMessageApi.apiAdminNotificationUserMessagesMineGet(
-      undefined, 
-undefined, 
-undefined, 
-undefined, 
-undefined, 
-10,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      10,
     )
     items.value = (res.data as unknown as InboxItem[]) || []
+
+    // 从 x-pagination 头解析真实总数（抽屉只展示最近 10 条；解析失败仅影响总数展示）
+    let total = 0
+    const header = res.headers?.['x-pagination']
+    if (header) {
+      try {
+        const meta = typeof header === 'string' ? JSON.parse(header) : header
+        if (meta && typeof meta.totalCount === 'number')
+          total = meta.totalCount
+      }
+      catch {
+        // header 解析失败时总数保持 0（不影响列表渲染）
+      }
+    }
+    totalCount.value = total
   }
   catch {
     proxy.$message.error(t('notification.inbox.loadFailed'))
@@ -70,6 +93,50 @@ undefined,
     loading.value = false
   }
 }
+
+/** 时间分组标签：今天 / 昨天 / 具体日期 */
+function groupLabel(date: Date): string {
+  const now = new Date()
+  const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime()
+  const startOfItem = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime()
+  const dayDiff = Math.floor((startOfToday - startOfItem) / 86_400_000)
+  if (dayDiff <= 0)
+    return t('notification.bell.today')
+  if (dayDiff === 1)
+    return t('notification.bell.yesterday')
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+}
+
+/** 时间展示：今天只显示 HH:mm，否则 M-D HH:mm */
+function formatTime(iso?: string): string {
+  if (!iso)
+    return ''
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime()))
+    return iso
+  const hm = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  const now = new Date()
+  const sameDay = d.getFullYear() === now.getFullYear()
+    && d.getMonth() === now.getMonth()
+    && d.getDate() === now.getDate()
+  if (sameDay)
+    return hm
+  return `${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')} ${hm}`
+}
+
+/** 按时间分组的最近消息（保持创建时间倒序） */
+const groups = computed<InboxGroup[]>(() => {
+  const map = new Map<string, InboxGroup>()
+  for (const item of items.value) {
+    const d = item.createdTime ? new Date(item.createdTime) : new Date(0)
+    const key = Number.isNaN(d.getTime()) ? '1970-01-01' : groupLabel(d)
+    if (!map.has(key)) {
+      map.set(key, { label: key, items: [] })
+    }
+    map.get(key)!.items.push(item)
+  }
+  return [...map.values()]
+})
 
 /** SSE 新消息事件：刷新角标；抽屉开着时同步刷新最近列表 */
 function handleNotificationNew() {
@@ -111,7 +178,7 @@ function goInbox() {
 function formatSender(item: InboxItem) {
   if (item.senderId === 0 || item.senderId == null)
     return t('notification.bell.system')
-  return item.senderName || t('notification.bell.user', { 0: item.senderId })
+  return item.senderName || t('notification.bell.user', { id: item.senderId })
 }
 
 /** 优先级标签类型：0 普通(info)、1 高(danger)、2 低(primary) */
@@ -145,22 +212,30 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <!-- 顶栏铃铛：el-badge 悬浮未读数，点击打开最近消息抽屉 -->
-  <el-tooltip :content="t('notification.bell.title')" placement="bottom">
-    <el-badge :value="unreadCount" :max="99" :hidden="unreadCount === 0" class="bell-badge">
-      <el-button
-        class="bell-trigger"
-        text
-        circle
-        aria-label="通知"
-        @click="openDrawer"
+  <!-- 顶栏铃铛：外层 span 建立定位上下文，保证未读角标完整显示（不受顶栏高度裁剪） -->
+  <span class="bell-wrap">
+    <el-tooltip :content="t('notification.bell.title')" placement="bottom">
+      <el-badge
+        :value="unreadCount"
+        :max="99"
+        :hidden="unreadCount === 0"
+        :offset="[8, 4]"
+        class="bell-badge"
       >
-        <el-icon :size="18">
-          <Bell />
-        </el-icon>
-      </el-button>
-    </el-badge>
-  </el-tooltip>
+        <el-button
+          class="bell-trigger"
+          text
+          circle
+          aria-label="通知"
+          @click="openDrawer"
+        >
+          <el-icon :size="18">
+            <Bell />
+          </el-icon>
+        </el-button>
+      </el-badge>
+    </el-tooltip>
+  </span>
 
   <el-drawer
     v-model="drawerVisible"
@@ -170,34 +245,49 @@ onUnmounted(() => {
     append-to-body
   >
     <div v-loading="loading" class="bell-drawer-body">
-      <!-- 最近消息列表 -->
-      <template v-if="items.length > 0">
-        <div
-          v-for="item in items"
-          :key="item.id"
-          class="bell-item"
-          :class="{ 'is-unread': !item.isRead }"
-          @click="markRead(item)"
-        >
-          <div class="bell-item-head">
-            <span v-if="!item.isRead" class="unread-dot" :title="t('notification.inbox.unreadDot')" />
-            <span class="bell-item-title">{{ item.title }}</span>
-            <el-tag :type="priorityType(item.priority)" size="small" class="bell-item-tag">
-              {{ priorityLabel(item.priority) }}
-            </el-tag>
+      <!-- 未读统计行：明确"抽屉只看最近 10 条" -->
+      <div class="bell-summary">
+        {{ t('notification.bell.unreadBrief', { count: unreadCount }) }}
+        <span class="bell-summary-more">{{ t('notification.bell.latestLimit', { count: items.length }) }}</span>
+      </div>
+
+      <!-- 最近消息列表（按时间分组） -->
+      <template v-if="items.length > 0 && groups.length > 0">
+        <template v-for="group in groups" :key="group.label">
+          <div class="bell-group-title">
+            {{ group.label }}
           </div>
-          <div class="bell-item-meta">
-            <span>{{ formatSender(item) }}</span>
-            <span>{{ item.createdTime }}</span>
+          <div
+            v-for="item in group.items"
+            :key="item.id"
+            class="bell-item"
+            :class="{ 'is-unread': !item.isRead }"
+            @click="markRead(item)"
+          >
+            <div class="bell-item-head">
+              <span v-if="!item.isRead" class="unread-dot" :title="t('notification.inbox.unreadDot')" />
+              <span class="bell-item-title">{{ item.title }}</span>
+              <el-tag :type="priorityType(item.priority)" size="small" class="bell-item-tag">
+                {{ priorityLabel(item.priority) }}
+              </el-tag>
+            </div>
+            <div v-if="item.content" class="bell-item-content">
+              {{ item.content }}
+            </div>
+            <div class="bell-item-meta">
+              <span>{{ formatSender(item) }}</span>
+              <span>{{ formatTime(item.createdTime) }}</span>
+            </div>
           </div>
-        </div>
+        </template>
       </template>
-      <el-empty v-else :description="t('notification.bell.empty')" :image-size="72" />
+      <el-empty v-else-if="!loading" :description="t('notification.bell.empty')" :image-size="72" />
     </div>
 
     <template #footer>
       <div class="bell-drawer-footer">
-        <el-button text @click="goInbox">
+        <span class="bell-total">{{ t('notification.bell.total', { count: totalCount }) }}</span>
+        <el-button text icon="ArrowRight" @click="goInbox">
           {{ t('notification.bell.viewAll') }}
         </el-button>
       </div>
@@ -206,7 +296,17 @@ onUnmounted(() => {
 </template>
 
 <style scoped lang="scss">
-/* 铃铛触发按钮：悬浮未读数角标，点击区域与头像布局保持同高 */
+/* 铃铛定位上下文：顶栏 li 宽度与按钮一致时，角标不再被相邻元素/容器裁掉 */
+.bell-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  z-index: 5;
+  margin: 0 4px;
+}
+
+/* 铃铛触发按钮：点击区域与头像布局保持同高 */
 .bell-trigger {
   width: 50px;
   height: 50px;
@@ -218,14 +318,52 @@ onUnmounted(() => {
   }
 }
 
+/* 数字角标：透传样式保证完整显示在顶栏范围内（scoped 下需 :deep） */
+.bell-badge {
+  :deep(.el-badge__content) {
+    top: 8px;
+    right: 4px;
+  }
+}
+
 .bell-drawer-body {
   min-height: 200px;
+}
+
+/* 未读统计行 */
+.bell-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 8px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: var(--el-text-color-primary);
+  font-weight: 600;
+
+  .bell-summary-more {
+    font-weight: 400;
+    color: var(--el-text-color-secondary);
+  }
+}
+
+/* 时间分组标题 */
+.bell-group-title {
+  margin: 12px 0 4px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
 }
 
 .bell-item {
   padding: 12px 4px;
   border-bottom: 1px solid var(--el-border-color-lighter);
   cursor: pointer;
+  border-radius: 4px;
+
+  &:hover {
+    background: var(--el-fill-color-light);
+  }
 
   &.is-unread {
     background: var(--el-color-primary-light-9);
@@ -254,10 +392,23 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 
+/* 内容摘要：最多两行省略，一二行高度一致 */
+.bell-item-content {
+  margin-top: 4px;
+  padding-left: 14px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--el-text-color-regular);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
 .bell-item-meta {
   display: flex;
   justify-content: space-between;
-  margin-top: 6px;
+  margin-top: 4px;
   padding-left: 14px;
   font-size: 12px;
   color: var(--el-text-color-secondary);
@@ -265,6 +416,12 @@ onUnmounted(() => {
 
 .bell-drawer-footer {
   display: flex;
-  justify-content: center;
+  align-items: center;
+  justify-content: space-between;
+
+  .bell-total {
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
+  }
 }
 </style>

@@ -81,6 +81,8 @@ namespace DataAccess.Seeders.System
             notification.AddChild(new MenuNode(841, "公告管理", "notification_announcement", Permissions.Notification.Announcement.View, "/system/notification/announcement", "BellFilled", "system/notification/announcement/list.vue", "/system/notification/announcement", "Notification", "show,view,add,edit,delete") { SortOrder = 10 });
             notification.AddChild(new MenuNode(842, "用户消息", "notification_user_message", Permissions.Notification.UserMessage.View, "/system/notification/user-message", "ChatDotRound", "system/notification/user-message/list.vue", "/system/notification/user-message", "Notification", "show,view,add,edit,delete,send") { SortOrder = 20 });
             notification.AddChild(new MenuNode(843, "通知模板", "notification_notify_template", Permissions.Notification.NotifyTemplate.View, "/system/notification/template", "DocumentCopy", "system/notification/template/list.vue", "/system/notification/template", "Notification", "show,view,add,edit,delete") { SortOrder = 30 });
+            // 隐藏菜单「我的消息」：仅注册路由不显示菜单（铃铛"查看全部"跳转用，避免 404），对应 pages/system/notification/inbox.vue
+            notification.AddChild(new MenuNode(844, "我的消息", "notification_inbox", "", "/system/notification/inbox", "BellFilled", "system/notification/inbox.vue", "/system/notification/inbox", "Notification", "show") { IsHidden = true, SortOrder = 40 });
             root.AddChild(notification);
 
             root.AddChild(new MenuNode(860, "任务中心", "jobs", Permissions.System.Job.View, "/system/jobs/list", "AlarmClock", "system/jobs/list.vue", "/system/jobs/list", "Job", "show,view,edit,add,delete") { SortOrder = 60 });

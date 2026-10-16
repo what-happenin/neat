@@ -4,6 +4,7 @@ import type { ComponentPublicInstance } from 'vue'
 import type { MessagePriority, UserMessageType } from '@/api/generated/system'
 import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
 import type { ConfirmDeleteProxy, PaginationMeta, SortChange } from '@/composables/useListHelpers'
+import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
@@ -230,8 +231,9 @@ async function searchUsers(keyword: string) {
       1, // pageIndex
       20, // pageSize
     )
-    const body = res.data as unknown as { items?: UserOption[] }
-    datas.userOptions = body.items || []
+    const body = res.data as unknown as UserOption[] | { items?: UserOption[] } | null
+    // 分页接口实际返回纯数组（Ok(page.Items)+x-pagination 头），兼容两种运行期形状
+    datas.userOptions = Array.isArray(body) ? body : (body?.items || [])
   }
   catch {
     // Error handled by global interceptor
@@ -281,7 +283,7 @@ async function markRead(row: UserMessageRow) {
 function formatSender(row: UserMessageRow) {
   if (row.senderId === 0 || row.senderId == null)
     return t('notification.bell.system')
-  return row.senderName || t('notification.bell.user', { 0: row.senderId })
+  return row.senderName || t('notification.bell.user', { id: row.senderId })
 }
 
 // 类型 tag 类型：1 通知(primary)、2 提醒(warning)、3 私信(info)
@@ -326,7 +328,7 @@ function smsStatusLabel(val?: number | null) {
 
 /** 接收人展示：服务端已联表返回真实姓名/用户名，缺省回退用户 ID */
 function formatReceiver(row: UserMessageRow) {
-  return row.receiverName || t('notification.bell.user', { 0: row.userId })
+  return row.receiverName || t('notification.bell.user', { id: row.userId })
 }
 
 // 单个删除
@@ -446,7 +448,7 @@ onMounted(() => {
         </el-table-column>
         <el-table-column prop="createdTime" :label="$t('common.createdTime')" width="170" align="center" sortable="custom" />
 
-        <el-table-column fixed="right" :label="$t('common.operator')" width="150" align="center">
+        <el-table-column fixed="right" :label="$t('common.operator')" width="150" align="right">
           <template #default="scope">
             <el-button
               v-if="!scope.row.isRead"
@@ -503,7 +505,15 @@ onMounted(() => {
 
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item prop="type" :label="$t('notification.userMessage.type')">
+                <el-form-item prop="type">
+                  <template #label>
+                    <span class="label-help">
+                      <span>{{ $t('notification.userMessage.type') }}</span>
+                      <el-tooltip placement="top" effect="dark" :content="$t('notification.userMessage.help.type')">
+                        <el-icon class="qtip"><QuestionFilled /></el-icon>
+                      </el-tooltip>
+                    </span>
+                  </template>
                   <el-select v-model="datas.sendModel.type" style="width: 100%">
                     <el-option
                       v-for="item in typeOptions"
@@ -515,7 +525,15 @@ onMounted(() => {
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item prop="priority" :label="$t('notification.userMessage.priority')">
+                <el-form-item prop="priority">
+                  <template #label>
+                    <span class="label-help">
+                      <span>{{ $t('notification.userMessage.priority') }}</span>
+                      <el-tooltip placement="top" effect="dark" :content="$t('notification.userMessage.help.priority')">
+                        <el-icon class="qtip"><QuestionFilled /></el-icon>
+                      </el-tooltip>
+                    </span>
+                  </template>
                   <el-select v-model="datas.sendModel.priority" style="width: 100%">
                     <el-option
                       v-for="item in priorityOptions"

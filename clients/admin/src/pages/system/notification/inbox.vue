@@ -121,7 +121,7 @@ async function readAll() {
 function formatSender(item: InboxItem) {
   if (item.senderId === 0 || item.senderId == null)
     return t('notification.bell.system')
-  return item.senderName || t('notification.bell.user', { 0: item.senderId })
+  return item.senderName || t('notification.bell.user', { id: item.senderId })
 }
 
 /** 优先级 tag 类型：0 普通(info)、1 高(danger)、2 低(primary) */

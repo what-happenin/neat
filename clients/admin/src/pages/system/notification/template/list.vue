@@ -244,6 +244,7 @@ onMounted(() => {
         <el-table-column type="selection" width="50" />
         <el-table-column prop="id" label="ID" width="80" align="center" sortable="custom" />
         <el-table-column prop="title" :label="$t('notification.template.titleLabel')" min-width="160" show-overflow-tooltip />
+        <el-table-column prop="content" :label="$t('notification.template.content')" min-width="200" show-overflow-tooltip />
         <el-table-column prop="type" :label="$t('notification.template.type')" width="90" align="center">
           <template #default="scope">
             <el-tag effect="plain">

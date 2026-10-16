@@ -6,10 +6,15 @@ export default {
     viewAll: '查看全部',
     readAll: '全部已读',
     system: '系统通知',
-    user: (id: number) => `用户#${id}`,
+    user: '用户#{id}',
     markRead: '标记已读',
     detail: '消息详情',
     related: '查看相关业务',
+    today: '今天',
+    yesterday: '昨天',
+    unreadBrief: '共 {count} 条未读',
+    latestLimit: '最近展示 {count} 条',
+    total: '共 {count} 条消息',
   },
   inbox: {
     title: '我的消息',
@@ -75,6 +80,13 @@ export default {
       selectScope: '请选择发布范围',
       inputScopeValue: '请输入部门或角色 ID，逗号分隔',
       selectTime: '请选择过期时间',
+      publishTip: '发布后向范围内用户推送站内信；已过期的公告发布不会推送',
+      withdrawTip: '撤回后公告下线、不再推送新站内信；用户已收到的历史消息保留',
+    },
+    help: {
+      scope: '全员：推送给所有用户；指定部门/指定角色：按勾选对象推送，未勾选则发布时只落公告不推站内信',
+      scopeValue: '勾选目标部门或角色（可多选）；选择「全员」时无需填写',
+      expireTime: '不填＝长期有效；过期后公告不再作为新消息触发推送',
     },
   },
   userMessage: {
@@ -115,6 +127,10 @@ export default {
       selectPriority: '请选择优先级',
       selectRead: '请选择已读状态',
     },
+    help: {
+      type: '用于接收人消息中心的类型 Tab 筛选（通知/提醒/私信）',
+      priority: '仅影响列表与抽屉中的标签着色，与排序无关',
+    },
   },
   template: {
     title: '通知模板',
@@ -138,5 +154,14 @@ export default {
       inputContent: '请输入模板内容',
       inputRemark: '请输入备注',
     },
+    help: {
+      type: '仅登记渠道属性（邮件/短信/微信），本期不做外部渠道实发',
+      callIndex: '业务代码调用模板的唯一标识，创建后不建议修改（接口按 类型+调用标识 精确匹配）',
+      content: '模板正文直接填写静态内容；后续接入动态渲染时占位符用 {{变量名}} 形式，发送前替换',
+    },
+  },
+  scopeSelector: {
+    deptPlaceholder: '请选择部门（可多选）',
+    rolePlaceholder: '请选择角色（可多选）',
   },
 }

@@ -2,6 +2,7 @@
 import type { FormInstance } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
 import type { NotifyTemplateType } from '@/api/generated/system'
+import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
@@ -157,6 +158,14 @@ onMounted(async () => {
             <el-row :gutter="20">
               <el-col :span="12">
                 <el-form-item prop="type" :label="$t('notification.template.type')">
+                  <template #label>
+                    <span class="label-help">
+                      <span>{{ $t('notification.template.type') }}</span>
+                      <el-tooltip placement="top" effect="dark" :content="$t('notification.template.help.type')">
+                        <el-icon class="qtip"><QuestionFilled /></el-icon>
+                      </el-tooltip>
+                    </span>
+                  </template>
                   <el-select v-model="datas.model.type" :disabled="datas.model.id > 0" style="width: 100%">
                     <el-option :label="$t('notification.template.typeEmail')" :value="1" />
                     <el-option :label="$t('notification.template.typeSms')" :value="2" />
@@ -166,6 +175,14 @@ onMounted(async () => {
               </el-col>
               <el-col :span="12">
                 <el-form-item prop="callIndex" :label="$t('notification.template.callIndex')">
+                  <template #label>
+                    <span class="label-help">
+                      <span>{{ $t('notification.template.callIndex') }}</span>
+                      <el-tooltip placement="top" effect="dark" :content="$t('notification.template.help.callIndex')">
+                        <el-icon class="qtip"><QuestionFilled /></el-icon>
+                      </el-tooltip>
+                    </span>
+                  </template>
                   <el-input v-model="datas.model.callIndex" maxlength="128" :placeholder="$t('notification.template.tips.inputCallIndex')" />
                 </el-form-item>
               </el-col>
@@ -186,6 +203,14 @@ onMounted(async () => {
             </el-row>
 
             <el-form-item prop="content" :label="$t('notification.template.content')">
+              <template #label>
+                <span class="label-help">
+                  <span>{{ $t('notification.template.content') }}</span>
+                  <el-tooltip placement="top" effect="dark" :content="$t('notification.template.help.content')">
+                    <el-icon class="qtip"><QuestionFilled /></el-icon>
+                  </el-tooltip>
+                </span>
+              </template>
               <el-input v-model="datas.model.content" type="textarea" :rows="6" :placeholder="$t('notification.template.tips.inputContent')" />
             </el-form-item>
 

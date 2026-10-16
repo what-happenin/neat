@@ -2,10 +2,12 @@
 import type { FormInstance } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
 import type { AnnouncementScope, AnnouncementStatus } from '@/api/generated/system'
+import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { AnnouncementApi } from '@/api/generated/system'
+import ScopeSelector from '@/components/control/ScopeSelector.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import { DIALOG_WIDTH } from '@/constants/layout'
 
@@ -61,6 +63,9 @@ const datas = reactive({
 
 /** 是否展示范围值输入：仅"指定部门/指定角色"时需要 */
 const showScopeValue = computed(() => datas.model.scope === 1 || datas.model.scope === 2)
+
+/** 范围选择器模式：1 指定部门 → 部门树；2 指定角色 → 角色列表 */
+const scopeMode = computed<'department' | 'role'>(() => (datas.model.scope === 2 ? 'role' : 'department'))
 
 const dialogVisible = computed({
   get: () => props.modelValue,
@@ -165,7 +170,15 @@ onMounted(async () => {
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item prop="scope" :label="$t('notification.announcement.scope')">
+                <el-form-item prop="scope">
+                  <template #label>
+                    <span class="label-help">
+                      <span>{{ $t('notification.announcement.scope') }}</span>
+                      <el-tooltip placement="top" effect="dark" :content="$t('notification.announcement.help.scope')">
+                        <el-icon class="qtip"><QuestionFilled /></el-icon>
+                      </el-tooltip>
+                    </span>
+                  </template>
                   <el-select v-model="datas.model.scope" style="width: 100%">
                     <el-option :label="$t('notification.announcement.scopeAll')" :value="0" />
                     <el-option :label="$t('notification.announcement.scopeDepartment')" :value="1" />
@@ -175,13 +188,29 @@ onMounted(async () => {
               </el-col>
             </el-row>
 
-            <el-form-item v-if="showScopeValue" prop="scopeValue" :label="$t('notification.announcement.scopeValue')">
-              <el-input v-model="datas.model.scopeValue" :placeholder="$t('notification.announcement.scopeValuePlaceholder')" />
+            <el-form-item v-if="showScopeValue" prop="scopeValue">
+              <template #label>
+                <span class="label-help">
+                  <span>{{ $t('notification.announcement.scopeValue') }}</span>
+                  <el-tooltip placement="top" effect="dark" :content="$t('notification.announcement.help.scopeValue')">
+                    <el-icon class="qtip"><QuestionFilled /></el-icon>
+                  </el-tooltip>
+                </span>
+              </template>
+              <ScopeSelector v-model="datas.model.scopeValue" :mode="scopeMode" />
             </el-form-item>
 
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item prop="expireTime" :label="$t('notification.announcement.expireTime')">
+                <el-form-item prop="expireTime">
+                  <template #label>
+                    <span class="label-help">
+                      <span>{{ $t('notification.announcement.expireTime') }}</span>
+                      <el-tooltip placement="top" effect="dark" :content="$t('notification.announcement.help.expireTime')">
+                        <el-icon class="qtip"><QuestionFilled /></el-icon>
+                      </el-tooltip>
+                    </span>
+                  </template>
                   <el-date-picker
                     v-model="datas.model.expireTime"
                     type="datetime"

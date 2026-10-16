@@ -6,10 +6,15 @@ export default {
     viewAll: 'View all',
     readAll: 'Mark all as read',
     system: 'System',
-    user: (id: number) => `User#${id}`,
+    user: 'User#{id}',
     markRead: 'Mark as read',
     detail: 'Message detail',
     related: 'View related business',
+    today: 'Today',
+    yesterday: 'Yesterday',
+    unreadBrief: '{count} unread',
+    latestLimit: 'Showing latest {count}',
+    total: '{count} messages in total',
   },
   inbox: {
     title: 'My Messages',
@@ -75,6 +80,13 @@ export default {
       selectScope: 'Please select the scope',
       inputScopeValue: 'Please enter department or role IDs, comma separated',
       selectTime: 'Please select the expire time',
+      publishTip: 'Pushing in-app messages to users in scope after publish; expired announcements will not push.',
+      withdrawTip: 'Announcement goes offline and no new in-app messages are pushed; received history is kept.',
+    },
+    help: {
+      scope: 'All users: push to everyone; Departments/Roles: push to selected targets only.',
+      scopeValue: 'Select target departments or roles (multiple); ignored when scope is "All users".',
+      expireTime: 'Leave empty for permanent; expired announcements no longer trigger in-app message push.',
     },
   },
   userMessage: {
@@ -115,6 +127,10 @@ export default {
       selectPriority: 'Please select the priority',
       selectRead: 'Please select the read status',
     },
+    help: {
+      type: 'Used for the type tab filter in the receiver\'s message center (Notification/Remark/Private).',
+      priority: 'Only affects tag coloring in list and drawer, irrelevant to sorting.',
+    },
   },
   template: {
     title: 'Notification Templates',
@@ -138,5 +154,14 @@ export default {
       inputContent: 'Please enter the template content',
       inputRemark: 'Please enter the remark',
     },
+    help: {
+      type: 'Only registers the channel attribute (Email/SMS/WeChat); no external channel sending in this phase.',
+      callIndex: 'Unique identifier used by business code to call the template; not recommended to change after creation.',
+      content: 'Fill in static content directly; use {{variable}} placeholders when dynamic rendering is enabled later.',
+    },
+  },
+  scopeSelector: {
+    deptPlaceholder: 'Select departments (multiple)',
+    rolePlaceholder: 'Select roles (multiple)',
   },
 }
