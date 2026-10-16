@@ -6,6 +6,7 @@ using DataAccess.Repositories;
 using Contracts.Modules.Notification;
 using Microsoft.EntityFrameworkCore;
 using Domain.Entities.Notification;
+using Domain.Entities.Identity;
 using Domain.Dtos.Notification;
 using Domain.Enums.Notification;
 using System.Linq.Expressions;
@@ -57,7 +58,9 @@ namespace Services.Modules.Notification
             }
 
             var list = await query.ToListAsync();
-            return _mapper.Map<IEnumerable<UserMessageDto>>(list);
+            var dtoList = _mapper.Map<List<UserMessageDto>>(list);
+            await FillUserNamesAsync(dtoList);
+            return dtoList;
         }
 
         /// <summary>
@@ -78,7 +81,53 @@ namespace Services.Modules.Notification
             // 分页：AutoMapper 无 PaginationList 容器映射，需先映射 Items 再手动组装（对齐 RoleService 写法）
             var list = await PaginationList<UserMessage>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
             var dtoItems = _mapper.Map<List<UserMessageDto>>(list.Items);
+            await FillUserNamesAsync(dtoItems);
             return PaginationList<UserMessageDto>.Create(list.PageIndex, list.PageSize, list.TotalCount, dtoItems);
+        }
+
+        /// <summary>
+        /// 联表补充发送人/接收人显示名（真实姓名优先，其次用户名）
+        /// </summary>
+        /// <param name="dtos">站内信 DTO 列表</param>
+        private async Task FillUserNamesAsync(List<UserMessageDto> dtos)
+        {
+            if (dtos.Count == 0)
+            {
+                return;
+            }
+
+            // 收集涉及的接收人 + 发送人 ID（发送人为 0 表示系统通知，无需查询）
+            var userIds = dtos
+                .SelectMany(x => new[] { x.UserId, x.SenderId ?? 0 })
+                .Where(id => id > 0)
+                .Distinct()
+                .ToList();
+            if (userIds.Count == 0)
+            {
+                return;
+            }
+
+            var users = await _repository.Query<ApplicationUser>(asNoTracking: true)
+                .Where(x => userIds.Contains(x.Id))
+                .Select(x => new { x.Id, x.UserName, x.RealName })
+                .ToListAsync();
+
+            var nameMap = users.ToDictionary(
+                x => x.Id,
+                x => string.IsNullOrWhiteSpace(x.RealName) ? (x.UserName ?? string.Empty) : x.RealName);
+
+            foreach (var dto in dtos)
+            {
+                if (dto.UserId > 0 && nameMap.TryGetValue(dto.UserId, out var receiverName))
+                {
+                    dto.ReceiverName = receiverName;
+                }
+
+                if (dto.SenderId is > 0 && nameMap.TryGetValue(dto.SenderId.Value, out var senderName))
+                {
+                    dto.SenderName = senderName;
+                }
+            }
         }
 
         /// <summary>

@@ -16,6 +16,12 @@ namespace Domain.Dtos.Notification
         public int UserId { get; set; }
 
         /// <summary>
+        /// 接收人显示名（由服务端联表补充）
+        /// </summary>
+        [Display(Name = "接收人")]
+        public string? ReceiverName { get; set; }
+
+        /// <summary>
         /// 发送人ID
         /// </summary>
         [Display(Name = "发送人ID")]

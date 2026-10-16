@@ -25,6 +25,7 @@ type PageProxy = ComponentPublicInstance & {
 interface UserMessageRow {
   id: number
   userId?: number
+  receiverName?: string | null
   title?: string
   type?: number
   priority?: number
@@ -323,6 +324,11 @@ function smsStatusLabel(val?: number | null) {
   return t('notification.userMessage.smsUnused')
 }
 
+/** 接收人展示：服务端已联表返回真实姓名/用户名，缺省回退用户 ID */
+function formatReceiver(row: UserMessageRow) {
+  return row.receiverName || t('notification.bell.user', { 0: row.userId })
+}
+
 // 单个删除
 function deleteItem(id: number) {
   confirmDelete({
@@ -397,7 +403,11 @@ onMounted(() => {
         <!-- 列定义 -->
         <el-table-column type="selection" width="50" />
         <el-table-column prop="id" label="ID" width="80" align="center" sortable="custom" />
-        <el-table-column prop="userId" :label="$t('notification.userMessage.userId')" width="100" align="center" />
+        <el-table-column prop="receiverName" :label="$t('notification.userMessage.receiver')" min-width="130" show-overflow-tooltip>
+          <template #default="scope">
+            {{ formatReceiver(scope.row) }}
+          </template>
+        </el-table-column>
         <el-table-column prop="title" :label="$t('notification.userMessage.titleLabel')" min-width="160" show-overflow-tooltip />
         <el-table-column prop="type" :label="$t('notification.userMessage.type')" width="90" align="center">
           <template #default="scope">
