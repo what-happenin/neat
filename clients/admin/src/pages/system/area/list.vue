@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import type { FormInstance, FormRules } from 'element-plus'
+import type { FormInstance, FormRules, UploadFile } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
-import type { AreaImportStatusDto, AreasImportEditDto } from '@/api/generated/system'
+import type { AreasImportEditDto } from '@/api/generated/system'
 import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
+import { UploadFilled } from '@element-plus/icons-vue'
 import { getCurrentInstance, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { AreaApi } from '@/api/generated/system'
@@ -11,6 +12,7 @@ import PageForm from '@/components/layout/PageForm.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTreeTable from '@/components/table/ProTreeTable.vue'
 import { useConfirmDelete } from '@/composables/useListHelpers'
+import { DIALOG_WIDTH } from '@/constants/layout'
 
 /** 补上 element-plus 的全局属性 $message / $confirm 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
 type ProxyWithMessage = ComponentPublicInstance & {
@@ -41,6 +43,18 @@ interface AreaSearchRow {
   parentNames?: string[]
 }
 
+/**
+ * 文件导入作业进度
+ * 说明：后端 ImportStatus 返回的 AreaImportStatusDto 未进 Swagger schema（Controller 返回 IActionResult），
+ * 生成产物中无此类型，故在页面本地声明（字段与后端 DTO 保持一致）。
+ */
+interface AreaImportStatus {
+  status?: string
+  inserted?: number
+  updated?: number
+  message?: string
+}
+
 /** 树表组件 ref 暴露的最小方法集 */
 interface ProTreeTableExposed {
   clearSelection: () => void
@@ -64,7 +78,7 @@ const datas = reactive<{
   importTab: string // 导入弹窗当前页签：file / text
   importFile: File | null // 待上传文件
   importTaskId: string // 异步导入任务标识
-  importStatus: AreaImportStatusDto | null // 异步导入进度
+  importStatus: AreaImportStatus | null // 异步导入进度
   importing: boolean // 轮询进行中
   pollTimer: number | null
   searchParam: { keyword: string }
@@ -203,19 +217,22 @@ function handleSelectionChange(val: AreaRow[]) {
 
 // ============ 导入：文件上传（异步作业 + 轮询） ============
 
-// 选择文件（限制 .json，大小 ≤ 20MB）
-function handleFileChange(file: File) {
-  if (!file.name.toLowerCase().endsWith('.json')) {
+// 选择文件（el-upload 拖拽/点选回调；限制 .json，大小 ≤ 20MB）
+function handleFileSelect(uploadFile: UploadFile) {
+  const raw = uploadFile.raw
+  if (!raw)
+    return
+  if (!raw.name.toLowerCase().endsWith('.json')) {
     proxy.$message.warning('请选择 .json 格式的文件')
     datas.importFile = null
     return
   }
-  if (file.size > 20 * 1024 * 1024) {
+  if (raw.size > 20 * 1024 * 1024) {
     proxy.$message.warning('文件过大（>20MB），请使用服务端脚本导入')
     datas.importFile = null
     return
   }
-  datas.importFile = file
+  datas.importFile = raw
 }
 
 // 提交文件导入：上传 → 拿到 taskId → 轮询状态
@@ -225,11 +242,9 @@ async function submitFileImport() {
     return
   }
   datas.importing = true
-  // 生成 API 的 multipart 参数：FormData 携带 file 字段
-  const formData = new FormData()
-  formData.append('file', datas.importFile)
   try {
-    const res = await areaApi.apiAdminSystemAreasImportFilePost(formData)
+    // 生成 API 的 multipart 签名：uploadFile 参数即为待上传文件，内部自动构建 FormData（字段名 uploadFile 与后端 IFormFile 一致）
+    const res = await areaApi.apiAdminSystemAreasImportFilePost(datas.importFile)
     const body = res.data as unknown as { taskId?: string }
     if (!body?.taskId) {
       throw new Error('导入任务未创建成功')
@@ -249,7 +264,7 @@ function startPoll() {
   datas.pollTimer = window.setInterval(async () => {
     try {
       const res = await areaApi.apiAdminSystemAreasImportStatusGet(datas.importTaskId)
-      const status = res.data as unknown as AreaImportStatusDto
+      const status = res.data as unknown as AreaImportStatus
       datas.importStatus = status
       if (status.status === 'done') {
         stopPoll()
@@ -462,7 +477,7 @@ initData()
     </el-card>
 
     <!-- 批量导入弹窗 -->
-    <el-dialog v-model="datas.showImportDialog" title="批量导入" fullscreen @closed="stopPoll">
+    <el-dialog v-model="datas.showImportDialog" title="批量导入" :width="DIALOG_WIDTH.lg" append-to-body @closed="stopPoll">
       <el-tabs v-model="datas.importTab">
         <!-- 页签1：文件上传（异步作业） -->
         <el-tab-pane label="上传文件" name="file">
@@ -478,12 +493,27 @@ initData()
                 </p>
               </el-form-item>
               <el-form-item label="选择文件">
-                <input
-                  type="file"
+                <el-upload
+                  class="area-import-upload"
+                  drag
                   accept=".json"
+                  :auto-upload="false"
+                  :show-file-list="false"
                   :disabled="datas.importing"
-                  @change="(e: Event) => handleFileChange((e.target as HTMLInputElement).files?.[0]!)"
+                  :on-change="handleFileSelect"
                 >
+                  <el-icon class="el-icon--upload">
+                    <UploadFilled />
+                  </el-icon>
+                  <div class="el-upload__text">
+                    {{ datas.importFile ? datas.importFile.name : '点击或拖拽 JSON 文件到此处' }}
+                  </div>
+                  <template #tip>
+                    <div class="el-upload__tip">
+                      仅支持 .json 文件，大小不超过 20MB
+                    </div>
+                  </template>
+                </el-upload>
               </el-form-item>
               <el-form-item v-if="datas.importing || datas.importStatus" label="导入进度">
                 <div style="width:100%">

@@ -68,5 +68,11 @@ export interface CodeGenConfigDto {
      * @memberof CodeGenConfigDto
      */
     'generateVuePages'?: boolean;
+    /**
+     * 
+     * @type {Array<string>}
+     * @memberof CodeGenConfigDto
+     */
+    'uniqueFields'?: Array<string> | null;
 }
 

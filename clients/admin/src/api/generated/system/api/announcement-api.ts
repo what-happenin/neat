@@ -363,6 +363,49 @@ export const AnnouncementApiAxiosParamCreator = function (configuration?: Config
         },
         /**
          * 
+         * @summary 变更公告状态（发布/撤回；发布时自动向范围内用户推送站内信与 SSE 新消息）
+         * @param {number} id 
+         * @param {AnnouncementStatus} [status] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminNotificationAnnouncementsIdStatusPut: async (id: number, status?: AnnouncementStatus, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('apiAdminNotificationAnnouncementsIdStatusPut', 'id', id)
+            const localVarPath = `/api/admin/notification/announcements/{id}/status`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (status !== undefined) {
+                localVarQueryParameter['status'] = status;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary 发布公告
          * @param {AnnouncementReqDto} [announcementReqDto] 
          * @param {*} [options] Override http request option.
@@ -597,6 +640,20 @@ export const AnnouncementApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 变更公告状态（发布/撤回；发布时自动向范围内用户推送站内信与 SSE 新消息）
+         * @param {number} id 
+         * @param {AnnouncementStatus} [status] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminNotificationAnnouncementsIdStatusPut(id: number, status?: AnnouncementStatus, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminNotificationAnnouncementsIdStatusPut(id, status, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['AnnouncementApi.apiAdminNotificationAnnouncementsIdStatusPut']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 发布公告
          * @param {AnnouncementReqDto} [announcementReqDto] 
          * @param {*} [options] Override http request option.
@@ -721,6 +778,17 @@ export const AnnouncementApiFactory = function (configuration?: Configuration, b
          */
         apiAdminNotificationAnnouncementsIdReadPut(id: number, options?: any): AxiosPromise<void> {
             return localVarFp.apiAdminNotificationAnnouncementsIdReadPut(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 变更公告状态（发布/撤回；发布时自动向范围内用户推送站内信与 SSE 新消息）
+         * @param {number} id 
+         * @param {AnnouncementStatus} [status] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminNotificationAnnouncementsIdStatusPut(id: number, status?: AnnouncementStatus, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminNotificationAnnouncementsIdStatusPut(id, status, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -855,6 +923,19 @@ export class AnnouncementApi extends BaseAPI {
      */
     public apiAdminNotificationAnnouncementsIdReadPut(id: number, options?: AxiosRequestConfig) {
         return AnnouncementApiFp(this.configuration).apiAdminNotificationAnnouncementsIdReadPut(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 变更公告状态（发布/撤回；发布时自动向范围内用户推送站内信与 SSE 新消息）
+     * @param {number} id 
+     * @param {AnnouncementStatus} [status] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AnnouncementApi
+     */
+    public apiAdminNotificationAnnouncementsIdStatusPut(id: number, status?: AnnouncementStatus, options?: AxiosRequestConfig) {
+        return AnnouncementApiFp(this.configuration).apiAdminNotificationAnnouncementsIdStatusPut(id, status, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -67,6 +67,9 @@ async function loadLatest() {
       undefined,
       undefined,
       undefined,
+      undefined,
+      undefined,
+      undefined,
       10,
     )
     items.value = (res.data as unknown as InboxItem[]) || []

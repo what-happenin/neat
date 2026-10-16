@@ -33,11 +33,11 @@ export interface AreasEditDto {
      */
     'name': string;
     /**
-     * 行政区划代码
+     * 
      * @type {string}
      * @memberof AreasEditDto
      */
-    'code'?: string;
+    'code'?: string | null;
     /**
      * 
      * @type {number}

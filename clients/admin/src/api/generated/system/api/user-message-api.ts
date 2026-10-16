@@ -80,6 +80,9 @@ export const UserMessageApiAxiosParamCreator = function (configuration?: Configu
          * @param {boolean} [isRead] 
          * @param {string} [startDate] 
          * @param {string} [endDate] 
+         * @param {number} [senderId] 
+         * @param {string} [sendChannels] 
+         * @param {string} [bizType] 
          * @param {number} [limit] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -91,7 +94,7 @@ export const UserMessageApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminNotificationUserMessagesGet: async (userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiAdminNotificationUserMessagesGet: async (userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, senderId?: number, sendChannels?: string, bizType?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/admin/notification/user-messages`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -130,6 +133,18 @@ export const UserMessageApiAxiosParamCreator = function (configuration?: Configu
                 localVarQueryParameter['EndDate'] = (endDate as any instanceof Date) ?
                     (endDate as any).toISOString() :
                     endDate;
+            }
+
+            if (senderId !== undefined) {
+                localVarQueryParameter['SenderId'] = senderId;
+            }
+
+            if (sendChannels !== undefined) {
+                localVarQueryParameter['SendChannels'] = sendChannels;
+            }
+
+            if (bizType !== undefined) {
+                localVarQueryParameter['BizType'] = bizType;
             }
 
             if (limit !== undefined) {
@@ -419,6 +434,9 @@ export const UserMessageApiAxiosParamCreator = function (configuration?: Configu
          * @param {boolean} [isRead] 
          * @param {string} [startDate] 
          * @param {string} [endDate] 
+         * @param {number} [senderId] 
+         * @param {string} [sendChannels] 
+         * @param {string} [bizType] 
          * @param {number} [limit] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -430,7 +448,7 @@ export const UserMessageApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminNotificationUserMessagesMineGet: async (userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiAdminNotificationUserMessagesMineGet: async (userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, senderId?: number, sendChannels?: string, bizType?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/admin/notification/user-messages/mine`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -469,6 +487,18 @@ export const UserMessageApiAxiosParamCreator = function (configuration?: Configu
                 localVarQueryParameter['EndDate'] = (endDate as any instanceof Date) ?
                     (endDate as any).toISOString() :
                     endDate;
+            }
+
+            if (senderId !== undefined) {
+                localVarQueryParameter['SenderId'] = senderId;
+            }
+
+            if (sendChannels !== undefined) {
+                localVarQueryParameter['SendChannels'] = sendChannels;
+            }
+
+            if (bizType !== undefined) {
+                localVarQueryParameter['BizType'] = bizType;
             }
 
             if (limit !== undefined) {
@@ -526,6 +556,40 @@ export const UserMessageApiAxiosParamCreator = function (configuration?: Configu
             assertParamExists('apiAdminNotificationUserMessagesMineIdReadPut', 'id', id)
             const localVarPath = `/api/admin/notification/user-messages/mine/{id}/read`
                 .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 一键全部已读（我的消息）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminNotificationUserMessagesMineReadAllPut: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/notification/user-messages/mine/read-all`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
             let baseOptions;
@@ -633,6 +697,9 @@ export const UserMessageApiAxiosParamCreator = function (configuration?: Configu
          * @param {boolean} [isRead] 
          * @param {string} [startDate] 
          * @param {string} [endDate] 
+         * @param {number} [senderId] 
+         * @param {string} [sendChannels] 
+         * @param {string} [bizType] 
          * @param {number} [limit] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -642,7 +709,7 @@ export const UserMessageApiAxiosParamCreator = function (configuration?: Configu
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminNotificationUserMessagesViewTopGet: async (top: number, userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiAdminNotificationUserMessagesViewTopGet: async (top: number, userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, senderId?: number, sendChannels?: string, bizType?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             // verify required parameter 'top' is not null or undefined
             assertParamExists('apiAdminNotificationUserMessagesViewTopGet', 'top', top)
             const localVarPath = `/api/admin/notification/user-messages/view/{top}`
@@ -684,6 +751,18 @@ export const UserMessageApiAxiosParamCreator = function (configuration?: Configu
                 localVarQueryParameter['EndDate'] = (endDate as any instanceof Date) ?
                     (endDate as any).toISOString() :
                     endDate;
+            }
+
+            if (senderId !== undefined) {
+                localVarQueryParameter['SenderId'] = senderId;
+            }
+
+            if (sendChannels !== undefined) {
+                localVarQueryParameter['SendChannels'] = sendChannels;
+            }
+
+            if (bizType !== undefined) {
+                localVarQueryParameter['BizType'] = bizType;
             }
 
             if (limit !== undefined) {
@@ -752,6 +831,9 @@ export const UserMessageApiFp = function(configuration?: Configuration) {
          * @param {boolean} [isRead] 
          * @param {string} [startDate] 
          * @param {string} [endDate] 
+         * @param {number} [senderId] 
+         * @param {string} [sendChannels] 
+         * @param {string} [bizType] 
          * @param {number} [limit] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -763,8 +845,8 @@ export const UserMessageApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminNotificationUserMessagesGet(userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminNotificationUserMessagesGet(userId, type, isRead, startDate, endDate, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
+        async apiAdminNotificationUserMessagesGet(userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, senderId?: number, sendChannels?: string, bizType?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminNotificationUserMessagesGet(userId, type, isRead, startDate, endDate, senderId, sendChannels, bizType, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['UserMessageApi.apiAdminNotificationUserMessagesGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
@@ -857,6 +939,9 @@ export const UserMessageApiFp = function(configuration?: Configuration) {
          * @param {boolean} [isRead] 
          * @param {string} [startDate] 
          * @param {string} [endDate] 
+         * @param {number} [senderId] 
+         * @param {string} [sendChannels] 
+         * @param {string} [bizType] 
          * @param {number} [limit] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -868,8 +953,8 @@ export const UserMessageApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminNotificationUserMessagesMineGet(userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminNotificationUserMessagesMineGet(userId, type, isRead, startDate, endDate, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
+        async apiAdminNotificationUserMessagesMineGet(userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, senderId?: number, sendChannels?: string, bizType?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminNotificationUserMessagesMineGet(userId, type, isRead, startDate, endDate, senderId, sendChannels, bizType, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['UserMessageApi.apiAdminNotificationUserMessagesMineGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
@@ -885,6 +970,18 @@ export const UserMessageApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminNotificationUserMessagesMineIdReadPut(id, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['UserMessageApi.apiAdminNotificationUserMessagesMineIdReadPut']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 一键全部已读（我的消息）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminNotificationUserMessagesMineReadAllPut(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminNotificationUserMessagesMineReadAllPut(options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['UserMessageApi.apiAdminNotificationUserMessagesMineReadAllPut']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
         /**
@@ -921,6 +1018,9 @@ export const UserMessageApiFp = function(configuration?: Configuration) {
          * @param {boolean} [isRead] 
          * @param {string} [startDate] 
          * @param {string} [endDate] 
+         * @param {number} [senderId] 
+         * @param {string} [sendChannels] 
+         * @param {string} [bizType] 
          * @param {number} [limit] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -930,8 +1030,8 @@ export const UserMessageApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminNotificationUserMessagesViewTopGet(top: number, userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminNotificationUserMessagesViewTopGet(top, userId, type, isRead, startDate, endDate, limit, keyword, status, orderBy, fields, format, options);
+        async apiAdminNotificationUserMessagesViewTopGet(top: number, userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, senderId?: number, sendChannels?: string, bizType?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminNotificationUserMessagesViewTopGet(top, userId, type, isRead, startDate, endDate, senderId, sendChannels, bizType, limit, keyword, status, orderBy, fields, format, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['UserMessageApi.apiAdminNotificationUserMessagesViewTopGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
@@ -964,6 +1064,9 @@ export const UserMessageApiFactory = function (configuration?: Configuration, ba
          * @param {boolean} [isRead] 
          * @param {string} [startDate] 
          * @param {string} [endDate] 
+         * @param {number} [senderId] 
+         * @param {string} [sendChannels] 
+         * @param {string} [bizType] 
          * @param {number} [limit] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -975,8 +1078,8 @@ export const UserMessageApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminNotificationUserMessagesGet(userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminNotificationUserMessagesGet(userId, type, isRead, startDate, endDate, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
+        apiAdminNotificationUserMessagesGet(userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, senderId?: number, sendChannels?: string, bizType?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminNotificationUserMessagesGet(userId, type, isRead, startDate, endDate, senderId, sendChannels, bizType, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1048,6 +1151,9 @@ export const UserMessageApiFactory = function (configuration?: Configuration, ba
          * @param {boolean} [isRead] 
          * @param {string} [startDate] 
          * @param {string} [endDate] 
+         * @param {number} [senderId] 
+         * @param {string} [sendChannels] 
+         * @param {string} [bizType] 
          * @param {number} [limit] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -1059,8 +1165,8 @@ export const UserMessageApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminNotificationUserMessagesMineGet(userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminNotificationUserMessagesMineGet(userId, type, isRead, startDate, endDate, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
+        apiAdminNotificationUserMessagesMineGet(userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, senderId?: number, sendChannels?: string, bizType?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminNotificationUserMessagesMineGet(userId, type, isRead, startDate, endDate, senderId, sendChannels, bizType, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1071,6 +1177,15 @@ export const UserMessageApiFactory = function (configuration?: Configuration, ba
          */
         apiAdminNotificationUserMessagesMineIdReadPut(id: number, options?: any): AxiosPromise<void> {
             return localVarFp.apiAdminNotificationUserMessagesMineIdReadPut(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 一键全部已读（我的消息）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminNotificationUserMessagesMineReadAllPut(options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminNotificationUserMessagesMineReadAllPut(options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1100,6 +1215,9 @@ export const UserMessageApiFactory = function (configuration?: Configuration, ba
          * @param {boolean} [isRead] 
          * @param {string} [startDate] 
          * @param {string} [endDate] 
+         * @param {number} [senderId] 
+         * @param {string} [sendChannels] 
+         * @param {string} [bizType] 
          * @param {number} [limit] 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -1109,8 +1227,8 @@ export const UserMessageApiFactory = function (configuration?: Configuration, ba
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminNotificationUserMessagesViewTopGet(top: number, userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminNotificationUserMessagesViewTopGet(top, userId, type, isRead, startDate, endDate, limit, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
+        apiAdminNotificationUserMessagesViewTopGet(top: number, userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, senderId?: number, sendChannels?: string, bizType?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminNotificationUserMessagesViewTopGet(top, userId, type, isRead, startDate, endDate, senderId, sendChannels, bizType, limit, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -1142,6 +1260,9 @@ export class UserMessageApi extends BaseAPI {
      * @param {boolean} [isRead] 
      * @param {string} [startDate] 
      * @param {string} [endDate] 
+     * @param {number} [senderId] 
+     * @param {string} [sendChannels] 
+     * @param {string} [bizType] 
      * @param {number} [limit] 
      * @param {string} [keyword] 
      * @param {number} [status] 
@@ -1154,8 +1275,8 @@ export class UserMessageApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof UserMessageApi
      */
-    public apiAdminNotificationUserMessagesGet(userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
-        return UserMessageApiFp(this.configuration).apiAdminNotificationUserMessagesGet(userId, type, isRead, startDate, endDate, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminNotificationUserMessagesGet(userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, senderId?: number, sendChannels?: string, bizType?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+        return UserMessageApiFp(this.configuration).apiAdminNotificationUserMessagesGet(userId, type, isRead, startDate, endDate, senderId, sendChannels, bizType, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1240,6 +1361,9 @@ export class UserMessageApi extends BaseAPI {
      * @param {boolean} [isRead] 
      * @param {string} [startDate] 
      * @param {string} [endDate] 
+     * @param {number} [senderId] 
+     * @param {string} [sendChannels] 
+     * @param {string} [bizType] 
      * @param {number} [limit] 
      * @param {string} [keyword] 
      * @param {number} [status] 
@@ -1252,8 +1376,8 @@ export class UserMessageApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof UserMessageApi
      */
-    public apiAdminNotificationUserMessagesMineGet(userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
-        return UserMessageApiFp(this.configuration).apiAdminNotificationUserMessagesMineGet(userId, type, isRead, startDate, endDate, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminNotificationUserMessagesMineGet(userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, senderId?: number, sendChannels?: string, bizType?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+        return UserMessageApiFp(this.configuration).apiAdminNotificationUserMessagesMineGet(userId, type, isRead, startDate, endDate, senderId, sendChannels, bizType, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1266,6 +1390,17 @@ export class UserMessageApi extends BaseAPI {
      */
     public apiAdminNotificationUserMessagesMineIdReadPut(id: number, options?: AxiosRequestConfig) {
         return UserMessageApiFp(this.configuration).apiAdminNotificationUserMessagesMineIdReadPut(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 一键全部已读（我的消息）
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof UserMessageApi
+     */
+    public apiAdminNotificationUserMessagesMineReadAllPut(options?: AxiosRequestConfig) {
+        return UserMessageApiFp(this.configuration).apiAdminNotificationUserMessagesMineReadAllPut(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1300,6 +1435,9 @@ export class UserMessageApi extends BaseAPI {
      * @param {boolean} [isRead] 
      * @param {string} [startDate] 
      * @param {string} [endDate] 
+     * @param {number} [senderId] 
+     * @param {string} [sendChannels] 
+     * @param {string} [bizType] 
      * @param {number} [limit] 
      * @param {string} [keyword] 
      * @param {number} [status] 
@@ -1310,8 +1448,8 @@ export class UserMessageApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof UserMessageApi
      */
-    public apiAdminNotificationUserMessagesViewTopGet(top: number, userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
-        return UserMessageApiFp(this.configuration).apiAdminNotificationUserMessagesViewTopGet(top, userId, type, isRead, startDate, endDate, limit, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminNotificationUserMessagesViewTopGet(top: number, userId?: number, type?: UserMessageType, isRead?: boolean, startDate?: string, endDate?: string, senderId?: number, sendChannels?: string, bizType?: string, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+        return UserMessageApiFp(this.configuration).apiAdminNotificationUserMessagesViewTopGet(top, userId, type, isRead, startDate, endDate, senderId, sendChannels, bizType, limit, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
