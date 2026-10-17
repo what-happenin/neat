@@ -70,6 +70,22 @@ namespace Domain.Entities.System
         public string? UserAgent { get; set; }
 
         /// <summary>
+        /// 操作系统（写入时从 User-Agent 解析落库，历史数据不回填）
+        /// </summary>
+        [Display(Name = "操作系统")]
+        [Comment("操作系统")]
+        [StringLength(128)]
+        public string? OperatingSystem { get; set; }
+
+        /// <summary>
+        /// 浏览器（与首页"浏览器分布"统计同口径，写入时解析落库）
+        /// </summary>
+        [Display(Name = "浏览器")]
+        [Comment("浏览器")]
+        [StringLength(64)]
+        public string? Browser { get; set; }
+
+        /// <summary>
         /// 登录时间
         /// </summary>
         [Display(Name = "登录时间")]

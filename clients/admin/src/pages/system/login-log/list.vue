@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
+import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
+import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
@@ -16,6 +17,8 @@ interface LoginLogRow {
   loginType?: number
   ip?: string
   userAgent?: string
+  operatingSystem?: string
+  browser?: string
   isSuccess?: boolean
   failReason?: string
   loginTime?: string
@@ -40,14 +43,15 @@ const LOGIN_TYPE_LABELS: Record<number, string> = {
 
 const datas = reactive<{
   loading: boolean
-  searchParam: { userName: string, isSuccess: string | number | null }
+  searchParam: SearchFormModel
   listData: LoginLogRow[]
 }>({
   loading: false,
   searchParam: {
     userName: '',
     isSuccess: '',
-  },
+    loginTimeRange: [], // 登录时间范围（daterange 运行期为数组）
+  } as unknown as SearchFormModel,
   listData: [],
 })
 
@@ -64,14 +68,54 @@ const searchColumns = computed<SearchFormColumn[]>(() => [
     ],
     placeholder: '请选择',
   },
+  {
+    prop: 'loginTimeRange',
+    label: '登录时间',
+    type: 'date-picker',
+    props: {
+      type: 'daterange',
+      startPlaceholder: '开始时间',
+      endPlaceholder: '结束时间',
+      valueFormat: 'YYYY-MM-DD HH:mm:ss',
+      defaultTime: [new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)],
+      // 快捷项，与请求日志页统一筛选体验
+      shortcuts: [
+        {
+          text: '最近一周',
+          value: () => {
+            const end = new Date()
+            const start = new Date()
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 7)
+            return [start, end]
+          },
+        },
+        {
+          text: '最近一个月',
+          value: () => {
+            const end = new Date()
+            const start = new Date()
+            start.setTime(start.getTime() - 3600 * 1000 * 24 * 30)
+            return [start, end]
+          },
+        },
+      ],
+    },
+  },
 ])
 
 // 构建查询参数
-function buildListParams() {
-  return {
+function buildListParams(): Record<string, unknown> {
+  const query: Record<string, unknown> = {
     userName: datas.searchParam.userName,
     isSuccess: datas.searchParam.isSuccess === '' ? undefined : datas.searchParam.isSuccess,
   }
+  // 时间范围：daterange 运行期为数组（SearchForm 类型约束为标量，此处按运行期形状收窄）
+  const loginTimeRange = datas.searchParam.loginTimeRange as unknown as string[]
+  if (loginTimeRange && loginTimeRange.length === 2) {
+    query.beginTime = loginTimeRange[0]
+    query.endTime = loginTimeRange[1]
+  }
+  return query
 }
 
 function loginTypeLabel(val?: number) {
@@ -82,8 +126,8 @@ function loginTypeLabel(val?: number) {
 async function initData() {
   await fetchApiList({
     apiMethod: (params) => {
-      const q = params as { pageIndex?: number, pageSize?: number, userName?: string, isSuccess?: boolean }
-      return loginLogApi.apiAdminSystemLoginLogsGet(q.pageIndex, q.pageSize, q.userName, q.isSuccess)
+      const q = params as { pageIndex?: number, pageSize?: number, userName?: string, isSuccess?: boolean, beginTime?: string, endTime?: string }
+      return loginLogApi.apiAdminSystemLoginLogsGet(q.userName, q.isSuccess, q.beginTime, q.endTime, q.pageIndex, q.pageSize)
     },
     params: buildListParams(),
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
@@ -99,7 +143,11 @@ async function initData() {
 
 // 重置搜索
 function resetSearch() {
-  datas.searchParam = { userName: '', isSuccess: '' }
+  datas.searchParam = {
+    userName: '',
+    isSuccess: '',
+    loginTimeRange: [],
+  } as unknown as SearchFormModel
   p.pageIndex = 1
   initData()
 }
@@ -135,7 +183,16 @@ onMounted(() => {
         :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
         @refresh="initData"
       >
-        <el-table-column prop="userName" label="登录标识" width="150" show-overflow-tooltip />
+        <el-table-column prop="userName" label="登录标识" width="170" show-overflow-tooltip>
+          <template #header>
+            <span class="header-with-tip">
+              登录标识
+              <el-tooltip content="用户登录时输入的标识，可能是用户名、手机号或邮箱" placement="top">
+                <el-icon class="qtip"><QuestionFilled /></el-icon>
+              </el-tooltip>
+            </span>
+          </template>
+        </el-table-column>
         <el-table-column label="登录方式" width="110" align="center">
           <template #default="scope">
             <el-tag size="small" effect="plain">
@@ -144,7 +201,16 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column prop="ip" label="IP" width="150" />
-        <el-table-column prop="userAgent" label="设备信息" min-width="200" show-overflow-tooltip />
+        <el-table-column prop="operatingSystem" label="操作系统" width="110" show-overflow-tooltip>
+          <template #default="scope">
+            {{ scope.row.operatingSystem || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="browser" label="浏览器" width="110" align="center">
+          <template #default="scope">
+            {{ scope.row.browser || '-' }}
+          </template>
+        </el-table-column>
         <el-table-column label="结果" width="90" align="center">
           <template #default="scope">
             <el-tag v-if="scope.row.isSuccess" size="small" type="success" effect="dark">
@@ -169,5 +235,17 @@ onMounted(() => {
 
 .table-card {
   border: none;
+}
+
+// 列头提示图标：与表单场景的 .qtip 同款样式，保持视觉一致
+.header-with-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  .qtip {
+    color: var(--el-text-color-secondary);
+    cursor: help;
+  }
 }
 </style>

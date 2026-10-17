@@ -550,7 +550,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
-         * @summary 取某父节点下的一级列表  示例：/admin/area/view/0
+         * @summary 取某父节点下的一级列表  示例：/admin/area/view/0（0 = 顶级；其余传父级地区 ID）
          * @param {number} top 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -731,7 +731,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
-         * @summary 前台：取某父节点下的一级列表（带缓存）  示例：/client/area/view/0
+         * @summary 前台：取某父节点下的一级列表（带缓存）  示例：/client/area/view/0（0 = 顶级；其余传父级地区 ID）
          * @param {number} top 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -965,7 +965,7 @@ export const AreaApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 取某父节点下的一级列表  示例：/admin/area/view/0
+         * @summary 取某父节点下的一级列表  示例：/admin/area/view/0（0 = 顶级；其余传父级地区 ID）
          * @param {number} top 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -1017,7 +1017,7 @@ export const AreaApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 前台：取某父节点下的一级列表（带缓存）  示例：/client/area/view/0
+         * @summary 前台：取某父节点下的一级列表（带缓存）  示例：/client/area/view/0（0 = 顶级；其余传父级地区 ID）
          * @param {number} top 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -1173,7 +1173,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
         },
         /**
          * 
-         * @summary 取某父节点下的一级列表  示例：/admin/area/view/0
+         * @summary 取某父节点下的一级列表  示例：/admin/area/view/0（0 = 顶级；其余传父级地区 ID）
          * @param {number} top 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -1216,7 +1216,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
         },
         /**
          * 
-         * @summary 前台：取某父节点下的一级列表（带缓存）  示例：/client/area/view/0
+         * @summary 前台：取某父节点下的一级列表（带缓存）  示例：/client/area/view/0（0 = 顶级；其余传父级地区 ID）
          * @param {number} top 
          * @param {string} [keyword] 
          * @param {number} [status] 
@@ -1391,7 +1391,7 @@ export class AreaApi extends BaseAPI {
 
     /**
      * 
-     * @summary 取某父节点下的一级列表  示例：/admin/area/view/0
+     * @summary 取某父节点下的一级列表  示例：/admin/area/view/0（0 = 顶级；其余传父级地区 ID）
      * @param {number} top 
      * @param {string} [keyword] 
      * @param {number} [status] 
@@ -1440,7 +1440,7 @@ export class AreaApi extends BaseAPI {
 
     /**
      * 
-     * @summary 前台：取某父节点下的一级列表（带缓存）  示例：/client/area/view/0
+     * @summary 前台：取某父节点下的一级列表（带缓存）  示例：/client/area/view/0（0 = 顶级；其余传父级地区 ID）
      * @param {number} top 
      * @param {string} [keyword] 
      * @param {number} [status] 

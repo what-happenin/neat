@@ -19,14 +19,13 @@ namespace Web.Areas.Admin.Controllers.System
 
         /// <summary>
         /// 分页查询登录日志
-        /// 示例：/api/admin/system/login-logs?pageSize=20&amp;pageIndex=1&amp;userName=admin&amp;isSuccess=false
+        /// 示例：/api/admin/system/login-logs?pageSize=20&amp;pageIndex=1&amp;userName=admin&amp;isSuccess=false&amp;beginTime=2026-10-01&amp;endTime=2026-10-16
         /// </summary>
         [HttpGet]
         [PermissionAuthorize(Permissions.System.Log.View)]
-        public async Task<IActionResult> GetList([FromQuery] PageParameter pageParam,
-            [FromQuery] string? userName, [FromQuery] bool? isSuccess)
+        public async Task<IActionResult> GetList([FromQuery] LoginLogParameter param)
         {
-            var page = await _loginLogService.GetPageAsync(pageParam, userName, isSuccess);
+            var page = await _loginLogService.GetPageAsync(param);
 
             var paginationMetadata = new
             {

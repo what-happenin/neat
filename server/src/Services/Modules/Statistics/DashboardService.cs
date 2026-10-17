@@ -1,5 +1,6 @@
 using Contracts.Modules.Statistics;
 using Core.Constants;
+using Core.Infrastructure;
 using Core.Infrastructure.Cache;
 using DataAccess.Repositories;
 using Domain.Dtos.Statistics;
@@ -121,7 +122,7 @@ namespace Services.Modules.Statistics
                 var counts = new Dictionary<string, int>();
                 foreach (var agent in agents)
                 {
-                    var name = ClassifyBrowser(agent);
+                    var name = UserAgentClassifier.ClassifyBrowser(agent);
                     counts[name] = counts.GetValueOrDefault(name) + 1;
                 }
 
@@ -180,44 +181,6 @@ namespace Services.Modules.Statistics
         /// </summary>
         private static int ValidateDays(int days, int maxDays)
             => days >= 1 && days <= maxDays ? days : DashboardDefaults.DefaultDays;
-
-        /// <summary>
-        /// 浏览器家族关键词分类（不引入第三方解析依赖）
-        /// </summary>
-        /// <param name="userAgent">原始 User-Agent</param>
-        /// <returns>浏览器家族名称（Edge/Firefox/Chrome/Safari/Opera/其他）</returns>
-        private static string ClassifyBrowser(string? userAgent)
-        {
-            if (string.IsNullOrWhiteSpace(userAgent))
-            {
-                return "其他";
-            }
-
-            // 注意匹配顺序：Edge/Opera 的 UA 同时包含 "Chrome"，必须先于 Chrome 判断
-            if (userAgent.Contains("Edg/", StringComparison.OrdinalIgnoreCase))
-            {
-                return "Edge";
-            }
-            if (userAgent.Contains("OPR/", StringComparison.OrdinalIgnoreCase)
-                || userAgent.Contains("Opera", StringComparison.OrdinalIgnoreCase))
-            {
-                return "Opera";
-            }
-            if (userAgent.Contains("Firefox", StringComparison.OrdinalIgnoreCase))
-            {
-                return "Firefox";
-            }
-            if (userAgent.Contains("Chrome", StringComparison.OrdinalIgnoreCase))
-            {
-                return "Chrome";
-            }
-            if (userAgent.Contains("Safari", StringComparison.OrdinalIgnoreCase))
-            {
-                return "Safari";
-            }
-
-            return "其他";
-        }
 
         /// <summary>
         /// 当前工作盘磁盘使用率（容器/受限环境取不到返回 null）

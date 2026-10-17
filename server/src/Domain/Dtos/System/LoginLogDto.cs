@@ -62,6 +62,16 @@ namespace Domain.Dtos.System
         public string? UserAgent { get; set; }
 
         /// <summary>
+        /// 操作系统（从 User-Agent 解析，旧记录为空）
+        /// </summary>
+        public string? OperatingSystem { get; set; }
+
+        /// <summary>
+        /// 浏览器（与首页"浏览器分布"统计同口径）
+        /// </summary>
+        public string? Browser { get; set; }
+
+        /// <summary>
         /// 登录时间
         /// </summary>
         public DateTime LoginTime { get; set; }

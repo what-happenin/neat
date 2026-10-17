@@ -1,3 +1,4 @@
+using Core.Infrastructure;
 using Core.Infrastructure.Cache;
 using Core.Models;
 using Contracts;
@@ -39,6 +40,9 @@ namespace Services.Modules.System
                     FailReason = Truncate(log.FailReason, 256),
                     Ip = Truncate(log.Ip, 64),
                     UserAgent = Truncate(log.UserAgent, 512),
+                    // 写入时解析拆操作系统/浏览器（与首页"浏览器分布"统计同口径），历史数据不回填
+                    OperatingSystem = Truncate(UserAgentClassifier.GetOperatingSystem(log.UserAgent), 128),
+                    Browser = Truncate(UserAgentClassifier.ClassifyBrowser(log.UserAgent), 64),
                     LoginTime = log.LoginTime == default ? DateTime.Now : log.LoginTime
                 };
 
@@ -81,6 +85,8 @@ namespace Services.Modules.System
                 FailReason = x.FailReason,
                 Ip = x.Ip,
                 UserAgent = x.UserAgent,
+                OperatingSystem = x.OperatingSystem,
+                Browser = x.Browser,
                 LoginTime = x.LoginTime
             }).ToList();
 
@@ -90,28 +96,38 @@ namespace Services.Modules.System
         /// <summary>
         /// 后台分页查询登录日志
         /// </summary>
-        /// <param name="pageParam">分页参数</param>
-        /// <param name="userName">登录标识关键字（可选）</param>
-        /// <param name="isSuccess">是否成功（可选）</param>
+        /// <param name="param">查询参数（分页 + 用户名/结果/登录时间范围）</param>
         /// <returns>登录日志分页结果</returns>
-        public async Task<PaginationList<LoginLogDto>> GetPageAsync(PageParameter pageParam, string? userName, bool? isSuccess)
+        public async Task<PaginationList<LoginLogDto>> GetPageAsync(LoginLogParameter param)
         {
             var query = _repository.Query<LoginLog>(asNoTracking: true);
 
-            if (!string.IsNullOrWhiteSpace(userName))
+            if (!string.IsNullOrWhiteSpace(param.UserName))
             {
-                var keyword = userName.Trim();
+                var keyword = param.UserName.Trim();
                 query = query.Where(x => x.UserName != null && x.UserName.Contains(keyword));
             }
 
-            if (isSuccess.HasValue)
+            if (param.IsSuccess.HasValue)
             {
-                query = query.Where(x => x.IsSuccess == isSuccess.Value);
+                query = query.Where(x => x.IsSuccess == param.IsSuccess.Value);
+            }
+
+            // 时间范围筛选：结束日含当天（LoginTime 带时分秒，用 < endTime+1 天实现闭区间）
+            if (param.BeginTime.HasValue)
+            {
+                query = query.Where(x => x.LoginTime >= param.BeginTime.Value);
+            }
+
+            if (param.EndTime.HasValue)
+            {
+                var endExclusive = param.EndTime.Value.Date.AddDays(1);
+                query = query.Where(x => x.LoginTime < endExclusive);
             }
 
             query = query.OrderByDescending(x => x.LoginTime).ThenByDescending(x => x.Id);
 
-            var page = await PaginationList<LoginLog>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
+            var page = await PaginationList<LoginLog>.CreateAsync(param.PageIndex, param.PageSize, query);
 
             var items = page.Items.Select(static x => new LoginLogDto
             {
@@ -123,6 +139,8 @@ namespace Services.Modules.System
                 FailReason = x.FailReason,
                 Ip = x.Ip,
                 UserAgent = x.UserAgent,
+                OperatingSystem = x.OperatingSystem,
+                Browser = x.Browser,
                 LoginTime = x.LoginTime
             }).ToList();
 

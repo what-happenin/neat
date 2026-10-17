@@ -29,15 +29,17 @@ export const LoginLogApiAxiosParamCreator = function (configuration?: Configurat
     return {
         /**
          * 
-         * @summary 分页查询登录日志  示例：/api/admin/system/login-logs?pageSize=20&pageIndex=1&userName=admin&isSuccess=false
-         * @param {number} [pageIndex] 
-         * @param {number} [pageSize] 
+         * @summary 分页查询登录日志  示例：/api/admin/system/login-logs?pageSize=20&pageIndex=1&userName=admin&isSuccess=false&beginTime=2026-10-01&endTime=2026-10-16
          * @param {string} [userName] 
          * @param {boolean} [isSuccess] 
+         * @param {string} [beginTime] 
+         * @param {string} [endTime] 
+         * @param {number} [pageIndex] 
+         * @param {number} [pageSize] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminSystemLoginLogsGet: async (pageIndex?: number, pageSize?: number, userName?: string, isSuccess?: boolean, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiAdminSystemLoginLogsGet: async (userName?: string, isSuccess?: boolean, beginTime?: string, endTime?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/admin/system/login-logs`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -54,20 +56,32 @@ export const LoginLogApiAxiosParamCreator = function (configuration?: Configurat
             // http bearer authentication required
             await setBearerAuthToObject(localVarHeaderParameter, configuration)
 
+            if (userName !== undefined) {
+                localVarQueryParameter['UserName'] = userName;
+            }
+
+            if (isSuccess !== undefined) {
+                localVarQueryParameter['IsSuccess'] = isSuccess;
+            }
+
+            if (beginTime !== undefined) {
+                localVarQueryParameter['BeginTime'] = (beginTime as any instanceof Date) ?
+                    (beginTime as any).toISOString() :
+                    beginTime;
+            }
+
+            if (endTime !== undefined) {
+                localVarQueryParameter['EndTime'] = (endTime as any instanceof Date) ?
+                    (endTime as any).toISOString() :
+                    endTime;
+            }
+
             if (pageIndex !== undefined) {
                 localVarQueryParameter['PageIndex'] = pageIndex;
             }
 
             if (pageSize !== undefined) {
                 localVarQueryParameter['PageSize'] = pageSize;
-            }
-
-            if (userName !== undefined) {
-                localVarQueryParameter['userName'] = userName;
-            }
-
-            if (isSuccess !== undefined) {
-                localVarQueryParameter['isSuccess'] = isSuccess;
             }
 
 
@@ -93,16 +107,18 @@ export const LoginLogApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
-         * @summary 分页查询登录日志  示例：/api/admin/system/login-logs?pageSize=20&pageIndex=1&userName=admin&isSuccess=false
-         * @param {number} [pageIndex] 
-         * @param {number} [pageSize] 
+         * @summary 分页查询登录日志  示例：/api/admin/system/login-logs?pageSize=20&pageIndex=1&userName=admin&isSuccess=false&beginTime=2026-10-01&endTime=2026-10-16
          * @param {string} [userName] 
          * @param {boolean} [isSuccess] 
+         * @param {string} [beginTime] 
+         * @param {string} [endTime] 
+         * @param {number} [pageIndex] 
+         * @param {number} [pageSize] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminSystemLoginLogsGet(pageIndex?: number, pageSize?: number, userName?: string, isSuccess?: boolean, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemLoginLogsGet(pageIndex, pageSize, userName, isSuccess, options);
+        async apiAdminSystemLoginLogsGet(userName?: string, isSuccess?: boolean, beginTime?: string, endTime?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemLoginLogsGet(userName, isSuccess, beginTime, endTime, pageIndex, pageSize, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['LoginLogApi.apiAdminSystemLoginLogsGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
@@ -119,16 +135,18 @@ export const LoginLogApiFactory = function (configuration?: Configuration, baseP
     return {
         /**
          * 
-         * @summary 分页查询登录日志  示例：/api/admin/system/login-logs?pageSize=20&pageIndex=1&userName=admin&isSuccess=false
-         * @param {number} [pageIndex] 
-         * @param {number} [pageSize] 
+         * @summary 分页查询登录日志  示例：/api/admin/system/login-logs?pageSize=20&pageIndex=1&userName=admin&isSuccess=false&beginTime=2026-10-01&endTime=2026-10-16
          * @param {string} [userName] 
          * @param {boolean} [isSuccess] 
+         * @param {string} [beginTime] 
+         * @param {string} [endTime] 
+         * @param {number} [pageIndex] 
+         * @param {number} [pageSize] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminSystemLoginLogsGet(pageIndex?: number, pageSize?: number, userName?: string, isSuccess?: boolean, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminSystemLoginLogsGet(pageIndex, pageSize, userName, isSuccess, options).then((request) => request(axios, basePath));
+        apiAdminSystemLoginLogsGet(userName?: string, isSuccess?: boolean, beginTime?: string, endTime?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemLoginLogsGet(userName, isSuccess, beginTime, endTime, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -142,17 +160,19 @@ export const LoginLogApiFactory = function (configuration?: Configuration, baseP
 export class LoginLogApi extends BaseAPI {
     /**
      * 
-     * @summary 分页查询登录日志  示例：/api/admin/system/login-logs?pageSize=20&pageIndex=1&userName=admin&isSuccess=false
-     * @param {number} [pageIndex] 
-     * @param {number} [pageSize] 
+     * @summary 分页查询登录日志  示例：/api/admin/system/login-logs?pageSize=20&pageIndex=1&userName=admin&isSuccess=false&beginTime=2026-10-01&endTime=2026-10-16
      * @param {string} [userName] 
      * @param {boolean} [isSuccess] 
+     * @param {string} [beginTime] 
+     * @param {string} [endTime] 
+     * @param {number} [pageIndex] 
+     * @param {number} [pageSize] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof LoginLogApi
      */
-    public apiAdminSystemLoginLogsGet(pageIndex?: number, pageSize?: number, userName?: string, isSuccess?: boolean, options?: AxiosRequestConfig) {
-        return LoginLogApiFp(this.configuration).apiAdminSystemLoginLogsGet(pageIndex, pageSize, userName, isSuccess, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminSystemLoginLogsGet(userName?: string, isSuccess?: boolean, beginTime?: string, endTime?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+        return LoginLogApiFp(this.configuration).apiAdminSystemLoginLogsGet(userName, isSuccess, beginTime, endTime, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 }
 

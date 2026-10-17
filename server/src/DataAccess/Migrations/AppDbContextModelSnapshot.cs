@@ -1795,6 +1795,11 @@ namespace DataAccess.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
 
+                    b.Property<string>("Browser")
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)")
+                        .HasComment("浏览器");
+
                     b.Property<string>("FailReason")
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)")
@@ -1816,6 +1821,11 @@ namespace DataAccess.Migrations
                     b.Property<int>("LoginType")
                         .HasColumnType("int")
                         .HasComment("登录方式：1密码 2短信 3三方 4刷新");
+
+                    b.Property<string>("OperatingSystem")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("操作系统");
 
                     b.Property<string>("UserAgent")
                         .HasMaxLength(512)

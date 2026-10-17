@@ -86,6 +86,8 @@
     <PackageReference Include="IdGen" />
     <!-- 事件总线 RabbitMQ 客户端（Provider=RabbitMQ 时使用；仅发布/订阅最小闭环） -->
     <PackageReference Include="RabbitMQ.Client" />
+    <!-- UAParser：解析 User-Agent 拆操作系统/浏览器（UserAgentClassifier 通用工具类，登录日志与审计共用） -->
+    <PackageReference Include="UAParser" />
   </ItemGroup>
 
 </Project>

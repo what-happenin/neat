@@ -29,11 +29,9 @@ namespace Contracts.Modules.System
         /// <summary>
         /// 后台分页查询登录日志
         /// </summary>
-        /// <param name="pageParam">分页参数</param>
-        /// <param name="userName">登录标识关键字（可选）</param>
-        /// <param name="isSuccess">是否成功（可选）</param>
+        /// <param name="param">查询参数（分页 + 用户名/结果/登录时间范围）</param>
         /// <returns>登录日志分页结果</returns>
-        Task<PaginationList<LoginLogDto>> GetPageAsync(PageParameter pageParam, string? userName, bool? isSuccess);
+        Task<PaginationList<LoginLogDto>> GetPageAsync(LoginLogParameter param);
 
         /// <summary>
         /// 清理指定天数前的登录日志（周期任务调用，分页删除防长事务）
