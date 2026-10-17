@@ -1,6 +1,6 @@
 export default {
   system: '系统管理',
-  title: '任务中心',
+  title: '异步作业',
   list: '任务列表',
   detail: '任务详情',
   id: 'ID',

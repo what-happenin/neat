@@ -204,7 +204,8 @@ function onSortChange({ prop, order }: SortChange) {
     {
       defaultOrderBy: '',
       mapField: {
-        lastLoginTime: 'User.LastLoginTime',
+        // 后端实体 ApplicationUser 无 User 属性，登录时间字段直接叫 LastLoginTime
+        lastLoginTime: 'LastLoginTime',
         createdTime: 'CreatedTime',
         modifiedTime: 'ModifiedTime',
       },
@@ -539,19 +540,19 @@ function getStatusType(val: number) {
           <template #default="scope">
             <div v-if="scope.row.phone" class="contact-info-row">
               <el-icon><Iphone /></el-icon> {{ scope.row.phone }}
-              <el-icon v-if="scope.row.phoneNumberConfirmed" color="#67C23A" title="已验证" style="margin-left: 5px;">
+              <el-icon v-if="scope.row.phoneNumberConfirmed" color="#67C23A" title="已验证">
                 <CircleCheck />
               </el-icon>
-              <el-icon v-else title="未验证" style="margin-left: 5px;">
+              <el-icon v-else title="未验证">
                 <CircleClose />
               </el-icon>
             </div>
             <div v-if="scope.row.email" class="contact-info-row">
               <el-icon><Message /></el-icon> {{ scope.row.email }}
-              <el-icon v-if="scope.row.emailConfirmed" color="#67C23A" title="已验证" style="margin-left: 5px;">
+              <el-icon v-if="scope.row.emailConfirmed" color="#67C23A" title="已验证">
                 <CircleCheck />
               </el-icon>
-              <el-icon v-else title="未验证" style="margin-left: 5px;">
+              <el-icon v-else title="未验证">
                 <CircleClose />
               </el-icon>
             </div>
@@ -668,12 +669,31 @@ function getStatusType(val: number) {
   line-height: 1; /* 关键：干掉 el-table 的 line-height 干扰 */
 }
 
+/* 联系方式列：手机号/邮箱图标与文字水平对齐（与 .user-info-row 同一套修法） */
+.contact-info-row {
+  display: flex;
+  align-items: center;
+  gap: 5px; /* 统一替换散落的内联 margin-left */
+  line-height: 1; /* 干掉 el-table 的 line-height 干扰 */
+}
+
+/* 手机号/邮箱两行上下留出 6px 间距（只加垂直方向，不影响图标水平对齐） */
+.contact-info-row + .contact-info-row {
+  margin-top: 10px;
+}
+
 /* el-table / el-icon 必须 deep */
 :deep(.user-info-row .el-icon) {
   display: flex;
   align-items: center;
   font-size: 16px;
   margin-right: 5px;
+}
+
+/* 联系方式列图标同样需要 deep + flex 居中 */
+:deep(.contact-info-row .el-icon) {
+  display: flex;
+  align-items: center;
 }
 
 :deep(.user-info-row .el-tag) {

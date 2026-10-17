@@ -22,7 +22,7 @@ namespace DataAccess.Seeders.System
         /// </summary>
         private static List<MenuNode> GetAiMenus()
         {
-            var root = new MenuNode(900, "AI 助手", "ai_root", "", "", "MagicStick", "ParentView", "", "Ai", "show")
+            var root = new MenuNode(900, "AI 助手", "ai_root", "", "", "Aim", "ParentView", "", "Ai", "show")
             {
                 SortOrder = 70,
                 IsSystem = false
@@ -85,7 +85,7 @@ namespace DataAccess.Seeders.System
             notification.AddChild(new MenuNode(844, "我的消息", "notification_inbox", "", "/system/notification/inbox", "BellFilled", "system/notification/inbox.vue", "/system/notification/inbox", "Notification", "show") { IsHidden = true, SortOrder = 40 });
             root.AddChild(notification);
 
-            root.AddChild(new MenuNode(860, "任务中心", "jobs", Permissions.System.Job.View, "/system/jobs/list", "AlarmClock", "system/jobs/list.vue", "/system/jobs/list", "Job", "show,view,edit,add,delete") { SortOrder = 60 });
+            root.AddChild(new MenuNode(860, "异步作业", "jobs", Permissions.System.Job.View, "/system/jobs/list", "AlarmClock", "system/jobs/list.vue", "/system/jobs/list", "Job", "show,view,edit,add,delete") { SortOrder = 60 });
             root.AddChild(new MenuNode(861, "文件资产", "file_list", Permissions.System.FileAsset.View, "/system/file/list", "FolderOpened", "system/file/list.vue", "/system/file/list", "FileAsset", "show,view,delete") { SortOrder = 61 });
             root.AddChild(new MenuNode(862, "开放应用", "openapi_client", Permissions.OpenApi.Client.View, "/system/openapi-client/list", "Grid", "system/openapi-client/list.vue", "/system/openapi-client/list", "OpenApiClient", "show,view,add,edit,delete") { SortOrder = 62 });
             var area = new MenuNode(863, "地区管理", "area", Permissions.System.Area.View, "/system/area/list", "Location", "system/area/list.vue", "/system/area/list", "Area", "show,view,add,edit,delete") { SortOrder = 63 };
