@@ -16,8 +16,15 @@ namespace Services.Modules.System
     /// 1. 只负责行政区划数据本身
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class AreaService(Repository repository, ICacheService cacheService) : BaseService(repository, cacheService), IAreaService
+    public class AreaService(Repository repository, ICacheService cacheService, IUnitOfWork unitOfWork) : BaseService(repository, cacheService), IAreaService
     {
+        private readonly IUnitOfWork _unitOfWork = unitOfWork;
+
+        /// <summary>地区树的合法最大层级（省 1 / 市 2 / 区 3 / 乡镇 4）</summary>
+        private const int MaxLevel = 4;
+
+        /// <summary>改父级与删除等重操作的单次影响上限（超过拒绝，防误操作/大事务）</summary>
+        private const int MaxSubtreeSize = 1000;
         /// <inheritdoc />
         public async Task<IEnumerable<AreasDto>> QueryListAsync(string cacheKey, int parentId)
         {
@@ -38,6 +45,49 @@ namespace Services.Modules.System
         /// <inheritdoc />
         public async Task<IEnumerable<Areas>> GetChildrenAsync(int parentId, int top, string? orderBy)
             => await _repository.QueryListAsync<Areas>(top, x => x.ParentId == parentId, null, orderBy);
+
+        /// <inheritdoc />
+        public async Task<IEnumerable<AreasDto>> GetChildrenDtoAsync(int parentId, int top, string? orderBy)
+        {
+            var childList = (await _repository.QueryListAsync<Areas>(top, x => x.ParentId == parentId, null, orderBy)).ToList();
+            return await FillHasChildrenAsync(childList);
+        }
+
+        /// <inheritdoc />
+        public async Task<IEnumerable<AreasDto>> GetChildrenDtoAsync(string cacheKey, int parentId, int top, string? orderBy)
+        {
+            var childList = (await _repository.QueryListAsync<Areas>(cacheKey, top, x => x.ParentId == parentId, null, orderBy)).ToList();
+            return await FillHasChildrenAsync(childList);
+        }
+
+        /// <summary>
+        /// 给子列表补 HasChildren（一次性查清这些节点各自有没有下级，避免 N+1；无下级则收起，前端不展示空的展开箭头）
+        /// </summary>
+        private async Task<List<AreasDto>> FillHasChildrenAsync(List<Areas> childList)
+        {
+            if (childList.Count == 0)
+            {
+                return [];
+            }
+            var ids = childList.Select(x => x.Id).ToList();
+            var hasChildIds = await _repository.Query<Areas>(asNoTracking: true)
+                .Where(x => x.ParentId.HasValue && ids.Contains(x.ParentId!.Value))
+                .Select(x => x.ParentId!.Value)
+                .Distinct()
+                .ToListAsync();
+            var hasChildSet = hasChildIds.ToHashSet();
+            return childList.Select(x => new AreasDto
+            {
+                Id = x.Id,
+                ParentId = x.ParentId ?? 0,
+                Name = x.Name,
+                Code = x.Code,
+                Level = x.Level,
+                SortOrder = x.SortOrder,
+                IsActive = x.IsActive,
+                HasChildren = hasChildSet.Contains(x.Id),
+            }).ToList();
+        }
 
         /// <inheritdoc />
         public async Task<IEnumerable<Areas>> GetChildrenAsync(string cacheKey, int parentId, int top, string? orderBy)
@@ -124,12 +174,92 @@ namespace Services.Modules.System
                 return false;
             }
             var byParent = IndexByParent(all);
+            // 删除保护：有子级禁止删除。先收集所有被拒项，一次性给出完整原因，避免批量时逐个报错。
+            var blocked = new List<(Areas Node, int ChildCount)>();
             foreach (var target in targets)
             {
-                // 命中节点连同其全部后代一起移除，避免先查存在再逐层删
-                await _repository.DeleteRangeAsync(CollectSubtree(byParent, target), autoSave: false);
+                var childCount = byParent[target.Id].Count();
+                if (childCount > 0)
+                {
+                    blocked.Add((target, childCount));
+                }
             }
+            if (blocked.Count > 0)
+            {
+                var reasons = string.Join("；", blocked.Take(5).Select(b => $"{b.Node.Name}[{b.ChildCount}个下级]"));
+                var tail = blocked.Count > 5 ? $"（另有 {blocked.Count - 5} 项）" : "";
+                throw new ResponseException($"所选地区存在下级，禁止删除：{reasons}{tail}");
+            }
+            await _repository.DeleteRangeAsync(targets, autoSave: false);
             return await SaveWithCacheAsync();
+        }
+
+        /// <inheritdoc />
+        public async Task ReparentAsync(int areaId, int newParentId)
+        {
+            // 独立无跟踪加载：避免复用 Controller 已通过 _mapper.Map 改过 ParentId 的跟踪实体，
+            // 否则 IndexByParent 按"内存中的新父级"构建索引，会形成假环导致 CollectSubtree 死循环
+            var all = await _repository.Query<Areas>().AsNoTracking().ToListAsync();
+            var node = all.FirstOrDefault(x => x.Id == areaId)
+                ?? throw new ResponseException($"地区[{areaId}]不存在或已删除");
+
+            // 防环：目标父级必须与自身及其全部后代不同
+            if (newParentId == areaId)
+            {
+                throw new ResponseException("不能将地区移入自身");
+            }
+            var byParent = IndexByParent(all);
+            if (newParentId > 0 && CollectSubtree(byParent, node).Any(x => x.Id == newParentId))
+            {
+                throw new ResponseException("不能将地区移入自己的下级");
+            }
+
+            var subtree = CollectSubtree(byParent, node);
+            // 规模保护：一次性移动超过上限直接拒绝，防止单请求更新数千行
+            if (subtree.Count > MaxSubtreeSize)
+            {
+                throw new ResponseException($"移动后影响 {subtree.Count} 个下级地区，超过单次操作上限（{MaxSubtreeSize}），请拆分为多次操作");
+            }
+
+            // 计算新层级与是否超层
+            var newParent = newParentId > 0
+                ? all.FirstOrDefault(x => x.Id == newParentId) ?? throw new ResponseException($"父级地区[{newParentId}]不存在")
+                : null;
+            var newLevel = newParent is null ? 1 : newParent.Level + 1;
+            var levelDelta = newLevel - node.Level;
+            var maxSubLevel = subtree.Max(s => s.Level);
+            if (maxSubLevel + levelDelta > MaxLevel)
+            {
+                throw new ResponseException($"移动后层级将超过乡镇级（{MaxLevel}），请选择更浅的父级");
+            }
+
+            // 事务内级联重算整棵子树：Level 统一平移 levelDelta，Path 统一替换前段前缀
+            var oldPathPrefix = node.Path;
+            var newPathPrefix = newParent is null ? $"/{node.Id}/" : $"{newParent.Path}{node.Id}/";
+            await _unitOfWork.BeginTransactionAsync();
+            try
+            {
+                node.ParentId = newParentId > 0 ? newParentId : 0;
+                node.Level = newLevel;
+                node.Path = newPathPrefix;
+                foreach (var desc in subtree.Where(s => s.Id != areaId))
+                {
+                    desc.Level += levelDelta;
+                    // 后代 Path = 新前缀去尾 + 原 Path 中属于"自身之后"的段（Path 形如 /1/2/3/）
+                    desc.Path = desc.Path.StartsWith(oldPathPrefix, StringComparison.Ordinal)
+                        ? $"{newPathPrefix}{desc.Path[oldPathPrefix.Length..]}"
+                        : desc.Path;
+                }
+                await _repository.UpdateRangeAsync(subtree, autoSave: false);
+                await _unitOfWork.CommitAsync();
+            }
+            catch
+            {
+                await _unitOfWork.RollbackAsync();
+                throw;
+            }
+
+            await ClearAreaCachesAsync();
         }
 
         /// <inheritdoc />
@@ -213,7 +343,6 @@ namespace Services.Modules.System
                 entity.Name = node.Name ?? entity.Name;
                 entity.Level = node.Level;
                 entity.IsActive = true;
-                entity.Enable = true;
                 entity.ParentId = parentId;
                 var parentPath = parentId > 0 && !string.IsNullOrEmpty(parentCode)
                     ? pathCache.GetValueOrDefault(parentCode, "")
@@ -317,30 +446,39 @@ namespace Services.Modules.System
             var nodes = new List<AreasDto>();
             foreach (var model in byParent[parentId].OrderByBatch("SortOrder"))
             {
+                var children = BuildTree(byParent, model.Id);
                 var node = new AreasDto
                 {
                     Id = model.Id,
                     ParentId = model.ParentId ?? 0,
                     Name = model.Name,
                     Level = model.Level,
-                    SortOrder = model.SortOrder
+                    SortOrder = model.SortOrder,
+                    IsActive = model.IsActive,
+                    // 是否有子级：由真实子级决定（自定义区划也有可能带下级），供前端展示展开箭头
+                    HasChildren = children.Count > 0,
                 };
-                node.Children.AddRange(BuildTree(byParent, model.Id));
+                node.Children.AddRange(children);
                 nodes.Add(node);
             }
             return nodes;
         }
 
-        /// <summary>广度优先收集某节点及其全部后代</summary>
+        /// <summary>广度优先收集某节点及其全部后代（visited 去重，防御环数据导致的无限循环）</summary>
         private static List<Areas> CollectSubtree(ILookup<int, Areas> byParent, Areas root)
         {
             var collected = new List<Areas> { root };
+            var visited = new HashSet<int> { root.Id };
             var pending = new Queue<Areas>();
             pending.Enqueue(root);
             while (pending.Count > 0)
             {
                 foreach (var child in byParent[pending.Dequeue().Id])
                 {
+                    if (!visited.Add(child.Id))
+                    {
+                        continue; // 已被收集过（防脏数据环），跳过避免死循环
+                    }
                     collected.Add(child);
                     pending.Enqueue(child);
                 }
@@ -349,42 +487,88 @@ namespace Services.Modules.System
         }
 
         /// <inheritdoc />
-        public async Task<IEnumerable<AreaSearchDto>> SearchAsync(string keyword)
+        public async Task<IEnumerable<AreasDto>> SearchAsync(string? keyword, int? level, bool? isActive, int? parentId)
         {
-            if (string.IsNullOrWhiteSpace(keyword))
+            var all = await LoadAllAsync();
+            var byId = all.ToDictionary(x => x.Id);
+            var keywordTrim = keyword?.Trim();
+
+            // 命中条件：关键字（名称/Code）+ 级别 + 状态 + 上级，全部可空
+            var hits = all.Where(x =>
+                    (string.IsNullOrEmpty(keywordTrim)
+                     || x.Name.Contains(keywordTrim, StringComparison.OrdinalIgnoreCase)
+                     || (x.Code != null && x.Code.Contains(keywordTrim, StringComparison.OrdinalIgnoreCase)))
+                && (!level.HasValue || x.Level == level)
+                && (!isActive.HasValue || x.IsActive == isActive)
+                && (!parentId.HasValue || (x.ParentId ?? 0) == parentId))
+                .ToList();
+
+            if (hits.Count == 0)
             {
                 return [];
             }
-            var all = await LoadAllAsync();
-            var keywordTrim = keyword.Trim();
 
-            var hits = all.Where(x =>
-                x.Name.Contains(keywordTrim, StringComparison.OrdinalIgnoreCase)
-                || (x.Code != null && x.Code.Contains(keywordTrim, StringComparison.OrdinalIgnoreCase)));
-
-            var byId = all.ToDictionary(x => x.Id);
-            var result = new List<AreaSearchDto>();
+            // 化简树：命中节点 + 其全部祖先链构成（祖先仅作路径展开定位，命中节点标记 IsMatched）
+            var need = new Dictionary<int, AreasDto>();
+            void Ensure(int id, bool matched)
+            {
+                if (!byId.TryGetValue(id, out var area))
+                {
+                    return;
+                }
+                if (need.TryGetValue(id, out var existing))
+                {
+                    if (matched)
+                    {
+                        existing.IsMatched = true;
+                    }
+                    return;
+                }
+                var dto = new AreasDto
+                {
+                    Id = area.Id,
+                    ParentId = area.ParentId ?? 0,
+                    Name = area.Name,
+                    Code = area.Code,
+                    Level = area.Level,
+                    SortOrder = area.SortOrder,
+                    IsActive = area.IsActive,
+                    IsMatched = matched,
+                };
+                need[id] = dto;
+                var pid = area.ParentId ?? 0;
+                if (pid > 0)
+                {
+                    Ensure(pid, false); // 先确保祖先入树
+                }
+            }
             foreach (var hit in hits)
             {
-                // 沿 ParentId 向上收集上级名称链（顶级→父级），不含自身
-                var parents = new List<string>();
-                var currentParentId = hit.ParentId;
-                while (currentParentId.HasValue && byId.TryGetValue(currentParentId.Value, out var parent))
-                {
-                    parents.Insert(0, parent.Name);
-                    currentParentId = parent.ParentId;
-                }
-                result.Add(new AreaSearchDto
-                {
-                    Id = hit.Id,
-                    Code = hit.Code,
-                    Name = hit.Name,
-                    Level = hit.Level,
-                    IsActive = hit.IsActive,
-                    ParentNames = parents,
-                });
+                Ensure(hit.Id, true);
             }
-            return result;
+
+            // 组装树：绕过无祖先的作为根；Children 仅保留化简树内的节点
+            var roots = new List<AreasDto>();
+            foreach (var dto in need.Values)
+            {
+                if (dto.ParentId <= 0 || !need.TryGetValue(dto.ParentId, out _))
+                {
+                    roots.Add(dto);
+                    continue;
+                }
+                need[dto.ParentId].Children.Add(dto);
+            }
+            // HasChildren 以化简树内的真实子级为准（无则收起箭头，避免点到空白）
+            foreach (var dto in need.Values)
+            {
+                if (dto.Children.Count > 0)
+                {
+                    dto.HasChildren = true;
+                }
+                dto.Children.Sort((a, b) => a.SortOrder.CompareTo(b.SortOrder));
+            }
+            roots.Sort((a, b) => a.SortOrder.CompareTo(b.SortOrder));
+            return roots;
         }
 
         /// <inheritdoc />
@@ -393,9 +577,22 @@ namespace Services.Modules.System
             var saved = await SaveAsync();
             if (saved)
             {
-                await _repository.RemoveCacheAsync<Areas>(true);
+                await ClearAreaCachesAsync();
             }
             return saved;
+        }
+
+        /// <summary>
+        /// 清理地区全部相关缓存：列表/详情（Areas:List/Show）与级联选项（Area:Options:*）。
+        /// </summary>
+        /// <remarks>
+        /// 级联选项缓存键前缀为 <c>Area:Options</c>（单数 Area），与仓储按类名清理的 <c>Areas:List</c> 前缀不一致，
+        /// 必须单独清理，否则改父级/停用后业务表单的下拉不会刷新。
+        /// </remarks>
+        private async Task ClearAreaCachesAsync()
+        {
+            await _repository.RemoveCacheAsync<Areas>(true);
+            await _cacheService.RemovePatternAsync("Area:Options");
         }
     }
 }

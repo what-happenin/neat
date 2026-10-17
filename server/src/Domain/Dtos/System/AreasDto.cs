@@ -80,10 +80,16 @@ namespace Domain.Dtos.System
         public int Level { get; set; } = 1;
 
         /// <summary>
-        /// 是否启用（false = 已废止，列表灰化显示）
+        /// 是否存在子级（供前端展示展开箭头，避免按 level 猜测）
         /// </summary>
-        [Display(Name = "是否启用")]
-        public bool IsActive { get; set; } = true;
+        [Display(Name = "是否存在子级")]
+        public bool HasChildren { get; set; }
+
+        /// <summary>
+        /// 是否搜索命中节点（化简树中命中节点标记，供前端高亮）
+        /// </summary>
+        [Display(Name = "是否搜索命中")]
+        public bool IsMatched { get; set; }
 
         /// <summary>
         /// 子地区列表
@@ -123,6 +129,19 @@ namespace Domain.Dtos.System
         /// </summary>
         [Display(Name = "排序")]
         public int SortOrder { get; set; } = 99;
+
+        /// <summary>
+        /// 是否启用（null = 保持原值；false = 已废止，列表灰化显示）
+        /// </summary>
+        [Display(Name = "是否启用")]
+        public bool? IsActive { get; set; }
+
+        /// <summary>
+        /// 备注描述
+        /// </summary>
+        [Display(Name = "备注描述")]
+        [StringLength(500)]
+        public string? Description { get; set; }
     }
 
     /// <summary>

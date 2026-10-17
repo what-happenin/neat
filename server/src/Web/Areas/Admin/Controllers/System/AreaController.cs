@@ -43,7 +43,7 @@ namespace Web.Areas.Admin.Controllers.System
 
         /// <summary>
         /// 取某父节点下的一级列表
-        /// 示例：/admin/area/view/0
+        /// 示例：/admin/area/view/0（0 = 顶级；其余传父级地区 ID）
         /// </summary>
         [HttpGet("view/{top}")]
         [PermissionAuthorize(Permissions.System.Area.View)]
@@ -52,9 +52,16 @@ namespace Web.Areas.Admin.Controllers.System
             EnsureOrderValid(searchParam);
             EnsureFieldsValid(searchParam);
 
+            // top 即父级地区 ID（0 = 顶级），与路由含义一致；keyword 仅作兼容（按名称解析父级）
             var parentId = await ResolveExactParentIdAsync(searchParam.Keyword);
-            var list = await _areaService.GetChildrenAsync(parentId, top, searchParam.OrderBy ?? "SortOrder,Id");
-            return Ok(_mapper.Map<IEnumerable<AreasDto>>(list).ShapeData(searchParam.Fields));
+            if (parentId == -1)
+            {
+                return Ok(Array.Empty<AreasDto>());
+            }
+            parentId = parentId > 0 ? parentId : top;
+            // 返回 DTO 形态（含 HasChildren），供树表懒加载展示展开箭头，避免前端按 level 猜测
+            var list = await _areaService.GetChildrenDtoAsync(parentId, 0, searchParam.OrderBy ?? "SortOrder,Id");
+            return Ok(list.ShapeData(searchParam.Fields));
         }
 
         /// <summary>
@@ -72,15 +79,15 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
-        /// 名称/行政区划代码模糊搜索（返回命中节点及上级名称链）
-        /// 示例：/admin/area/search?keyword=天河
+        /// 名称/行政区划代码/级别/状态/上级组合搜索（返回化简树：命中节点 + 祖先链，命中节点标记 IsMatched）
+        /// 示例：/admin/area/search?keyword=天河 或 /admin/area/search?level=2&amp;isActive=true&amp;parentId=330000
         /// </summary>
         [HttpGet("search")]
         [PermissionAuthorize(Permissions.System.Area.View)]
-        public async Task<IActionResult> Search([FromQuery] BaseParameter param)
+        public async Task<IActionResult> Search([FromQuery] BaseParameter param, [FromQuery] int? level, [FromQuery] bool? isActive, [FromQuery] int? parentId)
         {
             EnsureFieldsValid(param);
-            var list = await _areaService.SearchAsync(param.Keyword ?? string.Empty);
+            var list = await _areaService.SearchAsync(param.Keyword, level, isActive, parentId);
             return Ok(list.ShapeData(param.Fields));
         }
 
@@ -116,7 +123,7 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
-        /// 整体更新一条地区
+        /// 整体更新一条地区（支持修改父级=改隶属，后端级联重算后代层级/路径；超层/防环/超规模会返回明确错误）
         /// 示例：/admin/area/1
         /// </summary>
         [HttpPut("{areaId}")]
@@ -126,19 +133,22 @@ namespace Web.Areas.Admin.Controllers.System
             var model = await RequireAreaAsync(areaId, $"地区{areaId}不存在或已删除");
             await EnsureCodeUniqueAsync(modelDto.Code, areaId);
             var previousParentId = model.ParentId ?? 0;
+            var newParentId = modelDto.ParentId;
             _mapper.Map(modelDto, model);
-            if ((model.ParentId ?? 0) != previousParentId)
+            if (newParentId != previousParentId)
             {
-                await _areaService.ApplyPathAsync(model);
+                // 改隶属：级联重算整棵子树（含防环/超层/规模保护），内部自含事务与缓存清理
+                await _areaService.ReparentAsync(areaId, newParentId);
+                return NoContent();
             }
             await _areaService.SaveWithCacheAsync();
             return NoContent();
         }
 
         /// <summary>
-        /// 局部更新一条地区
+        /// 局部更新一条地区（可改 IsActive 启用/停用、SortOrder 排序等）
         /// 示例：/admin/area/1
-        /// Body：[{"op":"replace","path":"/name","value":"新名称"}]
+        /// Body：[{"op":"replace","path":"/isActive","value":false}]
         /// </summary>
         [HttpPatch("{areaId}")]
         [PermissionAuthorize(Permissions.System.Area.Edit)]
@@ -157,14 +167,16 @@ namespace Web.Areas.Admin.Controllers.System
             _mapper.Map(patched, model);
             if ((model.ParentId ?? 0) != previousParentId)
             {
-                await _areaService.ApplyPathAsync(model);
+                // 局部更新若改动父级同样走级联重算
+                await _areaService.ReparentAsync(areaId, model.ParentId ?? 0);
+                return NoContent();
             }
             await _areaService.SaveWithCacheAsync();
             return NoContent();
         }
 
         /// <summary>
-        /// 删除一条地区（连带其下级）
+        /// 删除一条地区（有子级的节点禁止删除，防止误删整棵子树）
         /// 示例：/admin/area/1
         /// </summary>
         [HttpDelete("{areaId}")]
@@ -176,7 +188,7 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
-        /// 批量删除地区（连带下级）
+        /// 批量删除地区（逐条校验：有子级的节点会一并报出，整体拒绝）
         /// 示例：/admin/area?ids=1,2,3
         /// </summary>
         [HttpDelete]
@@ -259,7 +271,7 @@ namespace Web.Areas.Admin.Controllers.System
 
         /// <summary>
         /// 前台：取某父节点下的一级列表（带缓存）
-        /// 示例：/client/area/view/0
+        /// 示例：/client/area/view/0（0 = 顶级；其余传父级地区 ID）
         /// </summary>
         [HttpGet("/client/area/view/{top}")]
         [AllowAnonymous]
@@ -268,9 +280,15 @@ namespace Web.Areas.Admin.Controllers.System
             EnsureOrderValid(searchParam);
             EnsureFieldsValid(searchParam);
 
+            // top 即父级地区 ID（0 = 顶级），与路由含义一致；keyword 仅作兼容（按名称解析父级）
             var parentId = await ResolveExactParentIdAsync(searchParam.Keyword);
-            var list = await _areaService.GetChildrenAsync(BuildCacheKey(), parentId, top, searchParam.OrderBy ?? "SortOrder,Id");
-            return Ok(_mapper.Map<IEnumerable<AreasDto>>(list).ShapeData(searchParam.Fields));
+            if (parentId == -1)
+            {
+                return Ok(Array.Empty<AreasDto>());
+            }
+            parentId = parentId > 0 ? parentId : top;
+            var list = await _areaService.GetChildrenDtoAsync(BuildCacheKey(), parentId, 0, searchParam.OrderBy ?? "SortOrder,Id");
+            return Ok(list.ShapeData(searchParam.Fields));
         }
 
         /// <summary>

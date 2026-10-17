@@ -77,6 +77,16 @@ export const useUserStore = defineStore('userStore', {
       this.token = {}
       http.removeToken()
     },
+    /**
+     * 本地失效登录态并跳登录页：**不调用后端登出接口**。
+     * 场景：令牌已过期 / 刷新失败 / 已被踢出——此时服务端无需额外动作，
+     * 而后端 logout 是「全账号级踢出」（吊销该账号全部会话），误调用会把该账号
+     * 在其它浏览器上的登录一起踢下线。
+     */
+    expireSession() {
+      this.clearSession()
+      router.replace({ path: '/login' })
+    },
     async logout() {
       // 调用后端注销接口（生成客户端，禁止手写 URL）
       try {

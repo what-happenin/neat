@@ -286,6 +286,9 @@ function handleTokenRefresh(error: AxiosError): Promise<unknown> {
 
 /**
  * 处理未授权/强制登出
+ * 注意：这里**只做本地失效**（expireSession），不调用后端 logout 接口。
+ * 后端 logout 是「全账号级踢出」，而"刷新失败"往往只是因为其它浏览器新登录
+ * 覆盖了唯一的刷新令牌，误调用会把那个刚登录的设备一起踢下线。
  */
 function handleUnauthorized(): void {
   // 避免重复弹窗或跳转
@@ -300,11 +303,11 @@ function handleUnauthorized(): void {
     type: 'warning',
   }).then(() => {
     isRelogging = false
-    store.logout()
+    store.expireSession()
   }).catch(() => {
     isRelogging = false
     // 用户选择留在页面，不做操作，或者也可以强制登出
-    store.logout() // 安全起见，通常还是强制登出
+    store.expireSession() // 安全起见，通常还是强制登出
   })
 }
 
@@ -312,6 +315,7 @@ function handleUnauthorized(): void {
  * 处理被强制下线（token-revoked）
  * 场景：主动登出、改密、管理员重置密码/禁用账号/调整角色、账号注销
  * 与 handleUnauthorized 的区别：无需询问用户，直接提示并清理登录态
+ * 同样**不调用后端 logout**：会话在服务端已被吊销，再调一次反而会扩大踢出范围。
  */
 function handleKickedOut(): void {
   if (isRelogging)
@@ -320,9 +324,8 @@ function handleKickedOut(): void {
 
   const store = useUserStore()
   ElMessage({ message: '登录状态已失效（已在其它设备登出或被管理员踢出），请重新登录', type: 'warning', duration: 4000 })
-  store.logout().finally(() => {
-    isRelogging = false
-  })
+  store.expireSession()
+  isRelogging = false
 }
 
 /**

@@ -1,149 +1,182 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
-import type { ComponentPublicInstance } from 'vue'
+import type { ComponentPublicInstance, PropType } from 'vue'
 import type { AreasEditDto } from '@/api/generated/system'
 import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
-import { getCurrentInstance, reactive, ref } from 'vue'
+import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { AreaApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
-import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
+import { DIALOG_WIDTH } from '@/constants/layout'
 
-/** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
-type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
+/** 补上 element-plus 的全局属性 $message 类型（运行期由 ElementPlus 安装注入） */
+type PageProxy = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
 
-/** 地区表单模型：生成 DTO + id；parentId 允许 null（未选父级）；modelLabel 为父级名称回显 */
-type AreaFormModel = Omit<AreasEditDto, 'parentId'> & {
+/** 地区编辑表单模型：与后端 AreasEditDto 对齐，额外带 id 与父级名称回显 */
+interface AreaFormModel {
   id: number
-  parentId: number | null | undefined
-  modelLabel: string
+  parentId: number | null // 0/空 = 顶级
+  name: string
+  code: string
+  sortOrder: number
+  isActive: boolean
+  description: string
 }
 
 /*
-  页面：编辑地区（独立页）
-  规范：PageContainer + PageForm + el-form（字段栅格、校验、footer 保存/返回）
-  父级选择：DropdownSelect 按级懒加载（大数据量地区不再一次拉全树），选中回显由 modelLabel 提供
+  组件：地区编辑（弹窗）
+  规范：与组织/角色编辑一致——PageForm(pure) 直挂、DIALOG_WIDTH.md（720px，父级下拉回显完整路径可考虑 lg）。
+  改隶：父级可修改（去掉 disabled），后端级联重算后代 Level/Path，前端仅用 disabled-id 拦自环。
 */
-const props = withDefaults(defineProps<{
-  id?: number
-}>(), {
-  id: 0,
+const props = defineProps({
+  modelValue: { type: Boolean, default: false },
+  asDialog: { type: Boolean, default: true },
+  id: { type: Number, default: 0 },
+  // 新增子级时由父页传入；null 表示顶级/未指定
+  parentId: { type: [Number, String] as PropType<number | string | null>, default: null },
+  // 父级名称回显（lazy 模式数据未全量加载，由父页提供文案；编辑时父页可能拿不到，会走接口补偿）
+  parentLabel: { type: String, default: '' },
 })
-
-const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
-const editFormRef = ref<FormInstance | null>(null)
+const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
+const proxy = getCurrentInstance()!.proxy as PageProxy
+const editFormRef = ref<FormInstance>()
 const areaApi = createApi(AreaApi)
 
-const datas = reactive<{
-  loading: boolean
-  listData: DropdownSelectNode[]
-  model: AreaFormModel
-  rules: FormRules
-}>({
-  loading: false,
-  listData: [],
-  model: {
-    id: 0,
-    parentId: 0,
-    modelLabel: '',
+const dialogVisible = computed({
+  get: () => props.modelValue,
+  set: val => emits('update:modelValue', val),
+})
+
+const currentId = computed(() => props.id || 0)
+const dialogTitle = computed(() => (currentId.value > 0 ? '编辑地区' : '新增地区'))
+
+// 默认模型
+function createDefaultModel(id = 0, parentId: number | null = null): AreaFormModel {
+  return {
+    id,
+    parentId: parentId || 0,
     name: '',
     code: '',
     sortOrder: 99,
-  },
+    isActive: true,
+    description: '',
+  }
+}
+
+const datas = reactive<{
+  loading: boolean
+  model: AreaFormModel
+  parentPath: string // 编辑时父级全路径回显（如 浙江省 / 杭州市）
+  rules: FormRules
+}>({
+  loading: false,
+  model: createDefaultModel(),
+  parentPath: '',
   rules: {
-    name: [
-      { required: true, message: '请输入地区名称', trigger: 'blur' },
-    ],
+    name: [{ required: true, message: '请输入地区名称', trigger: 'blur' }],
     code: [
       { pattern: /^(\d{2}|\d{4}|\d{6}|\d{9}|\d{12})$/, message: '行政区划代码须为 2/4/6/9/12 位数字（可留空）', trigger: 'blur' },
-    ],
-    sortOrder: [
-      { required: true, message: '请输入排序数字', trigger: 'blur' },
-      { pattern: /^\+?(\d+)$/, message: '只能为正整数', trigger: 'blur' },
     ],
   },
 })
 
-// 按级懒加载父级树：el-tree root 加载顶级（省份）；展开时按 node.data.id 拉取子级
-// node 运行期为 el-tree 的 Node（含 level/data），组件 load 类型为 unknown，这里收窄使用
+// 按级懒加载父级候选树：el-tree root 加载顶级（省份）；展开时按 node.data.id 拉取子级
 async function loadParentAreas(node: unknown, resolve: (children: DropdownSelectNode[]) => void) {
   const treeNode = node as { level: number, data?: DropdownSelectNode } | null
   try {
     const parentId = !treeNode || treeNode.level === 0 ? 0 : Number(treeNode.data?.id ?? 0)
     const res = await areaApi.apiAdminSystemAreasViewTopGet(parentId)
-    const list = (res.data as unknown as DropdownSelectNode[]) || []
-    resolve(list)
+    resolve((res.data as unknown as DropdownSelectNode[]) || [])
   }
   catch {
     resolve([])
   }
 }
 
-// 加载待编辑记录与父级名称
+// 初始化弹窗内容
 async function initData() {
-  const parentId = proxy.$route.query.parentId
-  datas.loading = true
-  try {
-    if (props.id) {
-      // 生成客户端 returnRaw 模式返回原始 AxiosResponse，这里按响应体形状收窄（运行期不变）
-      const res = await areaApi.apiAdminSystemAreasAreaIdGet(props.id).then(r => r.data as unknown as AreaFormModel)
-      datas.model = { ...res, modelLabel: '' }
-    }
-    else if (parentId) {
-      datas.model.parentId = Number.parseInt(parentId as string)
-    }
-
-    // 回显父级名称：编辑已有父级，或 query 指定了新子级的父级
-    const pid = Number(datas.model.parentId ?? 0)
-    if (pid > 0) {
-      try {
-        const parent = await areaApi.apiAdminSystemAreasAreaIdGet(pid).then(r => r.data as unknown as AreaFormModel)
-        datas.model.modelLabel = parent?.name || ''
+  if (currentId.value > 0) {
+    datas.loading = true
+    try {
+      const res = await areaApi.apiAdminSystemAreasAreaIdGet(currentId.value)
+        .then(r => r.data as unknown as AreaFormModel)
+      datas.model = { ...res, parentId: res.parentId || 0 }
+      // 回显父级名称：编辑时父页不一定拿得到父级名称，这里按需补偿一次接口
+      if (datas.model.parentId) {
+        datas.parentPath = props.parentLabel
+        if (!datas.parentPath) {
+          try {
+            const parent = await areaApi.apiAdminSystemAreasAreaIdGet(datas.model.parentId)
+              .then(r => r.data as unknown as { name: string })
+            datas.parentPath = parent?.name || ''
+          }
+          catch {
+            datas.parentPath = ''
+          }
+        }
       }
-      catch {
-        datas.model.modelLabel = ''
-      }
+    }
+    finally {
+      datas.loading = false
     }
   }
-  finally {
-    datas.loading = false
+  else {
+    datas.model = createDefaultModel(0, props.parentId ? Number(props.parentId) : 0)
+    datas.parentPath = props.parentLabel || ''
   }
 }
 
-// 级联选择器回传的是数组，提交前压平成单个父级 ID
-function flattenParentId() {
-  const { parentId } = datas.model
-  // 级联选择器运行期可能回传数组，这里按未知形状判断（运行期不变）
-  if (Array.isArray(parentId)) {
-    datas.model.parentId = (parentId as number[]).at(-1)
+watch(() => [props.id, props.modelValue], async ([, vis]) => {
+  if (props.asDialog && vis) {
+    await initData()
   }
+})
+
+onMounted(async () => {
+  if (!props.asDialog) {
+    await initData()
+  }
+})
+
+function closeDialog() {
+  dialogVisible.value = false
+  emits('closed')
+}
+
+function handleClosed() {
+  emits('closed')
 }
 
 async function submitForm() {
-  const valid = await editFormRef.value?.validate().catch(() => false)
+  const valid = await editFormRef.value!.validate().catch(() => false)
   if (!valid)
     return
 
-  flattenParentId()
-  const isUpdate = datas.model.id > 0
   datas.loading = true
   try {
-    const payload = { ...datas.model } as unknown as AreasEditDto
-    delete (payload as unknown as { id?: number }).id
-    delete (payload as unknown as { modelLabel?: string }).modelLabel
-    if (isUpdate) {
-      await areaApi.apiAdminSystemAreasAreaIdPut(datas.model.id, payload)
-      proxy.$message.success('修改地区已成功')
-      proxy.$nav.linkUrl('/system/area/list')
+    // 表单模型与生成 DTO 形状一致（isActive/description 为后端新增字段，生成产物更新后对齐，断言仅用于通过类型检查）
+    const payload = {
+      parentId: datas.model.parentId || 0,
+      name: datas.model.name,
+      code: datas.model.code || undefined,
+      sortOrder: datas.model.sortOrder,
+      isActive: datas.model.isActive,
+      description: datas.model.description || undefined,
+    } as unknown as AreasEditDto
+    if (currentId.value > 0) {
+      await areaApi.apiAdminSystemAreasAreaIdPut(currentId.value, payload)
+      proxy.$message.success('修改成功')
     }
     else {
       await areaApi.apiAdminSystemAreasPost(payload)
-      proxy.$message.success('新增地区已成功')
-      // 新增后留在当前页继续录入
-      editFormRef.value?.resetFields()
-      initData()
+      proxy.$message.success('新增成功')
     }
+    emits('saved')
+
+    nextTick(() => {
+      closeDialog()
+    })
   }
   catch {
     // 错误提示由 http.js 统一处理
@@ -152,61 +185,104 @@ async function submitForm() {
     datas.loading = false
   }
 }
-
-initData()
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统功能' }, { title: '编辑地区' }]">
-    <PageForm title="编辑地区">
-      <el-form
-        ref="editFormRef"
-        v-loading="datas.loading"
-        :model="datas.model"
-        :rules="datas.rules"
-        label-width="120px"
-      >
-        <el-row :gutter="24">
-          <el-col :xs="24" :md="12">
-            <el-form-item prop="parentId" label="所属地区">
-              <DropdownSelect
-                v-model="datas.model.parentId"
-                :disabled="!!datas.model.id"
-                :data="datas.listData"
-                :props-options="{ label: 'name' }"
-                :lazy="true"
-                :load="loadParentAreas"
-                :model-label="datas.model.modelLabel"
-                placeholder="请选择"
-              />
+  <div class="dialog-box">
+    <el-dialog
+      v-model="dialogVisible"
+      :title="dialogTitle"
+      :width="DIALOG_WIDTH.md"
+      top="15vh"
+      append-to-body
+      destroy-on-close
+      @closed="handleClosed"
+    >
+      <PageForm pure>
+        <el-form
+          ref="editFormRef"
+          v-loading="datas.loading"
+          :model="datas.model"
+          :rules="datas.rules"
+          label-width="100px"
+          @submit.prevent
+        >
+          <div class="form-wrapper">
+            <!-- 第一行：所属地区和地区名称 -->
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item prop="parentId" label="所属地区">
+                  <DropdownSelect
+                    v-model="datas.model.parentId"
+                    :props-options="{ label: 'name' }"
+                    :lazy="true"
+                    :load="loadParentAreas"
+                    :model-label="datas.parentPath"
+                    :disabled-id="currentId"
+                    placeholder="无 (作为顶级地区)"
+                    :clearable="true"
+                  />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item prop="name" label="地区名称">
+                  <el-input v-model="datas.model.name" placeholder="必填，100字符内" />
+                </el-form-item>
+              </el-col>
+            </el-row>
+
+            <!-- 第二行：行政区划代码和排序 -->
+            <el-row :gutter="20">
+              <el-col :span="12">
+                <el-form-item prop="code" label="行政区划代码">
+                  <el-input v-model="datas.model.code" placeholder="留空 = 自定义区划" maxlength="12" />
+                </el-form-item>
+              </el-col>
+              <el-col :span="12">
+                <el-form-item prop="sortOrder" label="排序数字">
+                  <el-input-number
+                    v-model="datas.model.sortOrder"
+                    :min="0"
+                    :max="99999999"
+                    :step="1"
+                    :precision="0"
+                    style="width: 100%"
+                    controls-position="right"
+                  />
+                </el-form-item>
+              </el-col>
+            </el-row>
+
+            <!-- 第三行：状态 -->
+            <el-form-item label="是否启用">
+              <el-switch v-model="datas.model.isActive" active-text="启用" inactive-text="已废止" />
             </el-form-item>
-          </el-col>
-          <el-col :xs="24" :md="12">
-            <el-form-item prop="name" label="地区名称">
-              <el-input v-model="datas.model.name" placeholder="必填，100字符内" />
+
+            <el-form-item prop="description" label="备注描述">
+              <el-input v-model="datas.model.description" type="textarea" placeholder="500个字符内" :rows="3" />
             </el-form-item>
-          </el-col>
-          <el-col :xs="24" :md="12">
-            <el-form-item prop="code" label="行政区划代码">
-              <el-input v-model="datas.model.code" placeholder="2/4/6/9/12 位数字，自定义区划可留空" maxlength="12" />
-            </el-form-item>
-          </el-col>
-          <el-col :xs="24" :md="12">
-            <el-form-item prop="sortOrder" label="排序数字">
-              <el-input v-model="datas.model.sortOrder" placeholder="数字越小越排前" />
-            </el-form-item>
-          </el-col>
-        </el-row>
-      </el-form>
+          </div>
+        </el-form>
+      </PageForm>
 
       <template #footer>
-        <el-button type="primary" :loading="datas.loading" @click="submitForm">
-          确认保存
-        </el-button>
-        <el-button plain @click="$nav.back()">
-          返回上一页
-        </el-button>
+        <div class="dialog-footer">
+          <el-button @click="closeDialog">
+            取 消
+          </el-button>
+          <el-button type="primary" :loading="datas.loading" @click="submitForm">
+            确 认
+          </el-button>
+        </div>
       </template>
-    </PageForm>
-  </PageContainer>
+    </el-dialog>
+  </div>
 </template>
+
+<style scoped>
+/* 抵消 el-row gutter 的负外边距，避免弹窗内出现横向滚动条 */
+.form-wrapper {
+  padding: 0 10px;
+  box-sizing: border-box;
+}
+</style>

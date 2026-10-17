@@ -23,6 +23,16 @@ namespace Contracts.Modules.System
         Task<IEnumerable<Areas>> GetChildrenAsync(int parentId, int top, string? orderBy);
 
         /// <summary>
+        /// 按父级取一级子地区列表（DTO 形态，已计算 HasChildren 供树表展开箭头）
+        /// </summary>
+        Task<IEnumerable<AreasDto>> GetChildrenDtoAsync(int parentId, int top, string? orderBy);
+
+        /// <summary>
+        /// 按父级取一级子地区列表（带缓存；DTO 形态，已计算 HasChildren 供树表展开箭头）
+        /// </summary>
+        Task<IEnumerable<AreasDto>> GetChildrenDtoAsync(string cacheKey, int parentId, int top, string? orderBy);
+
+        /// <summary>
         /// 按父级取一级子地区列表（带缓存）
         /// </summary>
         Task<IEnumerable<Areas>> GetChildrenAsync(string cacheKey, int parentId, int top, string? orderBy);
@@ -63,14 +73,21 @@ namespace Contracts.Modules.System
         Task<bool> SaveWithCacheAsync();
 
         /// <summary>
-        /// 根据条件删除数据(迭代删除)
+        /// 根据条件删除数据（有子级的节点禁止删除，防止误删整棵子树）
         /// </summary>
         Task<bool> DeleteAsync(Expression<Func<Areas, bool>> funcWhere);
 
         /// <summary>
-        /// 按名称或行政区划代码模糊搜索地区（返回命中节点及其上级名称链）
+        /// 移动地区到新父级（改隶属）：级联重算后代 Level/Path，含防环、超层与规模保护
         /// </summary>
-        Task<IEnumerable<AreaSearchDto>> SearchAsync(string keyword);
+        /// <param name="areaId">待移动的地区 ID</param>
+        /// <param name="newParentId">目标父级 ID（0 表示移为顶级）</param>
+        Task ReparentAsync(int areaId, int newParentId);
+
+        /// <summary>
+        /// 按名称/代码/级别/状态/上级组合搜索地区（返回化简树：命中节点 + 祖先链；命中节点标记 IsMatched）
+        /// </summary>
+        Task<IEnumerable<AreasDto>> SearchAsync(string? keyword, int? level, bool? isActive, int? parentId);
 
         /// <summary>
         /// 按父级行政区划代码取一级子地区（级联选项；parentCode 为空取省级；带缓存）

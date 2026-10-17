@@ -89,7 +89,6 @@ namespace DataAccess.Seeders.System
             root.AddChild(new MenuNode(861, "文件资产", "file_list", Permissions.System.FileAsset.View, "/system/file/list", "FolderOpened", "system/file/list.vue", "/system/file/list", "FileAsset", "show,view,delete") { SortOrder = 61 });
             root.AddChild(new MenuNode(862, "开放应用", "openapi_client", Permissions.OpenApi.Client.View, "/system/openapi-client/list", "Grid", "system/openapi-client/list.vue", "/system/openapi-client/list", "OpenApiClient", "show,view,add,edit,delete") { SortOrder = 62 });
             var area = new MenuNode(863, "地区管理", "area", Permissions.System.Area.View, "/system/area/list", "Location", "system/area/list.vue", "/system/area/list", "Area", "show,view,add,edit,delete") { SortOrder = 63 };
-            area.AddChild(new MenuNode(8631, "地区编辑", "area_edit", Permissions.System.Area.Edit, "/system/area/edit/:id?", "Location", "system/area/edit.vue", "/system/area/edit/:id?", "Area", "view,edit,add") { IsHidden = true, SortOrder = 10 });
             root.AddChild(area);
             root.AddChild(new MenuNode(864, "请求日志", "sys_log", Permissions.System.Log.View, "/system/log/list", "Document", "system/log/list.vue", "/system/log/list", "ManagerLog", "show,view,delete") { SortOrder = 64 });
             root.AddChild(new MenuNode(865, "登录日志", "sys_login_log", Permissions.System.Log.View, "/system/login-log/list", "Tickets", "system/login-log/list.vue", "/system/login-log/list", "LoginLog", "show,view") { SortOrder = 65 });

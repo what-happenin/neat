@@ -44,5 +44,17 @@ export interface AreasEditDto {
      * @memberof AreasEditDto
      */
     'sortOrder'?: number;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof AreasEditDto
+     */
+    'isActive'?: boolean | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof AreasEditDto
+     */
+    'description'?: string | null;
 }
 

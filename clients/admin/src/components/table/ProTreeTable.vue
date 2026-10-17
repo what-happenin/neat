@@ -165,12 +165,34 @@ watch(() => props.data, (val) => {
   expandedKeys.value = Array.from(merged)
 }, { immediate: true })
 
-/** 用户展开/收起任意行时同步展开集合，并标记已手动干预 */
-function handleExpandChange(row: T, expandedRows: T[]) {
+/**
+ * 用户展开/收起任意行时同步展开集合，并标记已手动干预。
+ * el-table 在两种模式下第二个参数不同：
+ *  - 树形模式（tree 属性）→ boolean（该行本次是展开还是收起）
+ *  - 非树形展开列 → T[]（当前全部展开的行）
+ * 这里按运行期形状兼容两种签名，避免裸调 .map 崩溃。
+ */
+function handleExpandChange(row: T, expanded: T[] | boolean) {
   userTouched = true
-  expandedKeys.value = (expandedRows as Array<Record<string, unknown>>)
-    .map(r => r[props.rowKey])
-    .filter((k: unknown): k is ProTreeTableRowKey => k !== null && k !== undefined)
+  const key = readField(row, props.rowKey) as ProTreeTableRowKey
+  if (Array.isArray(expanded)) {
+    // 非树形模式：以 el-table 回传的展开行集合为准
+    expandedKeys.value = expanded
+      .map(r => readField(r, props.rowKey) as ProTreeTableRowKey)
+      .filter((k: ProTreeTableRowKey) => k !== null && k !== undefined)
+    return
+  }
+  // 树形模式：按当前行展开/收起增量更新受控集合
+  const next = new Set(expandedKeys.value)
+  if (expanded) {
+    if (key !== null && key !== undefined) {
+      next.add(key)
+    }
+  }
+  else {
+    next.delete(key)
+  }
+  expandedKeys.value = Array.from(next)
 }
 
 function handleSelectionChange(val: T[]) {

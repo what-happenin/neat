@@ -35,7 +35,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
     return {
         /**
          * 
-         * @summary 删除一条地区（连带其下级）  示例：/admin/area/1
+         * @summary 删除一条地区（有子级的节点禁止删除，防止误删整棵子树）  示例：/admin/area/1
          * @param {number} areaId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -136,7 +136,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
-         * @summary 局部更新一条地区  示例：/admin/area/1  Body：[{\"op\":\"replace\",\"path\":\"/name\",\"value\":\"新名称\"}]
+         * @summary 局部更新一条地区（可改 IsActive 启用/停用、SortOrder 排序等）  示例：/admin/area/1  Body：[{\"op\":\"replace\",\"path\":\"/isActive\",\"value\":false}]
          * @param {number} areaId 
          * @param {Array<Operation>} [operation] 
          * @param {*} [options] Override http request option.
@@ -178,7 +178,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
-         * @summary 整体更新一条地区  示例：/admin/area/1
+         * @summary 整体更新一条地区（支持修改父级=改隶属，后端级联重算后代层级/路径；超层/防环/超规模会返回明确错误）  示例：/admin/area/1
          * @param {number} areaId 
          * @param {AreasEditDto} [areasEditDto] 
          * @param {*} [options] Override http request option.
@@ -220,7 +220,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
-         * @summary 批量删除地区（连带下级）  示例：/admin/area?ids=1,2,3
+         * @summary 批量删除地区（逐条校验：有子级的节点会一并报出，整体拒绝）  示例：/admin/area?ids=1,2,3
          * @param {string} [ids] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -476,16 +476,19 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
-         * @summary 名称/行政区划代码模糊搜索（返回命中节点及上级名称链）  示例：/admin/area/search?keyword=天河
+         * @summary 名称/行政区划代码/级别/状态/上级组合搜索（返回化简树：命中节点 + 祖先链，命中节点标记 IsMatched）  示例：/admin/area/search?keyword=天河 或 /admin/area/search?level=2&isActive=true&parentId=330000
          * @param {string} [keyword] 
          * @param {number} [status] 
          * @param {string} [orderBy] 
          * @param {string} [fields] 
          * @param {string} [format] 
+         * @param {number} [level] 
+         * @param {boolean} [isActive] 
+         * @param {number} [parentId] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminSystemAreasSearchGet: async (keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiAdminSystemAreasSearchGet: async (keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, level?: number, isActive?: boolean, parentId?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/admin/system/areas/search`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -520,6 +523,18 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
 
             if (format !== undefined) {
                 localVarQueryParameter['Format'] = format;
+            }
+
+            if (level !== undefined) {
+                localVarQueryParameter['level'] = level;
+            }
+
+            if (isActive !== undefined) {
+                localVarQueryParameter['isActive'] = isActive;
+            }
+
+            if (parentId !== undefined) {
+                localVarQueryParameter['parentId'] = parentId;
             }
 
 
@@ -789,7 +804,7 @@ export const AreaApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
-         * @summary 删除一条地区（连带其下级）  示例：/admin/area/1
+         * @summary 删除一条地区（有子级的节点禁止删除，防止误删整棵子树）  示例：/admin/area/1
          * @param {number} areaId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -820,7 +835,7 @@ export const AreaApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 局部更新一条地区  示例：/admin/area/1  Body：[{\"op\":\"replace\",\"path\":\"/name\",\"value\":\"新名称\"}]
+         * @summary 局部更新一条地区（可改 IsActive 启用/停用、SortOrder 排序等）  示例：/admin/area/1  Body：[{\"op\":\"replace\",\"path\":\"/isActive\",\"value\":false}]
          * @param {number} areaId 
          * @param {Array<Operation>} [operation] 
          * @param {*} [options] Override http request option.
@@ -834,7 +849,7 @@ export const AreaApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 整体更新一条地区  示例：/admin/area/1
+         * @summary 整体更新一条地区（支持修改父级=改隶属，后端级联重算后代层级/路径；超层/防环/超规模会返回明确错误）  示例：/admin/area/1
          * @param {number} areaId 
          * @param {AreasEditDto} [areasEditDto] 
          * @param {*} [options] Override http request option.
@@ -848,7 +863,7 @@ export const AreaApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 批量删除地区（连带下级）  示例：/admin/area?ids=1,2,3
+         * @summary 批量删除地区（逐条校验：有子级的节点会一并报出，整体拒绝）  示例：/admin/area?ids=1,2,3
          * @param {string} [ids] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -930,17 +945,20 @@ export const AreaApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 名称/行政区划代码模糊搜索（返回命中节点及上级名称链）  示例：/admin/area/search?keyword=天河
+         * @summary 名称/行政区划代码/级别/状态/上级组合搜索（返回化简树：命中节点 + 祖先链，命中节点标记 IsMatched）  示例：/admin/area/search?keyword=天河 或 /admin/area/search?level=2&isActive=true&parentId=330000
          * @param {string} [keyword] 
          * @param {number} [status] 
          * @param {string} [orderBy] 
          * @param {string} [fields] 
          * @param {string} [format] 
+         * @param {number} [level] 
+         * @param {boolean} [isActive] 
+         * @param {number} [parentId] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminSystemAreasSearchGet(keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemAreasSearchGet(keyword, status, orderBy, fields, format, options);
+        async apiAdminSystemAreasSearchGet(keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, level?: number, isActive?: boolean, parentId?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemAreasSearchGet(keyword, status, orderBy, fields, format, level, isActive, parentId, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['AreaApi.apiAdminSystemAreasSearchGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
@@ -1027,7 +1045,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
     return {
         /**
          * 
-         * @summary 删除一条地区（连带其下级）  示例：/admin/area/1
+         * @summary 删除一条地区（有子级的节点禁止删除，防止误删整棵子树）  示例：/admin/area/1
          * @param {number} areaId 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1052,7 +1070,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
         },
         /**
          * 
-         * @summary 局部更新一条地区  示例：/admin/area/1  Body：[{\"op\":\"replace\",\"path\":\"/name\",\"value\":\"新名称\"}]
+         * @summary 局部更新一条地区（可改 IsActive 启用/停用、SortOrder 排序等）  示例：/admin/area/1  Body：[{\"op\":\"replace\",\"path\":\"/isActive\",\"value\":false}]
          * @param {number} areaId 
          * @param {Array<Operation>} [operation] 
          * @param {*} [options] Override http request option.
@@ -1063,7 +1081,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
         },
         /**
          * 
-         * @summary 整体更新一条地区  示例：/admin/area/1
+         * @summary 整体更新一条地区（支持修改父级=改隶属，后端级联重算后代层级/路径；超层/防环/超规模会返回明确错误）  示例：/admin/area/1
          * @param {number} areaId 
          * @param {AreasEditDto} [areasEditDto] 
          * @param {*} [options] Override http request option.
@@ -1074,7 +1092,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
         },
         /**
          * 
-         * @summary 批量删除地区（连带下级）  示例：/admin/area?ids=1,2,3
+         * @summary 批量删除地区（逐条校验：有子级的节点会一并报出，整体拒绝）  示例：/admin/area?ids=1,2,3
          * @param {string} [ids] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1138,17 +1156,20 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
         },
         /**
          * 
-         * @summary 名称/行政区划代码模糊搜索（返回命中节点及上级名称链）  示例：/admin/area/search?keyword=天河
+         * @summary 名称/行政区划代码/级别/状态/上级组合搜索（返回化简树：命中节点 + 祖先链，命中节点标记 IsMatched）  示例：/admin/area/search?keyword=天河 或 /admin/area/search?level=2&isActive=true&parentId=330000
          * @param {string} [keyword] 
          * @param {number} [status] 
          * @param {string} [orderBy] 
          * @param {string} [fields] 
          * @param {string} [format] 
+         * @param {number} [level] 
+         * @param {boolean} [isActive] 
+         * @param {number} [parentId] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminSystemAreasSearchGet(keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminSystemAreasSearchGet(keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
+        apiAdminSystemAreasSearchGet(keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, level?: number, isActive?: boolean, parentId?: number, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemAreasSearchGet(keyword, status, orderBy, fields, format, level, isActive, parentId, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1220,7 +1241,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
 export class AreaApi extends BaseAPI {
     /**
      * 
-     * @summary 删除一条地区（连带其下级）  示例：/admin/area/1
+     * @summary 删除一条地区（有子级的节点禁止删除，防止误删整棵子树）  示例：/admin/area/1
      * @param {number} areaId 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1249,7 +1270,7 @@ export class AreaApi extends BaseAPI {
 
     /**
      * 
-     * @summary 局部更新一条地区  示例：/admin/area/1  Body：[{\"op\":\"replace\",\"path\":\"/name\",\"value\":\"新名称\"}]
+     * @summary 局部更新一条地区（可改 IsActive 启用/停用、SortOrder 排序等）  示例：/admin/area/1  Body：[{\"op\":\"replace\",\"path\":\"/isActive\",\"value\":false}]
      * @param {number} areaId 
      * @param {Array<Operation>} [operation] 
      * @param {*} [options] Override http request option.
@@ -1262,7 +1283,7 @@ export class AreaApi extends BaseAPI {
 
     /**
      * 
-     * @summary 整体更新一条地区  示例：/admin/area/1
+     * @summary 整体更新一条地区（支持修改父级=改隶属，后端级联重算后代层级/路径；超层/防环/超规模会返回明确错误）  示例：/admin/area/1
      * @param {number} areaId 
      * @param {AreasEditDto} [areasEditDto] 
      * @param {*} [options] Override http request option.
@@ -1275,7 +1296,7 @@ export class AreaApi extends BaseAPI {
 
     /**
      * 
-     * @summary 批量删除地区（连带下级）  示例：/admin/area?ids=1,2,3
+     * @summary 批量删除地区（逐条校验：有子级的节点会一并报出，整体拒绝）  示例：/admin/area?ids=1,2,3
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1351,18 +1372,21 @@ export class AreaApi extends BaseAPI {
 
     /**
      * 
-     * @summary 名称/行政区划代码模糊搜索（返回命中节点及上级名称链）  示例：/admin/area/search?keyword=天河
+     * @summary 名称/行政区划代码/级别/状态/上级组合搜索（返回化简树：命中节点 + 祖先链，命中节点标记 IsMatched）  示例：/admin/area/search?keyword=天河 或 /admin/area/search?level=2&isActive=true&parentId=330000
      * @param {string} [keyword] 
      * @param {number} [status] 
      * @param {string} [orderBy] 
      * @param {string} [fields] 
      * @param {string} [format] 
+     * @param {number} [level] 
+     * @param {boolean} [isActive] 
+     * @param {number} [parentId] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof AreaApi
      */
-    public apiAdminSystemAreasSearchGet(keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
-        return AreaApiFp(this.configuration).apiAdminSystemAreasSearchGet(keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminSystemAreasSearchGet(keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, level?: number, isActive?: boolean, parentId?: number, options?: AxiosRequestConfig) {
+        return AreaApiFp(this.configuration).apiAdminSystemAreasSearchGet(keyword, status, orderBy, fields, format, level, isActive, parentId, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

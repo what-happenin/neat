@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { DropdownInstance, TreeInstance } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
-import { computed, getCurrentInstance, nextTick, reactive, ref, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
 
 /** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
 type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
@@ -194,6 +194,20 @@ watch(() => props.modelValue, (_newVal) => {
   nextTick(() => {
     syncSelection()
   })
+})
+
+// 监视 modelLabel 赋值的方法（lazy 模式下父级名称由外部补偿接口异步回填，
+// 补偿完成前 title 仍停留在占位文案，此处兜底刷新选中回显）
+watch(() => props.modelLabel, (val) => {
+  if (props.lazy && val) {
+    datas.title = val
+  }
+})
+
+// 挂载时兜底回显：弹窗 destroy-on-close 重建场景下 modelValue/modelLabel 初始即有值，
+// watch 不会触发（无"变化"），这里主动刷新一次选中文案
+onMounted(() => {
+  syncSelection()
 })
 </script>
 

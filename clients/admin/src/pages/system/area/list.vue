@@ -2,17 +2,20 @@
 import type { FormInstance, FormRules, UploadFile } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
 import type { AreasImportEditDto } from '@/api/generated/system'
-import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
+import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
+import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
 import { UploadFilled } from '@element-plus/icons-vue'
-import { getCurrentInstance, reactive, ref } from 'vue'
+import { computed, getCurrentInstance, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { AreaApi } from '@/api/generated/system'
+import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTreeTable from '@/components/table/ProTreeTable.vue'
-import { useConfirmDelete } from '@/composables/useListHelpers'
+import { useConfirmDelete, usePatchField } from '@/composables/useListHelpers'
 import { DIALOG_WIDTH } from '@/constants/layout'
+import EditPage from './edit.vue'
 
 /** 补上 element-plus 的全局属性 $message / $confirm 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
 type ProxyWithMessage = ComponentPublicInstance & {
@@ -20,7 +23,7 @@ type ProxyWithMessage = ComponentPublicInstance & {
   $confirm: typeof import('element-plus')['ElMessageBox']['confirm']
 }
 
-/** 地区树行（后端返回 id/name/code/level/isActive/children 及树形 children） */
+/** 地区树行（与后端 AreasDto 对齐，含 hasChildren/isMatched 供树表展开与搜索高亮） */
 interface AreaRow {
   id: number
   code?: string
@@ -29,25 +32,13 @@ interface AreaRow {
   isActive?: boolean
   sortOrder?: number
   parentId?: number
+  hasChildren?: boolean
+  isMatched?: boolean
   children?: AreaRow[]
   [key: string]: unknown
 }
 
-/** 搜索命中行（AreaSearchDto：含上级名称链） */
-interface AreaSearchRow {
-  id: number
-  code?: string
-  name: string
-  level?: number
-  isActive?: boolean
-  parentNames?: string[]
-}
-
-/**
- * 文件导入作业进度
- * 说明：后端 ImportStatus 返回的 AreaImportStatusDto 未进 Swagger schema（Controller 返回 IActionResult），
- * 生成产物中无此类型，故在页面本地声明（字段与后端 DTO 保持一致）。
- */
+/** 文件导入作业进度（后端 AreaImportStatusDto 未进 Swagger schema，页面本地声明对齐字段） */
 interface AreaImportStatus {
   status?: string
   inserted?: number
@@ -62,7 +53,9 @@ interface ProTreeTableExposed {
 
 /*
   页面：地区管理（树列表）
-  规范：PageContainer + SearchForm（Inline，搜索与操作同行）+ ProTreeTable（树表，默认折叠、展开时按级拉取）
+  规范：PageContainer + SearchForm（Inline，搜索与操作同行）+ ProTreeTable（树表，展开时按级拉取）
+  搜索：组合条件（关键字/级别/状态/上级），后端返回化简树（命中节点+祖先链），同一张树表内高亮命中
+  编辑：弹窗（edit.vue），支持改父级（后端级联重算）；行内可改排序/状态
   导入：文件上传走异步作业（Hangfire），前端轮询 taskId 展示进度；复制粘贴仅限小量自定义区划
 */
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
@@ -81,13 +74,16 @@ const datas = reactive<{
   importStatus: AreaImportStatus | null // 异步导入进度
   importing: boolean // 轮询进行中
   pollTimer: number | null
-  searchParam: { keyword: string }
-  listData: AreaRow[] // 树数据（懒加载：仅顶级，展开时拉取子级）
-  searchResults: AreaSearchRow[] // 搜索命中（扁平展示）
+  searchParam: { keyword: string, level: number | null, isActive: boolean | null, parentId: number | null }
+  listData: AreaRow[] // 树数据（懒加载：仅顶级，展开时拉取子级；搜索态为化简树）
   searching: boolean
   multipleSelection: AreaRow[]
   importModel: AreasImportEditDto
   rules: FormRules
+  dialogVisible: boolean // 编辑弹窗
+  editId: number
+  newParentId: number | null // 新增子级时传入的父级
+  newParentLabel: string // 新增子级时父级名称回显
 }>({
   loading: false,
   showImportDialog: false, // 导入窗口
@@ -99,9 +95,11 @@ const datas = reactive<{
   pollTimer: null,
   searchParam: {
     keyword: '',
+    level: null,
+    isActive: null,
+    parentId: null,
   },
   listData: [],
-  searchResults: [],
   searching: false,
   multipleSelection: [],
   importModel: {
@@ -112,24 +110,70 @@ const datas = reactive<{
       { required: true, message: '请输入标准的JSON地区数据', trigger: 'blur' },
     ],
   },
+  dialogVisible: false,
+  editId: 0,
+  newParentId: null,
+  newParentLabel: '',
 })
 
-// 搜索栏配置（名称或行政区划代码）
-const searchColumns: SearchFormColumn[] = [
-  { prop: 'keyword', label: '关键字', placeholder: '地区名称或行政区划代码' },
-]
-
-/** 是否有搜索结果在展示（有则表格切换为扁平搜索结果） */
+/** 是否有搜索结果在展示（有则表格切换为化简树） */
 const isSearchMode = ref(false)
 
-// 按级加载子级（无缓存管理端接口每次刷新；命中行带 hasChildren 供树组展开箭头使用）
-async function loadAreaChildren(row: AreaRow, node: unknown, resolve: (children: AreaRow[]) => void) {
+// SearchForm 就地修改对象且不回传 update:modelValue，这里做一次类型收敛（避免模板内写 as 断言导致高亮异常）
+const searchModel = computed<SearchFormModel>(() => datas.searchParam as SearchFormModel)
+
+// 行内局部更新（PATCH），loading 联动表格加载态
+const { patchField } = usePatchField(
+  (id, patch) => areaApi.apiAdminSystemAreasAreaIdPatch(Number(id), patch),
+  (val) => { datas.loading = val },
+)
+
+// 搜索栏配置（4 个条件 → Inline 单行）
+const searchColumns: SearchFormColumn[] = [
+  { prop: 'keyword', label: '关键字', placeholder: '地区名称或行政区划代码' },
+  {
+    prop: 'level',
+    label: '级别',
+    type: 'select',
+    placeholder: '级别',
+    options: [
+      { label: '省级', value: 1 },
+      { label: '市级', value: 2 },
+      { label: '区/县级', value: 3 },
+      { label: '乡镇级', value: 4 },
+    ],
+  },
+  {
+    prop: 'isActive',
+    label: '状态',
+    type: 'select',
+    placeholder: '状态',
+    options: [
+      { label: '启用', value: true },
+      { label: '已废止', value: false },
+    ],
+  },
+  { prop: 'parentId', label: '上级地区', slot: 'parentId', placeholder: '上级地区', width: 140 },
+]
+
+// 按级加载子级（无缓存管理端接口每次刷新）
+async function loadAreaChildren(row: AreaRow, _node: unknown, resolve: (children: AreaRow[]) => void) {
   try {
     const res = await areaApi.apiAdminSystemAreasViewTopGet(row.id)
-    const children = (res.data as unknown as AreaRow[]) || []
-    // 补 hasChildren：非乡镇级（Level<4）视为可继续展开
-    children.forEach((c) => { c.hasChildren = (c.level ?? 1) < 4 })
-    resolve(children)
+    resolve((res.data as unknown as AreaRow[]) || [])
+  }
+  catch {
+    resolve([])
+  }
+}
+
+// 按级懒加载搜索用的上级候选树（el-tree root 加载顶级；展开时按 node.data.id 拉取子级）
+async function loadParentAreas(node: unknown, resolve: (children: DropdownSelectNode[]) => void) {
+  const treeNode = node as { level: number, data?: DropdownSelectNode } | null
+  try {
+    const parentId = !treeNode || treeNode.level === 0 ? 0 : Number(treeNode.data?.id ?? 0)
+    const res = await areaApi.apiAdminSystemAreasViewTopGet(parentId)
+    resolve((res.data as unknown as DropdownSelectNode[]) || [])
   }
   catch {
     resolve([])
@@ -141,9 +185,7 @@ async function initData() {
   datas.loading = true
   try {
     const res = await areaApi.apiAdminSystemAreasViewTopGet(0)
-    const list = (res.data as unknown as AreaRow[]) || []
-    list.forEach((c) => { c.hasChildren = (c.level ?? 1) < 4 })
-    datas.listData = list
+    datas.listData = (res.data as unknown as AreaRow[]) || []
   }
   catch {
     datas.listData = []
@@ -153,22 +195,32 @@ async function initData() {
   }
 }
 
-// 搜索（名称或 Code → 扁平结果 + 上级链）
+// 组合条件搜索（后端返回化简树：命中节点 + 祖先链，命中节点标记 isMatched）
 async function doSearch() {
-  const keyword = (datas.searchParam.keyword || '').trim()
-  if (!keyword) {
+  const { keyword, level, isActive, parentId } = datas.searchParam
+  // 全部条件为空 → 视为取消搜索，回到树态
+  if (!(keyword || '').trim() && level == null && isActive == null && parentId == null) {
     isSearchMode.value = false
     initData()
     return
   }
   datas.searching = true
   try {
-    const res = await areaApi.apiAdminSystemAreasSearchGet(keyword)
-    datas.searchResults = (res.data as unknown as AreaSearchRow[]) || []
+    const res = await areaApi.apiAdminSystemAreasSearchGet(
+      keyword || undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      level ?? undefined,
+      isActive ?? undefined,
+      parentId ?? undefined,
+    )
+    datas.listData = (res.data as unknown as AreaRow[]) || []
     isSearchMode.value = true
   }
   catch {
-    datas.searchResults = []
+    datas.listData = []
   }
   finally {
     datas.searching = false
@@ -177,7 +229,7 @@ async function doSearch() {
 
 // 重置搜索
 function resetSearch() {
-  datas.searchParam = { keyword: '' }
+  datas.searchParam = { keyword: '', level: null, isActive: null, parentId: null }
   isSearchMode.value = false
   initData()
 }
@@ -215,6 +267,53 @@ function handleSelectionChange(val: AreaRow[]) {
   datas.multipleSelection = val
 }
 
+// 行内更新（排序/状态），PATCH 局部更新
+async function updateField(row: AreaRow, path: '/sortOrder' | '/isActive', val: unknown) {
+  await patchField(row.id, path, val, () => {
+    // PATCH 成功后回写本地行，保持开关/排序立即生效（后端 204 无返回体，行内 UI 依赖此回写）
+    if (path === '/isActive')
+      row.isActive = val as boolean
+    else if (path === '/sortOrder')
+      row.sortOrder = Number(val)
+  })
+  // 排序变更影响树序，若在搜索态保持不变，树态刷新后重新拉取
+  if (path === '/sortOrder' && !isSearchMode.value) {
+    initData()
+  }
+}
+
+// 打开编辑弹窗
+function openEdit(id: number) {
+  datas.editId = id
+  datas.newParentId = null
+  datas.newParentLabel = ''
+  datas.dialogVisible = true
+}
+
+// 打开新增（顶级或指定父级下）
+function openAddChild(parentId: number | null, parentLabel = '') {
+  datas.editId = 0
+  datas.newParentId = parentId
+  datas.newParentLabel = parentLabel
+  datas.dialogVisible = true
+}
+
+// 弹窗保存后刷新列表
+function handleSaved() {
+  // 若正处于搜索态则重跑搜索（结构可能变化），否则重载顶层
+  if (isSearchMode.value) {
+    doSearch()
+  }
+  else {
+    initData()
+  }
+}
+
+// 搜索命中行高亮
+function rowClassName({ row }: { row: AreaRow }): string {
+  return row.isMatched ? 'area-matched-row' : ''
+}
+
 // ============ 导入：文件上传（异步作业 + 轮询） ============
 
 // 选择文件（el-upload 拖拽/点选回调；限制 .json，大小 ≤ 20MB）
@@ -243,7 +342,7 @@ async function submitFileImport() {
   }
   datas.importing = true
   try {
-    // 生成 API 的 multipart 签名：uploadFile 参数即为待上传文件，内部自动构建 FormData（字段名 uploadFile 与后端 IFormFile 一致）
+    // 生成 API 的 multipart 签名：uploadFile 参数即为待上传文件，内部自动构建 FormData（字段名与后端 IFormFile 一致）
     const res = await areaApi.apiAdminSystemAreasImportFilePost(datas.importFile)
     const body = res.data as unknown as { taskId?: string }
     if (!body?.taskId) {
@@ -322,7 +421,11 @@ async function submitPasteImport() {
   }
 }
 
-// 级别文案
+// 级别文案与 tag 类型（四色区分）
+function levelTag(level?: number): 'primary' | 'success' | 'warning' | 'danger' {
+  return ({ 1: 'danger', 2: 'warning', 3: 'success', 4: 'primary' } as Record<number, 'primary' | 'success' | 'warning' | 'danger'>)[level ?? 0] || 'info'
+}
+
 function levelText(level?: number): string {
   return ({ 1: '省级', 2: '市级', 3: '区/县级', 4: '乡镇级' } as Record<number, string>)[level ?? 0] || '—'
 }
@@ -336,13 +439,23 @@ initData()
     <!-- 搜索区域（搜索与操作同行） -->
     <el-card shadow="never" class="search-card">
       <SearchForm
-        v-model="datas.searchParam"
+        :model-value="searchModel"
         :columns="searchColumns"
         @search="doSearch"
         @reset="resetSearch"
       >
+        <template #parentId>
+          <DropdownSelect
+            v-model="datas.searchParam.parentId"
+            :props-options="{ label: 'name' }"
+            :lazy="true"
+            :load="loadParentAreas"
+            placeholder="上级地区"
+            :clearable="true"
+          />
+        </template>
         <template #actions>
-          <el-button type="primary" icon="Plus" @click="$nav.linkUrl('/system/area/edit')">
+          <el-button type="primary" icon="Plus" @click="openAddChild(null)">
             新增
           </el-button>
           <el-button icon="CopyDocument" @click="datas.showImportDialog = true">
@@ -355,19 +468,21 @@ initData()
       </SearchForm>
     </el-card>
 
-    <!-- 表格区域：搜索命中切换为扁平结果；否则为懒加载树 -->
+    <!-- 表格区域：单一树表（树态懒加载 / 搜索态化简树 + 命中高亮） -->
     <el-card shadow="never" class="table-card">
       <ProTreeTable
-        v-if="!isSearchMode"
         ref="tableRef"
+        :key="isSearchMode ? 'search' : 'tree'"
         :data="datas.listData"
-        :loading="datas.loading"
+        :loading="datas.searching || datas.loading"
         :show-toolbar="false"
+        :lazy="!isSearchMode"
+        :load="!isSearchMode ? loadAreaChildren : undefined"
         :auto-expand-max-depth="0"
+        :default-expand-all="isSearchMode"
+        :row-class-name="rowClassName"
         :tree-props="{ children: 'children', hasChildren: 'hasChildren' }"
         row-key="id"
-        lazy
-        :load="loadAreaChildren"
         :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
         @selection-change="handleSelectionChange"
       >
@@ -383,7 +498,7 @@ initData()
 
         <el-table-column label="级别" width="100" align="center">
           <template #default="scope">
-            <el-tag size="small" effect="plain">
+            <el-tag :type="levelTag(scope.row.level)" size="small" effect="plain">
               {{ levelText(scope.row.level) }}
             </el-tag>
           </template>
@@ -391,25 +506,33 @@ initData()
 
         <el-table-column label="状态" width="90" align="center">
           <template #default="scope">
-            <el-tag v-if="scope.row.isActive !== false" size="small" type="success" effect="light">
-              启用
-            </el-tag>
-            <el-tag v-else size="small" type="info" effect="plain">
-              已废止
-            </el-tag>
+            <el-switch
+              :model-value="scope.row.isActive !== false"
+              :active-value="true"
+              :inactive-value="false"
+              @change="(val: boolean | number | string) => updateField(scope.row, '/isActive', val)"
+            />
           </template>
         </el-table-column>
 
-        <el-table-column label="排序" width="150" align="center">
+        <el-table-column label="排序" width="160" align="center">
           <template #default="scope">
-            <span>{{ scope.row.sortOrder ?? 99 }}</span>
+            <el-input-number
+              :model-value="scope.row.sortOrder ?? 99"
+              size="small"
+              :min="0"
+              :max="99999999"
+              controls-position="right"
+              style="width: 120px"
+              @change="(val: number | undefined) => updateField(scope.row, '/sortOrder', val)"
+            />
           </template>
         </el-table-column>
 
         <el-table-column fixed="right" label="操作" width="160" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Edit" title="编辑" @click="$nav.linkUrl(`/system/area/edit/${scope.row.id}`)" />
-            <el-button size="small" icon="Plus" title="新增子级" @click="$nav.linkUrl('/system/area/edit', { parentId: scope.row.id })" />
+            <el-button size="small" icon="Edit" title="编辑" @click="openEdit(scope.row.id)" />
+            <el-button size="small" icon="Plus" title="新增子级" @click="openAddChild(scope.row.id, scope.row.name)" />
             <el-button
               size="small"
               type="danger"
@@ -421,59 +544,6 @@ initData()
           </template>
         </el-table-column>
       </ProTreeTable>
-
-      <!-- 搜索结果扁平表格 -->
-      <el-table
-        v-else
-        v-loading="datas.searching"
-        :data="datas.searchResults"
-        :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
-        border
-        stripe
-        style="width: 100%"
-      >
-        <el-table-column prop="name" label="地区名称" min-width="200">
-          <template #default="scope">
-            <span :class="{ 'is-disabled': scope.row.isActive === false }">{{ scope.row.name }}</span>
-          </template>
-        </el-table-column>
-
-        <el-table-column prop="code" label="行政区划代码" width="140" align="center" />
-
-        <el-table-column label="级别" width="100" align="center">
-          <template #default="scope">
-            <el-tag size="small" effect="plain">
-              {{ levelText(scope.row.level) }}
-            </el-tag>
-          </template>
-        </el-table-column>
-
-        <el-table-column label="上级路径" min-width="260">
-          <template #default="scope">
-            <span v-if="scope.row.parentNames && scope.row.parentNames.length">
-              {{ scope.row.parentNames.join(' / ') }}
-            </span>
-            <span v-else>—</span>
-          </template>
-        </el-table-column>
-
-        <el-table-column label="状态" width="90" align="center">
-          <template #default="scope">
-            <el-tag v-if="scope.row.isActive !== false" size="small" type="success" effect="light">
-              启用
-            </el-tag>
-            <el-tag v-else size="small" type="info" effect="plain">
-              已废止
-            </el-tag>
-          </template>
-        </el-table-column>
-
-        <el-table-column fixed="right" label="操作" width="90" align="center">
-          <template #default="scope">
-            <el-button size="small" icon="Edit" title="编辑" @click="$nav.linkUrl(`/system/area/edit/${scope.row.id}`)" />
-          </template>
-        </el-table-column>
-      </el-table>
     </el-card>
 
     <!-- 批量导入弹窗 -->
@@ -574,7 +644,7 @@ initData()
                 </p>
               </el-form-item>
               <el-form-item label="JSON数据" prop="jsonData">
-                <el-input v-model="datas.importModel.jsonData" type="textarea" :rows="18" show-word-limit placeholder="JSON地区数据，不可为空" />
+                <el-input v-model="datas.importModel.jsonData" type="textarea" :rows="12" show-word-limit placeholder="JSON地区数据，不可为空" />
               </el-form-item>
             </el-form>
           </PageForm>
@@ -589,6 +659,16 @@ initData()
         </el-tab-pane>
       </el-tabs>
     </el-dialog>
+
+    <!-- 编辑弹窗 -->
+    <EditPage
+      :id="datas.editId"
+      v-model="datas.dialogVisible"
+      :as-dialog="true"
+      :parent-id="datas.newParentId"
+      :parent-label="datas.newParentLabel"
+      @saved="handleSaved"
+    />
   </PageContainer>
 </template>
 
@@ -607,5 +687,10 @@ initData()
 .is-disabled {
   color: var(--el-text-color-disabled);
   text-decoration: line-through;
+}
+
+/* 搜索命中行高亮 */
+:deep(.area-matched-row) {
+  background-color: var(--el-color-primary-light-9);
 }
 </style>
