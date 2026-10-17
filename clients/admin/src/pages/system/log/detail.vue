@@ -133,11 +133,11 @@ function openFull(title: string, jsonStr?: string | null) {
       <el-tabs v-model="activeTab" type="border-card">
         <!-- 基本信息 Tab -->
         <el-tab-pane label="基本信息" name="basic">
-          <el-descriptions :column="2" border>
-            <el-descriptions-item label="操作用户" label-class-name="w-100">
+          <el-descriptions :column="2" border label-width="110px">
+            <el-descriptions-item label="操作用户">
               {{ currentLog.userName }}
             </el-descriptions-item>
-            <el-descriptions-item label="IP地址" label-class-name="w-100">
+            <el-descriptions-item label="IP地址">
               {{ currentLog.ip }}
             </el-descriptions-item>
             <el-descriptions-item label="控制器">
@@ -178,7 +178,7 @@ function openFull(title: string, jsonStr?: string | null) {
               </div>
             </el-descriptions-item>
 
-            <el-descriptions-item label="请求头">
+            <el-descriptions-item label="请求头" :span="2">
               <div v-if="parsedHeaders.length > 0" class="headers-box">
                 <div v-for="(item, index) in parsedHeaders" :key="index" class="header-row">
                   <span class="header-key">{{ item.key }}</span>
@@ -246,7 +246,7 @@ function openFull(title: string, jsonStr?: string | null) {
         </el-tab-pane>
       </el-tabs>
     </div>
-    <div v-else v-loading="loading" style="height: 200px;" />
+    <div v-else v-loading="loading" style="height: 62vh;" />
   </el-dialog>
 
   <!-- 全屏查看 JSON 的弹窗 -->
@@ -267,9 +267,11 @@ function openFull(title: string, jsonStr?: string | null) {
 <style scoped lang="scss">
 .detail-container {
   padding: 10px;
-}
-.w-100 {
-  width: 100px;
+  // 需求八：tab 内容区定高 62vh + 区内滚动，消除切 tab 弹窗高度抖动
+  :deep(.el-tabs__content) {
+    height: 62vh;
+    overflow-y: auto;
+  }
 }
 .headers-box {
   max-height: 200px;

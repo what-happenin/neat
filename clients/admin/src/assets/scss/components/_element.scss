@@ -9,6 +9,11 @@
   white-space: nowrap;
 }
 
+/* 描述列表标签不换行：与表单标签同口径，防止 label-width 失效时折行 */
+.el-descriptions__label {
+  white-space: nowrap;
+}
+
 .el-message {
 	min-width: 280px;
 	max-width: 90%;

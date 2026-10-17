@@ -132,6 +132,18 @@ function formatTime(time?: string | null) {
   return time || '-'
 }
 
+// 状态码着色：2xx 绿 / 3xx 蓝 / 4xx 橙 / 5xx 红（Element Plus tag 类型）
+function statusCodeType(code?: number): string {
+  const value = code ?? 0
+  if (value >= 500)
+    return 'danger'
+  if (value >= 400)
+    return 'warning'
+  if (value >= 300)
+    return 'primary'
+  return 'success'
+}
+
 // 构建查询参数
 function buildListParams(): Record<string, unknown> {
   const query: Record<string, unknown> = {
@@ -257,6 +269,14 @@ onMounted(() => {
         </template>
 
         <!-- 列定义 -->
+        <el-table-column
+          type="index"
+          label="序号"
+          width="60"
+          align="center"
+          fixed="left"
+          :index="(i: number) => (p.pageIndex - 1) * p.pageSize + i + 1"
+        />
         <el-table-column prop="userName" label="用户名" width="110" show-overflow-tooltip />
         <el-table-column prop="ip" label="IP" width="130" />
         <el-table-column prop="controllerName" label="控制器" width="160" show-overflow-tooltip />
@@ -268,6 +288,17 @@ onMounted(() => {
             </el-tag>
           </template>
         </el-table-column>
+        <el-table-column label="状态码" width="90" align="center">
+          <template #default="scope">
+            <el-tag
+              size="small"
+              :type="statusCodeType(scope.row.statusCode)"
+              effect="plain"
+            >
+              {{ scope.row.statusCode }}
+            </el-tag>
+          </template>
+        </el-table-column>
         <el-table-column prop="path" label="请求路径" min-width="220" show-overflow-tooltip />
         <el-table-column prop="browserInfo" label="浏览器信息" width="160" show-overflow-tooltip />
         <el-table-column prop="osInfo" label="操作系统" width="120" show-overflow-tooltip />
@@ -276,7 +307,7 @@ onMounted(() => {
             <span :style="{ color: scope.row.duration > 1000 ? 'orange' : 'inherit' }">{{ scope.row.duration }}ms</span>
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="80" align="center">
+        <el-table-column label="结果" width="80" align="center">
           <template #default="scope">
             <el-tag v-if="scope.row.statusCode && scope.row.statusCode.toString().startsWith('2')" size="small" type="success" effect="dark">
               成功

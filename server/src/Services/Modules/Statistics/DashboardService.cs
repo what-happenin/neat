@@ -73,17 +73,26 @@ namespace Services.Modules.Statistics
         /// <summary>
         /// 登录趋势：按日统计登录次数，缺失天数补 0，保证折线连续
         /// </summary>
-        public async Task<List<TrendPointDto>> GetTrendsAsync(int days)
+        /// <param name="days">统计天数（7/30/365，非法值回落 30）</param>
+        /// <param name="onlySuccess">是否只统计成功登录（false=全部，true=仅 IsSuccess）</param>
+        public async Task<List<TrendPointDto>> GetTrendsAsync(int days, bool onlySuccess = false)
         {
             days = ValidateDays(days, DashboardDefaults.MaxTrendDays);
             var start = DateTime.Now.AddDays(1 - days).Date;
-            var cacheKey = DashboardCacheKeys.Trends(days);
+            var cacheKey = DashboardCacheKeys.Trends(days, onlySuccess);
 
             return await _cacheService.GetOrSetAsync(cacheKey, async () =>
             {
                 // 按日分组在 SQL 端完成，只回传有数据的天
-                var groups = await _repository.Query<LoginLog>(asNoTracking: true)
-                    .Where(log => log.LoginTime >= start)
+                var query = _repository.Query<LoginLog>(asNoTracking: true)
+                    .Where(log => log.LoginTime >= start);
+
+                if (onlySuccess)
+                {
+                    query = query.Where(log => log.IsSuccess);
+                }
+
+                var groups = await query
                     .GroupBy(log => log.LoginTime.Date)
                     .Select(group => new { Date = group.Key, Count = group.Count() })
                     .ToListAsync();

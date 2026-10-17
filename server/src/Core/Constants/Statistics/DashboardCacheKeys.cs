@@ -13,8 +13,9 @@ namespace Core.Constants
         /// <summary>顶部统计卡缓存键</summary>
         public const string Overview = "Statistics:Dashboard:Overview";
 
-        /// <summary>按统计天数生成登录趋势缓存键</summary>
-        public static string Trends(int days) => $"Statistics:Dashboard:Trends:{days}";
+        /// <summary>按统计天数生成登录趋势缓存键（onlySuccess=true 时单独成键，避免全量/成功两类数据互相污染）</summary>
+        public static string Trends(int days, bool onlySuccess = false)
+            => $"Statistics:Dashboard:Trends:{days}{(onlySuccess ? ":Success" : "")}";
 
         /// <summary>按统计天数生成浏览器 UA 分布缓存键</summary>
         public static string LoginUa(int days) => $"Statistics:Dashboard:Ua:{days}";

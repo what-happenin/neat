@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
-import { QuestionFilled } from '@element-plus/icons-vue'
+import { QuestionFilled, TrendCharts } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
@@ -9,6 +9,7 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import { useListHelpers, usePagination } from '@/composables/useListHelpers'
+import LoginTrendDialog from './LoginTrendDialog.vue'
 
 /** 登录日志行（后端 login-logs 返回，生成模型未提供 DTO） */
 interface LoginLogRow {
@@ -54,6 +55,9 @@ const datas = reactive<{
   } as unknown as SearchFormModel,
   listData: [],
 })
+
+// 登录趋势弹框
+const trendVisible = ref(false)
 
 // 搜索栏配置
 const searchColumns = computed<SearchFormColumn[]>(() => [
@@ -168,7 +172,16 @@ onMounted(() => {
         layout="inline"
         @search="initData"
         @reset="resetSearch"
-      />
+      >
+        <template #actions>
+          <el-button type="primary" plain @click="trendVisible = true">
+            <el-icon class="trend-btn-icon">
+              <TrendCharts />
+            </el-icon>
+            登录趋势
+          </el-button>
+        </template>
+      </SearchForm>
     </el-card>
 
     <!-- 表格区域 -->
@@ -183,6 +196,14 @@ onMounted(() => {
         :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
         @refresh="initData"
       >
+        <el-table-column
+          type="index"
+          label="序号"
+          width="60"
+          align="center"
+          fixed="left"
+          :index="(i: number) => (p.pageIndex - 1) * p.pageSize + i + 1"
+        />
         <el-table-column prop="userName" label="登录标识" width="170" show-overflow-tooltip>
           <template #header>
             <span class="header-with-tip">
@@ -225,6 +246,10 @@ onMounted(() => {
         <el-table-column prop="loginTime" label="登录时间" width="180" />
       </ProTable>
     </el-card>
+
+    <!-- 登录趋势弹框（近一年每日成功登录）：v-if 保证打开时才挂载，
+         使弹框内 ECharts 能在 useEcharts onMounted 时拿到容器（dialog 内部内容懒渲染，常驻组件会拿不到 ref） -->
+    <LoginTrendDialog v-if="trendVisible" v-model="trendVisible" />
   </PageContainer>
 </template>
 
@@ -247,5 +272,10 @@ onMounted(() => {
     color: var(--el-text-color-secondary);
     cursor: help;
   }
+}
+
+// 「登录趋势」按钮图标与文字间距
+.trend-btn-icon {
+  margin-right: 4px;
 }
 </style>

@@ -17,8 +17,9 @@ namespace Contracts.Modules.Statistics
         /// 登录趋势：按日统计登录次数（缺省天数自动补 0）
         /// </summary>
         /// <param name="days">统计天数（7/30/365，非法值回落 30）</param>
+        /// <param name="onlySuccess">是否只统计成功登录（默认 false 统计全部）</param>
         /// <returns>趋势点列表（升序）</returns>
-        Task<List<TrendPointDto>> GetTrendsAsync(int days);
+        Task<List<TrendPointDto>> GetTrendsAsync(int days, bool onlySuccess = false);
 
         /// <summary>
         /// 浏览器 UA 分布：近 N 天登录日志按浏览器家族分类

@@ -187,10 +187,11 @@ export const DashboardApiAxiosParamCreator = function (configuration?: Configura
          * 
          * @summary 登录趋势（按日登录次数，days=7/30/365）
          * @param {number} [days] 统计天数，默认 30
+         * @param {boolean} [onlySuccess] 是否只统计成功登录（默认 false 统计全部）
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminStatisticsDashboardTrendsGet: async (days?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiAdminStatisticsDashboardTrendsGet: async (days?: number, onlySuccess?: boolean, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/admin/statistics/dashboard/trends`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -209,6 +210,10 @@ export const DashboardApiAxiosParamCreator = function (configuration?: Configura
 
             if (days !== undefined) {
                 localVarQueryParameter['days'] = days;
+            }
+
+            if (onlySuccess !== undefined) {
+                localVarQueryParameter['onlySuccess'] = onlySuccess;
             }
 
 
@@ -286,11 +291,12 @@ export const DashboardApiFp = function(configuration?: Configuration) {
          * 
          * @summary 登录趋势（按日登录次数，days=7/30/365）
          * @param {number} [days] 统计天数，默认 30
+         * @param {boolean} [onlySuccess] 是否只统计成功登录（默认 false 统计全部）
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminStatisticsDashboardTrendsGet(days?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<TrendPointDto>>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminStatisticsDashboardTrendsGet(days, options);
+        async apiAdminStatisticsDashboardTrendsGet(days?: number, onlySuccess?: boolean, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<TrendPointDto>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminStatisticsDashboardTrendsGet(days, onlySuccess, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['DashboardApi.apiAdminStatisticsDashboardTrendsGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
@@ -347,11 +353,12 @@ export const DashboardApiFactory = function (configuration?: Configuration, base
          * 
          * @summary 登录趋势（按日登录次数，days=7/30/365）
          * @param {number} [days] 统计天数，默认 30
+         * @param {boolean} [onlySuccess] 是否只统计成功登录（默认 false 统计全部）
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminStatisticsDashboardTrendsGet(days?: number, options?: any): AxiosPromise<Array<TrendPointDto>> {
-            return localVarFp.apiAdminStatisticsDashboardTrendsGet(days, options).then((request) => request(axios, basePath));
+        apiAdminStatisticsDashboardTrendsGet(days?: number, onlySuccess?: boolean, options?: any): AxiosPromise<Array<TrendPointDto>> {
+            return localVarFp.apiAdminStatisticsDashboardTrendsGet(days, onlySuccess, options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -413,12 +420,13 @@ export class DashboardApi extends BaseAPI {
      * 
      * @summary 登录趋势（按日登录次数，days=7/30/365）
      * @param {number} [days] 统计天数，默认 30
+     * @param {boolean} [onlySuccess] 是否只统计成功登录（默认 false 统计全部）
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof DashboardApi
      */
-    public apiAdminStatisticsDashboardTrendsGet(days?: number, options?: AxiosRequestConfig) {
-        return DashboardApiFp(this.configuration).apiAdminStatisticsDashboardTrendsGet(days, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminStatisticsDashboardTrendsGet(days?: number, onlySuccess?: boolean, options?: AxiosRequestConfig) {
+        return DashboardApiFp(this.configuration).apiAdminStatisticsDashboardTrendsGet(days, onlySuccess, options).then((request) => request(this.axios, this.basePath));
     }
 }
 
