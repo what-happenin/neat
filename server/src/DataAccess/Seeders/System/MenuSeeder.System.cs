@@ -101,7 +101,7 @@ namespace DataAccess.Seeders.System
                 IsSystem = true,
                 Children = new List<MenuNode>
                 {
-                    new MenuNode(871, "组件库", "devtool_components", "system:devtool:components", "/devtool/components", "Collection", "devtool/components.vue", "/devtool/components", "DevTool", "show"),
+                    new MenuNode(871, "组件库", "devtool_components", Permissions.System.DevTool.Components, "/devtool/components", "Collection", "devtool/components.vue", "/devtool/components", "DevTool", "show"),
                     new MenuNode(872, "接口文档", "devtool_swagger", "system:devtool:swagger", "/devtool/swagger", "Notebook", "devtool/swagger.vue", "/devtool/swagger", "DevTool", "show"),
                     new MenuNode(873, "任务调度", "devtool_hangfire", "system:devtool:hangfire", "/devtool/hangfire", "Timer", "devtool/hangfire.vue", "/devtool/hangfire", "DevTool", "show"),
                     new MenuNode(874, "代码生成", "devtool_codegen", Permissions.System.DevTool.CodeGen, "/devtool/codegen", "MagicStick", "devtool/codegen.vue", "/devtool/codegen", "DevTool", "show"),

@@ -41,6 +41,8 @@ const chartRef = ref<HTMLDivElement | null>(null)
 // 统一由 useEcharts 管理初始化 / ResizeObserver / 卸载 dispose
 const { setOption } = useEcharts(chartRef, {
   buildOption: (): EChartsOption => ({
+    // 统一色板：饼图切片按序取色（与 ChartLine/ChartRadar 同源，视觉协调）
+    color: ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399'],
     title: {
       text: props.title.text,
       subtext: props.title.subtext,

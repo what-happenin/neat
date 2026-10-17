@@ -39,6 +39,8 @@ export interface ChartLineProps {
   width?: string
   /** 容器高度 */
   height?: string
+  /** 散点/标记大小（px，默认由 ECharts 决定；scatter 图可传数字放大） */
+  symbolSize?: number
 }
 
 // 接收props传值
@@ -70,7 +72,8 @@ const { setOption } = useEcharts(chartRef, {
     })
     // 绘制图表
     return {
-      color: ['#3398DB'],
+      // 统一色板：以 Element Plus 主色为基准，折线/柱状/散点单系列取第一项
+      color: ['#409EFF', '#67C23A', '#E6A23C', '#F56C6C', '#909399'],
       title: { text: props.title.text, subtext: props.title.subtext, textStyle: { fontSize: 16, fontWeight: 'normal' } },
       tooltip: {
         trigger: 'axis',
@@ -97,6 +100,8 @@ const { setOption } = useEcharts(chartRef, {
         name: props.title.valtext,
         type: props.type,
         data: values,
+        // 可选：散点/标记大小（仅在显式传值时写入，避免依赖 ECharts 对 undefined 的隐式处理）
+        ...(props.symbolSize !== undefined ? { symbolSize: props.symbolSize } : {}),
       }],
     }
   },

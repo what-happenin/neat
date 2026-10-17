@@ -40,6 +40,7 @@ namespace Core.Constants
             {
                 public const string View = "system:devtool:view";
                 public const string CodeGen = "system:devtool:codegen";
+                public const string Components = "system:devtool:components";
             }
 
             public static class Setting
