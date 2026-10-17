@@ -2,6 +2,7 @@ export default {
   moduleName: '身份管理',
   role: {
     title: '角色列表',
+    addTitle: '新增角色',
     editTitle: '编辑角色',
     authorizeTitle: '角色授权',
     basicInfo: '基本信息',

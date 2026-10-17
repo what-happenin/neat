@@ -2,6 +2,7 @@ export default {
   moduleName: 'Identity Management',
   role: {
     title: 'Role List',
+    addTitle: 'Add Role',
     editTitle: 'Edit Role',
     authorizeTitle: 'Role Authorization',
     basicInfo: 'Basic Information',

@@ -181,7 +181,7 @@ function submitForm() {
       else {
         await identityUserApi.apiAdminIdentityIdentityUsersPost(payload as unknown as IdentityUsersEditDto)
         proxy.$message.success('新增成功')
-        formRef.value!.resetFields()
+        proxy.$nav.linkUrl('/identity/user/list')
       }
     }
     catch {

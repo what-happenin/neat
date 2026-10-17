@@ -63,7 +63,7 @@ const dialogVisible = computed({
   set: val => emits('update:modelValue', val),
 })
 
-const dialogTitle = computed(() => datas.model.id > 0 ? t('identity.role.editTitle') : t('identity.role.title'))
+const dialogTitle = computed(() => datas.model.id > 0 ? t('identity.role.editTitle') : t('identity.role.addTitle'))
 
 // Watch for dialog open to init data
 watch(() => [props.id, props.modelValue], async ([nid, vis]) => {

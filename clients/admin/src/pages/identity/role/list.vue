@@ -301,7 +301,7 @@ onMounted(async () => {
               type="danger"
               plain
               icon="Delete"
-              :title="$t('identity.role.tips.systemRoleDelete')"
+              :title="scope.row.isSystem === 1 ? $t('identity.role.tips.systemRoleDelete') : $t('common.delete')"
               :disabled="scope.row.isSystem === 1"
               @click="deleteItem(scope.row.id)"
             />

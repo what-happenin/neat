@@ -16,6 +16,8 @@ namespace Domain.Profiles
             //用户,将源数据映射到DTO (表合并后直接映射 ApplicationUser 单表)
             CreateMap<ApplicationUser, IdentityUsersDto>()
                 .ForMember(static dest => dest.UserId, static opt => opt.MapFrom(static src => src.Id))
+                // 实体为 IdentityUser 基类标准属性 PhoneNumber，DTO 为 Phone，需显式映射（否则号码永不为 null 读取）
+                .ForMember(static dest => dest.Phone, static opt => opt.MapFrom(static src => src.PhoneNumber))
                 .ForMember(static dest => dest.RoleId, static opt => opt.MapFrom(static src => src.UserRoles != null && src.UserRoles.Any() ? src.UserRoles.First().RoleId : 0))
                 .ForMember(static dest => dest.RoleTitle, static opt => opt.MapFrom(static src => (src.UserRoles != null && src.UserRoles.Any() && src.UserRoles.First().Role != null) ? src.UserRoles.First().Role.Title : string.Empty))
                 .ForMember(static dest => dest.OrgName, static opt => opt.MapFrom(static src => src.Org != null ? src.Org.Name : null));
