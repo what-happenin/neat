@@ -2,7 +2,7 @@
 import type { TableInstance } from 'element-plus'
 import type { VNode } from 'vue'
 import type { SortChange } from '@/composables/useListHelpers'
-import { computed, ref, watch } from 'vue'
+import { computed, ref } from 'vue'
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/constants/layout'
 
 /*
@@ -124,75 +124,27 @@ function maxDepth(nodes: T[], depth = 1): number {
   }, depth)
 }
 
-/** 收集全部有子节点的 key */
-function collectExpandableKeys(nodes: T[], acc: ProTreeTableRowKey[] = []): ProTreeTableRowKey[] {
-  (nodes || []).forEach((node) => {
-    const children = node == null ? undefined : readField(node, childField.value)
-    if (Array.isArray(children) && children.length) {
-      acc.push(readField(node, props.rowKey) as ProTreeTableRowKey)
-      collectExpandableKeys(children as T[], acc)
-    }
-  })
-  return acc
-}
-
-/** 按默认策略计算应展开的节点 key 集合 */
-function defaultExpandKeys(nodes: T[]): ProTreeTableRowKey[] {
+/**
+ * 是否默认全展开（把本组件的默认策略换成 el-table 支持的 `default-expand-all` 传下去）。
+ * 原实现把展开集合挂在 `expand-row-keys` 上，但该属性不会被同步进 el-table 的树状态，
+ * 等于从未生效；`default-expand-all` 才是 EP 真正认的开关。
+ * 数据为空时不判定，避免"先来空数组、后来深树"把开关抖成 true。
+ */
+const shouldExpandAll = computed(() => {
+  const rows = props.data || []
   if (props.defaultExpandAll)
-    return collectExpandableKeys(nodes)
-  return maxDepth(nodes) <= props.autoExpandMaxDepth
-    ? collectExpandableKeys(nodes)
-    : []
-}
-
-// 受控展开集合：默认用 `defaultExpandKeys` 填充；用户手动展开/收起后以其为真理源，
-// 数据刷新（替换 listData）时保留既有展开，避免整棵树被重置为收起/默认态（问题 #7/#8）。
-const expandedKeys = ref<ProTreeTableRowKey[]>([])
-
-// 是否已被用户手动干预过（展开/收起）
-let userTouched = false
-
-// 数据变化：首次用默认策略；刷新时保留用户展开，并对新出现的可展开节点补默认展开。
-watch(() => props.data, (val) => {
-  const newData = val || []
-  if (!userTouched) {
-    expandedKeys.value = defaultExpandKeys(newData)
-    return
-  }
-  // 兼容刷新：合并当前展开与新数据里的默认展开节点
-  const merged = new Set(expandedKeys.value)
-  defaultExpandKeys(newData).forEach((k: ProTreeTableRowKey) => merged.add(k))
-  expandedKeys.value = Array.from(merged)
-}, { immediate: true })
+    return true
+  return rows.length > 0 && maxDepth(rows) <= props.autoExpandMaxDepth
+})
 
 /**
- * 用户展开/收起任意行时同步展开集合，并标记已手动干预。
- * el-table 在两种模式下第二个参数不同：
- *  - 树形模式（tree 属性）→ boolean（该行本次是展开还是收起）
- *  - 非树形展开列 → T[]（当前全部展开的行）
- * 这里按运行期形状兼容两种签名，避免裸调 .map 崩溃。
+ * 用户展开/收起任意行时的回调。
+ * 说明：树表在「切换展开」时第二个参数是 **boolean**（本次是展开还是收起），
+ * 只有 `type="expand"` 的展开列才回传"已展开行数组"。
  */
 function handleExpandChange(row: T, expanded: T[] | boolean) {
-  userTouched = true
-  const key = readField(row, props.rowKey) as ProTreeTableRowKey
-  if (Array.isArray(expanded)) {
-    // 非树形模式：以 el-table 回传的展开行集合为准
-    expandedKeys.value = expanded
-      .map(r => readField(r, props.rowKey) as ProTreeTableRowKey)
-      .filter((k: ProTreeTableRowKey) => k !== null && k !== undefined)
-    return
-  }
-  // 树形模式：按当前行展开/收起增量更新受控集合
-  const next = new Set(expandedKeys.value)
-  if (expanded) {
-    if (key !== null && key !== undefined) {
-      next.add(key)
-    }
-  }
-  else {
-    next.delete(key)
-  }
-  expandedKeys.value = Array.from(next)
+  // TODO(临时诊断)：确认箭头点击是否真的触发了 expand-change，验证通过后删除本行
+  console.warn('[ProTreeTable] expand-change', readField(row, props.rowKey), expanded)
 }
 
 function handleSelectionChange(val: T[]) {
@@ -237,7 +189,7 @@ defineExpose({
       :data="data"
       :row-key="rowKey"
       :tree-props="treeProps"
-      :expand-row-keys="expandedKeys"
+      :default-expand-all="shouldExpandAll"
       :border="border"
       :stripe="stripe"
       style="width: 100%"

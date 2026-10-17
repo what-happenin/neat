@@ -81,15 +81,23 @@ const datas = reactive<{ title: string, cleared: boolean }>({
   cleared: false,
 })
 
-// 是否已选择有效值（0 代表占位/未选；null 代表“无父级”也视为已选）
+// 是否已选择有效值（0 代表占位/未选；null 代表"无父级"也视为已选）
 const hasValue = computed(() => datas.title !== props.placeholder)
+
+/**
+ * 用户最后一次主动选中的 id。
+ * lazy 模式下 `modelLabel` 是"外部注入的回显文案"（数据未全量加载，组件自己取不到名字），
+ * 但用户主动选过之后必须以用户的选择为准，否则会被旧的外部文案覆盖回原值。
+ */
+let pickedKey: number | null = null
 
 // 清空选择（恢复占位文案，并通知父组件）
 function handleClear() {
   datas.title = props.placeholder
+  pickedKey = null
   try { tree.value && tree.value.setCurrentKey(null) }
   catch {}
-  // 清空时统一传递 null，父组件可按“未选择”处理（例如不附带查询参数）
+  // 清空时统一传递 null，父组件可按"未选择"处理（例如不附带查询参数）
   emits('update:modelValue', null)
   emits('change', null)
 }
@@ -100,6 +108,7 @@ function handleClick(item: DropdownSelectNode, _node: unknown, _tList: unknown) 
   if (item.id === 0) {
     // 索引签名取值为 unknown，节点文案按约定为字符串（运行期不变）
     datas.title = item[props.propsOptions.label] as string
+    pickedKey = null
     // 给父组件传值 null 表示无父级
     emits('update:modelValue', null)
     emits('change', null)
@@ -114,6 +123,8 @@ function handleClick(item: DropdownSelectNode, _node: unknown, _tList: unknown) 
     return false
   }
   datas.title = item[props.propsOptions.label] as string
+  // 先登记"用户主动选中的 id"，再 emit；这样随后触发的 syncSelection 不会用旧 modelLabel 覆盖
+  pickedKey = item.id
   // 给父组件传值
   emits('update:modelValue', item.id)
   emits('change', item.id)
@@ -152,12 +163,18 @@ function handleNullValue() {
 
 // 统一的初始化逻辑：当 data 和 modelValue 都准备好时执行
 function syncSelection() {
-  // lazy 模式：数据按级加载，选中回显由 modelLabel 覆盖（外部提供父级名称）
-  // 顶层为 0 的"无父级"占位仍然可用
+  // lazy 模式：数据按级加载，选中的深层节点通常不在已加载数据里，
+  // 因此文案回显由外部传入的 modelLabel（完整路径）覆盖；
+  // 若该节点恰好已加载，同时补一次 setCurrentKey 让树内高亮也生效。
   if (props.lazy) {
-    if (props.modelLabel) {
+    // 用户主动选过（modelValue === pickedKey）时以用户选择为准，不用外部文案覆盖；
+    // 否则用外部传入的 modelLabel（完整路径）回显。
+    if (props.modelLabel && props.modelValue !== pickedKey) {
       datas.title = props.modelLabel
-      return
+    }
+    if (props.modelValue && props.modelValue > 0) {
+      try { tree.value && tree.value.setCurrentKey(props.modelValue) }
+      catch {}
     }
     if (props.modelValue === null && props.data.length > 0) {
       handleNullValue()
@@ -190,7 +207,11 @@ watch(() => props.data, (newVal) => {
 })
 
 // 监视 modelValue 赋值的方法（categoryId 变化）
-watch(() => props.modelValue, (_newVal) => {
+watch(() => props.modelValue, (newVal) => {
+  // 值不是用户刚点的那一个（属于外部驱动，如弹窗换了一条记录）→ 回到"外部回显"模式
+  if (newVal !== pickedKey) {
+    pickedKey = null
+  }
   nextTick(() => {
     syncSelection()
   })
@@ -199,7 +220,8 @@ watch(() => props.modelValue, (_newVal) => {
 // 监视 modelLabel 赋值的方法（lazy 模式下父级名称由外部补偿接口异步回填，
 // 补偿完成前 title 仍停留在占位文案，此处兜底刷新选中回显）
 watch(() => props.modelLabel, (val) => {
-  if (props.lazy && val) {
+  // 用户已主动选择后，不再被外部回显文案覆盖
+  if (props.lazy && val && props.modelValue !== pickedKey) {
     datas.title = val
   }
 })
@@ -222,21 +244,31 @@ onMounted(() => {
         </span>
       </el-button>
       <template #dropdown>
-        <el-dropdown-menu class="dropdown-menu">
-          <el-tree
-            ref="tree"
-            :data="props.data"
-            :props="props.propsOptions"
-            :lazy="props.lazy"
-            :load="props.lazy ? props.load : undefined"
-            node-key="id"
-            :default-expand-all="!props.lazy"
-            :current-node-key="props.modelValue"
-            :highlight-current="true"
-            :expand-on-click-node="false"
-            @node-click="handleClick"
-          />
-        </el-dropdown-menu>
+        <div class="dropdown-panel">
+          <!-- lazy 模式下选中的深层节点不在已加载数据里（树上只加载到当前展开层级），
+               这里单独回显当前选中项，保证"回显绑定"始终可见可核对 -->
+          <div v-if="props.lazy && hasValue" class="current-row" :title="datas.title">
+            <el-icon class="current-row__icon">
+              <Check />
+            </el-icon>
+            <span class="current-row__text">{{ datas.title }}</span>
+          </div>
+          <el-dropdown-menu class="dropdown-menu">
+            <el-tree
+              ref="tree"
+              :data="props.data"
+              :props="props.propsOptions"
+              :lazy="props.lazy"
+              :load="props.lazy ? props.load : undefined"
+              node-key="id"
+              :default-expand-all="!props.lazy"
+              :current-node-key="props.modelValue"
+              :highlight-current="true"
+              :expand-on-click-node="false"
+              @node-click="handleClick"
+            />
+          </el-dropdown-menu>
+        </div>
       </template>
     </el-dropdown>
   </div>
@@ -246,6 +278,33 @@ onMounted(() => {
 /* 宽度由外层容器（如搜索区 inline-control）决定，组件自身撑满，不再写死 min-width */
 .dropdown {
   width: 100%;
+}
+
+/* 下拉面板：lazy 模式下顶部多一行"当前选中"回显 */
+.dropdown-panel {
+  min-width: 220px;
+}
+
+.current-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 360px;
+  padding: 6px 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: var(--el-color-primary);
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.current-row__icon {
+  flex: 0 0 auto;
+}
+
+.current-row__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dropdown :deep(.el-dropdown) {

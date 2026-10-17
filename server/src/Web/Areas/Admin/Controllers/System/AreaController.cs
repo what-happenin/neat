@@ -38,7 +38,12 @@ namespace Web.Areas.Admin.Controllers.System
         {
             EnsureFieldsValid(param);
             var model = await RequireAreaAsync(areaId, $"数据[{areaId}]不存在或已删除");
-            return Ok(_mapper.Map<AreasDto>(model).ShapeData(param.Fields));
+            var dto = _mapper.Map<AreasDto>(model);
+            // 补祖先链：编辑页需要回显完整"省 / 市 / 区"路径，lazy 下拉也无法自行推导上级名称
+            var ancestors = await _areaService.GetAncestorsAsync(model);
+            dto.ParentIds = ancestors.Select(x => x.Id).ToList();
+            dto.ParentNames = ancestors.Select(x => x.Name).ToList();
+            return Ok(dto.ShapeData(param.Fields));
         }
 
         /// <summary>

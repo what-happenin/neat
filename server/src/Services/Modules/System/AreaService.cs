@@ -165,6 +165,70 @@ namespace Services.Modules.System
         }
 
         /// <inheritdoc />
+        public async Task<List<Areas>> GetAncestorsAsync(Areas entity)
+        {
+            // 路径形如 /1/2/3/（含自身），直接解析出祖先链，避免逐级向上查库
+            var ids = ParsePathIds(entity.Path);
+            if (ids.Count > 0 && ids[^1] == entity.Id)
+            {
+                ids.RemoveAt(ids.Count - 1);
+            }
+
+            // 兜底：Path 缺失或只有自身（历史数据）时，按 ParentId 向上回溯补齐
+            if (ids.Count == 0 && entity.ParentId is > 0)
+            {
+                ids = await WalkUpByParentIdAsync(entity.ParentId.Value);
+            }
+
+            if (ids.Count == 0)
+            {
+                return [];
+            }
+
+            var nodes = await _repository.Query<Areas>(asNoTracking: true)
+                .Where(x => ids.Contains(x.Id))
+                .ToListAsync();
+            var map = nodes.ToDictionary(x => x.Id);
+            // 按 Path 顺序返回，只保留实际存在的节点（容忍脏 Path）
+            return ids.Where(map.ContainsKey).Select(id => map[id]).ToList();
+        }
+
+        /// <summary>解析 Path（形如 /1/2/3/）为 ID 列表，非法片段跳过并去重</summary>
+        private static List<int> ParsePathIds(string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return [];
+            }
+
+            return path.Split('/', StringSplitOptions.RemoveEmptyEntries)
+                .Select(segment => int.TryParse(segment, out var id) ? id : 0)
+                .Where(id => id > 0)
+                .Distinct()
+                .ToList();
+        }
+
+        /// <summary>Path 不可用时的兜底：按 ParentId 向上回溯（限 10 层，防脏数据死循环）</summary>
+        private async Task<List<int>> WalkUpByParentIdAsync(int parentId)
+        {
+            var ids = new List<int>();
+            var current = parentId;
+            for (var i = 0; i < 10 && current > 0; i++)
+            {
+                var node = await _repository.QueryAsync<Areas>(x => x.Id == current);
+                if (node == null)
+                {
+                    break;
+                }
+
+                ids.Insert(0, node.Id);
+                current = node.ParentId ?? 0;
+            }
+
+            return ids;
+        }
+
+        /// <inheritdoc />
         public async Task<bool> DeleteAsync(Expression<Func<Areas, bool>> funcWhere)
         {
             var all = await LoadAllAsync();
@@ -236,9 +300,11 @@ namespace Services.Modules.System
             // 事务内级联重算整棵子树：Level 统一平移 levelDelta，Path 统一替换前段前缀
             var oldPathPrefix = node.Path;
             var newPathPrefix = newParent is null ? $"/{node.Id}/" : $"{newParent.Path}{node.Id}/";
+            var subtreeIds = subtree.Select(x => x.Id).ToList();
             await _unitOfWork.BeginTransactionAsync();
             try
             {
+                // 1) 先在无跟踪副本上算出新值（这些副本只用于"计算"，不可直接写回）
                 node.ParentId = newParentId > 0 ? newParentId : 0;
                 node.Level = newLevel;
                 node.Path = newPathPrefix;
@@ -250,7 +316,27 @@ namespace Services.Modules.System
                         ? $"{newPathPrefix}{desc.Path[oldPathPrefix.Length..]}"
                         : desc.Path;
                 }
-                await _repository.UpdateRangeAsync(subtree, autoSave: false);
+
+                // 2) 写回必须落在"跟踪实例"上。
+                //    当前请求的 DbContext 里已经跟踪着同一条地区（Controller 加载的那条，且已被映射上表单新值），
+                //    若直接 UpdateRange 无跟踪副本，会抛 "another instance with the same key value for {'Id'}"
+                //    （UpdateRange 会重新附加实体）；即便不报错，副本里的名称/代码等还是库里的旧值，会把表单改动覆盖掉。
+                //    这里用跟踪查询取回（EF 命中已跟踪实例则复用同一对象），逐条赋新值后统一保存。
+                var trackedMap = (await _repository.Query<Areas>()
+                        .Where(x => subtreeIds.Contains(x.Id))
+                        .ToListAsync())
+                    .ToDictionary(x => x.Id);
+                foreach (var calc in subtree)
+                {
+                    if (trackedMap.TryGetValue(calc.Id, out var entity))
+                    {
+                        entity.ParentId = calc.ParentId;
+                        entity.Level = calc.Level;
+                        entity.Path = calc.Path;
+                    }
+                }
+
+                await SaveAsync();
                 await _unitOfWork.CommitAsync();
             }
             catch

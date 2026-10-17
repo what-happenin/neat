@@ -92,6 +92,18 @@ namespace Domain.Dtos.System
         public bool IsMatched { get; set; }
 
         /// <summary>
+        /// 祖先链 ID（从顶级到直接父级，不含自身；顺序即层级顺序）
+        /// </summary>
+        [Display(Name = "祖先链ID")]
+        public List<int> ParentIds { get; set; } = [];
+
+        /// <summary>
+        /// 祖先链名称（与 ParentIds 同序，仅含实际存在的节点）
+        /// </summary>
+        [Display(Name = "祖先链名称")]
+        public List<string> ParentNames { get; set; } = [];
+
+        /// <summary>
         /// 子地区列表
         /// </summary>
         public List<AreasDto> Children { get; set; } = [];

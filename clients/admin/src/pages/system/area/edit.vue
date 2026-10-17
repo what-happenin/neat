@@ -22,6 +22,8 @@ interface AreaFormModel {
   sortOrder: number
   isActive: boolean
   description: string
+  /** 祖先链名称（后端按 Path 返回，从顶级到直接父级），用于拼完整路径回显 */
+  parentNames?: string[]
 }
 
 /*
@@ -94,6 +96,27 @@ async function loadParentAreas(node: unknown, resolve: (children: DropdownSelect
   }
 }
 
+// 祖先链拼完整路径：后端 parentNames 为「从顶级到直接父级」，拿不到时退回调用方给的文案
+function buildParentPath(names?: string[], fallback = ''): string {
+  return names && names.length > 0 ? names.join(' / ') : fallback
+}
+
+// 新增子级时父级已确定：取一次父级详情，用「父级的祖先链 + 父级自身」拼出完整路径
+async function resolveParentPathAsync(parentId: number, fallback = ''): Promise<string> {
+  if (parentId <= 0) {
+    return fallback
+  }
+  try {
+    const parent = await areaApi.apiAdminSystemAreasAreaIdGet(parentId)
+      .then(r => r.data as unknown as { name?: string, parentNames?: string[] })
+    const chain = [...(parent?.parentNames || []), parent?.name || ''].filter(Boolean)
+    return chain.length > 0 ? chain.join(' / ') : fallback
+  }
+  catch {
+    return fallback
+  }
+}
+
 // 初始化弹窗内容
 async function initData() {
   if (currentId.value > 0) {
@@ -102,28 +125,18 @@ async function initData() {
       const res = await areaApi.apiAdminSystemAreasAreaIdGet(currentId.value)
         .then(r => r.data as unknown as AreaFormModel)
       datas.model = { ...res, parentId: res.parentId || 0 }
-      // 回显父级名称：编辑时父页不一定拿得到父级名称，这里按需补偿一次接口
-      if (datas.model.parentId) {
-        datas.parentPath = props.parentLabel
-        if (!datas.parentPath) {
-          try {
-            const parent = await areaApi.apiAdminSystemAreasAreaIdGet(datas.model.parentId)
-              .then(r => r.data as unknown as { name: string })
-            datas.parentPath = parent?.name || ''
-          }
-          catch {
-            datas.parentPath = ''
-          }
-        }
-      }
+      // 父级回显：直接用后端返回的祖先链拼「省 / 市 / 区」完整路径，不再逐级反查父级
+      datas.parentPath = buildParentPath(res.parentNames, props.parentLabel)
     }
     finally {
       datas.loading = false
     }
   }
   else {
-    datas.model = createDefaultModel(0, props.parentId ? Number(props.parentId) : 0)
-    datas.parentPath = props.parentLabel || ''
+    const pid = props.parentId ? Number(props.parentId) : 0
+    datas.model = createDefaultModel(0, pid)
+    // 新增子级：父页只拿得到父级名称，这里补一次详情以拼出完整路径
+    datas.parentPath = await resolveParentPathAsync(pid, props.parentLabel)
   }
 }
 

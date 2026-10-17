@@ -68,6 +68,11 @@ namespace Contracts.Modules.System
         Task ApplyPathAsync(Areas entity);
 
         /// <summary>
+        /// 取祖先链（从顶级到直接父级，按 Path 顺序；不含自身），供编辑页回显"省 / 市 / 区"完整路径
+        /// </summary>
+        Task<List<Areas>> GetAncestorsAsync(Areas entity);
+
+        /// <summary>
         /// 提交变更并失效地区缓存
         /// </summary>
         Task<bool> SaveWithCacheAsync();
