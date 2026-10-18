@@ -17,6 +17,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
+    "test:integration": "vitest run tests/integration",
     "check": "pnpm lint && pnpm type-check",
     "verify": "pnpm check && pnpm test",
     "prepare": "node scripts/install-git-hooks.mjs"
