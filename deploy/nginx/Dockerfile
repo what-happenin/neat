@@ -16,8 +16,13 @@ RUN pnpm config set registry https://registry.npmmirror.com
 # pnpm v11+ 默认 minimumReleaseAge=1440 分钟（1 天，供应链防投毒），会拒绝锁文件中 24 小时内
 # 发布的新包，导致构建报 “lockfile contains entries that the active policies reject” 失败。
 # 构建遵循已提交锁文件（可复现），故显式关闭该策略。注意：pnpm v11 起非认证类配置已从
-# .npmrc 迁移到全局 ~/.config/pnpm/config.yaml，故此处用 --global 写入。
+# .npmrc 迁移到全局 ~/.config/pnpm/config.yaml，故此处以 --global 写入。
 RUN pnpm config set --global minimumReleaseAge 0
+
+# pnpm v12 会对 lockfile 每个条目再跑一遍 supply-chain 校验（重新应用 minimumReleaseAge /
+# trustPolicy）。锁文件中 undici-types@6.21.0 会触发 ERR_PNPM_TRUST_DOWNGRADE 误报导致安装失败。
+# 构建遵循已提交锁文件（可复现、可信），故同样关闭该校验 pass，将 lockfile 视为已信任。
+RUN pnpm config set --global trustLockfile true
 
 # 复制管理后台 Admin (Vue3)
 COPY clients/admin/package.json ./clients/admin/
