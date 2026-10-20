@@ -30,4 +30,16 @@ Copyright (c) 2024-2026 简序 · Neat
 - `clients/*/package.json`（前端依赖）
 - `clients/admin/src/assets/iconfont/`（图标字体，来源 iconfont.cn）
 
-如对外正式发布，请自行复核上述第三方组件的许可证与本项目 MIT 发布是否兼容。
+### 许可证扫描记录
+
+**扫描日期**：2026-10-20
+**扫描范围**：`server/` 全部 227 个 NuGet 包（含传递依赖），数据源为 NuGet 官方注册表的 `licenseExpression` 字段。
+
+**结论**：
+
+- **未发现 GPL / AGPL 强 Copyleft 依赖**。
+- 唯一含 Copyleft 选项的依赖为 `RabbitMQ.Client 6.8.1`，声明为 `Apache-2.0 OR MPL-2.0`（双许可可选 Apache-2.0；MPL-2.0 属文件级弱 Copyleft，与 MIT 分发兼容）。
+- 主力依赖为 `Microsoft.*`（MIT）、`Newtonsoft.Json`（MIT）、`MS-PL OR Apache-2.0`、`BSD-2-Clause`、`Apache-2.0`，均与 MIT 兼容。
+- **待人工核实**：`AlibabaCloud.*`、`TencentCloudSDK.*` 共 8 个包的 NuGet 元数据未声明许可证，其源仓库 LICENSE 需人工确认。
+
+> ⚠️ 本记录为一次快照，新增依赖后请重新扫描。第三方组件的许可证与版权声明归属各自作者，本项目仅作分发，不做担保。

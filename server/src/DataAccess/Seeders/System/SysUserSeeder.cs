@@ -3,6 +3,7 @@ using Core.Enums;
 using DataAccess.Database;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Hosting;
 
 namespace DataAccess.Seeders.System
 {
@@ -10,21 +11,30 @@ namespace DataAccess.Seeders.System
     /// 基线角色与基线账号种子
     /// </summary>
     /// <remarks>
-    /// 1. 角色部分幂等：已有库也会补齐缺失的基线角色（如公开注册依赖的普通用户 Member）
-    /// 2. 账号部分仅在"无任何账号"时创建，避免覆盖线上数据
+    /// 1. 角色部分幂等：已有库也会补齐缺失的基线角色（如公开注册依赖的普通用户 Member）——全环境执行，生产必需
+    /// 2. 账号部分仅在"无任何账号"时创建，避免覆盖线上数据；且**仅 Development 环境**创建，
+    ///    因为基线账号是弱口令（Qwe!23）且数据权限为全局，灌入生产环境属安全风险
+    /// 3. 生产环境部署后需自行创建管理员账号（或通过注册流程），详见 SECURITY.md
     /// </remarks>
-    public class SysUserSeeder(AppDbContext context, IPasswordHasher<ApplicationUser> passwordHasher) : IDataSeeder
+    public class SysUserSeeder(AppDbContext context, IPasswordHasher<ApplicationUser> passwordHasher, IHostEnvironment env) : IDataSeeder
     {
         private readonly AppDbContext _context = context;
         private readonly IPasswordHasher<ApplicationUser> _passwordHasher = passwordHasher;
+        private readonly IHostEnvironment _env = env;
 
         public int Order => 3; // Run after OrgSeeder (Order 2)
         public string Environment => "All";
 
         public async Task SeedAsync()
         {
-            // 1. 基线角色：幂等补齐
+            // 1. 基线角色：幂等补齐（全环境，生产也必需——否则无法登录与授权）
             await SeedBaselineRolesAsync();
+
+            // 基线账号是弱口令 + 全局数据权限，仅在开发环境灌入；生产环境一律跳过
+            if (!_env.IsDevelopment())
+            {
+                return;
+            }
 
             // 已有账号数据时只补角色，不重建账号
             if (await _context.Set<ApplicationUser>().AnyAsync())
