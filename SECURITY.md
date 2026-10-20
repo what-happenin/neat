@@ -14,7 +14,7 @@
 
 发现安全问题时，请通过 GitHub 仓库的 **Security → Report a vulnerability**（私密漏洞报告）提交：
 
-<https://github.com/AllenHongjun/neat/security/advisories/new>
+<https://github.com/what-happenin/neat/security/advisories/new>
 
 报告请包含：
 

@@ -2,7 +2,7 @@
 
 > **一套 .NET 10 + Vue 3 的企业级全栈开发底座：系统与权限内核，开箱即用。**
 
-- 仓库地址：<https://github.com/AllenHongjun/neat.git>
+- 仓库地址：<https://github.com/what-happenin/neat.git>
 - 文档站：《[快速开始](clients/docs/guide/intro/快速开始.md)》与完整开发文档
 
 ---
@@ -65,7 +65,7 @@ neat/
 
 ```bash
 # 1. 获取代码
-git clone https://github.com/AllenHongjun/neat.git && cd neat
+git clone https://github.com/what-happenin/neat.git && cd neat
 
 # 2. 安装前端依赖（admin 与 docs 各自独立）
 cd clients/admin && pnpm install

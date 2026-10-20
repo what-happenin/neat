@@ -16,7 +16,7 @@
 | Docker Desktop | 任意近期版本（提供 SQL Server 2019） |
 
 ```bash
-git clone https://github.com/AllenHongjun/neat.git
+git clone https://github.com/what-happenin/neat.git
 cd neat
 corepack enable          # 启用 pnpm
 ```
