@@ -42,12 +42,16 @@ namespace DataAccess.Database
         public string? CurrentUserName { get; set; }
 
         /// <summary>
-        /// 当前用户所拥有的角色名集合（请求/作业态注入，未来可用于细粒度过滤）
+        /// 当前用户所拥有的角色名集合（预留，当前无消费方）
+        /// <para>中间件 <c>DataScopeMiddleware</c> 写入 <c>HttpContext.Items["CurrentRoles"]</c>，未写入此属性。
+        /// 保留供未来基于角色的查询过滤扩展。</para>
         /// </summary>
         public List<string>? CurrentRoles { get; set; } = new();
 
         /// <summary>
-        /// 当前用户的角色Claims（可选，type:value 形式或其他约定，供扩展使用）
+        /// 当前用户的角色 Claims（预留，当前无消费方）
+        /// <para>中间件写入 <c>HttpContext.Items["CurrentRoleClaims"]</c>，未写入此属性。
+        /// 保留供未来基于角色声明的查询过滤扩展。</para>
         /// </summary>
         public List<string>? CurrentRoleClaims { get; set; } = new();
 
@@ -108,7 +112,6 @@ namespace DataAccess.Database
         public DbSet<OAuthLoginRecords>? OAuthLoginRecords { get; private set; }
         public DbSet<Areas>? Areas { get; private set; }
         public DbSet<UserOrg>? UserOrgs { get; private set; }
-        public DbSet<RolePermission>? RolePermissions { get; private set; }
         public DbSet<NotifyTemplate>? NotifyTemplates { get; private set; }
 
         //管理员

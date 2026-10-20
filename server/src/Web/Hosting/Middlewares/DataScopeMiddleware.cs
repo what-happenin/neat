@@ -12,7 +12,7 @@ namespace Web.Hosting.Middlewares
     /// <remarks>
     /// 在每个请求开始时为 DbContext 注入当前用户的上下文信息（用户ID、是否超管等）
     /// 使全局查询过滤器能够基于当前用户进行数据范围过滤。
-    /// 行级过滤依据 <c>ApplicationUser.DataScope</c>，与 RolePermission（数据权限 v2，预留未实现）无关。
+    /// 行级过滤依据 <c>ApplicationUser.DataScope</c>（用户级数据权限）。
     /// </remarks>
     public class DataScopeMiddleware
     {

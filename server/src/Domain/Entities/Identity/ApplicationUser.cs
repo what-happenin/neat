@@ -237,10 +237,12 @@ namespace Domain.Entities.Identity
         public string? Description { get; set; }
 
         /// <summary>
-        /// 数据范围策略
+        /// 数据范围策略（预留，当前不参与过滤）
+        /// <para>行级数据权限由 <see cref="ApplicationUser.DataScope"/> 决定，中间件 <c>DataScopeMiddleware</c> 只读用户级。
+        /// 角色级 DataScope 为未来「角色级统一」或「用户级覆盖角色级」聚合逻辑预留，当前无消费方。</para>
         /// </summary>
         [Display(Name = "数据范围")]
-        [Comment("数据范围")]
+        [Comment("数据范围（预留，当前不参与过滤）")]
         public DataScopeMode DataScope { get; set; } = DataScopeMode.Self;
 
         /// <summary>

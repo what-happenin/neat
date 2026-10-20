@@ -44,7 +44,7 @@ namespace DataAccess.Migrations
 
                     b.Property<int>("DataScope")
                         .HasColumnType("int")
-                        .HasComment("数据范围");
+                        .HasComment("数据范围（预留，当前不参与过滤）");
 
                     b.Property<string>("Description")
                         .HasMaxLength(256)
@@ -691,87 +691,6 @@ namespace DataAccess.Migrations
                     b.ToTable("Org", t =>
                         {
                             t.HasComment("组织架构表");
-                        });
-                });
-
-            modelBuilder.Entity("Domain.Entities.Identity.RolePermission", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int")
-                        .HasComment("主键ID");
-
-                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
-
-                    b.Property<int>("CreateId")
-                        .HasColumnType("int")
-                        .HasComment("创建人ID（数据拥有者）");
-
-                    b.Property<string>("CreatedBy")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("创建人");
-
-                    b.Property<DateTime>("CreatedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("创建时间");
-
-                    b.Property<string>("CustomCondition")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("自定义条件");
-
-                    b.Property<byte>("DataScope")
-                        .HasColumnType("tinyint")
-                        .HasComment("数据范围");
-
-                    b.Property<string>("EntityName")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("nvarchar(100)")
-                        .HasComment("实体名称");
-
-                    b.Property<string>("FieldPermissions")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("字段权限");
-
-                    b.Property<bool>("IsEnabled")
-                        .HasColumnType("bit")
-                        .HasComment("是否启用");
-
-                    b.Property<string>("ModifiedBy")
-                        .HasColumnType("nvarchar(max)")
-                        .HasComment("最后修改人");
-
-                    b.Property<DateTime?>("ModifiedTime")
-                        .HasColumnType("datetime2")
-                        .HasComment("最后修改时间");
-
-                    b.Property<byte>("Operations")
-                        .HasColumnType("tinyint")
-                        .HasComment("操作权限");
-
-                    b.Property<long?>("OrgId")
-                        .HasColumnType("bigint")
-                        .HasComment("组织ID（预留）");
-
-                    b.Property<int>("RoleId")
-                        .HasColumnType("int")
-                        .HasComment("角色ID");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("EntityName");
-
-                    b.HasIndex("RoleId");
-
-                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
-
-                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
-
-                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
-
-                    b.ToTable("RolePermission", null, t =>
-                        {
-                            t.HasComment("角色数据权限配置");
                         });
                 });
 
@@ -2049,17 +1968,6 @@ namespace DataAccess.Migrations
                         .IsRequired();
 
                     b.Navigation("User");
-                });
-
-            modelBuilder.Entity("Domain.Entities.Identity.RolePermission", b =>
-                {
-                    b.HasOne("Domain.Entities.Identity.ApplicationRole", "Role")
-                        .WithMany()
-                        .HasForeignKey("RoleId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Role");
                 });
 
             modelBuilder.Entity("Domain.Entities.OAuth.OAuthLoginRecords", b =>

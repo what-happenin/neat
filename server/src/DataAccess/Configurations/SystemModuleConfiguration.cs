@@ -6,7 +6,6 @@ namespace DataAccess.Configurations
     public class SystemModuleConfiguration : IEntityTypeConfiguration<SystemConfig>,
                                              IEntityTypeConfiguration<Areas>,
                                              IEntityTypeConfiguration<UserOrg>,
-                                             IEntityTypeConfiguration<RolePermission>,
                                              IEntityTypeConfiguration<Job>,
                                              IEntityTypeConfiguration<JobItem>,
                                             IEntityTypeConfiguration<FileAsset>,
@@ -38,13 +37,6 @@ namespace DataAccess.Configurations
         {
             #region UserOrg 配置
             builder.ToTable("UserOrg");
-            #endregion
-        }
-
-        public void Configure(EntityTypeBuilder<RolePermission> builder)
-        {
-            #region RolePermission 配置
-            builder.ToTable("RolePermission");
             #endregion
         }
 
