@@ -81,7 +81,7 @@ corepack enable          # 启用 pnpm
 
 ## 4. 代码规范
 
-按技术栈就近取用（SSOT 在文档站，`.trae/rules` 等目录为分发产物，**不要手改**）：
+按技术栈就近取用（SSOT 在文档站 `clients/docs/architecture/standards/`）：
 
 | 领域 | 规范文档 |
 | :-- | :-- |

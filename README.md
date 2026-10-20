@@ -103,6 +103,6 @@ powershell -File scripts/ci/run-all-checks.ps1   # 后端编译 + 后端测试 +
 
 ## 许可证
 
-MIT License — Copyright © 2024-2026 **简序 · Neat**
+本项目以 **MIT 协议**开源，Copyright © 2024-2026 **简序 · Neat**。
 
-Copyright © 2024-2026 **简序 · Neat**。第三方组件声明见 [NOTICE](./NOTICE)。
+软件**按现状提供、不提供任何担保**；用于生产环境前请自行完成安全评估与配置加固（含更换全部示例密钥与默认口令）。详见 [LICENSE](./LICENSE) 与 [SECURITY.md](./SECURITY.md)，第三方组件声明见 [NOTICE](./NOTICE)。
