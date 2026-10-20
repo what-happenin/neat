@@ -33,6 +33,9 @@ namespace Web.Hosting.Composition
             // Menuseeder 已被合并到 MenuSeeder，避免 ID 冲突
             services.AddScoped<IDataSeeder, MenuSeeder>();        // Order: 10 (后台菜单 - 包含全量菜单数据)
 
+            // 4. 角色权限声明（admin 角色基线权限码，幂等）
+            services.AddScoped<IDataSeeder, RoleClaimSeeder>();   // Order: 11 (admin 角色权限 Claims)
+
             // 4. 业务模块 (Business Modules)
             services.AddScoped<IDataSeeder, NotifyTemplatesSeeder>();
 

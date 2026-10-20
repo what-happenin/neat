@@ -5,6 +5,8 @@ using Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using AutoMapper;
+using Core.Constants;
+using Web.Filters;
 
 namespace Web.Areas.Admin.Controllers.System
 {
@@ -31,6 +33,7 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         [HttpGet]
+        [PermissionAuthorize(Permissions.System.FileAsset.View)]
         public async Task<IActionResult> GetList([FromQuery] FileAssetParameter searchParam, [FromQuery] PageParameter pageParam)
         {
             var page = await _fileAssetService.GetPageAsync(pageParam, searchParam);
@@ -48,6 +51,7 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         [HttpGet("{id:long}")]
+        [PermissionAuthorize(Permissions.System.FileAsset.View)]
         public async Task<IActionResult> GetById([FromRoute] long id)
         {
             var asset = await _fileAssetService.GetByIdAsync(id);
@@ -65,6 +69,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// 创建文件资产记录
         /// </summary>
         [HttpPost]
+        [PermissionAuthorize(Permissions.System.FileAsset.View)]
         public async Task<ActionResult<FileAssetDto>> CreateFileAsset([FromBody] CreateFileAssetDto dto)
         {
             var userId = _currentUserService.GetUserId();
@@ -96,6 +101,7 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         [HttpDelete("{id:long}")]
+        [PermissionAuthorize(Permissions.System.FileAsset.Delete)]
         public async Task<IActionResult> Delete([FromRoute] long id)
         {
             await _fileAssetService.DeleteAsync(id);
@@ -103,6 +109,7 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         [HttpDelete]
+        [PermissionAuthorize(Permissions.System.FileAsset.Delete)]
         public async Task<IActionResult> DeleteByIds([FromQuery] string ids)
         {
             if (string.IsNullOrWhiteSpace(ids))

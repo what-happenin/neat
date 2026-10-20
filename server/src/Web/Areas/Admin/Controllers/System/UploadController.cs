@@ -8,6 +8,8 @@ using Core.Infrastructure.Http;
 using HttpRequest = Core.Infrastructure.Http.HttpRequest;
 using Core.Infrastructure.Storage;
 using Newtonsoft.Json;
+using Core.Constants;
+using Web.Filters;
 
 namespace Web.Areas.Admin.Controllers.System
 {
@@ -38,6 +40,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// </summary>
         [HttpPost]
         [Authorize]
+        [PermissionAuthorize(Permissions.System.FileAsset.View)]
         public async Task<IActionResult> UpLoadFile([FromForm] IFormCollection formCollection, [FromQuery] UploadParameter param)
         {
             //检查是否有文件上传
@@ -97,6 +100,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// </summary>
         [HttpDelete]
         [Authorize]
+        [PermissionAuthorize(Permissions.System.FileAsset.Delete)]
         public async Task<IActionResult> DeleteFile([FromQuery] string fileUri)
         {
             if (string.IsNullOrWhiteSpace(fileUri))
@@ -112,6 +116,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// </summary>
         [HttpGet("remote")]
         [Authorize]
+        [PermissionAuthorize(Permissions.System.FileAsset.View)]
         public async Task<IActionResult> RemoteFile([FromQuery] string uri)
         {
             if (string.IsNullOrWhiteSpace(uri) || !uri.StartsWith("http"))
@@ -157,6 +162,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// <returns>签名信息</returns>
         [HttpGet("oss/policy")]
         [Authorize]
+        [PermissionAuthorize(Permissions.System.FileAsset.View)]
         public IActionResult GetPolicy([FromQuery] string fileName, [FromQuery] string dirType = "upload")
         {
             if (string.IsNullOrWhiteSpace(fileName))
@@ -193,6 +199,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// <returns>文件信息</returns>
         [HttpPost("oss/callback")]
         [Authorize]
+        [PermissionAuthorize(Permissions.System.FileAsset.View)]
         [EnableRateLimiting("ExternalCallbackPolicy")]
         public async Task<IActionResult> Callback([FromBody] OssCallbackDto input)
         {
