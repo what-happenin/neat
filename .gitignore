@@ -310,6 +310,9 @@ venv/
 neat-secrets.md
 /server/src/Web/appsettings.Local.json
 
+# 一次性合规扫描产物（如 license-scan-result.csv），结论已记入 NOTICE，不入库
+license-scan-result.csv
+
 # 运行时产物：用户上传物与数据库备份，一律不入库
 # 上传物应通过 docker volume 挂载（.dockerignore 已声明它不该进镜像）。
 # 注意：不要改成忽略整个 wwwroot/——watermark.png 与 swagger-custom.js 是必须入库的静态资源。
