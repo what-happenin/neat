@@ -165,7 +165,7 @@ export default defineConfig({
     },
 
     socialLinks: [
-      { icon: 'github', link: 'https://gitee.com/allenhong/neat' },
+      { icon: 'github', link: 'https://github.com/AllenHongjun/neat' },
     ],
 
     footer: {

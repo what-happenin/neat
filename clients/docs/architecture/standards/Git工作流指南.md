@@ -10,10 +10,10 @@ lastUpdated: true
 
 ## 1. 核心原则 (Core Principles)
 
-本规范基于 **Git Flow** 的简化版（类 GitHub Flow + Develop），旨在平衡“独立开发的灵活性”与“团队协作的稳定性”。
+本规范基于 **Git Flow** 的简化版（类 GitHub Flow + Dev），旨在平衡“独立开发的灵活性”与“团队协作的稳定性”。
 
 * **主干稳定**: `main` 分支永远保持可部署、无故障的状态。
-* **开发隔离**: 所有新功能、修复均在独立分支进行，严禁直接在 `main` 或 `develop` 上直接提交代码。
+* **开发隔离**: 所有新功能、修复均在独立分支进行，严禁直接在 `main` 或 `dev` 上直接提交代码。
 * **代码审查**: 所有合并必须通过 Pull Request (PR) / Merge Request (MR) 进行，至少经过一次自我审查（独立开发）或他人审查（团队协作）。
 * **语义化版本**: 严格遵循 SemVer (v1.0.0) 进行版本发布。
 
@@ -28,27 +28,29 @@ lastUpdated: true
 | 分支名 | 权限 | 说明 |
 | :--- | :--- | :--- |
 | **`main`** | 只读 (Protected) | **生产环境主线**。存放随时可发布到生产环境的代码。仅接受来自 `release/*` 或 `hotfix/*` 的合并。 |
-| **`develop`** | 只读 (Protected) | **开发环境主线**。日常开发的集散地。包含最新的功能代码，可能不稳定。所有 `feature/*` 均合并至此。 |
+| **`dev`** | 只读 (Protected) | **开发环境主线**。日常开发的集散地。包含最新的功能代码，可能不稳定。所有 `feat/*`、`fix/*` 均合并至此。 |
 
-> **独立开发特例**: 如果是单人开发，可省略 `develop` 分支，直接使用 `feature/*` -> `main` 的 GitHub Flow 模式。但建议保留 `develop` 以养成良好习惯。
+> **独立开发特例**: 如果是单人开发，可省略 `dev` 分支，直接使用 `feat/*` -> `main` 的 GitHub Flow 模式。但建议保留 `dev` 以养成良好习惯。
 
 ### 2.2 临时分支 (Temporary Branches)
 
-为统一规范，所有临时分支(除了紧急修复分支)标识**必须使用日期 (YYYYMMDD)**，不再使用 Issue ID 或其他工单号。
+为统一规范，临时分支标识使用**目标版本号**（如 `v0.1.12`），不使用日期、工单号或 Issue ID。
 
 | 分支类型 | 命名规则 | 以此为基准创建 | 合并目标 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| **功能分支** | `feature/<YYYYMMDD>-<简述>` | `develop` | `develop` | 用于开发新功能。 |
-| **修复分支** | `bugfix/<YYYYMMDD>-<简述>` | `develop` | `develop` | 用于修复开发阶段发现的 Bug。 |
-| **发布分支** | `release/v<版本号>` | `develop` | `main` & `develop` | 准备发布新版本，只修 Bug 不加功能。 |
-| **紧急修复** | `hotfix/v<版本号>-<简述>` | `main` | `main` & `develop` | 修复生产环境紧急 Bug。 |
+| **功能分支** | `feat/v<版本号>-<简述>` | `dev` | `dev` | 用于开发新功能。 |
+| **修复分支** | `fix/v<版本号>-<简述>` | `dev` | `dev` | 用于修复开发阶段发现的 Bug。 |
+| **发布分支** | `release/v<版本号>` | `dev` | `main` & `dev` | 准备发布新版本，只修 Bug 不加功能。 |
+| **紧急修复** | `hotfix/v<版本号>-<简述>` | `main` | `main` & `dev` | 修复生产环境紧急 Bug。 |
 
 #### 命名示例
 
-* **功能**: `feature/20260110-user-login` (✅ 正确)
-    * *反例*: `feature/login`, `feature/ID-123-login`
-* **修复**: `bugfix/20260112-fix-typo` (✅ 正确)
+* **功能**: `feat/v0.1.12-user-login` (✅ 正确)
+    * *反例*: `feat/login`（缺版本号）、`feat/20260110-login`（不用日期）、`feat/ID-123-login`
+* **修复**: `fix/v0.1.12-token-expiry` (✅ 正确)
 * **紧急**: `hotfix/v1.0.1-security-patch` (✅ 正确)
+
+> **版本号怎么取**：取该分支将要发布的下一个版本号（如当前最新 tag 是 `v0.1.11`，新功能就用 `v0.1.12`）。同一版本下的多个分支可复用同一版本号。
 
 ---
 
@@ -59,14 +61,14 @@ lastUpdated: true
 1. **拉取最新代码**:
 
     ```bash
-    git checkout develop
-    git pull origin develop
+    git checkout dev
+    git pull origin dev
     ```
 
-2. **创建功能分支** (使用日期命名):
+2. **创建功能分支** (使用版本号命名):
 
     ```bash
-    git checkout -b feature/20260110-login-module
+    git checkout -b feat/v0.1.12-login-module
     ```
 
 3. **开发与提交**:
@@ -74,50 +76,50 @@ lastUpdated: true
 4. **推送到远程**:
 
     ```bash
-    git push origin feature/20260110-login-module
+    git push origin feat/v0.1.12-login-module
     ```
 
 5. **发起合并请求 (PR/MR)**:
-    * 源分支: `feature/20260110-login-module`
-    * 目标分支: `develop`
+    * 源分支: `feat/v0.1.12-login-module`
+    * 目标分支: `dev`
     * **Team Review**: 团队成员进行 Code Review。
     * **Merge**: 审查通过后合并，并**删除**功能分支。
 
 ### 3.2 发布新版本 (Release)
 
-1. 当 `develop` 分支积累了足够的功能，准备发布 v1.1.0：
+1. 当 `dev` 分支积累了足够的功能，准备发布 v0.1.12：
 
     ```bash
-    git checkout develop
-    git checkout -b release/v1.1.0
+    git checkout dev
+    git checkout -b release/v0.1.12
     ```
 
-2. 在 `release/v1.1.0` 上进行测试、修复 Bug、更新版本号文档。
+2. 在 `release/v0.1.12` 上进行测试、修复 Bug、更新版本号文档。
 3. **完成发布**:
     * **Step 1**: 合并到 `main` (发布生产)。
     * **Step 2**: 打上标签 (Tag)。
 
         ```bash
-        git tag -a v1.1.0 -m "Release v1.1.0"
-        git push origin v1.1.0
+        git tag -a v0.1.12 -m "Release v0.1.12"
+        git push origin v0.1.12
         ```
 
-    * **Step 3**: 合并回 `develop` (同步修复)。
-    * **Step 4**: 删除 `release/v1.1.0` 分支。
+    * **Step 3**: 合并回 `dev` (同步修复)。
+    * **Step 4**: 删除 `release/v0.1.12` 分支。
 
 ### 3.3 紧急修复 (Hotfix)
 
-1. 生产环境发现严重 Bug，需要立即修复（基于 v1.1.0）：
+1. 生产环境发现严重 Bug，需要立即修复（基于 v0.1.11）：
 
     ```bash
     git checkout main
-    git checkout -b hotfix/v1.1.1-fix-crash
+    git checkout -b hotfix/v0.1.12-fix-crash
     ```
 
 2. 修复 Bug 并测试。
 3. **完成修复**:
-    * 合并到 `main` 并打 Tag `v1.1.1`。
-    * 同时合并回 `develop` (确保开发版也修复了)。
+    * 合并到 `main` 并打 Tag `v0.1.12`。
+    * 同时合并回 `dev` (确保开发版也修复了)。
     * 删除 `hotfix` 分支。
 
 ---
@@ -152,7 +154,7 @@ lastUpdated: true
 ## 5. 团队协作建议 (Team Best Practices)
 
 1. **小步提交**: 尽量保持每个 Commit 颗粒度小，只做一件事。
-2. **勤同步**: 每天开发前先 `git pull origin develop`，减少冲突。
+2. **勤同步**: 每天开发前先 `git pull origin dev`，减少冲突。
 3. **不要提交配置文件**: 如 `appsettings.Development.json` 或 `.env` (包含密钥的文件)，应放入 `.gitignore`。
 4. **Code Review**:
     * **独立开发者**: 即使自己写，合并前也建议在网页端看一遍 Diff，常能发现拼写错误或调试代码。
@@ -179,19 +181,19 @@ lastUpdated: true
 **方案**:
 
 * **建立长期分支**: 命名为 `custom/<客户名>-<功能>` (例如: `custom/bankA-encrypt`)。
-* **隔离策略**: 该分支**永不合并**到 `develop` 或 `main`。
+* **隔离策略**: 该分支**永不合并**到 `dev` 或 `main`。
 * **同步更新**: 若主干有通用功能更新，需定期单向 `merge main` 到该定制分支，或者使用 `cherry-pick` 挑选特定提交。
 
 ### 7.2 多版本并行维护 (Multi-Version Maintenance)
 
-**场景**: 生产环境同时运行着多个大版本（如 v1.0 和 v2.0），且旧版本 (v1.0) 仍需修复 Bug。单纯依靠 Git Tag 无法直接提交代码，且不希望为了修复旧版而干扰 `develop` 的新版开发。
+**场景**: 生产环境同时运行着多个大版本（如 v1.0 和 v2.0），且旧版本 (v1.0) 仍需修复 Bug。单纯依靠 Git Tag 无法直接提交代码，且不希望为了修复旧版而干扰 `dev` 的新版开发。
 
 **方案**:
 
 * **策略 A：保留 Release 分支 (推荐)**
     * 对于长期支持版本 (LTS)，发布后**不删除** `release/v1.0` 分支。
     * 后续修复直接在该分支进行，并打出 `v1.0.1`, `v1.0.2` 等 Tag。
-    * 若修复内容对新版也有效，需 `cherry-pick` 到 `develop`。
+    * 若修复内容对新版也有效，需 `cherry-pick` 到 `dev`。
 * **策略 B：从 Tag 恢复支持分支**
     * 如果 Release 分支已删除，需临时修复旧版：
     1. 基于旧版本 Tag 创建支持分支: `git checkout -b support/v1.0.x v1.0.0`

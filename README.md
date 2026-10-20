@@ -2,7 +2,8 @@
 
 > **一套 .NET 10 + Vue 3 的企业级全栈开发底座：系统与权限内核，开箱即用。**
 
-本仓库是由 **Neat** 主项目通过裁剪脚本单向导出的**精简快照**，只保留系统/权限内核，用于快速启动新项目。
+- 仓库地址：<https://github.com/AllenHongjun/neat.git>
+- 文档站：《[快速开始](clients/docs/guide/intro/快速开始.md)》与完整开发文档
 
 ---
 
@@ -58,57 +59,25 @@ neat/
 
 ## 快速开始
 
-### 环境要求
+完整的按步骤启动指引见文档站《[快速开始](clients/docs/guide/intro/快速开始.md)》（环境要求 → 获取代码 → 安装依赖 → 配置数据库 → 启动后端 → 启动前端）。
 
-- **.NET SDK** 10.0.x（精确版本见 `server/global.json`，当前 `10.0.401`）
-- **Node.js** 20+ 与 **pnpm** 10（CI 使用 Node 22 + pnpm 10）
-- **Docker Desktop**（用于 SQL Server 与 Seq）
-
-### 1. 安装依赖
-
-admin 与 docs 各自独立安装：
+本地跑起来只需 3 步骨架：
 
 ```bash
-cd clients/admin && pnpm install   # 管理后台（会自动注册 Git 提交钩子）
-cd clients/docs && pnpm install    # 文档中心
+# 1. 获取代码
+git clone https://github.com/AllenHongjun/neat.git && cd neat
+
+# 2. 安装前端依赖（admin 与 docs 各自独立）
+cd clients/admin && pnpm install
+cd ../docs && pnpm install && cd ../..
+
+# 3. 配置 .env（参考 deploy/example.env）→ 启动数据库 → 迁移 → 启动后端与前端
+cp deploy/example.env .env    # 配置 DB_PASSWORD 等必填项
 ```
 
-### 2. 启动数据库
-
-```bash
-docker network create service_mesh      # compose 声明的 external 网络，首次需手动创建
-docker compose up -d neat-sqlserver seq
-```
-
-数据库连接信息通过根目录 `.env` 提供（参考 `deploy/example.env`）：`DB_PASSWORD` 是**必填项**，缺失时 compose 会直接报错退出。
-
-### 3. 初始化数据库结构
-
-```bash
-dotnet tool install --global dotnet-ef   # 仅首次
-dotnet ef database update -p server/src/DataAccess -s server/src/Web -c AppDbContext
-```
-
-### 4. 启动后端
-
-```bash
-dotnet run --project server/src/Web
-```
-
-后端默认监听 <http://localhost:5200>，Swagger 分组文档在 <http://localhost:5200/swagger>。
-
-> **注意**：JWT 密钥缺失或短于 32 字节、数据库连接串缺失时，应用都会**启动即失败**（刻意的快速失败设计）。
-> 本地开发请把这两项写入 `server/src/Web/appsettings.Local.json`（已被 `.gitignore` 忽略），
-> 或改用环境变量 `IdentitySettings__Jwt__SecretKey` / `ConnectionStrings__DefaultConnection` 注入。
-
-### 5. 启动管理端与文档
-
-各自独立启动：
-
-```bash
-cd clients/admin && pnpm dev    # 管理后台 → http://localhost:5173
-cd clients/docs && pnpm dev     # 文档中心 → http://localhost:5184
-```
+> ⚠️ **两个最容易踩的坑**：
+> - `.env` 的 `DB_PASSWORD` 必须填，缺失时 `docker compose` 直接报错退出。
+> - JWT 密钥缺失或短于 32 字节时后端**启动即失败**（刻意设计）。详见[快速开始](clients/docs/guide/intro/快速开始.md)第 4 节。
 
 ---
 
@@ -128,7 +97,7 @@ powershell -File scripts/ci/run-all-checks.ps1   # 后端编译 + 后端测试 +
 
 1. **重命名**：全局替换 `Neat` → `MyProject`，改 `server/src/Web/appsettings.json` 连接串
 2. **初始化**：`cd clients/admin && pnpm install` → `dotnet restore` → `dotnet ef database update -p server/src/DataAccess -s server/src/Web -c AppDbContext`
-3. **开发**：在此之上新增业务域（遵守 [域与模块裁剪约定](./clients/docs/architecture/standards/域与模块裁剪约定.md) 的域与模块裁剪约定，将来也能被干净移除）
+3. **开发**：在此之上新增业务域（遵守 [域与模块裁剪约定](./clients/docs/architecture/standards/域与模块裁剪约定.md)，将来也能被干净移除）
 
 ---
 
@@ -136,4 +105,4 @@ powershell -File scripts/ci/run-all-checks.ps1   # 后端编译 + 后端测试 +
 
 MIT License — Copyright © 2024-2026 **简序 · Neat**
 
-发布范围与第三方组件的说明，见 [NOTICE](./NOTICE)。
+Copyright © 2024-2026 **简序 · Neat**。第三方组件声明见 [NOTICE](./NOTICE)。
