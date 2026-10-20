@@ -186,6 +186,11 @@ namespace Domain.Dtos.Identity
         public string? Redirect { get; set; }
 
         /// <summary>
+        /// 权限标识（与 Menus.Permission 同源，用于前端 route.meta.permission）
+        /// </summary>
+        public string? Permission { get; set; }
+
+        /// <summary>
         /// 链接地址 (LinkUrl mapped to Href)
         /// </summary>
         public string? Href { get; set; }
