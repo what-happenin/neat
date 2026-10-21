@@ -81,8 +81,12 @@ async function initData() {
     apiMethod: (params) => {
       const q = params as { keyword?: string, orderBy?: string, pageIndex?: number, pageSize?: number }
       return {{ FeatureCamel }}Api.apiAdmin{{ ModuleName }}{{ FeatureName }}sGet(
-        undefined, // isActive
-        undefined, // keyword（按实际契约调整）
+        undefined, // limit（Options 接口专用，列表查询无需传）
+{{- for field in Fields }}{{ if field.ClrType != "bool" && field.ClrType != "DateTime" }}
+        undefined, // {{ field.Comment }}（如需精确查询请传 q.{{ field.CamelName }}）
+{{- end }}{{ end }}
+        q.keyword, // keyword
+        undefined, // status
         q.orderBy, // orderBy
         undefined, // fields
         undefined, // format

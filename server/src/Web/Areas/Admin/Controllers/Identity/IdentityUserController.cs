@@ -12,7 +12,6 @@ using Microsoft.EntityFrameworkCore;
 using Core.Infrastructure.IO.Factories;
 using Core.Infrastructure.IO.Models;
 using Core.Constants;
-using System.IdentityModel.Tokens.Jwt;
 
 namespace Web.Areas.Admin.Controllers.Identity
 {
@@ -405,7 +404,7 @@ namespace Web.Areas.Admin.Controllers.Identity
             var userId = _currentUserService.GetUserId();
             var sessions = await _authSessionService.GetSessionsAsync(userId);
 
-            var currentSessionId = User.FindFirst(JwtRegisteredClaimNames.Jti)?.Value;
+            var currentSessionId = _currentUserService.GetSessionId();
             foreach (var session in sessions)
             {
                 session.IsCurrent = !string.IsNullOrEmpty(currentSessionId)
@@ -461,4 +460,3 @@ namespace Web.Areas.Admin.Controllers.Identity
         #endregion
     }
 }
-

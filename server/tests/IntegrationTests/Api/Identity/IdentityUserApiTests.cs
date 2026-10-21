@@ -191,6 +191,24 @@ namespace IntegrationTests.Api.Identity
         }
 
         [Fact]
+        public async Task Create_Admin_WithInvalidUserName_ShouldReturnFriendlyMessage()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+
+            var response = await Client.PostAsJsonAsync("/api/admin/identity/IdentityUsers", new
+            {
+                userName = $"bad user {TestId.UniqueSuffix()}",
+                email = $"p0invalid{TestId.UniqueSuffix()}@neat.test",
+                password = TestPassword,
+                roleId = SystemAdminRoleId,
+                realName = "非法用户名"
+            });
+
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+            (await response.ReadAsJsonAsync()).GetStringOrNull("message").Should().Be("用户名格式不正确");
+        }
+
+        [Fact]
         public async Task WriteOperation_ByAuthenticatedUser_ShouldWriteAuditLog()
         {
             await Auth.LoginAsSuperAdminAsync();
@@ -331,6 +349,5 @@ namespace IntegrationTests.Api.Identity
         }
     }
 }
-
 
 

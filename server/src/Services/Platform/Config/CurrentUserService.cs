@@ -7,6 +7,7 @@ using Contracts;
 using Contracts.Modules.Auth;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
+using System.IdentityModel.Tokens.Jwt;
 
 namespace Services.Platform.Config
 {
@@ -43,6 +44,10 @@ namespace Services.Platform.Config
 
         /// <inheritdoc />
         public string? GetUserName() => _userContext.UserName;
+
+        /// <inheritdoc />
+        public string? GetSessionId()
+            => _userContext.GetClaims().FirstOrDefault(static c => c.Type == JwtRegisteredClaimNames.Jti)?.Value;
 
         /// <inheritdoc />
         public async Task<ApplicationUser?> GetUserAsync()

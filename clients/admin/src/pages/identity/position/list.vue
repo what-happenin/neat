@@ -81,8 +81,13 @@ async function initData() {
     apiMethod: (params) => {
       const q = params as { keyword?: string, orderBy?: string, pageIndex?: number, pageSize?: number }
       return positionApi.apiAdminIdentityPositionsGet(
-        undefined, // isActive
-        undefined, // keyword（按实际契约调整）
+        undefined, // limit（Options 接口专用，列表查询无需传）
+        undefined, // 岗位名称（如需精确查询请传 q.name）
+        undefined, // 岗位编码（如需精确查询请传 q.code）
+        undefined, // 岗位描述（如需精确查询请传 q.description）
+        undefined, // 显示排序（如需精确查询请传 q.sortOrder）
+        q.keyword, // keyword
+        undefined, // status
         q.orderBy, // orderBy
         undefined, // fields
         undefined, // format

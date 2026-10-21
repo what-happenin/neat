@@ -209,7 +209,7 @@ namespace Services.Modules.Identity
                 var result = await _userManager.CreateAsync(user, modelDto.Password);
                 if (!result.Succeeded)
                 {
-                    throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
+                    throw BuildCreateUserFailedException(result);
                 }
 
                 // 补全用户编码（唯一性由 Id 保证），确保 GetInfo 等接口可用
@@ -246,125 +246,36 @@ namespace Services.Modules.Identity
         /// </summary>
         public async Task<bool> UpdateAsync(int id, IdentityUsersEditDto modelDto)
         {
-            //按用户ID查找
             var user = await _userManager.FindByIdAsync(id.ToString())
                 ?? throw new ResponseException("用户不存在或已删除");
-
-            //检查角色是否存在
             var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
                 ?? throw new ResponseException("指定的角色不存在");
 
-            // 1. 使用 Identity 的 SetXXXAsync 方法更新字段 (会自动处理 Normalized 字段和唯一性检查)
-
-            // UserName
-            if (!string.IsNullOrWhiteSpace(modelDto.UserName)
-                && modelDto.UserName != user.UserName)
+            var ownsTransaction = await BeginTransactionIfNeededAsync();
+            try
             {
-                var r = await _userManager.SetUserNameAsync(user, modelDto.UserName);
-                if (!r.Succeeded)
+                var newPassword = modelDto.Password;
+                var userDisabled = await UpdateProfileAsync(user, modelDto);
+                var rolesChanged = await SyncUserRolesAsync(user, role);
+                var passwordChanged = await ResetPasswordAsync(user, newPassword);
+
+                if (ownsTransaction)
                 {
-                    throw new ResponseException(r.Errors.First().Description);
-                }
-            }
-
-            // Email
-            if (!string.IsNullOrWhiteSpace(modelDto.Email)
-                && modelDto.Email != user.Email)
-            {
-                var r = await _userManager.SetEmailAsync(user, modelDto.Email);
-                if (!r.Succeeded)
-                {
-                    throw new ResponseException(r.Errors.First().Description);
-                }
-            }
-
-            // Phone
-            if (!string.IsNullOrWhiteSpace(modelDto.Phone)
-                && modelDto.Phone != user.PhoneNumber)
-            {
-                var r = await _userManager.SetPhoneNumberAsync(user, modelDto.Phone);
-                if (!r.Succeeded)
-                {
-                    throw new ResponseException(r.Errors.First().Description);
-                }
-            }
-
-            // 2. 更新自定义字段（档案字段已上浮至 User 表）
-            user.Status = modelDto.Status;
-            user.OrgId = modelDto.OrgId;
-            user.RealName = modelDto.RealName;
-            user.Avatar = modelDto.Avatar;
-            user.IsAudit = modelDto.IsAudit;
-
-            // 如果用户被禁用，强制下线
-            bool isLocked = user.Status == UserAccountStatus.Disable;
-            if (isLocked)
-            {
-                user.RefreshToken = null;
-                user.RefreshTokenExpiredTime = null;
-            }
-
-            // 保存用户字段
-            var result = await _userManager.UpdateAsync(user);
-            //异常错误提示
-            if (!result.Succeeded)
-            {
-                throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
-            }
-
-            // 如果禁用，更新 SecurityStamp
-            if (isLocked)
-            {
-                await _userManager.UpdateSecurityStampAsync(user);
-            }
-
-            //角色信息更新，查找该用户拥有的角色删除
-            var userRoles = await _userManager.GetRolesAsync(user);
-            // 角色是否发生变化：令牌中承载角色名，角色变更后必须即时失效
-            bool rolesChanged = userRoles.Count != 1
-                || !string.Equals(userRoles.FirstOrDefault(), role.Name, StringComparison.Ordinal);
-            await _userManager.RemoveFromRolesAsync(user, userRoles);
-            //添加新角色
-            await _userManager.AddToRoleAsync(user, role.Name ?? string.Empty);
-
-            //如果密码不为空，则重置密码
-            var newPassword = modelDto.Password;
-            if (!string.IsNullOrWhiteSpace(newPassword))
-            {
-                // 后端强校验密码复杂度
-                await _passwordComplexityValidator.ValidateAsync(newPassword);
-
-                //生成token，用于重置密码
-                string token = await _userManager.GeneratePasswordResetTokenAsync(user);
-                //重置密码
-                var resetResult = await _userManager.ResetPasswordAsync(user, token, newPassword);
-                if (!resetResult.Succeeded)
-                {
-                    throw new ResponseException($"{resetResult.Errors.FirstOrDefault()?.Description}");
+                    await _unitOfWork.CommitAsync();
                 }
 
-                // 强制下线：清空刷新令牌并更新SecurityStamp
-                user.RefreshToken = null;
-                user.RefreshTokenExpiredTime = null;
-                user.ForceChangePassword = true;
-                await _userManager.UpdateSecurityStampAsync(user);
+                await HandleSecuritySideEffectsAsync(user, userDisabled, rolesChanged, passwordChanged);
+                return true;
             }
-
-            // 权限缓存清理：角色变更后旧的权限码必须失效
-            if (rolesChanged)
+            catch
             {
-                await _permissionService.ClearAsync(user.Id);
-            }
+                if (ownsTransaction)
+                {
+                    await _unitOfWork.RollbackAsync();
+                }
 
-            // 统一收口：禁用 / 改角色 / 重置密码 三种场景都要让存量 access token 立即失效
-            if (isLocked || rolesChanged || !string.IsNullOrWhiteSpace(newPassword))
-            {
-                var reason = isLocked ? "管理员禁用账号"
-                    : rolesChanged ? "管理员调整用户角色"
-                    : "管理员重置用户密码";
-                await _authSessionService.KickoutAsync(user.Id, reason);
+                throw;
             }
-            return true;
         }
 
         /// <summary>
@@ -953,6 +864,192 @@ namespace Services.Modules.Identity
                 text = text.Replace("{" + kv.Key + "}", kv.Value, StringComparison.InvariantCulture);
             }
             return text;
+        }
+
+        /// <summary>
+        /// 创建用户失败时统一收口 Identity 错误，避免把底层约束/字段细节直接暴露给调用方。
+        /// </summary>
+        private static ResponseException BuildCreateUserFailedException(IdentityResult result)
+        {
+            var errorCodes = result.Errors
+                .Select(static error => error.Code)
+                .Where(static code => !string.IsNullOrWhiteSpace(code))
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+            if (errorCodes.Contains("DuplicateUserName"))
+            {
+                return new ResponseException("用户名已存在");
+            }
+
+            if (errorCodes.Contains("DuplicateEmail"))
+            {
+                return new ResponseException("邮箱已存在");
+            }
+
+            if (errorCodes.Contains("InvalidUserName"))
+            {
+                return new ResponseException("用户名格式不正确");
+            }
+
+            if (errorCodes.Contains("InvalidEmail"))
+            {
+                return new ResponseException("邮箱格式不正确");
+            }
+
+            if (errorCodes.Any(static code => code.StartsWith("Password", StringComparison.OrdinalIgnoreCase)))
+            {
+                return new ResponseException("密码不符合安全要求，请检查后重试");
+            }
+
+            return new ResponseException("创建失败，请检查输入");
+        }
+
+        /// <summary>
+        /// 更新用户基本信息。
+        /// </summary>
+        /// <param name="user">用户实体。</param>
+        /// <param name="modelDto">编辑参数。</param>
+        /// <returns>是否被禁用。</returns>
+        private async Task<bool> UpdateProfileAsync(ApplicationUser user, IdentityUsersEditDto modelDto)
+        {
+            await UpdateIdentityCoreFieldsAsync(user, modelDto);
+
+            user.Status = modelDto.Status;
+            user.OrgId = modelDto.OrgId;
+            user.RealName = modelDto.RealName;
+            user.Avatar = modelDto.Avatar;
+            user.IsAudit = modelDto.IsAudit;
+
+            var disabled = user.Status == UserAccountStatus.Disable;
+            if (disabled)
+            {
+                user.RefreshToken = null;
+                user.RefreshTokenExpiredTime = null;
+            }
+
+            var result = await _userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+            {
+                throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
+            }
+
+            if (disabled)
+            {
+                await _userManager.UpdateSecurityStampAsync(user);
+            }
+
+            return disabled;
+        }
+
+        /// <summary>
+        /// 同步 Identity 核心字段（用户名、邮箱、手机号）。
+        /// </summary>
+        /// <param name="user">用户实体。</param>
+        /// <param name="modelDto">编辑参数。</param>
+        private async Task UpdateIdentityCoreFieldsAsync(ApplicationUser user, IdentityUsersEditDto modelDto)
+        {
+            if (!string.IsNullOrWhiteSpace(modelDto.UserName)
+                && modelDto.UserName != user.UserName)
+            {
+                var result = await _userManager.SetUserNameAsync(user, modelDto.UserName);
+                if (!result.Succeeded)
+                {
+                    throw new ResponseException(result.Errors.First().Description);
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(modelDto.Email)
+                && modelDto.Email != user.Email)
+            {
+                var result = await _userManager.SetEmailAsync(user, modelDto.Email);
+                if (!result.Succeeded)
+                {
+                    throw new ResponseException(result.Errors.First().Description);
+                }
+            }
+
+            if (!string.IsNullOrWhiteSpace(modelDto.Phone)
+                && modelDto.Phone != user.PhoneNumber)
+            {
+                var result = await _userManager.SetPhoneNumberAsync(user, modelDto.Phone);
+                if (!result.Succeeded)
+                {
+                    throw new ResponseException(result.Errors.First().Description);
+                }
+            }
+        }
+
+        /// <summary>
+        /// 同步用户角色并清理权限缓存。
+        /// </summary>
+        /// <param name="user">用户实体。</param>
+        /// <param name="role">目标角色。</param>
+        /// <returns>角色是否发生变化。</returns>
+        private async Task<bool> SyncUserRolesAsync(ApplicationUser user, ApplicationRole role)
+        {
+            var userRoles = await _userManager.GetRolesAsync(user);
+            var rolesChanged = userRoles.Count != 1
+                || !string.Equals(userRoles.FirstOrDefault(), role.Name, StringComparison.Ordinal);
+
+            await _userManager.RemoveFromRolesAsync(user, userRoles);
+            await _userManager.AddToRoleAsync(user, role.Name ?? string.Empty);
+
+            return rolesChanged;
+        }
+
+        /// <summary>
+        /// 重置用户密码。
+        /// </summary>
+        /// <param name="user">用户实体。</param>
+        /// <param name="newPassword">新密码。</param>
+        /// <returns>是否已重置。</returns>
+        private async Task<bool> ResetPasswordAsync(ApplicationUser user, string? newPassword)
+        {
+            if (string.IsNullOrWhiteSpace(newPassword))
+            {
+                return false;
+            }
+
+            await _passwordComplexityValidator.ValidateAsync(newPassword);
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var resetResult = await _userManager.ResetPasswordAsync(user, token, newPassword);
+            if (!resetResult.Succeeded)
+            {
+                throw new ResponseException($"{resetResult.Errors.FirstOrDefault()?.Description}");
+            }
+
+            user.RefreshToken = null;
+            user.RefreshTokenExpiredTime = null;
+            user.ForceChangePassword = true;
+            await _userManager.UpdateSecurityStampAsync(user);
+
+            return true;
+        }
+
+        /// <summary>
+        /// 统一处理禁用、改角色、重置密码后的安全联动。
+        /// </summary>
+        /// <param name="user">用户实体。</param>
+        /// <param name="userDisabled">是否禁用。</param>
+        /// <param name="rolesChanged">是否改角色。</param>
+        /// <param name="passwordChanged">是否改密码。</param>
+        private async Task HandleSecuritySideEffectsAsync(ApplicationUser user, bool userDisabled, bool rolesChanged, bool passwordChanged)
+        {
+            if (rolesChanged)
+            {
+                await _permissionService.ClearAsync(user.Id);
+            }
+
+            if (!userDisabled && !rolesChanged && !passwordChanged)
+            {
+                return;
+            }
+
+            var reason = userDisabled ? "管理员禁用账号"
+                : rolesChanged ? "管理员调整用户角色"
+                : "管理员重置用户密码";
+            await _authSessionService.KickoutAsync(user.Id, reason);
         }
 
         /// <summary>取当前登录用户，未登录/超时直接抛令牌过期</summary>

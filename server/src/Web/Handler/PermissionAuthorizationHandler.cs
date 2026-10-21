@@ -2,7 +2,6 @@ using Contracts.Modules.Auth;
 using Core.Constants;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
-using Microsoft.AspNetCore.Http;
 using System.Security.Claims;
 
 namespace Web.Handler
@@ -17,10 +16,10 @@ namespace Web.Handler
     /// </remarks>
     public class PermissionAuthorizationHandler(
         ILogger<PermissionAuthorizationHandler> logger,
-        IHttpContextAccessor httpContextAccessor) : AuthorizationHandler<OperationAuthorizationRequirement>
+        IPermissionService permissionService) : AuthorizationHandler<OperationAuthorizationRequirement>
     {
         private readonly ILogger<PermissionAuthorizationHandler> _logger = logger;
-        private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
+        private readonly IPermissionService _permissionService = permissionService;
 
         /// <summary>
         /// 处理授权需求
@@ -48,17 +47,16 @@ namespace Web.Handler
                 return;
             }
 
-            // 3. 解析用户标识并取权限缓存服务（从当前请求作用域解析，保证拿到 Scoped 的 DbContext）
-            var permissionService = _httpContextAccessor.HttpContext?.RequestServices.GetService<IPermissionService>();
+            // 3. 解析用户标识并获取权限缓存服务
             var userIdRaw = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
-            if (permissionService == null || !int.TryParse(userIdRaw, out var userId) || userId <= 0)
+            if (!int.TryParse(userIdRaw, out var userId) || userId <= 0)
             {
                 _logger.LogWarning("[Permission] 无法解析权限来源，拒绝 {User} 访问 {Permission}", userName, requiredPermission);
                 return;
             }
 
             // 4. 命中权限码即放行（权限码可能带 {channelId} 等占位符，比对时忽略大小写）
-            var permissions = await permissionService.GetPermissionsAsync(userId);
+            var permissions = await _permissionService.GetPermissionsAsync(userId);
             if (permissions.Any(x => string.Equals(x, requiredPermission, StringComparison.OrdinalIgnoreCase)))
             {
                 _logger.LogInformation("[Permission] User {User} has permission {Permission}. Access Granted.", userName, requiredPermission);

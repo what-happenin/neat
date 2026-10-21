@@ -18,6 +18,11 @@ namespace Contracts.Platform.Config
         string? GetUserName();
 
         /// <summary>
+        /// 获取当前会话ID（JWT jti）。
+        /// </summary>
+        string? GetSessionId();
+
+        /// <summary>
         /// 判断当前登录用户是否超管
         /// </summary>
         Task<bool> IsSuperAdminAsync();

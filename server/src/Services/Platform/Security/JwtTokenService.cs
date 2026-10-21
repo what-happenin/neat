@@ -168,7 +168,7 @@ namespace Services.Platform.Security
         /// iat/jti 用于支撑"全局踢出时间戳"与"会话级踢出"。</remarks>
         private async Task<IList<Claim>> BuildClaimsAsync(ApplicationUser user)
         {
-            var issuedAt = DateTimeOffset.Now.ToUnixTimeSeconds();
+            var issuedAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
 
             List<Claim> claims =
             [
@@ -176,7 +176,7 @@ namespace Services.Platform.Security
                 new Claim(JwtRegisteredClaimNames.Iat, $"{issuedAt}"),
                 new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString("N")),
                 new Claim(JwtRegisteredClaimNames.Exp,
-                    $"{new DateTimeOffset(DateTime.Now.AddMinutes(GetTokenExpiredMinutes())).ToUnixTimeSeconds()}"),
+                    $"{DateTimeOffset.UtcNow.AddMinutes(GetTokenExpiredMinutes()).ToUnixTimeSeconds()}"),
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
                 new Claim(ClaimTypes.Name, user.UserName ?? string.Empty)
             ];
@@ -215,13 +215,14 @@ namespace Services.Platform.Security
         /// <summary>按配置的密钥/签发方/受众构建 JWT 安全令牌对象</summary>
         private JwtSecurityToken BuildJwtToken(IList<Claim> claims)
         {
-            var secret = _configuration[AuthKeys.AuthenticationSecretKey] ?? string.Empty;
+            var secret = _configuration[AuthKeys.AuthenticationSecretKey]
+                ?? throw new InvalidOperationException("JWT Secret 未配置");
             var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secret));
 
             return new JwtSecurityToken(
                 issuer: _configuration[AuthKeys.AuthenticationIssuerKey],
                 audience: _configuration[AuthKeys.AuthenticationAudienceKey],
-                expires: DateTime.Now.AddMinutes(GetTokenExpiredMinutes()),
+                expires: DateTime.UtcNow.AddMinutes(GetTokenExpiredMinutes()),
                 signingCredentials: new SigningCredentials(signingKey, SecurityAlgorithms.HmacSha256),
                 claims: claims
             );
@@ -230,7 +231,8 @@ namespace Services.Platform.Security
         /// <summary>持久化刷新令牌、记录登录次数与最近登录 IP/时间，返回刷新令牌过期时间</summary>
         private async Task<DateTime> UpdateUserLoginInfoAsync(ApplicationUser user, string refreshToken)
         {
-            var now = DateTime.UtcNow.AddHours(8);
+            // 业务落库时间沿用服务器本地时间，避免手写东八区偏移导致容器/跨时区部署出现双重换算。
+            var now = DateTime.Now;
 
             user.RefreshToken = refreshToken;
             user.RefreshTokenExpiredTime = now.AddDays(GetRefreshTokenExpiredDays());

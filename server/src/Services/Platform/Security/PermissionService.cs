@@ -1,4 +1,4 @@
-﻿using Core.Constants;
+using Core.Constants;
 using Core.Infrastructure.Cache;
 using Contracts.Modules.Auth;
 using DataAccess.Repositories;
@@ -87,31 +87,24 @@ namespace Services.Platform.Security
             }
 
             var roleNames = await _userManager.GetRolesAsync(user);
-            var permissions = new List<string>();
-
-            foreach (var roleName in roleNames)
+            if (roleNames.Count == 0)
             {
-                var role = await _roleManager.FindByNameAsync(roleName);
-                if (role == null)
-                {
-                    continue;
-                }
-
-                foreach (var claim in await _roleManager.GetClaimsAsync(role))
-                {
-                    if (string.IsNullOrWhiteSpace(claim.Value))
-                    {
-                        continue;
-                    }
-
-                    if (!permissions.Contains(claim.Value, StringComparer.OrdinalIgnoreCase))
-                    {
-                        permissions.Add(claim.Value);
-                    }
-                }
+                return [];
             }
 
-            return permissions;
+            var rolesWithClaims = await _roleManager.Roles
+                .AsNoTracking()
+                .Where(static role => role.Name != null)
+                .Where(role => roleNames.Contains(role.Name!))
+                .Include(static role => role.RoleClaims)
+                .ToListAsync();
+
+            return rolesWithClaims
+                .SelectMany(static role => role.RoleClaims ?? [])
+                .Select(static claim => claim.ClaimValue)
+                .Where(static claimValue => !string.IsNullOrWhiteSpace(claimValue))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList()!;
         }
     }
 }
