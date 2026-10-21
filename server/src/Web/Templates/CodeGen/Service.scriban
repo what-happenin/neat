@@ -25,13 +25,13 @@ namespace Contracts.Modules.{{ ModuleName }}
         /// <summary>新增{{ ChineseName }}</summary>
         Task<{{ FeatureName }}Dto> AddAsync({{ FeatureName }}ReqDto reqDto);
 
-        /// <summary>按 ID 更新{{ ChineseName }}</summary>
-        Task<bool> UpdateAsync(long id, {{ FeatureName }}ReqDto reqDto);
+        /// <summary>按 ID 更新{{ ChineseName }}（失败抛异常，成功无返回）</summary>
+        Task UpdateAsync(long id, {{ FeatureName }}ReqDto reqDto);
 
-        /// <summary>局部更新{{ ChineseName }}（JSON Patch，供行内快改用）</summary>
-        Task<bool> PatchAsync(long id, JsonPatchDocument<{{ FeatureName }}ReqDto> patchDoc);
+        /// <summary>局部更新{{ ChineseName }}（JSON Patch，供行内快改用；失败抛异常）</summary>
+        Task PatchAsync(long id, JsonPatchDocument<{{ FeatureName }}ReqDto> patchDoc);
 
-        /// <summary>按条件删除{{ ChineseName }}</summary>
-        Task<bool> DeleteAsync(Expression<Func<{{ EntityName }}, bool>> funcWhere);
+        /// <summary>按条件删除{{ ChineseName }}（失败抛异常，成功无返回）</summary>
+        Task DeleteAsync(Expression<Func<{{ EntityName }}, bool>> funcWhere);
     }
 }

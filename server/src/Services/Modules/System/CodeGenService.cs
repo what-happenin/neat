@@ -159,6 +159,7 @@ namespace Services.Modules.System
                 ChineseName = chineseName,
                 FeatureCamel = ToCamelCase(featureName),
                 FeatureKebab = ToKebabCase(featureName),
+                FeatureSnake = ToSnakeCase(featureName),
                 ModuleKebab = ToKebabCase(moduleName),
                 ControllerName = $"{featureName}Controller",
                 Route = $"/api/admin/{ToKebabCase(moduleName)}/{ToKebabCase(Pluralize(featureName))}",
@@ -436,6 +437,7 @@ namespace Services.Modules.System
             scriptObject.Add("FeatureName", table.FeatureName);
             scriptObject.Add("FeatureCamel", table.FeatureCamel);
             scriptObject.Add("FeatureKebab", table.FeatureKebab);
+            scriptObject.Add("FeatureSnake", table.FeatureSnake);
             scriptObject.Add("ModuleKebab", table.ModuleKebab);
             scriptObject.Add("ChineseName", table.ChineseName);
             scriptObject.Add("ControllerName", table.ControllerName);

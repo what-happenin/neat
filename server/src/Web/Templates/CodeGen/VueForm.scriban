@@ -34,9 +34,13 @@ const emits = defineEmits<{
 const {{ FeatureCamel }}Api = createApi({{ FeatureName }}Api)
 
 // ---------------------------------------------------------------------------
+// ⚠️ 生成产物警告（必读）：
+// 1. 本文件由 CodeGen 生成，属 CRUD 脚手架，复杂业务请手动补齐。
+// 2. 下方所有 {{ FeatureCamel }}Api.xxx 调用均为【占位方法名】，需先运行
+//    `pnpm gen:system`（刷新 generated 契约）后，对照实际方法名修正，否则编译报错/运行时报错。
+// 3. 弹窗宽度、字段控件、校验规则按需调整。
+// ---------------------------------------------------------------------------
 // {{ ChineseName }} 编辑弹窗（CodeGen 生成，对齐 openapi-client/edit.vue 形态）
-// 注意：下方 {{ FeatureCamel }}Api.xxx 为占位调用。代码生成后必须先跑 openapi 生成脚本
-// （clients/admin: pnpm gen:system）刷新 generated 契约，再修正方法名与参数。
 // 替换规则：方法名形如 apiAdmin{{ ModuleName }}{{ FeatureName }}sIdGet / ...IdPut / ...Post。
 // ---------------------------------------------------------------------------
 

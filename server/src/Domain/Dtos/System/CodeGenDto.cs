@@ -116,6 +116,9 @@ namespace Domain.Dtos.System
         /// <summary>短横线功能名（client）</summary>
         public string FeatureKebab { get; set; } = string.Empty;
 
+        /// <summary>下划线功能名（user_message），权限码与数据库命名对齐</summary>
+        public string FeatureSnake { get; set; } = string.Empty;
+
         /// <summary>短横线模块名（system）</summary>
         public string ModuleKebab { get; set; } = string.Empty;
 

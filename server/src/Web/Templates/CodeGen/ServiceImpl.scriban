@@ -22,10 +22,9 @@ namespace Services.Modules.{{ ModuleName }}
     /// 生成代码说明：
     /// 1. 支持自定义排序：分页按 searchParam.OrderBy（如 "SortOrder,-Id"）排序，缺省按 Id。
     /// 2. 唯一性校验：codegen.vue 中勾选"唯一"的字段，Add/Update 生成 ExistsAsync 防重校验。
-    /// 3. 缓存清理：写操作后调用 <see cref="Repository.RemoveCacheAsync{T}(bool)"/>，
-    ///    若实体接入了项目缓存请保留；原生查询缓存未开启时可去掉。
-    /// 4. 事务：当前写操作为单表粒度，未强制包 <c>IUnitOfWork</c>；若后续业务需要多表级联写入，
+    /// 3. 事务：当前写操作为单表粒度，未强制包 <c>IUnitOfWork</c>；若后续业务需要多表级联写入，
     ///    请在对应方法内用 <c>_repository.UnitOfWork.BeginTransactionAsync()</c> 自行包裹。
+    /// 4. 缓存：项目默认未开启实体查询缓存，写操作不生成 RemoveCacheAsync；若实体接入缓存请手动补。
     /// </remarks>
     public class {{ FeatureName }}Service : I{{ FeatureName }}Service
     {
@@ -102,12 +101,11 @@ namespace Services.Modules.{{ ModuleName }}
 
             var entity = _mapper.Map<{{ EntityName }}>(reqDto);
             await _repository.AddAsync(entity);
-            await _repository.RemoveCacheAsync<{{ EntityName }}>(true);
             return _mapper.Map<{{ FeatureName }}Dto>(entity);
         }
 
         /// <inheritdoc />
-        public async Task<bool> UpdateAsync(long id, {{ FeatureName }}ReqDto reqDto)
+        public async Task UpdateAsync(long id, {{ FeatureName }}ReqDto reqDto)
         {
             var model = await _repository.QueryAsync<{{ EntityName }}>(x => x.Id == id)
                 ?? throw new ResponseException($"{{ ChineseName }}[{id}]不存在或已删除");
@@ -121,16 +119,14 @@ namespace Services.Modules.{{ ModuleName }}
 {{- end }}
 
             _mapper.Map(reqDto, model);
-            var result = await _repository.SaveAsync();
-            if (result)
+            if (!await _repository.SaveAsync())
             {
-                await _repository.RemoveCacheAsync<{{ EntityName }}>(true);
+                throw new ResponseException("更新失败");
             }
-            return result;
         }
 
         /// <inheritdoc />
-        public async Task<bool> PatchAsync(long id, JsonPatchDocument<{{ FeatureName }}ReqDto> patchDoc)
+        public async Task PatchAsync(long id, JsonPatchDocument<{{ FeatureName }}ReqDto> patchDoc)
         {
             var model = await _repository.QueryAsync<{{ EntityName }}>(x => x.Id == id)
                 ?? throw new ResponseException($"{{ ChineseName }}[{id}]不存在或已删除");
@@ -156,30 +152,26 @@ namespace Services.Modules.{{ ModuleName }}
             }
 
             _mapper.Map(dtoToPatch, model);
-            var result = await _repository.SaveAsync();
-            if (result)
+            if (!await _repository.SaveAsync())
             {
-                await _repository.RemoveCacheAsync<{{ EntityName }}>(true);
+                throw new ResponseException("更新失败");
             }
-            return result;
         }
 
         /// <inheritdoc />
-        public async Task<bool> DeleteAsync(Expression<Func<{{ EntityName }}, bool>> funcWhere)
+        public async Task DeleteAsync(Expression<Func<{{ EntityName }}, bool>> funcWhere)
         {
             var list = await _repository.Query<{{ EntityName }}>().Where(funcWhere).ToListAsync();
             if (list.Count == 0)
             {
-                return false;
+                throw new ResponseException("数据不存在或已删除");
             }
 
             await _repository.DeleteRangeAsync(list, autoSave: false);
-            var result = await _repository.SaveAsync();
-            if (result)
+            if (!await _repository.SaveAsync())
             {
-                await _repository.RemoveCacheAsync<{{ EntityName }}>(true);
+                throw new ResponseException("删除失败");
             }
-            return result;
         }
     }
 }

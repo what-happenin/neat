@@ -1,10 +1,11 @@
 /// <summary>
         /// {{ ModuleName }} 模块：{{ ChineseName }}权限码（按动作分级）
+        /// 权限码格式与手写常量对齐：模块名小写 + 功能名下划线（snake_case），如 identity:role:view
         /// </summary>
         public static class {{ FeatureName }}
         {
-            public const string View = "{{ ModuleName | string.downcase }}:{{ FeatureKebab }}:view";
-            public const string Add = "{{ ModuleName | string.downcase }}:{{ FeatureKebab }}:add";
-            public const string Edit = "{{ ModuleName | string.downcase }}:{{ FeatureKebab }}:edit";
-            public const string Delete = "{{ ModuleName | string.downcase }}:{{ FeatureKebab }}:delete";
+            public const string View = "{{ ModuleName | string.downcase }}:{{ FeatureSnake }}:view";
+            public const string Add = "{{ ModuleName | string.downcase }}:{{ FeatureSnake }}:add";
+            public const string Edit = "{{ ModuleName | string.downcase }}:{{ FeatureSnake }}:edit";
+            public const string Delete = "{{ ModuleName | string.downcase }}:{{ FeatureSnake }}:delete";
         }
