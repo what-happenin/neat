@@ -104,18 +104,29 @@ const finalBreadcrumbs = computed<PageBreadcrumbItem[]>(() => {
 }
 
 .page-header {
-  padding: 10px 16px 12px 16px;
+  padding: 8px 16px;
   flex-shrink: 0;
-  background-color: var(--el-bg-color-page);
+  background-color: var(--el-bg-color);
   border-bottom: 1px solid var(--el-border-color-lighter);
-  margin-bottom: 6px;
 
   :deep(.el-breadcrumb) {
-    font-size: 13px;
+    font-size: 14px;
+    line-height: 24px;
 
     .el-breadcrumb__item {
       display: inline-flex;
       align-items: center;
+    }
+
+    /* 分隔符颜色调淡，避免和文字抢视觉 */
+    .el-breadcrumb__separator {
+      color: var(--el-text-color-placeholder);
+    }
+
+    /* 最后一级（当前页）字色加重，便于快速定位位置 */
+    .el-breadcrumb__item:last-child .el-breadcrumb__inner {
+      color: var(--el-text-color-primary);
+      font-weight: 500;
     }
   }
 }
@@ -126,7 +137,7 @@ const finalBreadcrumbs = computed<PageBreadcrumbItem[]>(() => {
   width: 100%;
 
   .page-content-inner {
-    padding: 10px 16px 16px 16px;
+    padding: 12px 16px 16px 16px;
     display: flex;
     flex-direction: column;
     gap: 0px;
