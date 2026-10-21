@@ -694,6 +694,87 @@ namespace DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Domain.Entities.Identity.Position", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint")
+                        .HasComment("主键ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)")
+                        .HasComment("岗位编码");
+
+                    b.Property<int>("CreateId")
+                        .HasColumnType("int")
+                        .HasComment("创建人ID（数据拥有者）");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<DateTime?>("DeletedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("删除时间");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)")
+                        .HasComment("岗位描述");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit")
+                        .HasComment("状态");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit")
+                        .HasComment("是否已删除");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("岗位名称");
+
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
+                        .HasComment("组织ID（预留）");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("int")
+                        .HasComment("显示排序");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "IsDeleted" }, "IX_IsDeleted");
+
+                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
+
+                    b.ToTable("Position", null, t =>
+                        {
+                            t.HasComment("岗位表");
+                        });
+                });
+
             modelBuilder.Entity("Domain.Entities.Identity.UserOrg", b =>
                 {
                     b.Property<int>("UserId")

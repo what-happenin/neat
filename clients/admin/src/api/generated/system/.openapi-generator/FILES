@@ -20,6 +20,7 @@ api/oauth-login-record-api.ts
 api/oauth-provider-api.ts
 api/open-api-client-api.ts
 api/org-api.ts
+api/position-api.ts
 api/realtime-api.ts
 api/role-api.ts
 api/upload-api.ts
@@ -67,10 +68,14 @@ model/open-api-client-dto.ts
 model/open-api-client-req-dto.ts
 model/operation-type.ts
 model/operation.ts
+model/option-dto-options-result.ts
+model/option-dto.ts
 model/org-req-dto.ts
 model/org-type.ts
 model/oss-callback-dto.ts
 model/password-dto.ts
+model/position-dto.ts
+model/position-req-dto.ts
 model/problem-details.ts
 model/profile-update-dto.ts
 model/realtime-event-dto.ts

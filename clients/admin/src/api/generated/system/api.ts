@@ -33,6 +33,7 @@ export * from './api/oauth-login-record-api';
 export * from './api/oauth-provider-api';
 export * from './api/open-api-client-api';
 export * from './api/org-api';
+export * from './api/position-api';
 export * from './api/realtime-api';
 export * from './api/role-api';
 export * from './api/upload-api';

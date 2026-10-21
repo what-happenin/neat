@@ -9,7 +9,7 @@ import { {{ FeatureName }}Api } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
-import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination, usePatchField } from '@/composables/useListHelpers'
+import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
 import EditDialog from './edit.vue'
 
 /** 补上 element-plus 全局属性类型（项目未引入 element-plus/global） */
@@ -63,16 +63,6 @@ const datas = reactive<{
   editId: 0,
   orderBy: DEFAULT_ORDER_BY,
 })
-
-// 快速编辑（行内开关 / 数字，挂 PATCH 接口）
-const { patchField } = usePatchField(
-  (id, patch) => {{ FeatureCamel }}Api.apiAdmin{{ ModuleName }}{{ FeatureName }}sIdPatch(id as number, patch),
-  (val) => { datas.loading = val },
-)
-
-function updateField(id: number, field: string, value: unknown) {
-  patchField(id, field, value, initData)
-}
 
 // 搜索栏配置
 const searchColumns = computed<SearchFormColumn[]>(() => [

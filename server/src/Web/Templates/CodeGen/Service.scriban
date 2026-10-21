@@ -13,25 +13,39 @@ namespace Contracts.Modules.{{ ModuleName }}
     /// </summary>
     public interface I{{ FeatureName }}Service
     {
-        /// <summary>下拉/选择（轻量，不分页，受 limit 约束）</summary>
+        /// <summary>
+        /// 下拉/选择（轻量，不分页，受 limit 约束）
+        /// </summary>
         Task<OptionsResult<OptionDto>> GetOptionsAsync({{ FeatureName }}Parameter searchParam);
 
-        /// <summary>分页查询{{ ChineseName }}</summary>
+        /// <summary>
+        /// 分页查询{{ ChineseName }}
+        /// </summary>
         Task<PaginationList<{{ FeatureName }}Dto>> GetPageAsync(PageParameter pageParam, {{ FeatureName }}Parameter searchParam);
 
-        /// <summary>按 ID 查询{{ ChineseName }}详情</summary>
+        /// <summary>
+        /// 按 ID 查询{{ ChineseName }}详情
+        /// </summary>
         Task<{{ FeatureName }}Dto> GetByIdAsync(long id);
 
-        /// <summary>新增{{ ChineseName }}</summary>
+        /// <summary>
+        /// 新增{{ ChineseName }}
+        /// </summary>
         Task<{{ FeatureName }}Dto> AddAsync({{ FeatureName }}ReqDto reqDto);
 
-        /// <summary>按 ID 更新{{ ChineseName }}（失败抛异常，成功无返回）</summary>
+        /// <summary>
+        /// 按 ID 更新{{ ChineseName }}（失败抛异常，成功无返回）
+        /// </summary>
         Task UpdateAsync(long id, {{ FeatureName }}ReqDto reqDto);
 
-        /// <summary>局部更新{{ ChineseName }}（JSON Patch，供行内快改用；失败抛异常）</summary>
+        /// <summary>
+        /// 局部更新{{ ChineseName }}（JSON Patch，供行内快改用；失败抛异常）
+        /// </summary>
         Task PatchAsync(long id, JsonPatchDocument<{{ FeatureName }}ReqDto> patchDoc);
 
-        /// <summary>按条件删除{{ ChineseName }}（失败抛异常，成功无返回）</summary>
+        /// <summary>
+        /// 按条件删除{{ ChineseName }}（失败抛异常，成功无返回）
+        /// </summary>
         Task DeleteAsync(Expression<Func<{{ EntityName }}, bool>> funcWhere);
     }
 }

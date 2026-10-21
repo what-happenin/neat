@@ -54,7 +54,8 @@ namespace DataAccess.Seeders.System
             role.AddChild(new MenuNode(815, "角色授权", "sys_role_auth", Permissions.Identity.Role.Auth, "/identity/role/authorize/:id", "Key", "identity/role/authorize.vue", "/identity/role/authorize/:id", "ManagerRole", "view,edit") { IsHidden = true, SortOrder = 10 });
             identity.AddChild(role);
             identity.AddChild(new MenuNode(811, "组织架构", "sys_org", Permissions.Identity.Org.View, "/identity/org/list", "OfficeBuilding", "identity/org/index.vue", "/identity/org/list", "Org", "show,view,add,edit,delete") { SortOrder = 40 });
-            identity.AddChild(new MenuNode(814, "后台菜单", "sys_menu_backend", Permissions.Identity.Menu.View, "/identity/menu/list", "Menu", "identity/menu/list.vue", "/identity/menu/list", "ManagerMenu", "show,view,add,edit,delete") { SortOrder = 50 });
+            identity.AddChild(new MenuNode(816, "岗位管理", "sys_position", Permissions.Identity.Position.View, "/identity/position/list", "User", "identity/position/list.vue", "/identity/position/list", "ManagerPosition", "show,view,add,edit,delete") { SortOrder = 45 });
+            identity.AddChild(new MenuNode(814, "菜单管理", "sys_menu_backend", Permissions.Identity.Menu.View, "/identity/menu/list", "Menu", "identity/menu/list.vue", "/identity/menu/list", "ManagerMenu", "show,view,add,edit,delete") { SortOrder = 50 });
             root.AddChild(identity);
 
 

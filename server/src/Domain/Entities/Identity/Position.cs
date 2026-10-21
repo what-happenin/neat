@@ -42,13 +42,13 @@ namespace Domain.Entities.Identity
         /// </summary>
         [Display(Name = "显示排序")]
         [Comment("显示排序")]
-        public int SortOrder { get; set; }
+        public int SortOrder { get; set; } = 0;
 
         /// <summary>
         /// 状态（true 启用 / false 停用）
         /// </summary>
         [Display(Name = "状态")]
         [Comment("状态")]
-        public bool Status { get; set; } = true;
+        public bool IsActive { get; set; } = true;
     }
 }

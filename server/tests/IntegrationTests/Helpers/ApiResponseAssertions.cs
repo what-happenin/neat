@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Json;
+using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 
@@ -78,6 +78,20 @@ namespace IntegrationTests.Helpers
         public static bool GetBoolOrDefault(this JsonElement element, string propertyName)
         {
             return element.TryGetProperty(propertyName, out var property) && property.ValueKind == JsonValueKind.True;
+        }
+
+        /// <summary>
+        /// 发送携带 JSON body 的 DELETE 请求（RFC 7231 允许 DELETE 带 body，用于批量删除接口）。
+        /// </summary>
+        public static async Task<HttpResponseMessage> DeleteAsyncByBody(
+            this HttpClient client, string requestUri, object body)
+        {
+            var json = JsonSerializer.Serialize(body, body.GetType());
+            using var message = new HttpRequestMessage(HttpMethod.Delete, requestUri)
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
+            };
+            return await client.SendAsync(message);
         }
 
         /// <summary>

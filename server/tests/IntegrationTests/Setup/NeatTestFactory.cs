@@ -1,4 +1,4 @@
-﻿using Core.Constants;
+using Core.Constants;
 using DataAccess.Database;
 using DataAccess.Interceptors;
 using Microsoft.AspNetCore.Hosting;
@@ -46,6 +46,15 @@ namespace IntegrationTests.Setup
             builder.UseEnvironment("Local");
             builder.UseSetting(AuthKeys.AuthenticationSecretKey, TestJwtSecretKey);
             builder.UseSetting("RequestLimits:MaxRequestBodySizeBytes", "104857600");
+            // 关闭限流（额度拉满而非 Provider=Disabled）：
+            // Disabled 会跳过策略注册，但 Controller 上 [EnableRateLimiting("StrictPolicy")] 为硬编码，
+            // 中间件按名查策略会抛 "no such policy exists"。此处仅在测试宿主放大额度，策略仍注册、中间件仍走通。
+            builder.UseSetting("RateLimitSettings:GlobalPermitLimit", "1000000");
+            builder.UseSetting("RateLimitSettings:GlobalWindowSeconds", "60");
+            foreach (var policy in new[] { "StrictPolicy", "SmsPolicy", "GeneralPolicy", "ExternalCallbackPolicy", "OpenApiPerClient" })
+            {
+                builder.UseSetting($"RateLimitSettings:Policies:{policy}:PermitLimit", "1000000");
+            }
 
             builder.ConfigureTestServices(services =>
             {

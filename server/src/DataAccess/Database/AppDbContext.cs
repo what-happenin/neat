@@ -119,6 +119,9 @@ namespace DataAccess.Database
         public DbSet<Menus>? Menus { get; private set; }
         public DbSet<LoginLog>? LoginLogs { get; private set; }
 
+        // 身份模块业务实体
+        public DbSet<Position>? Positions { get; private set; }
+
 
 
 
