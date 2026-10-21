@@ -167,13 +167,13 @@ onMounted(async () => {
 {{- for field in Fields }}
 {{- if field.ClrType == "bool" || field.ControlType == "switch" }}
             <el-col :span="12">
-              <el-form-item :label="'{{ field.Comment }}'" prop="'{{ field.CamelName }}'">
+              <el-form-item :label="'{{ field.Comment }}'" prop="{{ field.CamelName }}">
                 <el-switch v-model="datas.model.{{ field.CamelName }}" :active-value="true" :inactive-value="false" />
               </el-form-item>
             </el-col>
 {{- else if field.ControlType == "number" || field.ControlType == "int" }}
             <el-col :span="12">
-              <el-form-item :label="'{{ field.Comment }}'" prop="'{{ field.CamelName }}'">
+              <el-form-item :label="'{{ field.Comment }}'" prop="{{ field.CamelName }}">
                 <el-input-number
                   v-model="datas.model.{{ field.CamelName }}"
                   :min="0"
@@ -184,7 +184,7 @@ onMounted(async () => {
             </el-col>
 {{- else if field.ControlType == "date" }}
             <el-col :span="12">
-              <el-form-item :label="'{{ field.Comment }}'" prop="'{{ field.CamelName }}'">
+              <el-form-item :label="'{{ field.Comment }}'" prop="{{ field.CamelName }}">
                 <el-date-picker
                   v-model="datas.model.{{ field.CamelName }}"
                   type="date"
@@ -195,7 +195,7 @@ onMounted(async () => {
             </el-col>
 {{- else if field.ControlType == "datetime" }}
             <el-col :span="12">
-              <el-form-item :label="'{{ field.Comment }}'" prop="'{{ field.CamelName }}'">
+              <el-form-item :label="'{{ field.Comment }}'" prop="{{ field.CamelName }}">
                 <el-date-picker
                   v-model="datas.model.{{ field.CamelName }}"
                   type="datetime"
@@ -206,7 +206,7 @@ onMounted(async () => {
             </el-col>
 {{- else if field.ControlType == "textarea" }}
             <el-col :span="12">
-              <el-form-item :label="'{{ field.Comment }}'" prop="'{{ field.CamelName }}'">
+              <el-form-item :label="'{{ field.Comment }}'" prop="{{ field.CamelName }}">
                 <el-input
                   v-model="datas.model.{{ field.CamelName }}"
                   type="textarea"
@@ -217,7 +217,7 @@ onMounted(async () => {
             </el-col>
 {{- else }}
             <el-col :span="12">
-              <el-form-item :label="'{{ field.Comment }}'" prop="'{{ field.CamelName }}'">
+              <el-form-item :label="'{{ field.Comment }}'" prop="{{ field.CamelName }}">
                 <el-input
                   v-model="datas.model.{{ field.CamelName }}"
                   placeholder="请输入{{ field.Comment }}"
