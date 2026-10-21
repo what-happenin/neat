@@ -4,6 +4,7 @@ import type { ComponentPublicInstance } from 'vue'
 import type { RoleAuthorizeDto } from '@/api/generated/system'
 import type { EnumItem } from '@/stores/enums'
 import type { TreeNode } from '@/utils/tree'
+import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
@@ -65,12 +66,19 @@ const defaultProps = {
   label: 'name',
 }
 
+interface RoleInfoResponse {
+  title?: string
+  dataScope?: number
+  isSystem?: number
+}
+
 // 定义页面属性
 const datas = reactive({
   loading: false,
   // 路由参数为数字 ID，运行期旧写法依赖隐式转换，这里显式转数值
   id: route.params.id ? Number(route.params.id) : 0,
   roleName: '',
+  isSystem: 0,
   model: {
     roleId: 0,
     dataScope: 1, // Default Self
@@ -91,15 +99,19 @@ const datas = reactive({
   })),
 })
 
+const isBuiltInRole = computed(() => datas.isSystem === 1)
+const builtInRoleTip = '内置角色的权限与数据范围由系统保护，当前页面仅允许查看，不允许修改。'
+
 // 初始化
 async function initData() {
   datas.loading = true
   try {
     // 1. Load Role Info (to get name)
     const roleRes = await roleApi.apiAdminIdentityRolesIdGet(datas.id)
-      .then(r => r.data as unknown as { title?: string, dataScope?: number })
-    datas.roleName = roleRes.title as string
-    datas.model.dataScope = roleRes.dataScope as number
+      .then(r => r.data as unknown as RoleInfoResponse)
+    datas.roleName = roleRes.title || ''
+    datas.model.dataScope = roleRes.dataScope ?? 1
+    datas.isSystem = roleRes.isSystem ?? 0
 
     // 2. Load Menu Tree (M2：按角色取已选权限；新增角色 roleId<=0 时返回完整未选树)
     // 使用 RoleApi 调用
@@ -143,6 +155,10 @@ async function initData() {
 
     // 5. 归一化树：计算聚合状态 (isSelected / _indeterminate)
     TreeUtils.normalizeTree(rawTree)
+    TreeUtils.walk(rawTree, (node) => {
+      const currentNode = node as MenuTreeNode
+      dedupeResourceLabels(currentNode)
+    })
 
     datas.menuTree = rawTree
   }
@@ -165,6 +181,9 @@ function updateParentState(node: ElNode) {
 
 // 菜单 Checkbox 变更
 function handleMenuCheck(val: boolean, node: ElNode, data: MenuTreeNode) {
+  if (isBuiltInRole.value)
+    return
+
   // 级联设置所有子孙和资源
   TreeUtils.setNodeAndDescendants(data, val)
   // 向上更新父级
@@ -173,24 +192,23 @@ function handleMenuCheck(val: boolean, node: ElNode, data: MenuTreeNode) {
 
 // 资源 Checkbox 变更
 function handleResourceCheck(val: boolean, node: ElNode, data: MenuTreeNode) {
+  if (isBuiltInRole.value)
+    return
+
   // 当勾选任意资源时，自动勾选本菜单及父级菜单的 Show 资源，保证导航可见
   if (val) {
     // 当前菜单：优先勾选自身的 Show 资源
-    if (data.resource && data.resource.length) {
-      const selfShow = data.resource.find(r => r.name === 'Show')
-      if (selfShow && !selfShow.isSelected) {
-        selfShow.isSelected = true
-      }
+    const selfBaseRead = findBaseReadResource(data)
+    if (selfBaseRead && !selfBaseRead.isSelected) {
+      selfBaseRead.isSelected = true
     }
-    // 向上勾选父级菜单的 Show 资源
+    // 向上勾选父级菜单的基础读取资源
     let p = node.parent
     while (p && p.level > 0) {
       const parentData = p.data
-      if (parentData.resource && parentData.resource.length) {
-        const parentShow = parentData.resource.find(r => r.name === 'Show')
-        if (parentShow && !parentShow.isSelected) {
-          parentShow.isSelected = true
-        }
+      const parentBaseRead = findBaseReadResource(parentData)
+      if (parentBaseRead && !parentBaseRead.isSelected) {
+        parentBaseRead.isSelected = true
         // 重新计算父级自身聚合状态
         TreeUtils.recalcSelf(parentData)
       }
@@ -205,9 +223,15 @@ function handleResourceCheck(val: boolean, node: ElNode, data: MenuTreeNode) {
 
 // 全选/全不选
 function handleSelectAll() {
+  if (isBuiltInRole.value)
+    return
+
   datas.menuTree.forEach(node => TreeUtils.setNodeAndDescendants(node, true))
 }
 function handleUnselectAll() {
+  if (isBuiltInRole.value)
+    return
+
   datas.menuTree.forEach(node => TreeUtils.setNodeAndDescendants(node, false))
 }
 
@@ -228,6 +252,11 @@ function handleCollapseAll() {
 
 // 提交
 async function submitForm() {
+  if (isBuiltInRole.value) {
+    proxy.$message.warning(builtInRoleTip)
+    return
+  }
+
   datas.loading = true
   try {
     const selectedPerms: string[] = []
@@ -262,6 +291,36 @@ async function submitForm() {
   }
 }
 
+function findBaseReadResource(node: MenuTreeNode): MenuResourceNode | undefined {
+  if (!node.resource || !node.resource.length)
+    return undefined
+
+  return node.resource.find(resource =>
+    (!!resource.permission && !!node.permission && resource.permission === node.permission)
+    || resource.name?.toLowerCase() === 'view'
+    || resource.name?.toLowerCase() === 'show',
+  )
+}
+
+function dedupeResourceLabels(node: MenuTreeNode) {
+  if (!node.resource || node.resource.length === 0)
+    return
+
+  const seen = new Set<string>()
+  node.resource = node.resource.filter((resource) => {
+    const key = resource.permission || `${node.permission}:${resource.name}`
+    if (seen.has(key))
+      return false
+
+    seen.add(key)
+    if (resource.name?.toLowerCase() === 'show' || resource.name?.toLowerCase() === 'view') {
+      resource.name = 'view'
+      resource.title = '查看'
+    }
+    return true
+  })
+}
+
 onMounted(() => {
   enumStore.getEnum('DataScopeMode')
   if (datas.id > 0) {
@@ -278,8 +337,29 @@ onMounted(() => {
           <el-input v-model="datas.roleName" disabled />
         </el-form-item>
 
-        <el-form-item prop="dataScope" :label="$t('identity.role.dataScope')">
-          <el-select v-model="datas.model.dataScope" :placeholder="$t('identity.role.tips.selectDataScope')">
+        <el-alert
+          v-if="isBuiltInRole"
+          type="warning"
+          :closable="false"
+          show-icon
+          :title="builtInRoleTip"
+          style="margin-bottom: 18px;"
+        />
+
+        <el-form-item prop="dataScope">
+          <template #label>
+            <span class="label-help">
+              <span>{{ $t('identity.role.dataScope') }}</span>
+              <el-tooltip content="内置角色的数据范围由系统保护，普通角色才允许在此页调整。" placement="top" effect="dark">
+                <el-icon class="qtip"><QuestionFilled /></el-icon>
+              </el-tooltip>
+            </span>
+          </template>
+          <el-select
+            v-model="datas.model.dataScope"
+            :placeholder="$t('identity.role.tips.selectDataScope')"
+            :disabled="isBuiltInRole"
+          >
             <el-option v-for="item in datas.dataScopeOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
         </el-form-item>
@@ -287,10 +367,10 @@ onMounted(() => {
         <el-form-item :label="$t('identity.role.menuPermission')">
           <div class="tree-toolbar">
             <el-button-group size="small">
-              <el-button plain @click="handleSelectAll">
+              <el-button plain :disabled="isBuiltInRole" @click="handleSelectAll">
                 {{ $t('common.selectAll') }}
               </el-button>
-              <el-button plain @click="handleUnselectAll">
+              <el-button plain :disabled="isBuiltInRole" @click="handleUnselectAll">
                 {{ $t('common.unselectAll') }}
               </el-button>
             </el-button-group>
@@ -319,6 +399,7 @@ onMounted(() => {
                   <div class="node-label">
                     <el-checkbox
                       v-model="data.isSelected"
+                      :disabled="isBuiltInRole"
                       :indeterminate="data._indeterminate"
                       @change="(val: boolean) => handleMenuCheck(val, node, data)"
                       @click.stop
@@ -333,6 +414,7 @@ onMounted(() => {
                       v-for="res in data.resource"
                       :key="res.name"
                       v-model="res.isSelected"
+                      :disabled="isBuiltInRole"
                       :label="res.title"
                       @change="(val: boolean) => handleResourceCheck(val, node, data)"
                       @click.stop
@@ -346,7 +428,7 @@ onMounted(() => {
       </el-form>
 
       <template #footer>
-        <el-button type="primary" :loading="datas.loading" @click="submitForm">
+        <el-button type="primary" :loading="datas.loading" :disabled="isBuiltInRole" @click="submitForm">
           {{ $t('common.save') }}
         </el-button>
         <el-button plain @click="$nav.back()">
@@ -360,6 +442,16 @@ onMounted(() => {
 <style scoped>
 .tree-toolbar {
   margin-bottom: 10px;
+}
+.label-help {
+  display: inline-flex;
+  align-items: center;
+}
+.label-help .qtip {
+  margin-left: 4px;
+  cursor: help;
+  color: var(--el-text-color-secondary);
+  font-size: 14px;
 }
 .tree-border {
   border: 1px solid var(--el-border-color);

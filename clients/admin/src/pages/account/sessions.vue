@@ -13,6 +13,9 @@ interface SessionRow {
   loginTime?: string
   expiredTime?: string
   isCurrent?: boolean
+  browser?: string
+  os?: string
+  deviceSummary?: string
 }
 
 const identityUserApi = createApi(IdentityUserApi)
@@ -25,7 +28,10 @@ async function loadSessions() {
   try {
     const res = await identityUserApi.apiAdminIdentityAccountSessionsGet()
     // 生成客户端把返回体标注为 void，运行期实际为会话数组，按运行期形状收窄（不改运行期值）
-    sessions.value = (res.data as unknown as SessionRow[]) || []
+    sessions.value = ((res.data as unknown as SessionRow[]) || []).map(session => ({
+      ...session,
+      ...parseUserAgent(session.userAgent),
+    }))
   }
   catch {
     sessions.value = []
@@ -55,6 +61,67 @@ async function revokeSession(row: SessionRow) {
   }
 }
 
+function parseUserAgent(userAgent?: string): Pick<SessionRow, 'browser' | 'os' | 'deviceSummary'> {
+  if (!userAgent) {
+    return {
+      browser: '未知浏览器',
+      os: '未知系统',
+      deviceSummary: '未知设备',
+    }
+  }
+
+  const browser = detectBrowser(userAgent)
+  const os = detectOs(userAgent)
+  return {
+    browser,
+    os,
+    deviceSummary: `${browser} / ${os}`,
+  }
+}
+
+// UA 解析正则集中提到模块作用域，避免每次调用重复编译
+const RE_EDG = /Edg\//i
+const RE_CHROME = /Chrome\//i
+const RE_FIREFOX = /Firefox\//i
+const RE_SAFARI = /Safari\//i
+const RE_IE = /MSIE|Trident/i
+const RE_IOS = /iPhone|iPad|iPod/i
+const RE_WIN10 = /Windows NT 10\.0/i
+const RE_WIN = /Windows/i
+const RE_MAC = /Mac OS X/i
+const RE_ANDROID = /Android/i
+const RE_LINUX = /Linux/i
+
+function detectBrowser(userAgent: string): string {
+  if (RE_EDG.test(userAgent))
+    return 'Edge'
+  if (RE_CHROME.test(userAgent) && !RE_EDG.test(userAgent))
+    return 'Chrome'
+  if (RE_FIREFOX.test(userAgent))
+    return 'Firefox'
+  if (RE_SAFARI.test(userAgent) && !RE_CHROME.test(userAgent))
+    return 'Safari'
+  if (RE_IE.test(userAgent))
+    return 'IE'
+  return '未知浏览器'
+}
+
+function detectOs(userAgent: string): string {
+  if (RE_IOS.test(userAgent))
+    return 'iOS'
+  if (RE_WIN10.test(userAgent))
+    return 'Windows 10/11'
+  if (RE_WIN.test(userAgent))
+    return 'Windows'
+  if (RE_MAC.test(userAgent))
+    return 'macOS'
+  if (RE_ANDROID.test(userAgent))
+    return 'Android'
+  if (RE_LINUX.test(userAgent))
+    return 'Linux'
+  return '未知系统'
+}
+
 onMounted(() => {
   loadSessions()
 })
@@ -73,7 +140,18 @@ onMounted(() => {
       </template>
       <el-table v-loading="loading" :data="sessions" empty-text="暂无在线设备">
         <el-table-column prop="ip" label="登录 IP" width="160" />
-        <el-table-column prop="userAgent" label="设备信息" min-width="220" show-overflow-tooltip />
+        <el-table-column prop="browser" label="浏览器" width="140" />
+        <el-table-column prop="os" label="操作系统" width="150" />
+        <el-table-column label="设备信息" min-width="220" show-overflow-tooltip>
+          <template #default="{ row }">
+            <div class="device-summary">
+              <div>{{ row.deviceSummary }}</div>
+              <div class="device-ua">
+                {{ row.userAgent || '未知 User-Agent' }}
+              </div>
+            </div>
+          </template>
+        </el-table-column>
         <el-table-column prop="loginTime" label="登录时间" width="180" />
         <el-table-column prop="expiredTime" label="过期时间" width="180" />
         <el-table-column label="状态" width="110" align="center">
@@ -108,5 +186,12 @@ onMounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+.device-summary {
+  line-height: 1.45;
+}
+.device-ua {
+  color: var(--el-text-color-secondary);
+  font-size: 12px;
 }
 </style>

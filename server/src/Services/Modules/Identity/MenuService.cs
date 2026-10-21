@@ -277,6 +277,8 @@ namespace Services.Modules.Identity
         /// <summary>
         /// 从菜单 <c>Resource</c> 字段解析可用动作标识（逗号分隔，如 "show,view,delete"）。
         /// 未配置时回退默认动作集（CRUD + auth）；动作标识不做合法性强校验（开放模型允许注册表外动作）。
+        /// <para><c>show</c> 与 <c>view</c> 在当前授权模型下都映射到基础读取权限，前端若同时展示会造成重复，
+        /// 因此这里统一规范为 <c>view</c> 后再去重。</para>
         /// </summary>
         private static IEnumerable<string> ParseResourceActions(string? resource)
         {
@@ -289,6 +291,8 @@ namespace Services.Modules.Identity
                 .Select(p => p.Trim().ToLowerInvariant())
                 .Distinct()
                 .Where(p => !string.IsNullOrEmpty(p))
+                .Select(static p => p == "show" ? "view" : p)
+                .Distinct()
                 .ToList();
         }
 
