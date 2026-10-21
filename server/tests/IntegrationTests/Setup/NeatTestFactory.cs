@@ -1,6 +1,7 @@
 using Core.Constants;
 using DataAccess.Database;
 using DataAccess.Interceptors;
+using DataAccess.Seeders;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
@@ -46,6 +47,9 @@ namespace IntegrationTests.Setup
             builder.UseEnvironment("Local");
             builder.UseSetting(AuthKeys.AuthenticationSecretKey, TestJwtSecretKey);
             builder.UseSetting("RequestLimits:MaxRequestBodySizeBytes", "104857600");
+            // 文件存储固定本地实现：避免读取到外部队列配置（Aliyun-Oss 未配置会抛 "OSS参数不完整"，
+            // 导致 Upload/FileAsset 相关用例整体 500 而非契约状态码）。
+            builder.UseSetting("FileServer", "localhost");
             // 关闭限流（额度拉满而非 Provider=Disabled）：
             // Disabled 会跳过策略注册，但 Controller 上 [EnableRateLimiting("StrictPolicy")] 为硬编码，
             // 中间件按名查策略会抛 "no such policy exists"。此处仅在测试宿主放大额度，策略仍注册、中间件仍走通。
@@ -58,6 +62,10 @@ namespace IntegrationTests.Setup
 
             builder.ConfigureTestServices(services =>
             {
+                // 补齐测试宿主（Local 环境）缺失的基线账号——SysUserSeeder 仅给 Development 播种弱口令账号，
+                // 全新测试库会因此没有 superadmin/admin/auditor 等，导致全部登录用例失效（详见 TestBaselineSeeder）。
+                services.AddScoped<IDataSeeder, TestBaselineSeeder>();
+
                 services.RemoveAll<DbContextOptions<AppDbContext>>();
                 services.RemoveAll<AppDbContext>();
 

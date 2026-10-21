@@ -238,8 +238,9 @@ namespace IntegrationTests.Api.Identity
         [Fact]
         public async Task GetList_WithNonPrivilegedAdmin_ShouldReturn403()
         {
-            // admin = SystemAdmin 角色，未分配任何权限 Claim，应被授权过滤器拒绝
-            await Auth.LoginAsAsync("admin", TestAuth.DefaultPassword);
+            // auditor（Auditor 角色）未分配任何权限 Claim，应被授权过滤器拒绝。
+            // （admin 已被 RoleClaimSeeder 授予系统管理全量权限码，不再是无权限账号）
+            await Auth.LoginAsAsync("auditor", TestAuth.DefaultPassword);
 
             var response = await Client.GetAsync("/api/admin/identity/IdentityUsers?pageIndex=1&pageSize=10");
 

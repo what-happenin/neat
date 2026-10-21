@@ -246,7 +246,8 @@ namespace IntegrationTests.Api.Identity
             var detail = await (await Client.GetAsync($"/api/admin/identity/roles/{roleId}")).ReadAsJsonAsync();
             detail.GetStringOrNull("title").Should().Be("补丁后的角色");
 
-            var menuTree = await Client.GetAsync("/api/admin/identity/roles/menu-tree");
+            // 菜单授权树按角色 ID 查询（当前契约：menu-tree/{roleId}）
+            var menuTree = await Client.GetAsync($"/api/admin/identity/roles/menu-tree/{roleId}");
             menuTree.StatusCode.Should().Be(HttpStatusCode.OK);
         }
 

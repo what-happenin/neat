@@ -1,8 +1,14 @@
-﻿using IntegrationTests.Helpers;
+using IntegrationTests.Helpers;
 using Microsoft.Data.SqlClient;
+using Microsoft.EntityFrameworkCore;
+using DataAccess.Database;
+using Domain.Entities.Identity;
+using FluentAssertions;
 using Microsoft.Extensions.DependencyInjection;
 using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
+using System.Net;
+using System.Net.Http.Json;
 
 namespace IntegrationTests.Setup
 {
@@ -66,6 +72,42 @@ namespace IntegrationTests.Setup
         {
             using var scope = Factory.Services.CreateScope();
             await act(scope.ServiceProvider);
+        }
+
+        /// <summary>
+        /// 把指定角色重置为"无任何权限 Claims"（幂等，供依赖"无权限账号"的用例清场）。
+        /// <para>
+        /// 背景：部分授权类用例会真实修改 Auditor/骑权角色并恢复，但权限写库经真实事务提交，
+        /// 顺序全量跑时可能残留依赖（如 auditor 被授过 system:log:view）。
+        /// 本方法在当前测试事务内先把角色清空，保证断言口径不受前置用例顺序污染。
+        /// </para>
+        /// </summary>
+        /// <param name="roleName">角色名（如 Auditor）</param>
+        protected async Task ResetRolePermissionsAsync(string roleName)
+        {
+            var roleId = 0;
+            await WithScope(async sp =>
+            {
+                roleId = await sp.GetRequiredService<AppDbContext>()
+                    .Set<ApplicationRole>()
+                    .Where(x => x.Name == roleName)
+                    .Select(x => x.Id)
+                    .FirstOrDefaultAsync();
+            });
+            if (roleId <= 0)
+            {
+                return;
+            }
+
+            await Auth.LoginAsSuperAdminAsync();
+            var response = await Client.PutAsJsonAsync($"/api/admin/identity/roles/{roleId}/authorize", new
+            {
+                roleId,
+                dataScope = 3, // OrgOnly，与基线 Audit 角色一致
+                menuIds = Array.Empty<string>()
+            });
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent, await response.Content.ReadAsStringAsync());
+            Client.DefaultRequestHeaders.Authorization = null;
         }
 
         /// <summary>从根容器解析服务（单例等）。</summary>

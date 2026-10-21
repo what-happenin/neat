@@ -21,8 +21,8 @@ namespace IntegrationTests.Api.Auth
         /// <summary>满足后端强密码正则的测试密码。</summary>
         private const string TestPassword = "P0Smoke!2345";
 
-        /// <summary>账户注册设置接口（管理端）。</summary>
-        private const string RegisterConfigPath = "/api/admin/system/config/register";
+        /// <summary>账户注册设置接口（管理端，账号设置聚合接口：Register + SecurityPolicy）。</summary>
+        private const string AccountConfigPath = "/api/admin/system/config/account";
 
         private const string ReservedUserName = "administrator";
 
@@ -121,11 +121,15 @@ namespace IntegrationTests.Api.Auth
         private async Task WithRegisterConfigAsync(Action<AccountRegisterConfig> mutate, Func<Task> act)
         {
             await Auth.LoginAsSuperAdminAsync();
-            var original = await GetRegisterConfigAsync();
+            var original = await GetAccountConfigAsync();
 
-            var changed = CopyOf(original);
-            mutate(changed);
-            (await SaveRegisterConfigAsync(changed)).StatusCode.Should().Be(HttpStatusCode.OK);
+            var changed = new AccountSettingConfigDto
+            {
+                Register = CopyOf(original.Register),
+                SecurityPolicy = original.SecurityPolicy
+            };
+            mutate(changed.Register);
+            (await SaveAccountConfigAsync(changed)).StatusCode.Should().Be(HttpStatusCode.OK);
 
             try
             {
@@ -135,19 +139,24 @@ namespace IntegrationTests.Api.Auth
             {
                 // act 内可能执行过匿名登录（TestAuth 会清空 Bearer 头），恢复配置前必须重新以管理员登录
                 await Auth.LoginAsSuperAdminAsync();
-                (await SaveRegisterConfigAsync(original)).StatusCode.Should().Be(HttpStatusCode.OK);
+                (await SaveAccountConfigAsync(original)).StatusCode.Should().Be(HttpStatusCode.OK);
             }
         }
 
         private async Task<AccountRegisterConfig> GetRegisterConfigAsync()
+            => (await GetAccountConfigAsync()).Register;
+
+        /// <summary>读取账号设置聚合配置（Register + SecurityPolicy）。</summary>
+        private async Task<AccountSettingConfigDto> GetAccountConfigAsync()
         {
-            var response = await Client.GetAsync(RegisterConfigPath);
+            var response = await Client.GetAsync(AccountConfigPath);
             response.StatusCode.Should().Be(HttpStatusCode.OK);
-            return await response.Content.ReadFromJsonAsync<AccountRegisterConfig>() ?? new AccountRegisterConfig();
+            return await response.Content.ReadFromJsonAsync<AccountSettingConfigDto>()
+                ?? new AccountSettingConfigDto();
         }
 
-        private Task<HttpResponseMessage> SaveRegisterConfigAsync(AccountRegisterConfig config)
-            => Client.PostAsJsonAsync(RegisterConfigPath, config);
+        private Task<HttpResponseMessage> SaveAccountConfigAsync(AccountSettingConfigDto config)
+            => Client.PostAsJsonAsync(AccountConfigPath, config);
 
         private static AccountRegisterConfig CopyOf(AccountRegisterConfig source) => new()
         {

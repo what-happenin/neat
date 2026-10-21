@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Json;
 using FluentAssertions;
 using IntegrationTests.Data;
@@ -68,9 +68,8 @@ namespace IntegrationTests.Api.System
         #endregion
 
         [Theory]
-        [InlineData("email")]
         [InlineData("storage")]
-        [InlineData("register")]
+        [InlineData("account")]
         public async Task ConfigSections_GetThenSave_ShouldRoundTrip(string section)
         {
             await Auth.LoginAsSuperAdminAsync();
@@ -84,6 +83,28 @@ namespace IntegrationTests.Api.System
             save.StatusCode.Should().Be(HttpStatusCode.OK, await save.Content.ReadAsStringAsync());
 
             var reload = await Client.GetAsync($"/api/admin/system/config/{section}");
+            reload.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        [Fact]
+        public async Task EmailConfig_SaveWithRequiredFields_ShouldRoundTrip()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+
+            // email 配置段邮箱必填字段（EmailSmtp/EmailFrom）未配置时回写会触发模型校验 422；
+            // 这里提供合法值验证"读取 → 写入 → 回读"闭环。
+            var save = await Client.PostAsJsonAsync("/api/admin/system/config/email", new
+            {
+                emailSmtp = "smtp.neat.test",
+                emailPort = 465,
+                emailSSL = 1,
+                emailUserName = "p1mail@neat.test",
+                emailFrom = "p1mail@neat.test",
+                emailNickname = "Neat 通知"
+            });
+            save.StatusCode.Should().Be(HttpStatusCode.OK, await save.Content.ReadAsStringAsync());
+
+            var reload = await Client.GetAsync("/api/admin/system/config/email");
             reload.StatusCode.Should().Be(HttpStatusCode.OK);
         }
     }
