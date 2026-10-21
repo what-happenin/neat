@@ -71,19 +71,19 @@ const finalBreadcrumbs = computed<PageBreadcrumbItem[]>(() => {
 
 <template>
   <div class="page-container">
-    <!-- Breadcrumb Section -->
-    <div v-if="finalBreadcrumbs.length > 0" class="page-header">
-      <el-breadcrumb separator="/">
-        <el-breadcrumb-item v-for="(item, index) in finalBreadcrumbs" :key="index" :to="item.to">
-          {{ item.title }}
-        </el-breadcrumb-item>
-      </el-breadcrumb>
-    </div>
-
-    <!-- Main Content -->
     <div class="page-content">
       <el-scrollbar>
         <div class="page-content-inner">
+          <!-- 面包屑：极简内联，无背景/无分隔线，直接在内容区顶部 -->
+          <el-breadcrumb
+            v-if="finalBreadcrumbs.length > 0"
+            class="page-breadcrumb"
+            separator="/"
+          >
+            <el-breadcrumb-item v-for="(item, index) in finalBreadcrumbs" :key="index" :to="item.to">
+              {{ item.title }}
+            </el-breadcrumb-item>
+          </el-breadcrumb>
           <slot />
         </div>
       </el-scrollbar>
@@ -103,44 +103,45 @@ const finalBreadcrumbs = computed<PageBreadcrumbItem[]>(() => {
   flex-direction: column;
 }
 
-.page-header {
-  padding: 8px 16px;
-  flex-shrink: 0;
-  background-color: var(--el-bg-color);
-  border-bottom: 1px solid var(--el-border-color-lighter);
-
-  :deep(.el-breadcrumb) {
-    font-size: 14px;
-    line-height: 24px;
-
-    .el-breadcrumb__item {
-      display: inline-flex;
-      align-items: center;
-    }
-
-    /* 分隔符颜色调淡，避免和文字抢视觉 */
-    .el-breadcrumb__separator {
-      color: var(--el-text-color-placeholder);
-    }
-
-    /* 最后一级（当前页）字色加重，便于快速定位位置 */
-    .el-breadcrumb__item:last-child .el-breadcrumb__inner {
-      color: var(--el-text-color-primary);
-      font-weight: 500;
-    }
-  }
-}
-
 .page-content {
   flex: 1;
   overflow: hidden;
   width: 100%;
 
   .page-content-inner {
-    padding: 12px 16px 16px 16px;
+    padding: 14px 16px 16px 16px;
     display: flex;
     flex-direction: column;
     gap: 0px;
+
+    /* 面包屑：极简内联，不占独立区域，只是一行淡色文字导航 */
+    :deep(.page-breadcrumb) {
+      margin-bottom: 14px;
+      font-size: 13px;
+      line-height: 20px;
+
+      .el-breadcrumb__item {
+        display: inline-flex;
+        align-items: center;
+      }
+
+      /* 父级链接用次要色，不抢内容焦点 */
+      .el-breadcrumb__inner {
+        color: var(--el-text-color-secondary);
+        font-weight: 400;
+      }
+
+      /* 分隔符更淡 */
+      .el-breadcrumb__separator {
+        color: var(--el-text-color-placeholder);
+      }
+
+      /* 当前页（最后一级）用主色加粗，快速定位 */
+      .el-breadcrumb__item:last-child .el-breadcrumb__inner {
+        color: var(--el-text-color-primary);
+        font-weight: 500;
+      }
+    }
 
     :deep(.search-card) {
       position: sticky;
