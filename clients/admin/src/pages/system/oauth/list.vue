@@ -123,7 +123,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统功能' }, { title: '授权平台' }]">
+  <PageContainer>
     <!-- 搜索区域 -->
     <el-card shadow="never" class="search-card">
       <SearchForm

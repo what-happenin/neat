@@ -330,7 +330,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: $t('identity.moduleName') }, { title: $t('identity.role.title'), to: '/identity/role/list' }, { title: $t('identity.role.authorizeTitle') }]">
+  <PageContainer>
     <PageForm title="角色授权">
       <el-form ref="formRef" :model="datas.model" :rules="datas.rules" label-width="150px" @submit.prevent>
         <el-form-item :label="$t('identity.role.displayName')">

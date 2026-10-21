@@ -199,7 +199,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统管理' }, { title: pageTitle }]">
+  <PageContainer>
     <PageForm :title="pageTitle">
       <el-form
         ref="formRef"

@@ -206,7 +206,7 @@ function handleUploadError(_err: Error) {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统设置' }, { title: $t('system.file.title') }]">
+  <PageContainer>
     <!-- 搜索区域（轻量：Inline） -->
     <el-card shadow="never" class="search-card">
       <SearchForm

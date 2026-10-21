@@ -163,7 +163,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统管理' }, { title: '登录日志' }]">
+  <PageContainer>
     <!-- 搜索区域 -->
     <el-card shadow="never" class="search-card">
       <SearchForm

@@ -179,7 +179,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: $t('notification.bell.title') }, { title: $t('notification.inbox.title') }]">
+  <PageContainer>
     <!-- 消息中心工具栏：已读 Tab + 类型筛选 + 全部已读 -->
     <el-card shadow="never" class="filter-card">
       <div class="inbox-toolbar">

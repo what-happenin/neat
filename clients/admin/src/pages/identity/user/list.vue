@@ -407,7 +407,7 @@ function getStatusType(val: number) {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统管理' }, { title: '账号管理' }]">
+  <PageContainer>
     <!-- 搜索区域（6 个条件 → grid + 折叠） -->
     <el-card shadow="never" class="search-card">
       <!-- SearchForm 仅在内部就地修改 modelValue 且不会 emit update:modelValue，

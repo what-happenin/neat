@@ -217,7 +217,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统设置' }, { title: $t('system.app.title') }]">
+  <PageContainer>
     <!-- 搜索区域 -->
     <el-card shadow="never" class="search-card">
       <SearchForm

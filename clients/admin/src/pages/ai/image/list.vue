@@ -29,7 +29,7 @@ function goChat(text: string) {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: 'AI 助手' }, { title: '生图工坊' }]">
+  <PageContainer>
     <div class="image-page">
       <div class="studio-panel">
         <div class="panel-title">

@@ -169,7 +169,7 @@ onMounted(() => initData())
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统设置' }, { title: '岗位管理' }]">
+  <PageContainer>
     <el-card shadow="never" class="search-card">
       <SearchForm
         v-model="datas.searchParam"

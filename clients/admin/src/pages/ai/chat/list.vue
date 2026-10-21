@@ -41,7 +41,7 @@ watch(
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: 'AI 助手' }, { title: 'AI 对话' }]">
+  <PageContainer>
     <div class="chat-page">
       <ChatSidebar
         :sessions="sessions"

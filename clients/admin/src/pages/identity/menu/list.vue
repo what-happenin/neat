@@ -207,7 +207,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统功能' }, { title: '后台菜单' }]">
+  <PageContainer>
     <!-- 搜索区域（轻量：搜索与操作同行） -->
     <el-card shadow="never" class="search-card">
       <SearchForm

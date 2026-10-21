@@ -202,7 +202,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: $t('jobs.system') }, { title: $t('jobs.title') }]">
+  <PageContainer>
     <!-- 搜索区域 -->
     <el-card shadow="never" class="search-card">
       <SearchForm

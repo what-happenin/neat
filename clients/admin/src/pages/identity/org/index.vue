@@ -180,7 +180,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统管理' }, { title: '组织架构' }]">
+  <PageContainer>
     <!-- 搜索区域（搜索与操作同行） -->
     <el-card shadow="never" class="search-card">
       <!-- SearchForm 仅在内部就地修改 modelValue 且不会 emit update:modelValue，

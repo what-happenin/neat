@@ -60,7 +60,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统管理' }, { title: '系统设置' }]">
+  <PageContainer>
     <PageForm title="系统设置">
       <el-alert
         type="info"

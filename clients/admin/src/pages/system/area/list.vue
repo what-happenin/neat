@@ -435,7 +435,7 @@ initData()
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统功能' }, { title: '地区管理' }]">
+  <PageContainer>
     <!-- 搜索区域（搜索与操作同行） -->
     <el-card shadow="never" class="search-card">
       <SearchForm
