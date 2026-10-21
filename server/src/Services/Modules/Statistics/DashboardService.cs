@@ -178,9 +178,12 @@ namespace Services.Modules.Statistics
                 Runtime = RuntimeInformation.FrameworkDescription,
                 OsDescription = RuntimeInformation.OSDescription,
                 DatabaseType = _configuration.GetConnectionString("DBType") ?? "SqlServer",
-                // 优先取入口程序集（Web 宿主）版本，更贴近产品发布版本
-                AppVersion = Assembly.GetEntryAssembly()?.GetName().Version?.ToString()
+                // 产品版本号读 appsettings.json 的 App:Version（如 v0.1.11），与 git tag 同步；
+                // 程序集版本（10.0.0）是 .NET SDK 版本不是产品版本，不作为展示来源
+                AppVersion = _configuration["App:Version"]
+                            ?? Assembly.GetEntryAssembly()?.GetName().Version?.ToString()
                             ?? typeof(DashboardService).Assembly.GetName().Version?.ToString(),
+                DiskName = TryGetDiskName(),
                 DiskUsedPercent = TryGetDiskUsedPercent()
             });
         }
@@ -215,6 +218,28 @@ namespace Services.Modules.Statistics
             catch
             {
                 // 容器或受限权限拿不到磁盘信息，前端显示 --
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// 当前工作盘盘符名称（如 "C:\\" / "/"），容器/受限环境取不到返回 null
+        /// </summary>
+        private static string? TryGetDiskName()
+        {
+            try
+            {
+                var root = Path.GetPathRoot(Environment.CurrentDirectory);
+                if (string.IsNullOrEmpty(root))
+                {
+                    return null;
+                }
+
+                var drive = new DriveInfo(root);
+                return drive.IsReady ? drive.Name : null;
+            }
+            catch
+            {
                 return null;
             }
         }

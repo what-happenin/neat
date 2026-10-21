@@ -16,8 +16,12 @@ export interface UpdateLogItem {
   desc: string
 }
 
-/** 最新版本号（与 git 最新标签保持一致，发版时同步更新） */
-const LATEST_VERSION = 'v0.1.11'
+/** 版本号由 dashboard.vue 从 environment 接口取 appVersion 后传入（与 SystemInfo 卡片同源） */
+withDefaults(defineProps<{
+  version?: string
+}>(), {
+  version: '--',
+})
 
 /** 更新日志（时间倒序，来源：近期 git 提交历史总结） */
 const updateLogs: UpdateLogItem[] = [
@@ -60,7 +64,7 @@ const updateLogs: UpdateLogItem[] = [
       <div class="card-header">
         <span>更新日志</span>
         <el-tag size="small" effect="plain">
-          {{ LATEST_VERSION }}
+          {{ version }}
         </el-tag>
       </div>
     </template>

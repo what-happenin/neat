@@ -95,9 +95,14 @@ namespace Domain.Dtos.Statistics
         public string DatabaseType { get; set; } = string.Empty;
 
         /// <summary>
-        /// 应用版本（程序集版本号）
+        /// 应用版本（读 appsettings.json 的 App:Version，与 git tag 同步）
         /// </summary>
         public string? AppVersion { get; set; }
+
+        /// <summary>
+        /// 当前工作盘盘符名称（如 "C:\\" / "/"，容器内取不到为 null）
+        /// </summary>
+        public string? DiskName { get; set; }
 
         /// <summary>
         /// 当前工作盘磁盘使用率（百分比，容器内取不到为 null）

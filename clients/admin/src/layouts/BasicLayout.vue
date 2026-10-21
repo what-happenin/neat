@@ -130,11 +130,6 @@ function handleSizeChange(size: ThemeSize) {
                   <template #dropdown>
                     <el-dropdown-menu class="menu-dropdown">
                       <el-dropdown-item>
-                        <el-link underline="never" icon="Cloudy" :href="datas.config.webUrl" target="_blank">
-                          {{ $t('menu.preview') }}
-                        </el-link>
-                      </el-dropdown-item>
-                      <el-dropdown-item>
                         <el-link underline="never" icon="House" @click="$nav.linkUrl('/')">
                           {{ $t('menu.home') }}
                         </el-link>
@@ -147,11 +142,6 @@ function handleSizeChange(size: ThemeSize) {
                       <el-dropdown-item>
                         <el-link underline="never" icon="Monitor" @click="$nav.linkUrl('/account/sessions')">
                           {{ $t('menu.sessions') }}
-                        </el-link>
-                      </el-dropdown-item>
-                      <el-dropdown-item>
-                        <el-link underline="never" icon="Lock" @click="$nav.linkUrl('/identity/password')">
-                          {{ $t('menu.password') }}
                         </el-link>
                       </el-dropdown-item>
                       <el-dropdown-item>

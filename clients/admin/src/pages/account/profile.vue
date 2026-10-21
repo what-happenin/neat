@@ -8,6 +8,7 @@ import { IdentityUserApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import UploadImage from '@/components/upload/UploadImage.vue'
 import { useUserStore } from '@/stores/user'
+import { Validators } from '@/utils/validate'
 
 /** 个人资料模型（服务端按当前登录用户返回，禁止传 userId） */
 interface ProfileModel {
@@ -25,8 +26,43 @@ interface LoginLogRow {
   loginTime?: string
   ip?: string
   userAgent?: string
+  /** 浏览器（从 User-Agent 解析，旧记录为空） */
+  browser?: string
+  /** 操作系统（从 User-Agent 解析，旧记录为空） */
+  operatingSystem?: string
   isSuccess?: boolean
   failReason?: string
+}
+
+/** 修改密码表单模型 */
+interface PasswordModel {
+  password: string | null
+  newPassword: string | null
+  confirmPassword: string | null
+}
+
+// 修改密码表单模型实例（声明在 validateConfirm 之前，避免 use-before-define）
+const pwdModel = reactive<PasswordModel>({
+  password: null,
+  newPassword: null,
+  confirmPassword: null,
+})
+
+/**
+ * 确认密码校验器（async-validator 兼容签名）
+ * 校验两次输入的新密码是否一致
+ */
+type ValidateCallback = (error?: string | Error) => void
+function validateConfirm(_rule: unknown, value: unknown, callback: ValidateCallback) {
+  if (!value) {
+    callback(new Error('请输入确认密码'))
+  }
+  else if (value !== pwdModel.newPassword) {
+    callback(new Error('两次输入密码不一致'))
+  }
+  else {
+    callback()
+  }
 }
 
 const identityUserApi = createApi(IdentityUserApi)
@@ -34,6 +70,23 @@ const userStore = useUserStore()
 
 const formRef = ref<FormInstance>()
 const saving = ref(false)
+
+// 修改密码
+const pwdFormRef = ref<FormInstance>()
+const pwdSaving = ref(false)
+const pwdRules = {
+  password: [
+    { required: true, message: '请输入当前登录密码', trigger: 'blur' },
+    { min: 6, max: 128, message: '密码长度至少 6 位', trigger: 'blur' },
+  ],
+  newPassword: [
+    { required: true, message: '请输入新密码', trigger: 'blur' },
+    Validators.passwordMedium,
+  ],
+  confirmPassword: [
+    { required: true, validator: validateConfirm, trigger: 'blur' },
+  ],
+}
 
 // 个人资料（服务端按当前登录用户返回，禁止传 userId）
 const profile = reactive<ProfileModel>({
@@ -118,6 +171,30 @@ async function saveProfile() {
   }
   finally {
     saving.value = false
+  }
+}
+
+// 提交修改密码：成功后后端会写踢出时间戳使旧令牌失效，配合前端登出
+async function submitPassword() {
+  const valid = await pwdFormRef.value!.validate().catch(() => false)
+  if (!valid)
+    return
+  pwdSaving.value = true
+  try {
+    await identityUserApi.apiAdminIdentityAccountPasswordPut({
+      // PasswordDto 三个字段为必填 string，运行期进入提交前已完成表单必填校验，断言不改运行期值
+      password: pwdModel.password as string,
+      newPassword: pwdModel.newPassword as string,
+      confirmPassword: pwdModel.confirmPassword as string,
+    })
+    ElMessage.success('修改密码成功，请使用新密码重新登录')
+    userStore.logout()
+  }
+  catch {
+    // 错误提示由 http.js 统一处理
+  }
+  finally {
+    pwdSaving.value = false
   }
 }
 
@@ -212,6 +289,35 @@ onMounted(() => {
           </el-button>
         </el-form-item>
       </el-form>
+
+      <!-- 修改密码（原独立页面 /identity/password 入口，现并入基本资料） -->
+      <el-divider content-position="left">
+        修改密码
+      </el-divider>
+      <el-form ref="pwdFormRef" :model="pwdModel" :rules="pwdRules" label-width="76px" class="profile-form pwd-form">
+        <el-row :gutter="24">
+          <el-col :xs="24" :md="12">
+            <el-form-item label="当前密码" prop="password">
+              <el-input v-model="pwdModel.password" type="password" show-password placeholder="请输入当前登录密码" />
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :md="12">
+            <el-form-item label="新密码" prop="newPassword">
+              <el-input v-model="pwdModel.newPassword" type="password" show-password placeholder="至少 8 位含字母和数字" />
+            </el-form-item>
+          </el-col>
+          <el-col :xs="24" :md="12">
+            <el-form-item label="确认密码" prop="confirmPassword">
+              <el-input v-model="pwdModel.confirmPassword" type="password" show-password placeholder="再次输入新密码" />
+            </el-form-item>
+          </el-col>
+        </el-row>
+        <el-form-item>
+          <el-button type="primary" :loading="pwdSaving" @click="submitPassword">
+            确认修改
+          </el-button>
+        </el-form-item>
+      </el-form>
     </el-card>
 
     <!-- 最近登录 -->
@@ -220,9 +326,19 @@ onMounted(() => {
         <span class="card-title">最近登录</span>
       </template>
       <el-table v-loading="logLoading" :data="recentLogs" size="default" empty-text="暂无登录记录">
+        <el-table-column type="index" label="#" width="56" align="center" />
         <el-table-column prop="loginTime" label="登录时间" min-width="170" />
-        <el-table-column prop="ip" label="IP" width="150" />
-        <el-table-column prop="userAgent" label="登录设备" min-width="220" show-overflow-tooltip />
+        <el-table-column prop="ip" label="IP" width="140" />
+        <el-table-column prop="browser" label="浏览器" width="130" align="center">
+          <template #default="scope">
+            {{ scope.row.browser || '-' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="operatingSystem" label="操作系统" width="120" align="center">
+          <template #default="scope">
+            {{ scope.row.operatingSystem || '-' }}
+          </template>
+        </el-table-column>
         <el-table-column label="结果" width="90" align="center">
           <template #default="scope">
             <el-tag v-if="scope.row.isSuccess" size="small" type="success" effect="light">
@@ -233,7 +349,7 @@ onMounted(() => {
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="failReason" label="失败原因" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="failReason" label="失败原因" min-width="140" show-overflow-tooltip />
       </el-table>
 
       <div class="pager">
@@ -334,6 +450,11 @@ onMounted(() => {
 
 .profile-form {
   max-width: 820px;
+}
+
+/* 修改密码表单：分割线后留出间距，与上方基本资料表单视觉分隔 */
+.pwd-form {
+  margin-top: 8px;
 }
 
 .pager {

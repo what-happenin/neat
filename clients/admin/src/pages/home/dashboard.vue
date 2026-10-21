@@ -194,7 +194,7 @@ onMounted(async () => {
         <SystemInfo :user="user" :config="config" :environment="environment" />
       </el-col>
       <el-col :xs="24" :lg="8" class="col-bottom">
-        <UpdateLog />
+        <UpdateLog :version="environment.appVersion || '--'" />
       </el-col>
     </el-row>
   </div>

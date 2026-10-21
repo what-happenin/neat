@@ -46,6 +46,12 @@ export interface SystemEnvironmentDto {
     'appVersion'?: string | null;
     /**
      * 
+     * @type {string}
+     * @memberof SystemEnvironmentDto
+     */
+    'diskName'?: string | null;
+    /**
+     * 
      * @type {number}
      * @memberof SystemEnvironmentDto
      */
