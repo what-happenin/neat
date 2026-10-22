@@ -141,12 +141,32 @@ namespace Services.Platform.Security
             if (removed)
             {
                 await SaveSessionsAsync(userId, sessions.Values.ToList());
+
+                // 吊销用户当前刷新令牌：被踢设备无法再通过 refresh 换取新令牌（新 jti 会绕过上面的会话吊销标记）。
+                // 刷新令牌是 User 表单字段（多设备共享最近一次签发），此处置于「安全优先」——宁可其它设备 access token 过期后重新登录。
+                await RevokeRefreshTokenAsync(userId);
             }
 
             // 无论会话记录是否命中，都打吊销标记：保证已签发的 access token 立即失效
             await _cacheService.SetAsync(AuthCacheKeys.RevokedSession(sessionId), true, GetAccessTokenTtl());
 
             return removed;
+        }
+
+        /// <summary>吊销用户当前刷新令牌，阻止被踢设备续命（access token 过期后无法自动刷新）</summary>
+        /// <remarks>与 JwtTokenService.RevokeRefreshTokenAsync 行为一致：清空刷新令牌与过期时间。</remarks>
+        private async Task RevokeRefreshTokenAsync(int userId)
+        {
+            var user = await _repository.QueryAsync<ApplicationUser>(x => x.Id == userId);
+            if (user == null)
+            {
+                return;
+            }
+
+            user.RefreshToken = null;
+            user.RefreshTokenExpiredTime = null;
+            await _repository.UpdateAsync(user, autoSave: false);
+            await SaveAsync();
         }
 
         /// <summary>吊销用户全部会话（逐一打吊销标记，避免"只清列表、令牌仍可用"）</summary>

@@ -41,7 +41,8 @@ namespace Services.Modules.Auth
                 throw new ResponseException("新密码不能为空");
             }
 
-            var user = await _userManager.Users.FirstOrDefaultAsync(x =>
+            // 重置密码按手机/邮箱定位账号：认证性质，绕过数据权限行级过滤，仅排除已删除账号
+            var user = await _userManager.Users.IgnoreQueryFilters().Where(x => !x.IsDeleted).FirstOrDefaultAsync(x =>
                 (modelDto.Method == 1 && x.PhoneNumber == modelDto.Phone)
                 || (modelDto.Method == 2 && x.Email == modelDto.Email));
 

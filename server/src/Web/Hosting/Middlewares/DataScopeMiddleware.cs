@@ -118,7 +118,13 @@ namespace Web.Hosting.Middlewares
 
                         context.Items["AllowedOrgIds"] = allowedOrgIds;
 
-                        // 赋值给 AppDbContext
+                        // 赋值给 AppDbContext（全局查询过滤器依赖这些属性做行级过滤）
+                        // 注意：CurrentUserId / IsSuperAdmin / CurrentUserName 必须同批注入——
+                        // 漏掉 CurrentUserId 会让 Self 过滤（e.CreateId == CurrentUserId）
+                        // 恒与默认值 0 比较，导致"仅本人"数据权限失效（历史缺陷，见集成测试 TC-2）。
+                        dbContext.CurrentUserId = userId;
+                        dbContext.IsSuperAdmin = isSuperAdmin;
+                        dbContext.CurrentUserName = userName;
                         dbContext.CurrentOrgId = user.OrgId;
                         dbContext.ScopeMode = user.DataScope;
                         dbContext.AllowedOrgIds = allowedOrgIds;

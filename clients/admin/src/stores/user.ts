@@ -1,3 +1,4 @@
+import type { MenuTreeItem } from './permission'
 import { defineStore } from 'pinia'
 import { createAuthApi } from '../api/client-factory'
 import { AuthorizeApi } from '../api/generated/auth'
@@ -76,6 +77,11 @@ export const useUserStore = defineStore('userStore', {
     clearSession() {
       this.token = {}
       http.removeToken()
+      // 清空权限缓存与动态路由，避免「登出后切换账号」残留上一用户的菜单/按钮权限（真实缺陷修复）
+      // 注意：resetPermissionCache 是模块级函数（options API 不支持 private action），
+      // 不能用 this.resetPermissionCache() 调用——this 指向 store 实例，会抛 TypeError 中断 clearSession，
+      // 导致登出不跳转登录页、切换账号残留旧菜单。
+      resetPermissionCache()
     },
     /**
      * 本地失效登录态并跳登录页：**不调用后端登出接口**。
@@ -100,3 +106,33 @@ export const useUserStore = defineStore('userStore', {
     },
   },
 })
+
+/**
+ * 重置权限缓存：清空菜单/权限码状态，并移除 loadRoutes 按上次用户菜单动态注册的路由。
+ * 必须随 clearSession 执行，否则「登出 → 登录另一账号」时：
+ *   1. permissionStore.routesLoaded 仍为 true → loadRoutes 直接返回旧菜单；
+ *   2. 上一用户的动态路由仍在路由表中，新用户能看到不该看的菜单。
+ * @remarks 动态路由 name 取自菜单 code（generateRoutes），展平 menuList 即可完整移除；
+ *          静态路由（Home/Login/404）不受影响。
+ */
+function resetPermissionCache() {
+  const permissionStore = usePermissionStore()
+  const collectCodes = (menus: MenuTreeItem[]): string[] => {
+    const codes: string[] = []
+    const walk = (list: MenuTreeItem[]) => {
+      list.forEach((menu) => {
+        if (menu.code)
+          codes.push(menu.code)
+        if (menu.children?.length)
+          walk(menu.children)
+      })
+    }
+    walk(menus)
+    return codes
+  }
+  collectCodes(permissionStore.menuList).forEach((code) => {
+    if (router.hasRoute(code))
+      router.removeRoute(code)
+  })
+  permissionStore.$reset()
+}

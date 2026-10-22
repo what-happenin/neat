@@ -7,6 +7,7 @@ using Core.Infrastructure.Serialization;
 using Domain.Dtos.Config;
 using Domain.Enums.System;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 
 namespace Services.Modules.Auth
@@ -47,7 +48,9 @@ namespace Services.Modules.Auth
 
             EnsureUserNameNotReserved(dto.UserName, registerConfig);
 
-            if (await _userManager.FindByNameAsync(dto.UserName) != null)
+            // 用户名唯一性检查：注册是匿名/轻身份场景，需绕过数据权限行级过滤，仅排除已删除账号
+            if (await _userManager.Users.IgnoreQueryFilters().Where(x => !x.IsDeleted)
+                .AnyAsync(x => x.UserName == dto.UserName))
             {
                 throw new ResponseException("用户名已存在，请更换");
             }

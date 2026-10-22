@@ -40,10 +40,14 @@ namespace IntegrationTests.Api.Identity
             created.GetRequiredInt32("roleId").Should().Be(SystemAdminRoleId);
             var userId = created.GetRequiredInt32("userId");
 
-            // 数据一致性：用户记录应真实落库，且用户编码已生成
+            // 数据一致性：用户记录应真实落库，且用户编码已生成。
+            // 注意：WithScope 直查的是"无中间件注入"的裸 DbContext（ScopeMode 默认 Self、CurrentUserId=0），
+            // 若不绕过数据权限过滤，会错误拦截由 superadmin 创建（CreateId=superadminId>0）的新用户。
+            // 此处用 BypassQueryFilters（仅放开数据权限维度、保留 IsDeleted 软删过滤）验证"落库"事实。
             await WithScope(async sp =>
             {
                 var db = sp.GetRequiredService<AppDbContext>();
+                db.BypassQueryFilters = true;
                 (await db.Users.AnyAsync(u => u.UserName == userName)).Should().BeTrue();
                 (await db.Users.AnyAsync(u => u.Id == userId && !string.IsNullOrEmpty(u.UserCode))).Should().BeTrue();
             });

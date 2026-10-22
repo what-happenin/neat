@@ -48,7 +48,11 @@ namespace Services.Platform.Security
         /// </summary>
         public async Task<Tokens> GetRefreshTokenAsync(string? refreshToken)
         {
-            var user = await _repository.QueryAsync<ApplicationUser>(x => x.RefreshToken == refreshToken)
+            // 刷新令牌是匿名接口：按 RefreshToken 定位账号属认证性质，必须绕过数据权限行级过滤
+            //（否则由他人创建、但刷新令牌恰为本账号持有的场景会被 Self/Org 过滤拦掉）。
+            // 走 tracking 查询以避免与 CreateTokenAsync 内 LoadUserForTokenAsync 的跟踪实例冲突。
+            var user = await _repository.Query<ApplicationUser>().IgnoreQueryFilters()
+                .FirstOrDefaultAsync(x => !x.IsDeleted && x.RefreshToken == refreshToken)
                 ?? throw new ResponseException("认证失效，请重新登录", ErrorCode.TokenExpired, StatusCodes.Status401Unauthorized);
 
             if (user.RefreshTokenExpiredTime == null || DateTime.Now > user.RefreshTokenExpiredTime.Value)
@@ -154,10 +158,15 @@ namespace Services.Platform.Security
             };
         }
 
-        /// <summary>按用户 ID 加载用户实体，不存在则抛异常</summary>
+        /// <summary>按用户 ID 加载用户实体，不存在则抛异常（认证链路：绕过数据权限行级过滤）</summary>
         private async Task<ApplicationUser> LoadUserForTokenAsync(int userId)
         {
-            return await _repository.QueryAsync<ApplicationUser>(x => x.Id == userId)
+            // 登录成功/刷新令牌后签发令牌的场景等价"认证定位"，不能套用业务行级过滤；
+            // 否则匿名登录（CurrentUserId=0）时 Self 过滤会把 CreateId>0 的新建账号拦下，导致"登录成功却签发失败"。
+            // 注意必须走 tracking 查询：随后 UpdateUserLoginInfoAsync 会 UpdateAsync 该实体，
+            // 若用 AsNoTracking 则与 ChangeTracker 中已跟踪的同一实体冲突（EF Core IdentityMap 冲突）。
+            return await _repository.Query<ApplicationUser>().IgnoreQueryFilters()
+                .FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userId)
                 ?? throw new ResponseException("用户不存在或已删除");
         }
 

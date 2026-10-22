@@ -88,12 +88,11 @@ namespace IntegrationTests.Api.Identity
         }
 
         [Fact]
-        public async Task DataScope_SelfUser_ShouldSeeNoMoreThanAllUser()
+        public async Task DataScope_SelfUser_ShouldSeeOnlyHimself()
         {
-            // 契约级断言：Self 用户可见范围必须 ≤ All 用户可见范围（而非回 500/403）。
-            // 说明：当前 DataScopeMiddleware 未向 AppDbContext 注入 CurrentUserId（产品缺口，待单独任务修复），
-            // 因此 Self 过滤 e.CreateId == CurrentUserId 恒与 0 比较，结果与精确行数不相关；
-            // 本用例只验证访问链路与范围级约束，避免把产品缺口固化成错误断言。
+            // 契约级断言：Self 用户只能看到"自己创建 + 本人"的记录（e.CreateId == 本人 || e.Id == 本人）。
+            // 修复历史缺陷后（DataScopeMiddleware 补注入 CurrentUserId），
+            // Self 过滤不再与默认值 0 比较，必须精确可见=仅本人。
             string selfUserName = "";
             string allUserName = "";
             await WithScope(async sp =>
@@ -118,11 +117,12 @@ namespace IntegrationTests.Api.Identity
             allResponse.StatusCode.Should().Be(HttpStatusCode.OK);
             var allCount = allResponse.GetPaginationTotalCount();
 
-            // 说明：GetPageAsync 对非超管会排除 SuperAdmin 角色用户，
-            // 因此 All 用户可见 = 基线 4 − superadmin + 新增 2 = 5。
-            selfCount.Should().BeLessThanOrEqualTo(allCount, "Self 数据范围可见量不应超过 All");
-            selfCount.Should().BeGreaterThan(0, "Self 用户至少能看到自己");
+            // 说明：GetPageAsync 对非超管会排除 SuperAdmin 角色用户；
+            // All 用户可见 = 基线 4 − superadmin + 新增 2 = 5。
+            // Self 用户未创建过任何用户，故只可见本人 1 条（e.Id == 本人）。
+            selfCount.Should().Be(1, "Self 用户只能看到自己的记录");
             allCount.Should().Be(5, "All 用户应看到除 superadmin 外的全部可见用户（基线 3 + 新增 2）");
+            selfCount.Should().BeLessThan(allCount, "Self 可见量必须严格小于 All，证明行级过滤真正生效");
         }
 
         [Fact]

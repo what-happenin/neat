@@ -75,7 +75,9 @@ namespace Services.Modules.Auth
         public async Task<Tokens> PhoneAsync(LoginPhoneDto modelDto)
         {
             var identifier = modelDto.Phone?.Trim() ?? string.Empty;
-            var user = await _userManager.Users.FirstOrDefaultAsync(x => x.PhoneNumber == modelDto.Phone);
+            // 认证定位手机号：需绕过数据权限行级过滤（同 FindUserForPasswordLoginAsync 的理由）
+            var user = await _userManager.Users.IgnoreQueryFilters().Where(x => !x.IsDeleted)
+                .FirstOrDefaultAsync(x => x.PhoneNumber == modelDto.Phone);
             var guardKey = _securityPolicyEnforcer.BuildGuardKey(identifier, user);
 
             await _securityPolicyEnforcer.EnsureNotLockedAsync(guardKey);
@@ -112,7 +114,9 @@ namespace Services.Modules.Auth
         /// <returns>访问令牌与刷新令牌。</returns>
         public async Task<Tokens> OAuthAsync(int userId)
         {
-            var user = await _userManager.FindByIdAsync(userId.ToString());
+            // 三方授权登录：同样按 Id 定位账号，需绕过数据权限行级过滤
+            var user = await _userManager.Users.IgnoreQueryFilters().Where(x => !x.IsDeleted)
+                .FirstOrDefaultAsync(x => x.Id == userId);
             if (user == null)
             {
                 await WriteLoginLogAsync(0, userId.ToString(), LoginTypes.OAuth, false, "用户不存在或已删除");
@@ -125,13 +129,17 @@ namespace Services.Modules.Auth
         }
 
         /// <summary>
-        /// 按用户名/邮箱/手机号任一标识定位账号。
+        /// 按用户名/邮箱/手机号任一标识定位账号（认证专用）。
+        /// <para>
+        /// 必须绕过数据权限行级过滤：登录阶段尚不存在"当前用户上下文"（匿名请求 CurrentUserId=0），
+        /// 若套用 Self/Org 过滤会把"由他人创建但本人合法持有凭据"的账号一并拦掉（管理员建号后无法登录）。
+        /// 认证是身份定位，不是业务数据浏览，故用 IgnoreQueryFilters 放开行级过滤，仅保留软删（IsDeleted）排除。
         /// </summary>
-        /// <param name="identifier">输入标识。</param>
-        /// <returns>账号实体。</returns>
         private async Task<ApplicationUser?> FindUserForPasswordLoginAsync(string identifier)
         {
             return await _userManager.Users
+                .IgnoreQueryFilters()
+                .Where(x => !x.IsDeleted)
                 .FirstOrDefaultAsync(x => x.UserName == identifier || x.Email == identifier || x.PhoneNumber == identifier);
         }
 
