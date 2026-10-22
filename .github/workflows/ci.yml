@@ -129,3 +129,13 @@ jobs:
       # 文档站门禁：死链与一级/二级目录 index.md，同时是 VitePress 构建的前置步骤
       - name: 文档站校验
         run: node scripts/build/check-docs.mjs
+
+      # 文档站端到端构建：上面只是静态门禁，这里是真实 `vitepress build`，
+      # 捕获 markdown 编译/主题/导航配置类错误（S-3 上线前必须变绿）
+      - name: 安装文档站依赖
+        working-directory: clients/docs
+        run: pnpm install --frozen-lockfile
+
+      - name: 文档站构建
+        working-directory: clients/docs
+        run: node ../../scripts/build/check-docs.mjs && pnpm exec vitepress build .

@@ -32,14 +32,15 @@ Copyright (c) 2024-2026 简序 · Neat
 
 ### 许可证扫描记录
 
-**扫描日期**：2026-10-20
-**扫描范围**：`server/` 全部 227 个 NuGet 包（含传递依赖），数据源为 NuGet 官方注册表的 `licenseExpression` 字段。
+**扫描日期**：2026-10-22（由 `scripts/compliance/scan-licenses.mjs` 重扫，脚本可重复执行）
+**扫描范围**：`server/` 227 个 NuGet 包（含传递依赖）+ `clients/*/` 543 个 npm 包 = **770** 个。
+**台账**：完整清单见 `clients/docs/ops/compliance/许可证台账.md`（含包名/版本/许可证/风险）。
 
 **结论**：
 
-- **未发现 GPL / AGPL 强 Copyleft 依赖**。
-- 唯一含 Copyleft 选项的依赖为 `RabbitMQ.Client 6.8.1`，声明为 `Apache-2.0 OR MPL-2.0`（双许可可选 Apache-2.0；MPL-2.0 属文件级弱 Copyleft，与 MIT 分发兼容）。
-- 主力依赖为 `Microsoft.*`（MIT）、`Newtonsoft.Json`（MIT）、`MS-PL OR Apache-2.0`、`BSD-2-Clause`、`Apache-2.0`，均与 MIT 兼容。
-- **待人工核实**：`AlibabaCloud.*`、`TencentCloudSDK.*` 共 8 个包的 NuGet 元数据未声明许可证，其源仓库 LICENSE 需人工确认。
+- **🔴 强传染性（需处置）**：`AutoMapper 16.2.0` 自 2025 年 7 月起由 MIT 改为 **RPL-1.5**（Reciprocal Public License 1.5，强 Copyleft 且与 MIT 不兼容）。项目使用面较广（42 个文件、175 处调用），**处置方案未决，需评估降级至 14.x（MIT）/替换映射库/获取商业许可**。
+- **🟡 弱 Copyleft**：`Hangfire.Core/AspNetCore/SqlServer/NetCore 1.8.15`（LGPL-3.0，动态链接使用并保留声明即可）、`RabbitMQ.Client 6.8.1`（`Apache-2.0 OR MPL-2.0` 双许可，可选宽松的 Apache-2.0）。
+- **🟢 宽松**：`Microsoft.*`（MIT）、`Newtonsoft.Json`（MIT）等 642 包，与 MIT 兼容。
+- **⚪ 待人工核实**：122 个包本地元数据未声明许可证（含 `AlibabaCloud.*`、`TencentCloudSDK.*`、7 个 npm 包未安装）；其中阿里/腾讯系 SDK 官方仓库以 Apache-2.0 发布，需逐个核对源仓库。
 
-> ⚠️ 本记录为一次快照，新增依赖后请重新扫描。第三方组件的许可证与版权声明归属各自作者，本项目仅作分发，不做担保。
+> ⚠️ 本记录由扫描脚本自动生成核对，新增依赖后请运行 `node scripts/compliance/scan-licenses.mjs -o clients/docs/ops/compliance/许可证台账.md` 重新扫描。第三方组件的许可证与版权声明归属各自作者，本项目仅作分发，不做担保。
