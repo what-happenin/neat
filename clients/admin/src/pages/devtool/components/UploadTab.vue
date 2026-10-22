@@ -1,25 +1,22 @@
 <script setup lang="ts">
-import type { UploadAlbumItem } from '@/components/upload/UploadAlbum.vue'
+import type { FileAssetItem } from '@/components/upload/FileUpload.vue'
 import { reactive, ref } from 'vue'
 import ImportDialog from '@/components/import/ImportDialog.vue'
-import UploadAlbum from '@/components/upload/UploadAlbum.vue'
-import UploadAttach from '@/components/upload/UploadAttach.vue'
-import UploadImage from '@/components/upload/UploadImage.vue'
-import UploadText from '@/components/upload/UploadText.vue'
+import FileUpload from '@/components/upload/FileUpload.vue'
+import ImageUpload from '@/components/upload/ImageUpload.vue'
 
 // --- 上传数据 ---
 interface DemoUploadState {
   image: string | null
-  textUrl: string | null
 }
 
 const uploadState = reactive<DemoUploadState>({
   image: '',
-  textUrl: '',
 })
 
-// UploadAlbum 图集回显（v-model 双向绑定）
-const albumList = ref<UploadAlbumItem[]>([])
+// FileUpload 回显（v-model 双向绑定）
+const pictureList = ref<FileAssetItem[]>([])
+const attachList = ref<FileAssetItem[]>([])
 const importVisible = ref(false)
 </script>
 
@@ -27,37 +24,46 @@ const importVisible = ref(false)
   <div class="component-group">
     <el-row :gutter="20">
       <el-col :span="8">
-        <el-card shadow="hover" header="UploadImage (单图上传)">
-          <UploadImage v-model="uploadState.image" title="头像上传" />
+        <el-card shadow="hover" header="ImageUpload (单图上传)">
+          <ImageUpload v-model="uploadState.image" action="/api/admin/system/uploads" />
           <div class="value-display">
             URL: {{ uploadState.image }}
           </div>
         </el-card>
       </el-col>
       <el-col :span="8">
-        <el-card shadow="hover" header="UploadAlbum (图集上传)">
-          <UploadAlbum v-model="albumList" action="/api/upload" :limit="5" />
+        <el-card shadow="hover" header="FileUpload picture-card (图集卡片)">
+          <FileUpload
+            v-model="pictureList"
+            list-type="picture-card"
+            action="/api/admin/system/uploads"
+            :limit="5"
+            accept="jpg,jpeg,png,gif,bmp,webp"
+            drag
+          />
           <div class="value-display text-ellipsis">
-            已回显 {{ albumList.length }} 张
+            已回显 {{ pictureList.length }} 个
           </div>
         </el-card>
       </el-col>
       <el-col :span="8">
-        <el-card shadow="hover" header="UploadText (文本框上传)">
-          <UploadText v-model="uploadState.textUrl" placeholder="输入或上传文件" />
-          <div class="value-display">
-            URL: {{ uploadState.textUrl }}
+        <el-card shadow="hover" header="FileUpload text (附件列表)">
+          <FileUpload
+            v-model="attachList"
+            list-type="text"
+            action="/api/admin/system/uploads"
+            :limit="3"
+            accept="zip,rar,doc,pdf,jpg,png"
+            :size="5000"
+          />
+          <div class="value-display text-ellipsis">
+            已回显 {{ attachList.length }} 个
           </div>
         </el-card>
       </el-col>
     </el-row>
 
     <el-row :gutter="20" class="mt-20">
-      <el-col :span="12">
-        <el-card shadow="hover" header="UploadAttach (附件列表)">
-          <UploadAttach action="/api/upload" :limit="3" placeholder="上传附件" exts="zip,rar,doc,pdf" :size="5000" />
-        </el-card>
-      </el-col>
       <el-col :span="12">
         <el-card shadow="hover" header="ImportDialog (导入弹窗)">
           <!-- 演示假端点：import-url / template-url 接入真实报表导入时替换为实际接口 -->
@@ -71,6 +77,22 @@ const importVisible = ref(false)
             template-url="/api/demo/template"
             accept=".xlsx"
           />
+        </el-card>
+      </el-col>
+      <el-col :span="12">
+        <el-card shadow="hover" header="FileUpload drag + 失败重试">
+          <FileUpload
+            v-model="attachList"
+            list-type="text"
+            action="/api/admin/system/uploads"
+            :limit="8"
+            accept="zip,rar,doc,pdf,jpg,png"
+            :size="5000"
+            drag
+          />
+          <div class="value-display">
+            拖拽上传；上传失败条目可点击重试
+          </div>
         </el-card>
       </el-col>
     </el-row>

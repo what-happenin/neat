@@ -5,7 +5,7 @@ import { QuestionFilled } from '@element-plus/icons-vue'
 import { reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { ConfigApi } from '@/api/generated/system'
-import UploadText from '@/components/upload/UploadText.vue'
+import ImageUpload from '@/components/upload/ImageUpload.vue'
 
 /** 基本信息配置子表单：自包含 model/rules/load/save，由父容器统一编排加载与保存 */
 defineOptions({ name: 'SiteBaseForm' })
@@ -92,7 +92,12 @@ defineExpose({ load, save })
         </el-col>
         <el-col :xs="24" :sm="12">
           <el-form-item prop="webLogo" label="主站LOGO">
-            <UploadText v-model="model.webLogo" placeholder="请上传文件" exts="jpg,jpeg,png,gif,webp" :size="1024" />
+            <ImageUpload
+              v-model="model.webLogo"
+              action="/api/admin/system/uploads"
+              :size="1024"
+              :boxwh="120"
+            />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="12">

@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import type { FormInstance, UploadRawFile, UploadRequestOptions } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 import type { PaginationMeta } from '@/composables/useListHelpers'
-import { Plus } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
+import ImageUpload from '@/components/upload/ImageUpload.vue'
 import service from '@/request/http'
 import { useUserStore } from '@/stores/user'
 import { Validators } from '@/utils/validate'
@@ -33,14 +33,6 @@ interface LoginLogRow {
   operatingSystem?: string
   isSuccess?: boolean
   failReason?: string
-}
-
-interface UploadImageResult {
-  filePath: string
-}
-
-interface PageProxy {
-  $api: { loadFile: (file?: string | null) => string }
 }
 
 /** 修改密码表单模型 */
@@ -76,7 +68,6 @@ function validateConfirm(_rule: unknown, value: unknown, callback: ValidateCallb
 
 const identityUserApi = createApi(IdentityUserApi)
 const userStore = useUserStore()
-const proxy = getCurrentInstance()!.proxy as unknown as PageProxy
 
 const formRef = ref<FormInstance>()
 const saving = ref(false)
@@ -129,7 +120,6 @@ const sectionNav = [
   { key: 'logs', label: '最近登录' },
   { key: 'cancel', label: '账号注销' },
 ] as const
-const avatarUrl = computed(() => (profile.avatar ? proxy.$api.loadFile(profile.avatar) : ''))
 
 /** 解析响应头 x-pagination（字符串或对象） */
 function parsePagination(header: unknown): PaginationMeta {
@@ -200,57 +190,6 @@ async function saveProfile() {
   }
 }
 
-// 图片 MIME 校验正则（提到模块作用域，避免每次调用重复编译）
-const IMAGE_TYPE_RE = /^image\/\w+$/i
-
-function beforeAvatarUpload(file: UploadRawFile) {
-  const isImage = IMAGE_TYPE_RE.test(file.type)
-  if (!isImage) {
-    ElMessage.error('只能上传图片文件')
-    return false
-  }
-
-  const fileSizeKb = file.size / 1024
-  if (fileSizeKb > 5120) {
-    ElMessage.error('图片大小不能超过 5MB')
-    return false
-  }
-
-  return true
-}
-
-async function uploadAvatar(options: UploadRequestOptions) {
-  const file = options.file as UploadRawFile
-  if (!beforeAvatarUpload(file))
-    return
-
-  avatarUploading.value = true
-  const formData = new FormData()
-  formData.append('file', file)
-  try {
-    const res = await service<unknown, UploadImageResult[]>({
-      method: 'post',
-      url: '/api/admin/system/uploads',
-      data: formData,
-      headers: { 'Content-Type': 'multipart/form-data' },
-    })
-    const filePath = res?.[0]?.filePath
-    if (!filePath) {
-      throw new Error('未返回头像地址')
-    }
-    profile.avatar = filePath
-    ElMessage.success('头像上传成功')
-    options.onSuccess?.(res as unknown as Record<string, unknown>)
-  }
-  catch (error) {
-    ElMessage.error((error as Error)?.message || '头像上传失败，请重试')
-    options.onError?.(error as Error)
-  }
-  finally {
-    avatarUploading.value = false
-  }
-}
-
 async function removeAvatar() {
   if (!profile.avatar)
     return
@@ -272,6 +211,11 @@ async function removeAvatar() {
 
   profile.avatar = ''
   ElMessage.success('头像已移除')
+}
+
+/** 头像上传中状态（ImageUpload 事件驱动，替代原手写 uploadAvatar 的 loading） */
+function handleAvatarUploading(val: boolean) {
+  avatarUploading.value = val
 }
 
 // 提交修改密码：成功后后端会写踢出时间戳使旧令牌失效，配合前端登出
@@ -388,21 +332,13 @@ onMounted(() => {
 
             <div class="profile-head">
               <div class="avatar-panel">
-                <el-upload
-                  class="avatar-uploader"
-                  action="#"
-                  accept="image/*"
-                  :show-file-list="false"
-                  :http-request="uploadAvatar"
-                  :before-upload="beforeAvatarUpload"
-                  :disabled="avatarUploading"
-                >
-                  <img v-if="avatarUrl" :src="avatarUrl" class="avatar-uploader__image">
-                  <div v-else class="avatar-uploader__placeholder">
-                    <el-icon><Plus /></el-icon>
-                    <span>上传头像</span>
-                  </div>
-                </el-upload>
+                <ImageUpload
+                  v-model="profile.avatar"
+                  action="/api/admin/system/uploads"
+                  :boxwh="88"
+                  :deletable="false"
+                  @uploading="handleAvatarUploading"
+                />
                 <div class="avatar-panel__actions">
                   <span class="avatar-panel__hint">点击头像即可更换</span>
                   <el-button size="small" text :disabled="!profile.avatar || avatarUploading" @click="removeAvatar">

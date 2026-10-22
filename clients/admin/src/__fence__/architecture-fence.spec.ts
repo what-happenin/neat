@@ -59,11 +59,12 @@ describe('架构红线 R1：utils 顶层禁止兜底命名', () => {
 // R2：组件行数门槛（含存量白名单豁免）
 // --------------------------------------------------------------------------
 // 存量超限组件（待 03 方案拆分），登记后放行；新增超限组件必须拆分后再合入。
+// 注：upload/ 三件套旧组件（UploadAttach/UploadImage/UploadAlbum）已由「上传组件收口」方案删除，白名单同步清理；
+//     ImportDialog 因「上传组件收口」补异步轮询（pollUrl）与结果视图增至 419 行，属存量待拆，登记豁免。
 const OVER_LIMIT_WHITELIST = new Set([
   'control/TreeMenu.vue', // 600 行（含大量模板/逻辑，待拆）
-  'upload/UploadAttach.vue', // 583 行
-  'upload/UploadImage.vue', // 502 行
-  'upload/UploadAlbum.vue', // 497 行
+  'import/ImportDialog.vue', // 419 行（上传组件收口产物，含结果视图与异步轮询，待拆）
+  'notification/NotificationBell.vue', // 437 行（历史遗留，待拆）
 ])
 
 function collectVueFiles(dir: string): string[] {

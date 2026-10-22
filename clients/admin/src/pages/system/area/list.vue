@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import type { FormInstance, FormRules, UploadFile } from 'element-plus'
+import type { FormInstance, FormRules } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
 import type { AreasImportEditDto } from '@/api/generated/system'
 import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
 import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
-import { UploadFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { AreaApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
+import ImportDialog from '@/components/import/ImportDialog.vue'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
@@ -38,14 +38,6 @@ interface AreaRow {
   [key: string]: unknown
 }
 
-/** 文件导入作业进度（后端 AreaImportStatusDto 未进 Swagger schema，页面本地声明对齐字段） */
-interface AreaImportStatus {
-  status?: string
-  inserted?: number
-  updated?: number
-  message?: string
-}
-
 /** 树表组件 ref 暴露的最小方法集 */
 interface ProTreeTableExposed {
   clearSelection: () => void
@@ -56,7 +48,7 @@ interface ProTreeTableExposed {
   规范：PageContainer + SearchForm（Inline，搜索与操作同行）+ ProTreeTable（树表，展开时按级拉取）
   搜索：组合条件（关键字/级别/状态/上级），后端返回化简树（命中节点+祖先链），同一张树表内高亮命中
   编辑：弹窗（edit.vue），支持改父级（后端级联重算）；行内可改排序/状态
-  导入：文件上传走异步作业（Hangfire），前端轮询 taskId 展示进度；复制粘贴仅限小量自定义区划
+  导入：文件上传走 ImportDialog（异步作业 + 轮询，进度与轮询清理由组件内部收口）；复制粘贴仅限小量自定义区划
 */
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
 const tableRef = ref<ProTreeTableExposed>()
@@ -68,12 +60,8 @@ const { confirmDelete } = useConfirmDelete(proxy)
 const datas = reactive<{
   loading: boolean
   showImportDialog: boolean
+  showFileImportDialog: boolean // 上传文件页签内 ImportDialog（异步作业）的开关
   importTab: string // 导入弹窗当前页签：file / text
-  importFile: File | null // 待上传文件
-  importTaskId: string // 异步导入任务标识
-  importStatus: AreaImportStatus | null // 异步导入进度
-  importing: boolean // 轮询进行中
-  pollTimer: number | null
   searchParam: { keyword: string, level: number | null, isActive: boolean | null, parentId: number | null }
   listData: AreaRow[] // 树数据（懒加载：仅顶级，展开时拉取子级；搜索态为化简树）
   searching: boolean
@@ -87,12 +75,8 @@ const datas = reactive<{
 }>({
   loading: false,
   showImportDialog: false, // 导入窗口
+  showFileImportDialog: false,
   importTab: 'file',
-  importFile: null,
-  importTaskId: '',
-  importStatus: null,
-  importing: false,
-  pollTimer: null,
   searchParam: {
     keyword: '',
     level: null,
@@ -314,91 +298,16 @@ function rowClassName({ row }: { row: AreaRow }): string {
   return row.isMatched ? 'area-matched-row' : ''
 }
 
-// ============ 导入：文件上传（异步作业 + 轮询） ============
+// ============ 导入：文件上传（复用 ImportDialog，异步作业轮询由组件内部收口） ============
 
-// 选择文件（el-upload 拖拽/点选回调；限制 .json，大小 ≤ 20MB）
-function handleFileSelect(uploadFile: UploadFile) {
-  const raw = uploadFile.raw
-  if (!raw)
-    return
-  if (!raw.name.toLowerCase().endsWith('.json')) {
-    proxy.$message.warning('请选择 .json 格式的文件')
-    datas.importFile = null
-    return
-  }
-  if (raw.size > 20 * 1024 * 1024) {
-    proxy.$message.warning('文件过大（>20MB），请使用服务端脚本导入')
-    datas.importFile = null
-    return
-  }
-  datas.importFile = raw
+// 文件导入成功（ImportDialog 轮询 done 后触发）：重新拉取树数据
+function handleImportSuccess() {
+  resetSearch()
 }
 
-// 提交文件导入：上传 → 拿到 taskId → 轮询状态
-async function submitFileImport() {
-  if (!datas.importFile) {
-    proxy.$message.warning('请先选择 JSON 文件')
-    return
-  }
-  datas.importing = true
-  try {
-    // 生成 API 的 multipart 签名：uploadFile 参数即为待上传文件，内部自动构建 FormData（字段名与后端 IFormFile 一致）
-    const res = await areaApi.apiAdminSystemAreasImportFilePost(datas.importFile)
-    const body = res.data as unknown as { taskId?: string }
-    if (!body?.taskId) {
-      throw new Error('导入任务未创建成功')
-    }
-    datas.importTaskId = body.taskId
-    datas.importStatus = { status: 'running', message: '文件已上传，正在导入…' }
-    startPoll()
-  }
-  catch {
-    datas.importing = false
-  }
-}
-
-// 轮询导入状态（每 2 秒），直到 done/failed
-function startPoll() {
-  stopPoll()
-  datas.pollTimer = window.setInterval(async () => {
-    try {
-      const res = await areaApi.apiAdminSystemAreasImportStatusGet(datas.importTaskId)
-      const status = res.data as unknown as AreaImportStatus
-      datas.importStatus = status
-      if (status.status === 'done') {
-        stopPoll()
-        datas.importing = false
-        proxy.$message.success(status.message || '导入完成')
-        datas.showImportDialog = false
-        resetSearch()
-      }
-      else if (status.status === 'failed') {
-        stopPoll()
-        datas.importing = false
-        proxy.$message.error(status.message || '导入失败')
-      }
-    }
-    catch {
-      // 网络抖动：继续轮询，不中断
-    }
-  }, 2000)
-}
-
-function stopPoll() {
-  if (datas.pollTimer) {
-    window.clearInterval(datas.pollTimer)
-    datas.pollTimer = null
-  }
-}
-
-// 取消/关闭导入弹窗时停止轮询
+// 取消/关闭导入弹窗（复制粘贴页签使用；上传页签由 ImportDialog 的 v-model 联动关闭）
 function closeImportDialog() {
-  stopPoll()
   datas.showImportDialog = false
-  datas.importing = false
-  datas.importFile = null
-  datas.importTaskId = ''
-  datas.importStatus = null
 }
 
 // ============ 导入：复制粘贴（小量） ============
@@ -546,85 +455,22 @@ initData()
       </ProTreeTable>
     </el-card>
 
-    <!-- 批量导入弹窗 -->
-    <el-dialog v-model="datas.showImportDialog" title="批量导入" :width="DIALOG_WIDTH.lg" append-to-body @closed="stopPoll">
+    <!-- 批量导入弹窗：上传文件 → ImportDialog（异步作业 + 进度轮询收口），复制粘贴仅小量自定义区划 -->
+    <el-dialog v-model="datas.showImportDialog" title="批量导入" :width="DIALOG_WIDTH.lg">
       <el-tabs v-model="datas.importTab">
-        <!-- 页签1：文件上传（异步作业） -->
+        <!-- 页签1：文件上传（点击按钮唤起 ImportDialog，选择/进度/轮询清理均由组件内部管理） -->
         <el-tab-pane label="上传文件" name="file">
-          <PageForm pure>
-            <el-form label-width="100px">
-              <el-form-item label="导入说明">
-                <p class="grey" style="line-height:24px;">
-                  标准行政区划数据（省市区）推荐上传 slightlee/regions-data 导出的 JSON 文件（数据来源：国家地名信息库，网址 https://github.com/slightlee/regions-data）。
-                  支持扁平结构（含 code/name/parent_code/level 字段）或树形结构（含 children 字段）。
-                </p>
-                <p class="grey" style="line-height:24px;">
-                  导入在后台异步执行，不会卡住页面；按行政区划代码幂等合并（存在则更新、不存在则新增），无 code 的记录作为自定义区划新增，不会被标准数据覆盖。完成后会提示「新增/更新」条数。
-                </p>
-              </el-form-item>
-              <el-form-item label="选择文件">
-                <el-upload
-                  class="area-import-upload"
-                  drag
-                  accept=".json"
-                  :auto-upload="false"
-                  :show-file-list="false"
-                  :disabled="datas.importing"
-                  :on-change="handleFileSelect"
-                >
-                  <el-icon class="el-icon--upload">
-                    <UploadFilled />
-                  </el-icon>
-                  <div class="el-upload__text">
-                    {{ datas.importFile ? datas.importFile.name : '点击或拖拽 JSON 文件到此处' }}
-                  </div>
-                  <template #tip>
-                    <div class="el-upload__tip">
-                      仅支持 .json 文件，大小不超过 20MB
-                    </div>
-                  </template>
-                </el-upload>
-              </el-form-item>
-              <el-form-item v-if="datas.importing || datas.importStatus" label="导入进度">
-                <div style="width:100%">
-                  <el-progress
-                    v-if="datas.importStatus?.status === 'running'"
-                    :percentage="50"
-                    :indeterminate="true"
-                    :duration="2"
-                    :show-text="false"
-                  />
-                  <el-alert
-                    v-if="datas.importStatus?.status === 'running'"
-                    type="info"
-                    :closable="false"
-                    show-icon
-                    :title="datas.importStatus.message || '正在导入，请稍候…'"
-                  />
-                  <el-alert
-                    v-else-if="datas.importStatus?.status === 'done'"
-                    type="success"
-                    :closable="false"
-                    show-icon
-                    :title="datas.importStatus.message || '导入完成'"
-                  />
-                  <el-alert
-                    v-else-if="datas.importStatus?.status === 'failed'"
-                    type="error"
-                    :closable="false"
-                    show-icon
-                    :title="datas.importStatus.message || '导入失败'"
-                  />
-                </div>
-              </el-form-item>
-            </el-form>
-          </PageForm>
-          <div class="dialog-footer" style="margin-top:18px;">
-            <el-button type="primary" :loading="datas.importing" :disabled="!datas.importFile" @click="submitFileImport">
-              上传并导入
-            </el-button>
-            <el-button type="warning" @click="closeImportDialog">
-              关 闭
+          <div style="padding: 8px 4px;">
+            <p class="grey" style="line-height:24px;">
+              标准行政区划数据（省市区）推荐上传 slightlee/regions-data 导出的 JSON 文件（数据来源：国家地名信息库，网址 https://github.com/slightlee/regions-data）。
+              支持扁平结构（含 code/name/parent_code/level 字段）或树形结构（含 children 字段）。
+            </p>
+            <p class="grey" style="line-height:24px;">
+              导入在后台异步执行，不会卡住页面；按行政区划代码幂等合并（存在则更新、不存在则新增），无 code 的记录作为自定义区划新增，不会被标准数据覆盖。完成后会提示「新增/更新」条数。
+            </p>
+            <el-divider />
+            <el-button type="primary" icon="UploadFilled" @click="datas.showFileImportDialog = true">
+              开始导入 JSON 文件
             </el-button>
           </div>
         </el-tab-pane>
@@ -659,6 +505,18 @@ initData()
         </el-tab-pane>
       </el-tabs>
     </el-dialog>
+
+    <!-- 文件导入向导（异步作业：上传 → 轮询状态 → 结果/错误明细；关闭自动停止轮询） -->
+    <ImportDialog
+      v-model="datas.showFileImportDialog"
+      title="批量导入（JSON 文件）"
+      import-url="/api/admin/system/areas/import/file"
+      poll-url="/api/admin/system/areas/import/status"
+      file-field-name="uploadFile"
+      accept=".json"
+      :max-size="20 * 1024 * 1024"
+      @success="handleImportSuccess"
+    />
 
     <!-- 编辑弹窗 -->
     <EditPage

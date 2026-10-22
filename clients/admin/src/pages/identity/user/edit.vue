@@ -11,7 +11,7 @@ import { IdentityUserApi, OrgApi, RoleApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
-import UploadImage from '@/components/upload/UploadImage.vue'
+import ImageUpload from '@/components/upload/ImageUpload.vue'
 import { useEnumStore } from '@/stores/enums'
 import { Validators } from '@/utils/validate'
 
@@ -274,7 +274,7 @@ onMounted(() => {
           </el-col>
           <el-col :xs="24" :md="12">
             <el-form-item label="上传头像">
-              <UploadImage v-model="datas.model.avatar" action="/api/admin/system/uploads" />
+              <ImageUpload v-model="datas.model.avatar" action="/api/admin/system/uploads" />
             </el-form-item>
 
             <el-form-item>

@@ -2,8 +2,9 @@
 import type { UploadFile, UploadInstance } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
 import { UploadFilled } from '@element-plus/icons-vue'
-import { computed, getCurrentInstance, ref, watch } from 'vue'
+import { computed, getCurrentInstance, onUnmounted, ref, watch } from 'vue'
 import { exportFile, importFile } from '@/utils/file'
+import { useImportPoll } from './use-import-poll'
 
 /** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
 type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
@@ -42,8 +43,16 @@ export interface ImportDialogProps {
   title?: string
   /** 导入接口地址（必填） */
   importUrl: string
+  /**
+   * 异步导入作业状态查询地址（可选）
+   * 配了则上传接口返回 { taskId }，组件按每 2 秒轮询 pollUrl?taskId=xxx，直到 done/failed；
+   * 未配则按同步导入处理（上传接口直接返回导入结果）。
+   */
+  pollUrl?: string
   /** 模板下载地址 */
   templateUrl?: string
+  /** multipart 文件字段名（默认 file；个别后端约定不同，如 area 导入为 uploadFile） */
+  fileFieldName?: string
   /** 允许的文件类型（逗号分隔） */
   accept?: string
   /** 文件大小上限（字节） */
@@ -82,6 +91,8 @@ const props = withDefaults(defineProps<ImportDialogProps>(), {
   title: '导入数据',
   templateUrl: '',
   accept: '.xlsx,.xls',
+  pollUrl: '',
+  fileFieldName: 'file',
   // 10MB
   maxSize: 10 * 1024 * 1024,
   width: '800px',
@@ -101,6 +112,28 @@ const importing = ref(false)
 const importResult = ref<ImportResult | null>(null)
 const selectedFile = ref<File | null>(null)
 const view = ref<'upload' | 'result'>('upload')
+
+// 异步导入作业轮询（配 pollUrl 时使用）：done → 进结果视图 / failed → 报错；关闭弹窗由 stopPolling 清理
+const { polling, pollMessage, start: startPolling, stop: stopPolling } = useImportPoll({
+  pollUrl: props.pollUrl,
+  onDone: (status) => {
+    const inserted = status.inserted ?? 0
+    const updated = status.updated ?? 0
+    importResult.value = {
+      hasErrors: false,
+      message: status.message || '导入完成',
+      totalCount: inserted + updated,
+      successCount: inserted + updated,
+      failureCount: 0,
+    }
+    emit('success', importResult.value)
+    view.value = 'result'
+  },
+  onFailed: (message) => {
+    proxy.$message.error(message)
+    emit('error', new Error(message))
+  },
+})
 
 const visible = computed<boolean>({
   get: () => props.modelValue,
@@ -125,20 +158,22 @@ const maxSizeText = computed(() => {
   return `${(size / 1024 / 1024).toFixed(0)} MB`
 })
 
+function resetState() {
+  stopPolling()
+  view.value = 'upload'
+  importResult.value = null
+  selectedFile.value = null
+  pollMessage.value = ''
+  if (uploadRef.value) {
+    uploadRef.value.clearFiles()
+  }
+}
+
 watch(() => props.modelValue, (newVal) => {
   if (newVal) {
     resetState()
   }
 })
-
-function resetState() {
-  view.value = 'upload'
-  importResult.value = null
-  selectedFile.value = null
-  if (uploadRef.value) {
-    uploadRef.value.clearFiles()
-  }
-}
 
 function goBackToUpload() {
   resetState()
@@ -201,12 +236,24 @@ async function handleImport() {
     url: props.importUrl,
     // validateFile 已确保非空
     file: selectedFile.value!,
+    fileFieldName: props.fileFieldName,
     extraData: props.extraData,
     onBefore: () => { importing.value = true },
     onSuccess: (result) => {
+      // 异步作业导入：上传接口返回 { taskId }，需继续轮询 pollUrl 直到 done/failed
+      if (props.pollUrl) {
+        const body = result as { taskId?: string }
+        if (!body?.taskId) {
+          proxy.$message.error('导入任务未创建成功，请重试')
+          return
+        }
+        startPolling(body.taskId)
+        return
+      }
+      // 同步导入：直接渲染结果视图
       // importFile 的回调参数声明为 unknown，此处按约定的导入结果结构收窄（运行期不变）
       importResult.value = result as ImportResult
-      view.value = 'result' // 切换到结果视图
+      view.value = 'result'
       emit('success', result as ImportResult)
       // 不再在这里显示全局消息，因为结果视图已经足够清晰
     },
@@ -220,12 +267,23 @@ async function handleImport() {
 }
 
 function handleClose() {
+  stopPolling()
   visible.value = false
 }
+
+// 页面卸载时兜底清理轮询（防泄漏）
+onUnmounted(stopPolling)
 </script>
 
 <template>
-  <el-dialog v-model="visible" :title="title" :width="width" :close-on-click-modal="false" @close="handleClose">
+  <el-dialog
+    v-model="visible"
+    :title="title"
+    :width="width"
+    :close-on-click-modal="false"
+    append-to-body
+    @close="handleClose"
+  >
     <!-- 视图容器 -->
     <div class="import-dialog-container">
       <!-- 上传视图 -->
@@ -234,7 +292,7 @@ function handleClose() {
         <el-alert type="info" :closable="false" style="margin-bottom: 20px;">
           <template #title>
             <div>
-              <p style="margin-bottom: 4px; display: flex; align-items: center;">
+              <p v-if="templateUrl" style="margin-bottom: 4px; display: flex; align-items: center;">
                 <span>1. 请先下载导入模板，按照模板格式填写数据</span>
                 <el-button-group size="small" style="margin-left: 10px;">
                   <el-button
@@ -247,6 +305,10 @@ function handleClose() {
                     下载 {{ format.toUpperCase() }} 模板
                   </el-button>
                 </el-button-group>
+              </p>
+              <!-- 无模板来源（如 JSON 数据导入）时省略下载步骤 -->
+              <p v-else style="margin-bottom: 4px;">
+                1. 选择要导入的文件，点击「开始导入」上传处理
               </p>
               <p style="margin-bottom: 4px;">
                 2. 支持 {{ acceptText }} 格式的文件
@@ -282,6 +344,18 @@ function handleClose() {
             </div>
           </template>
         </el-upload>
+
+        <!-- 异步导入进度（配了 pollUrl 且已提交） -->
+        <div v-if="polling" style="margin-top: 15px;">
+          <el-progress :percentage="50" :indeterminate="true" :duration="2" :show-text="false" />
+          <el-alert
+            type="info"
+            :closable="false"
+            show-icon
+            :title="pollMessage || '正在导入，请稍候…'"
+            style="margin-top: 10px;"
+          />
+        </div>
       </div>
 
       <!-- 结果视图 -->
@@ -322,8 +396,8 @@ function handleClose() {
           <el-button @click="handleClose">
             取消
           </el-button>
-          <el-button type="primary" :loading="importing" @click="handleImport">
-            开始导入
+          <el-button type="primary" :loading="importing" :disabled="polling" @click="handleImport">
+            {{ polling ? '导入中…' : '开始导入' }}
           </el-button>
         </template>
         <!-- 结果视图的按钮 -->

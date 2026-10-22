@@ -7,7 +7,7 @@ import { createApi } from '@/api/client-factory'
 import { OAuthProviderApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
-import UploadImage from '@/components/upload/UploadImage.vue'
+import ImageUpload from '@/components/upload/ImageUpload.vue'
 
 /** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
 type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
@@ -173,7 +173,7 @@ onMounted(() => {
           </el-col>
           <el-col :xs="24" :md="12">
             <el-form-item label="显示图标">
-              <UploadImage v-model="datas.model.imgUrl" />
+              <ImageUpload v-model="datas.model.imgUrl" action="/api/admin/system/uploads" />
             </el-form-item>
             <el-form-item prop="clientId" label="AppId">
               <el-input v-model="datas.model.clientId" placeholder="必填，开放平台提供的AppId" />

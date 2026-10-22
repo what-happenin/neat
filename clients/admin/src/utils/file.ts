@@ -175,6 +175,8 @@ export interface ImportFileOptions {
   file: File
   /** 额外的表单数据 */
   extraData?: Record<string, unknown>
+  /** multipart 文件字段名（默认 file；个别后端约定不同，如 area 导入为 uploadFile） */
+  fileFieldName?: string
   /** 是否显示全局 loading */
   loading?: boolean
   onBefore?: () => void
@@ -190,6 +192,7 @@ export async function importFile(options: ImportFileOptions): Promise<unknown> {
     url,
     file,
     extraData = {},
+    fileFieldName = 'file',
     loading = false,
     onBefore,
     onSuccess,
@@ -213,7 +216,7 @@ export async function importFile(options: ImportFileOptions): Promise<unknown> {
 
     // 2. 构建 FormData（multipart/form-data）
     const formData = new FormData()
-    formData.append('file', file)
+    formData.append(fileFieldName, file)
 
     // 添加额外的表单数据
     Object.entries(extraData).forEach(([key, value]) => {
