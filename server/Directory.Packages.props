@@ -58,7 +58,8 @@
     <PackageVersion Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.0" />
   </ItemGroup>
   <ItemGroup Label="DI / 映射 / 模板 / 任务调度（src/Web、src/Domain、src/Services）">
-    <PackageVersion Include="AutoMapper" Version="16.2.0" />
+    <!-- AutoMapper 固定在 14.x（MIT）：15.0.0+ 为 RPL-1.5 强 Copyleft/商业双许可（Lucky Penny），禁止升级（见 NOTICE 与合规台账） -->
+    <PackageVersion Include="AutoMapper" Version="14.0.0" />
     <!-- Scriban：代码生成器 CodeGenService 的模板引擎 -->
     <PackageVersion Include="Scriban" Version="7.5.0" />
     <PackageVersion Include="Quartz.AspNetCore" Version="3.8.0" />
