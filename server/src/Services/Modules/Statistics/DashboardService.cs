@@ -2,6 +2,7 @@ using Contracts.Modules.Statistics;
 using Core.Constants;
 using Core.Infrastructure;
 using Core.Infrastructure.Cache;
+using Core.Infrastructure.Parsing;
 using DataAccess.Repositories;
 using Domain.Dtos.Statistics;
 using Domain.Entities.Identity;
