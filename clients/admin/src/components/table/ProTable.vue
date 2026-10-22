@@ -2,6 +2,7 @@
 import type { TableInstance } from 'element-plus'
 import type { VNode } from 'vue'
 import type { SortChange } from '@/composables/useListHelpers'
+import { WarningFilled } from '@element-plus/icons-vue'
 import { reactive, ref, watch } from 'vue'
 import { DEFAULT_PAGE_SIZE, PAGE_SIZE_OPTIONS } from '@/constants/layout'
 
@@ -60,6 +61,8 @@ export interface ProTableProps<T = ProTableRow> {
   pageSize?: number
   /** 加载状态 (Loading) */
   loading?: boolean
+  /** 加载失败状态 (加载中不显示；展示失败占位 + 重试按钮) */
+  error?: boolean
   /** 数据总条数 (用于分页) */
   total?: number
   /** 是否显示分页组件 */
@@ -100,6 +103,8 @@ const props = withDefaults(defineProps<ProTableProps<T>>(), {
   pageSize: DEFAULT_PAGE_SIZE,
   // 加载状态 (Loading)
   loading: false,
+  // 加载失败状态 (默认非失败)
+  error: false,
   // 数据总条数 (用于分页)
   total: 0,
   // 是否显示分页组件
@@ -190,6 +195,19 @@ defineExpose({
       @sort-change="handleSortChange"
     >
       <slot />
+      <!-- 加载失败占位：数据为空且 error=true 时展示（替代默认"暂无数据"） -->
+      <template #empty>
+        <div v-if="error && !loading" class="table-error">
+          <el-icon :size="24" class="table-error-icon">
+            <WarningFilled />
+          </el-icon>
+          <span>数据加载失败，请重试</span>
+          <el-button size="small" type="primary" plain @click="emit('refresh')">
+            重试
+          </el-button>
+        </div>
+        <span v-else-if="!loading">暂无数据</span>
+      </template>
     </el-table>
 
     <!-- Pagination -->
@@ -226,6 +244,17 @@ defineExpose({
     margin-top: var(--app-margin); /* 使用 Token */
     display: flex;
     justify-content: flex-end; /* 通常分页靠右更符合习惯，若需靠左可改为 flex-start */
+  }
+
+  /* 加载失败占位：图标 + 文案 + 重试按钮垂直居中 */
+  .table-error {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    .table-error-icon {
+      color: var(--el-color-warning);
+    }
   }
 }
 </style>

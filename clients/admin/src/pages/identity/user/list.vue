@@ -103,6 +103,7 @@ const { confirmDelete } = useConfirmDelete(proxy)
 // 定义属性
 const datas = reactive<{
   loading: boolean
+  loadError: boolean
   exportLoading: boolean
   importDialogVisible: boolean
   batchStatusDialogVisible: boolean
@@ -115,6 +116,7 @@ const datas = reactive<{
   orderBy: string
 }>({
   loading: false,
+  loadError: false,
   exportLoading: false,
   importDialogVisible: false,
   batchStatusDialogVisible: false,
@@ -262,13 +264,13 @@ async function initData() {
     ),
     params: { ...buildListParams() },
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
-    onBefore: () => { datas.loading = true },
+    onBefore: () => { datas.loading = true; datas.loadError = false },
     onSuccess: ({ items, headers }) => {
       datas.listData = items || []
       // x-pagination 头运行期既可能是 JSON 字符串也可能是对象，断言交由 setFromHeaders 内部解析
       setFromHeaders(headers['x-pagination'] as string | PaginationMeta | null | undefined)
     },
-    onError: () => { datas.listData = [] },
+    onError: () => { datas.listData = []; datas.loadError = true },
     onFinally: () => { datas.loading = false },
   })
 }
@@ -445,6 +447,7 @@ function getStatusType(val: number) {
         v-model:page-size="p.pageSize"
         :data="datas.listData"
         :loading="datas.loading"
+        :error="datas.loadError"
         :total="p.totalCount"
         :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
         @refresh="initData"

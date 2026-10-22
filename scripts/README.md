@@ -22,6 +22,7 @@ scripts/
 | `build/check-docs.mjs` | 文档死链与 index.md 门禁 | 构建期（本地 + 镜像） | `clients/docs/package.json`、`deploy/nginx/Dockerfile` |
 | `ci/run-all-checks.ps1` | 门禁总入口：后端编译 + 后端测试 + 前端校验 + 文档校验 | 本地 / CI | `.github/workflows/ci.yml` |
 | `compliance/scan-licenses.mjs` | 扫描 NuGet + npm 全量依赖许可证，产出风险分级台账 | 本地一次性/发布前复核 | `NOTICE`、`clients/docs/ops/compliance/许可证台账.md` |
+| `compliance/bench-baseline.mjs` | 核心接口（登录/用户列表/角色授权/仪表盘）p95 性能基线采样 | 本地一次性/发版前复测 | `clients/docs/ops/compliance/性能基线.md` |
 | `test/run-smoke.ps1` | 后端冒烟子集（UnitTests 全量 + IntegrationTests 的 `Category=Smoke`） | 本地 / CI | `ci/run-all-checks.ps1` |
 | `docs/fix-links.mjs` | 按 rename-map 批量修正文档链接 | 本地一次性 | 无（历史迁移辅助） |
 | `docs/standardize-filenames.mjs` | 文档文件名去数字前缀 | 本地一次性 | 无（历史迁移辅助） |

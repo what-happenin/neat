@@ -87,6 +87,24 @@ const errorRoutes: RouteRecordRaw[] = [
       requiresAuth: false,
     },
   },
+  {
+    path: '/403',
+    name: '403',
+    component: () => import('../pages/error/403.vue'),
+    meta: {
+      title: '页面禁止访问',
+      requiresAuth: false,
+    },
+  },
+  {
+    path: '/500',
+    name: '500',
+    component: () => import('../pages/error/500.vue'),
+    meta: {
+      title: '服务器内部错误',
+      requiresAuth: false,
+    },
+  },
 ]
 
 const routes: RouteRecordRaw[] = [
