@@ -10,6 +10,7 @@ import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { FileAssetApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
+import VideoPlayer from '@/components/media/VideoPlayer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
@@ -54,6 +55,8 @@ const datas = reactive<{
   multipleSelection: FileAssetDto[]
   detailVisible: boolean
   currentDetail: FileAssetDto
+  playVisible: boolean
+  currentPlay: FileAssetDto
   orderBy: string
   uploadVisible: boolean
   uploadList: UploadUserFile[]
@@ -67,6 +70,8 @@ const datas = reactive<{
   multipleSelection: [],
   detailVisible: false,
   currentDetail: {},
+  playVisible: false,
+  currentPlay: {},
   orderBy: DEFAULT_ORDER_BY,
   uploadVisible: false,
   uploadList: [],
@@ -164,6 +169,20 @@ function openDetail(row: FileAssetDto) {
   datas.detailVisible = true
 }
 
+/** 是否为可播放的视频资产（按 content-type 判定） */
+function isVideo(row: FileAssetDto) {
+  return (row.contentType || '').toLowerCase().startsWith('video/')
+}
+
+function openPlay(row: FileAssetDto) {
+  datas.currentPlay = row
+  datas.playVisible = true
+}
+
+function closePlay() {
+  datas.playVisible = false
+}
+
 function openUpload() {
   datas.uploadList = []
   datas.uploadVisible = true
@@ -258,8 +277,15 @@ function handleUploadError(_err: Error) {
         </el-table-column>
         <el-table-column :label="$t('system.file.storageProvider')" prop="storageProvider" width="120" />
         <el-table-column prop="createdTime" :label="$t('system.file.createdTime')" width="160" sortable="custom" />
-        <el-table-column fixed="right" :label="$t('common.operator')" width="140" align="center">
+        <el-table-column fixed="right" :label="$t('common.operator')" width="180" align="center">
           <template #default="scope">
+            <el-button
+              v-if="isVideo(scope.row)"
+              size="small"
+              icon="VideoPlay"
+              :title="$t('system.file.dialog.play')"
+              @click="openPlay(scope.row)"
+            />
             <el-button size="small" icon="View" :title="$t('system.file.dialog.detail')" @click="openDetail(scope.row)" />
             <el-button
               size="small"
@@ -280,6 +306,22 @@ function handleUploadError(_err: Error) {
       <template #footer>
         <span class="dialog-footer">
           <el-button @click="datas.detailVisible = false">{{ $t('common.close') }}</el-button>
+        </span>
+      </template>
+    </el-dialog>
+
+    <!-- 视频播放 Dialog（v-if 挂载时才渲染，关闭即卸载，由 VideoPlayer 内部负责清理播放器） -->
+    <el-dialog
+      v-model="datas.playVisible"
+      :title="$t('system.file.dialog.play')"
+      :width="DIALOG_WIDTH.lg"
+      append-to-body
+      @closed="closePlay"
+    >
+      <VideoPlayer v-if="datas.playVisible" :src="datas.currentPlay.path" />
+      <template #footer>
+        <span class="dialog-footer">
+          <el-button @click="datas.playVisible = false">{{ $t('common.close') }}</el-button>
         </span>
       </template>
     </el-dialog>

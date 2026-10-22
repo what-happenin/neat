@@ -66,7 +66,9 @@ export default {
     dialog: {
       detail: '文件资产详情',
       upload: '上传文件',
+      play: '视频播放',
     },
+    videoFormatError: '视频格式不支持或加载失败',
     upload: {
       clickToUpload: '点击上传',
       start: '开始上传',

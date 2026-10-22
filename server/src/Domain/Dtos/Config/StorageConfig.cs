@@ -30,9 +30,9 @@ namespace Domain.Dtos.Config
         public string FileExtension { get; set; } = "gif,jpg,jpeg,png,bmp,webp,rar,zip,doc,xls,txt,docx,xls,xlsx,pdf";
 
         /// <summary>
-        /// 视频上传类型
+        /// 视频上传类型（mp4/webm 默认纳入；已有环境若在后台存过 Storage 配置，需同步在后台保存一次使新白名单生效）
         /// </summary>
-        public string VideoExtension { get; set; } = "flv,mp3,mp4,avi";
+        public string VideoExtension { get; set; } = "flv,mp3,mp4,avi,webm,mov";
 
         /// <summary>
         /// 文件上传大小
