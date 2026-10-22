@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace Core.Infrastructure.External.Weixin
+namespace Core.Infrastructure.Externals.WeChat
 {
     /// <summary>
     /// 签名验证类

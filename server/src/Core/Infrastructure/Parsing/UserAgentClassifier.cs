@@ -1,4 +1,4 @@
-namespace Core.Infrastructure
+namespace Core.Infrastructure.Parsing
 {
     /// <summary>
     /// User-Agent 解析工具：登录日志落库时拆分"操作系统/浏览器"，浏览器口径与首页统计保持一致
