@@ -4,7 +4,7 @@ using Core.Enums;
 using Core.Extensions;
 using Core.Exceptions;
 using Contracts;
-using Contracts.Platform.Security;
+using Contracts.Foundation.Security;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;

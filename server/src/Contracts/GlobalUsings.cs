@@ -1,4 +1,4 @@
-﻿// Auto-generated GlobalUsings for Contracts
+// Auto-generated GlobalUsings for Contracts
 global using Domain.Abstractions.Dtos;
 global using Domain.Entities.Identity;
 global using Domain.Entities.System;
@@ -7,9 +7,9 @@ global using Domain.Dtos.Login;
 global using Domain.Dtos.Auth;
 global using Domain.Dtos.Identity;
 global using Domain.Dtos.System;
-global using Contracts.Platform.Security;
-global using Contracts.Platform.Config;
-global using Contracts.Platform.Storage;
+global using Contracts.Foundation.Security;
+global using Contracts.Foundation.Config;
+global using Contracts.Foundation.Storage;
 global using Contracts.Modules.Auth;
 global using Contracts.Modules.Identity;
 global using Contracts.Modules.Notification;

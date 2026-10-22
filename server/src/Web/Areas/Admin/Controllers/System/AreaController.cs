@@ -9,7 +9,7 @@ using Contracts;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
-using Services.Platform.BackgroundJobs.Jobs.OnDemand.System;
+using Services.BackgroundJobs.Jobs.OnDemand.System;
 // 业务实体 Areas（地区）与 ASP.NET Core 的 Areas 命名空间重名，用别名消除歧义
 using AreaEntity = Domain.Entities.System.Areas;
 

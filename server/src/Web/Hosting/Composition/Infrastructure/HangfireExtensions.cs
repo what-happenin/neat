@@ -3,9 +3,9 @@ using Core.Infrastructure.BackgroundJobs;
 using Hangfire;
 using Hangfire.SqlServer;
 using Microsoft.Extensions.Options;
-using Services.Platform.BackgroundJobs.Jobs.OnDemand.System;
-using Services.Platform.BackgroundJobs.Jobs.Recurring.System;
-using Services.Platform.BackgroundJobs.Scheduling;
+using Services.BackgroundJobs.Jobs.OnDemand.System;
+using Services.BackgroundJobs.Jobs.Recurring.System;
+using Services.BackgroundJobs.Scheduling;
 
 namespace Web.Hosting.Composition
 {

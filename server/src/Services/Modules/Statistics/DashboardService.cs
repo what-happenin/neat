@@ -8,7 +8,7 @@ using Domain.Entities.Identity;
 using Domain.Entities.System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using Services.Platform.Foundation;
+using Services.Foundation.Base;
 using System.Reflection;
 using System.Runtime.InteropServices;
 

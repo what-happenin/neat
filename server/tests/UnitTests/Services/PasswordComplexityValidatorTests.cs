@@ -1,10 +1,10 @@
-using Contracts.Platform.Config;
+using Contracts.Foundation.Config;
 using Core.Exceptions;
 using Domain.Dtos.Config;
 using Domain.Entities.System;
 using Domain.Enums.System;
 using FluentAssertions;
-using Services.Platform.Security;
+using Services.Foundation.Security;
 
 namespace UnitTests.Services
 {

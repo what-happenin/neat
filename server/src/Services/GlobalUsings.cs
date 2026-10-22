@@ -1,4 +1,4 @@
-﻿global using System;
+global using System;
 global using System.Collections.Generic;
 global using System.Linq;
 global using System.Text;
@@ -26,10 +26,10 @@ global using Domain.Dtos.System;
 
 
 
-global using Services.Platform.Foundation;
-global using Contracts.Platform.Security;
-global using Contracts.Platform.Config;
-global using Contracts.Platform.Storage;
+global using Services.Foundation.Base;
+global using Contracts.Foundation.Security;
+global using Contracts.Foundation.Config;
+global using Contracts.Foundation.Storage;
 global using Contracts.Modules.Auth;
 global using Contracts.Modules.Identity;
 global using Contracts.Modules.Notification;

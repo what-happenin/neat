@@ -1,4 +1,4 @@
-﻿// Model Layer - Base
+// Model Layer - Base
 global using Domain.Abstractions.Dtos;
 global using Domain.Abstractions.Entities;
 
@@ -15,9 +15,9 @@ global using Domain.Dtos.Auth;
 global using Domain.Dtos.Identity;
 global using Domain.Dtos.OAuth;
 global using Domain.Dtos.System;
-global using Contracts.Platform.Security;
-global using Contracts.Platform.Config;
-global using Contracts.Platform.Storage;
+global using Contracts.Foundation.Security;
+global using Contracts.Foundation.Config;
+global using Contracts.Foundation.Storage;
 global using Contracts.Modules.Auth;
 global using Contracts.Modules.Identity;
 global using Contracts.Modules.Notification;
