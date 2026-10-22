@@ -10,6 +10,21 @@ export default defineConfig({
       '@': resolve(__dirname, 'src'), // @ 指向 src 目录
     },
   },
+  build: {
+    rollupOptions: {
+      output: {
+        // 手动分包：把大体积三方库拆成独立 chunk，降低首屏瀑布与变更缓存失效面
+        manualChunks: {
+          // echarts 按需引入的入口归一堆（zrender 为其内部依赖，随 echarts 自动归属，勿单列入口）
+          'echarts': ['echarts', 'echarts/core', 'echarts/charts', 'echarts/components', 'echarts/renderers'],
+          // element-plus 组件库 + 图标归一堆
+          'element-plus': ['element-plus', '@element-plus/icons-vue'],
+          // 框架运行时归一堆（视图层/路由/状态/HTTP/i18n）
+          'vendor': ['vue', 'vue-router', 'pinia', 'axios', 'vue-i18n'],
+        },
+      },
+    },
+  },
   css: {
     preprocessorOptions: {
       scss: {

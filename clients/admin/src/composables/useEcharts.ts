@@ -1,7 +1,39 @@
 import type { EChartsOption } from 'echarts'
 import type { Ref } from 'vue'
-import * as echarts from 'echarts'
+import { BarChart, HeatmapChart, LineChart, PieChart, RadarChart } from 'echarts/charts'
+import {
+  CalendarComponent,
+  DataZoomComponent,
+  GraphicComponent,
+  GridComponent,
+  LegendComponent,
+  RadarComponent,
+  TitleComponent,
+  TooltipComponent,
+  VisualMapComponent,
+} from 'echarts/components'
+import * as echarts from 'echarts/core'
+import { CanvasRenderer } from 'echarts/renderers'
 import { nextTick, onMounted, onUnmounted, shallowRef } from 'vue'
+
+// 按需注册项目用到的图表/组件/渲染器（避免整包引入 echarts，显著缩小 chunk）
+echarts.use([
+  BarChart, 
+HeatmapChart, 
+LineChart, 
+PieChart, 
+RadarChart,
+  CalendarComponent, 
+DataZoomComponent, 
+GraphicComponent,
+  GridComponent, 
+LegendComponent, 
+RadarComponent, 
+TitleComponent, 
+TooltipComponent, 
+VisualMapComponent,
+  CanvasRenderer,
+])
 
 /**
  * useEcharts —— 图表公共 composable

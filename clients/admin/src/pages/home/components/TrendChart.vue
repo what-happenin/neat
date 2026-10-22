@@ -9,7 +9,7 @@
 <script setup lang="ts">
 import type { EChartsOption } from 'echarts'
 import type { TrendPointDto } from '@/api/generated/system'
-import * as echarts from 'echarts'
+import { graphic } from 'echarts/core'
 import { computed, ref, watch } from 'vue'
 import { useEcharts } from '@/composables/useEcharts'
 
@@ -84,7 +84,7 @@ function buildTrendOption(): EChartsOption {
         showSymbol: false,
         itemStyle: { color: primaryColor },
         areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+          color: new graphic.LinearGradient(0, 0, 0, 1, [
             { offset: 0, color: primaryColor },
             { offset: 1, color: 'rgba(255, 255, 255, 0)' },
           ]),
