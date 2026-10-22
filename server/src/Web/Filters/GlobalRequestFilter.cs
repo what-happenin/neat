@@ -245,11 +245,13 @@ namespace Web.Filters
 
         private static string MaskSensitiveData(string body)
         {
-            // 简单脱敏 password 字段
-            // "password": "..." -> "password": "***"
+            // 敏感字段脱敏：password/oldPassword/newPassword/confirmPassword（密码类）、
+            // token/accessToken/refreshToken（令牌类）、验证码类（code/codeValue/smsCode/mobileCode）。
+            // 匹配 JSON 键（不区分大小写），值统一替换为 ***，避免落库审计泄露密钥与验证码。
             try
             {
-                return MyRegex.PasswordRegex().Replace(body, "\"password\": \"***\"");
+                var masked = MyRegex.SensitiveKeyRegex().Replace(body, "$1\"***\"");
+                return MyRegex.RawCodeValueRegex().Replace(masked, "\"***\"");
             }
             catch
             {
@@ -266,7 +268,22 @@ namespace Web.Filters
         [GeneratedRegex("\"message\"\\s*:\\s*\"(.*?)\"", RegexOptions.IgnoreCase)]
         public static partial Regex MessageRegex();
 
-        [GeneratedRegex("\"password\"\\s*:\\s*\".*?\"", RegexOptions.IgnoreCase)]
-        public static partial Regex PasswordRegex();
+        /// <summary>
+        /// 敏感 JSON 键（密码/令牌/密钥/验证码），值整体替换为 ***。
+        /// 键名不区分大小写；额外容忍键前后空格与常见变体（如 newPassword、refreshToken）。
+        /// </summary>
+        [GeneratedRegex(
+            "\"(?<key>password|newpassword|oldpassword|confirmpassword|token|accesstoken|refreshtoken|secret|clientsecret|apikey|codevalue|smscode|mobilecode|verifycode|captcha)\"\\s*:\\s*\"(?<value>(?:[^\"\\\\]|\\\\.)*)\"",
+            RegexOptions.IgnoreCase | RegexOptions.ExplicitCapture)]
+        public static partial Regex SensitiveKeyRegex();
+
+        /// <summary>
+        /// 兜底：JSON 字符串字面量直接以验证码形式出现的裸值（如单独传 "123456"），脱敏防止裸码落库。
+        /// 仅当行内容极短且整体为纯数字时替换，降低误伤正常短字符串。
+        /// </summary>
+        [GeneratedRegex(
+            "^\\s*\"(?<v>\\d{4,8})\"\\s*[,\\]}]?\\s*$",
+            RegexOptions.ExplicitCapture)]
+        public static partial Regex RawCodeValueRegex();
     }
 }

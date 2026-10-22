@@ -1,8 +1,10 @@
 using Contracts.Modules.Ai;
 using Core.Exceptions;
+using Core.Infrastructure.AI.Bailian;
 using Domain.Dtos.Ai;
 using Microsoft.Extensions.AI;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace Services.Modules.Ai
 {
@@ -13,16 +15,19 @@ namespace Services.Modules.Ai
     /// [L0 系统管理服务]
     /// 1. 业务层只依赖官方抽象（IChatClient / IImageGenerator），不感知底层 Provider（百炼/Azure/Ollama 可切换）
     /// 2. 参数校验在业务边界完成；密钥/余额不足等底层异常原样抛出，由全局异常过滤器转可读错误
+    /// 3. S-6 优雅降级：ApiKey 未配置时直接抛业务异常（400 明确提示），避免底层 500 与无效重试
     /// </remarks>
 #pragma warning disable MEAI001 // IImageGenerator 为官方实验性契约，本项目已确认使用（见 AI 底座开发方案 §8）
     public class AiService(
         IChatClient chatClient,
         IImageGenerator imageGenerator,
+        IOptions<BailianOptions> bailianOptions,
         ILogger<AiService> logger) : IAiService
     {
         private readonly IChatClient _chatClient = chatClient;
         private readonly IImageGenerator _imageGenerator = imageGenerator;
         private readonly ILogger<AiService> _logger = logger;
+        private readonly BailianOptions _bailianOptions = bailianOptions.Value;
 
         /// <summary>
         /// 对话（非流式）：透传消息历史，返回助手回复
@@ -33,6 +38,8 @@ namespace Services.Modules.Ai
             {
                 throw new ResponseException("对话消息不能为空");
             }
+
+            EnsureAiConfigured();
 
             var messages = request.Messages.Select(message => new ChatMessage(
                 ToChatRole(message.Role),
@@ -58,6 +65,8 @@ namespace Services.Modules.Ai
             {
                 throw new ResponseException("图片描述不能为空");
             }
+
+            EnsureAiConfigured();
 
             var response = await _imageGenerator.GenerateImagesAsync(request.Prompt, options: null, cancellationToken: ct);
 
@@ -92,6 +101,17 @@ namespace Services.Modules.Ai
                 "assistant" => ChatRole.Assistant,
                 _ => ChatRole.User,
             };
+        }
+
+        /// <summary>
+        /// S-6 优雅降级：百炼 ApiKey 未配置时给出明确业务提示，避免调用真实 SDK 抛底层异常导致 500
+        /// </summary>
+        private void EnsureAiConfigured()
+        {
+            if (string.IsNullOrWhiteSpace(_bailianOptions.ApiKey))
+            {
+                throw new ResponseException("AI 服务未配置，请联系管理员在系统中启用");
+            }
         }
     }
 #pragma warning restore MEAI001

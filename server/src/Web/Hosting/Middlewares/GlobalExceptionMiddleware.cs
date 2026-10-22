@@ -107,8 +107,11 @@ namespace Web.Hosting.Middlewares
                 return (StatusCodes.Status401Unauthorized, ErrorCode.AuthFailed, "未授权访问");
             }
 
-            // 递归获取完整异常信息 (仅开发环境)
-            var msg = GetFullExceptionMessage(ex);
+            // S-7 安全落盘：非开发环境不得把内部异常详情（Message/StackTrace）透传给客户端，
+            // 仅回传通用文案，细节只进服务端日志（HandleExceptionAsync 已记录 _logger）。
+            var msg = _env.IsDevelopment()
+                ? GetFullExceptionMessage(ex)
+                : "服务器内部错误，请联系管理员";
             return (StatusCodes.Status500InternalServerError, ErrorCode.Error, msg);
         }
 
