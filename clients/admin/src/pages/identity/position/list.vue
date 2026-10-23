@@ -136,7 +136,8 @@ function deleteItem(id: number) {
 
 // 批量删除
 function deleteCheckAll() {
-  const ids = datas.multipleSelection.map(x => x.id)
+  // 选中行 id 可能为 undefined，过滤后再提交（接口参数为 number[]）
+  const ids = datas.multipleSelection.map(x => x.id).filter((id): id is number => id != null)
   if (!ids.length) {
     proxy.$message.warning('请先选择要删除的记录')
     return

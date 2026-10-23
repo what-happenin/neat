@@ -229,6 +229,12 @@ function formatSize(bytes?: number): string {
     return `${(bytes / 1024 / 1024).toFixed(2)}MB`
   return `${(bytes / 1024 / 1024 / 1024).toFixed(2)}GB`
 }
+
+/**
+ * el-upload 自定义上传占位：上传逻辑统一走 handleChange → handlePick，
+ * http-request 仅拦截默认表单提交（声明在 script 内使模板类型可解析，避免内联 Promise 触发 TS2339）
+ */
+const noopRequest = () => Promise.resolve()
 </script>
 
 <template>
@@ -262,13 +268,13 @@ function formatSize(bytes?: number): string {
         <el-upload
           v-if="hasSlot && !disabled"
           :action="action"
-          :accept="`${accept.replace(/,/g, ',')}`"
+          :accept="accept"
           :show-file-list="false"
           :multiple="multiple"
           :drag="drag"
           :before-upload="handleBefore"
           :on-exceed="handleExceed"
-          :http-request="() => Promise.resolve()"
+          :http-request="noopRequest"
           class="card-add"
           @change="handleChange"
         >
@@ -337,7 +343,7 @@ function formatSize(bytes?: number): string {
         :drag="drag"
         :before-upload="handleBefore"
         :on-exceed="handleExceed"
-        :http-request="() => Promise.resolve()"
+        :http-request="noopRequest"
         @change="handleChange"
       >
         <el-button v-if="!drag" type="primary">
@@ -362,6 +368,173 @@ function formatSize(bytes?: number): string {
 </template>
 
 <style lang="scss" scoped>
-// 样式独立维护于 file-upload.scss（控制 SFC 总行数以符合架构护栏 R2：组件 ≤ 400 行）
-@use './file-upload.scss';
+.file-upload {
+  /* ---------- picture-card ---------- */
+  .card-grid {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 12px;
+
+    .card-item {
+      position: relative;
+      width: 98px;
+      height: 98px;
+      border-radius: 4px;
+      border: 1px solid var(--el-border-color);
+      overflow: hidden;
+
+      .card-body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+
+        img {
+          max-width: 100%;
+          max-height: 100%;
+          object-fit: cover;
+        }
+
+        .fail-icon {
+          color: var(--el-color-danger);
+          font-size: 28px;
+        }
+      }
+
+      .card-mask {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        background: rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        transition: opacity 0.3s;
+
+        .el-icon {
+          color: #fff;
+          font-size: 18px;
+          cursor: pointer;
+
+          &:hover {
+            color: var(--el-color-primary-light-3);
+          }
+        }
+      }
+
+      &:hover .card-mask {
+        opacity: 1;
+      }
+    }
+
+    .card-add {
+      .add-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 98px;
+        height: 98px;
+        border: 1px dashed var(--el-border-color);
+        border-radius: 4px;
+        color: #888;
+        font-size: 24px;
+        cursor: pointer;
+
+        &:hover {
+          border-color: var(--el-color-primary);
+          color: var(--el-color-primary);
+        }
+      }
+
+      .drag-area {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        width: 100%;
+        padding: 20px;
+        border: 1px dashed var(--el-border-color);
+        border-radius: 6px;
+        color: var(--el-text-color-regular);
+        font-size: 13px;
+
+        em {
+          color: var(--el-color-primary);
+          font-style: normal;
+        }
+      }
+    }
+  }
+
+  /* ---------- text 附件行 ---------- */
+  .text-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-width: 640px;
+
+    .text-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      border: 1px solid var(--el-border-color);
+      border-radius: 4px;
+
+      .text-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        width: 48px;
+        height: 48px;
+        color: #fff;
+        background: #67c23a;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .text-info {
+        flex: 1;
+        min-width: 0;
+
+        .text-name {
+          font-size: 14px;
+          font-weight: 600;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+        }
+
+        .text-meta {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          margin-top: 4px;
+          color: #909399;
+          font-size: 12px;
+        }
+      }
+
+      .text-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+
+        .action-icon {
+          cursor: pointer;
+          color: var(--el-color-primary);
+
+          &.danger {
+            color: var(--el-color-danger);
+          }
+        }
+      }
+    }
+  }
+}
 </style>

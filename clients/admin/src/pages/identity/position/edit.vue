@@ -57,7 +57,8 @@ function createDefaultModel(id = 0): PositionFormModel {
     name: '',
     code: '',
     description: '',
-    sortOrder: undefined,
+    // 未设置排序时保持 undefined（DTO 类型为必填 number，运行期允许空值，与 L94 回填断言同风格）
+    sortOrder: undefined as unknown as number,
     isActive: false,
   }
 }

@@ -2,14 +2,14 @@
 import type { FormInstance } from 'element-plus'
 import type { PaginationMeta } from '@/composables/useListHelpers'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import ImageUpload from '@/components/upload/ImageUpload.vue'
-import service from '@/request/http'
 import { useUserStore } from '@/stores/user'
-import { Validators } from '@/utils/validate'
+import LoginLogs from './components/LoginLogs.vue'
+import PasswordForm from './components/PasswordForm.vue'
 
 /** 个人资料模型（服务端按当前登录用户返回，禁止传 userId） */
 interface ProfileModel {
@@ -35,60 +35,17 @@ interface LoginLogRow {
   failReason?: string
 }
 
-/** 修改密码表单模型 */
-interface PasswordModel {
-  password: string | null
-  newPassword: string | null
-  confirmPassword: string | null
-}
-
-// 修改密码表单模型实例（声明在 validateConfirm 之前，避免 use-before-define）
-const pwdModel = reactive<PasswordModel>({
-  password: null,
-  newPassword: null,
-  confirmPassword: null,
-})
-
-/**
- * 确认密码校验器（async-validator 兼容签名）
- * 校验两次输入的新密码是否一致
- */
-type ValidateCallback = (error?: string | Error) => void
-function validateConfirm(_rule: unknown, value: unknown, callback: ValidateCallback) {
-  if (!value) {
-    callback(new Error('请输入确认密码'))
-  }
-  else if (value !== pwdModel.newPassword) {
-    callback(new Error('两次输入密码不一致'))
-  }
-  else {
-    callback()
-  }
-}
-
 const identityUserApi = createApi(IdentityUserApi)
 const userStore = useUserStore()
 
-const formRef = ref<FormInstance>()
-const saving = ref(false)
-const avatarUploading = ref(false)
-
-// 修改密码
-const pwdFormRef = ref<FormInstance>()
-const pwdSaving = ref(false)
-const pwdRules = {
-  password: [
-    { required: true, message: '请输入当前登录密码', trigger: 'blur' },
-    { min: 6, max: 128, message: '密码长度至少 6 位', trigger: 'blur' },
-  ],
-  newPassword: [
-    { required: true, message: '请输入新密码', trigger: 'blur' },
-    Validators.passwordMedium,
-  ],
-  confirmPassword: [
-    { required: true, validator: validateConfirm, trigger: 'blur' },
-  ],
-}
+// 右侧分区导航（activeTab 真切换，替换原滚动锚点）
+const activeTab = ref<'basic' | 'security' | 'logs' | 'cancel'>('basic')
+const tabNav = [
+  { key: 'basic', label: '基本资料' },
+  { key: 'security', label: '修改密码' },
+  { key: 'logs', label: '登录记录' },
+  { key: 'cancel', label: '账号注销' },
+] as const
 
 // 个人资料（服务端按当前登录用户返回，禁止传 userId）
 const profile = reactive<ProfileModel>({
@@ -105,21 +62,17 @@ const rules = {
   realName: [{ max: 30, message: '姓名最多 30 位字符', trigger: 'blur' }],
 }
 
+const formRef = ref<FormInstance>()
+const saving = ref(false)
+const avatarUploading = ref(false)
+
 // 最近登录（分页）
 const logLoading = ref(false)
 const recentLogs = ref<LoginLogRow[]>([])
 const logPage = reactive({ pageIndex: 1, pageSize: 10, total: 0 })
 
-const sectionRefs = reactive<Record<'basic' | 'logs' | 'cancel', HTMLElement | null>>({
-  basic: null,
-  logs: null,
-  cancel: null,
-})
-const sectionNav = [
-  { key: 'basic', label: '基本资料' },
-  { key: 'logs', label: '最近登录' },
-  { key: 'cancel', label: '账号注销' },
-] as const
+// 左侧概览卡摘要：最近登录首条（复用分页列表首行）
+const firstLog = computed(() => recentLogs.value[0] ?? null)
 
 /** 解析响应头 x-pagination（字符串或对象） */
 function parsePagination(header: unknown): PaginationMeta {
@@ -190,55 +143,9 @@ async function saveProfile() {
   }
 }
 
-async function removeAvatar() {
-  if (!profile.avatar)
-    return
-
-  const confirmed = await ElMessageBox.confirm(
-    '确认移除当前头像吗？',
-    '移除头像',
-    { confirmButtonText: '确认移除', cancelButtonText: '取消', type: 'warning' },
-  ).then(() => true).catch(() => false)
-  if (!confirmed)
-    return
-
-  try {
-    await service({ method: 'delete', url: `/api/admin/system/uploads?fileUri=${encodeURIComponent(profile.avatar)}` })
-  }
-  catch {
-    // 删除失败不阻断资料保存，仍允许用户把当前头像置空
-  }
-
-  profile.avatar = ''
-  ElMessage.success('头像已移除')
-}
-
-/** 头像上传中状态（ImageUpload 事件驱动，替代原手写 uploadAvatar 的 loading） */
+/** 头像上传中状态（ImageUpload 事件驱动，上传中禁用保存） */
 function handleAvatarUploading(val: boolean) {
   avatarUploading.value = val
-}
-
-// 提交修改密码：成功后后端会写踢出时间戳使旧令牌失效，配合前端登出
-async function submitPassword() {
-  const valid = await pwdFormRef.value!.validate().catch(() => false)
-  if (!valid)
-    return
-  pwdSaving.value = true
-  try {
-    await identityUserApi.apiAdminIdentityAccountPasswordPut({
-      password: pwdModel.password as string,
-      newPassword: pwdModel.newPassword as string,
-      confirmPassword: pwdModel.confirmPassword as string,
-    })
-    ElMessage.success('修改密码成功，请使用新密码重新登录')
-    userStore.logout()
-  }
-  catch {
-    // 错误提示由 http.js 统一处理
-  }
-  finally {
-    pwdSaving.value = false
-  }
 }
 
 // 账号注销
@@ -279,16 +186,6 @@ async function submitCancel() {
   }
 }
 
-function bindSectionRef(key: keyof typeof sectionRefs) {
-  return (el: Element | null) => {
-    sectionRefs[key] = el as HTMLElement | null
-  }
-}
-
-function scrollToSection(key: keyof typeof sectionRefs) {
-  sectionRefs[key]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-}
-
 onMounted(() => {
   loadProfile()
   loadRecentLogs()
@@ -298,8 +195,18 @@ onMounted(() => {
 <template>
   <PageContainer :breadcrumbs="[{ title: '账户管理' }, { title: '个人资料' }]">
     <div class="profile-layout">
+      <!-- 左侧：资料概览卡（纵向填满，不再留白） -->
       <el-card shadow="never" class="profile-aside">
-        <div class="profile-aside__header">
+        <div class="profile-aside__avatar">
+          <!-- 左侧大头像即上传入口：ImageUpload 支持点击换图、hover 叉叉删除；与右侧展示合并，不再重复 -->
+          <ImageUpload
+            v-model="profile.avatar"
+            action="/api/admin/system/uploads"
+            :boxwh="96"
+            @uploading="handleAvatarUploading"
+          />
+        </div>
+        <div class="profile-aside__info">
           <div class="profile-aside__name">
             {{ profile.realName || profile.userName || '未命名' }}
           </div>
@@ -310,62 +217,61 @@ onMounted(() => {
             <span v-if="profile.userCode" class="profile-aside__code">{{ profile.userCode }}</span>
           </div>
         </div>
+
+        <div class="profile-aside__meta">
+          <div class="profile-aside__meta-item">
+            <el-icon><Iphone /></el-icon>
+            <span>{{ profile.phone || '手机未绑定' }}</span>
+          </div>
+          <div class="profile-aside__meta-item">
+            <el-icon><Message /></el-icon>
+            <span>{{ profile.email || '邮箱未绑定' }}</span>
+          </div>
+        </div>
+
+        <div class="profile-aside__status">
+          <div class="profile-aside__status-title">
+            最近登录
+          </div>
+          <div v-if="firstLog" class="profile-aside__status-line">
+            <span>{{ firstLog.loginTime || '-' }}</span>
+            <span class="muted">{{ firstLog.ip || '未知 IP' }}</span>
+          </div>
+          <div v-else class="profile-aside__status-line muted">
+            暂无记录
+          </div>
+        </div>
+
+        <el-divider class="profile-aside__divider" />
+
+        <!-- 导航：点击切换右侧分区（真 Tab，非滚动锚点） -->
         <div class="profile-aside__nav">
-          <el-button
-            v-for="item in sectionNav"
+          <div
+            v-for="item in tabNav"
             :key="item.key"
-            text
             class="profile-aside__nav-item"
-            @click="scrollToSection(item.key)"
+            :class="{ 'is-active': activeTab === item.key }"
+            role="button"
+            tabindex="0"
+            @click="activeTab = item.key"
+            @keydown.enter="activeTab = item.key"
           >
             {{ item.label }}
-          </el-button>
+          </div>
         </div>
       </el-card>
 
+      <!-- 右侧：单张分区内容，随 activeTab 切换（v-show 保留表单/表格状态） -->
       <div class="profile-main">
-        <div :ref="bindSectionRef('basic')">
+        <section v-show="activeTab === 'basic'">
           <el-card shadow="never" class="card">
             <template #header>
               <span class="card-title">基本资料</span>
             </template>
 
-            <div class="profile-head">
-              <div class="avatar-panel">
-                <ImageUpload
-                  v-model="profile.avatar"
-                  action="/api/admin/system/uploads"
-                  :boxwh="88"
-                  :deletable="false"
-                  @uploading="handleAvatarUploading"
-                />
-                <div class="avatar-panel__actions">
-                  <span class="avatar-panel__hint">点击头像即可更换</span>
-                  <el-button size="small" text :disabled="!profile.avatar || avatarUploading" @click="removeAvatar">
-                    移除头像
-                  </el-button>
-                </div>
-              </div>
-
-              <div class="profile-head__meta">
-                <div class="profile-head__name">
-                  {{ profile.realName || profile.userName || '未命名' }}
-                </div>
-                <div class="profile-head__sub">
-                  <el-tag size="small" effect="plain">
-                    {{ profile.userName }}
-                  </el-tag>
-                  <span v-if="profile.userCode" class="profile-head__code">{{ profile.userCode }}</span>
-                </div>
-                <div class="profile-head__tip">
-                  当前头像上传已简化为单图直传，只保留更换与移除两个高频操作。
-                </div>
-              </div>
-            </div>
-
             <el-form ref="formRef" :model="profile" :rules="rules" label-width="76px" class="profile-form">
               <el-row :gutter="24">
-                <el-col :xs="24" :md="12">
+                <el-col :xs="24">
                   <el-form-item label="姓名" prop="realName">
                     <el-input v-model="profile.realName" placeholder="请输入姓名" maxlength="30" clearable />
                   </el-form-item>
@@ -381,91 +287,42 @@ onMounted(() => {
                   </el-form-item>
                 </el-col>
               </el-row>
-              <el-form-item>
+              <el-form-item class="form-actions">
                 <el-button type="primary" :loading="saving" :disabled="avatarUploading" @click="saveProfile">
                   保存资料
                 </el-button>
               </el-form-item>
             </el-form>
-
-            <el-divider content-position="left">
-              修改密码
-            </el-divider>
-            <el-form ref="pwdFormRef" :model="pwdModel" :rules="pwdRules" label-width="76px" class="profile-form pwd-form">
-              <el-row :gutter="24">
-                <el-col :xs="24" :md="12">
-                  <el-form-item label="当前密码" prop="password">
-                    <el-input v-model="pwdModel.password" type="password" show-password placeholder="请输入当前登录密码" />
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :md="12">
-                  <el-form-item label="新密码" prop="newPassword">
-                    <el-input v-model="pwdModel.newPassword" type="password" show-password placeholder="至少 8 位含字母和数字" />
-                  </el-form-item>
-                </el-col>
-                <el-col :xs="24" :md="12">
-                  <el-form-item label="确认密码" prop="confirmPassword">
-                    <el-input v-model="pwdModel.confirmPassword" type="password" show-password placeholder="再次输入新密码" />
-                  </el-form-item>
-                </el-col>
-              </el-row>
-              <el-form-item>
-                <el-button type="primary" :loading="pwdSaving" @click="submitPassword">
-                  确认修改
-                </el-button>
-              </el-form-item>
-            </el-form>
           </el-card>
-        </div>
+        </section>
 
-        <div :ref="bindSectionRef('logs')">
+        <section v-show="activeTab === 'security'">
           <el-card shadow="never" class="card">
             <template #header>
-              <span class="card-title">最近登录</span>
+              <span class="card-title">修改密码</span>
             </template>
-            <el-table v-loading="logLoading" :data="recentLogs" size="default" empty-text="暂无登录记录">
-              <el-table-column type="index" label="#" width="56" align="center" />
-              <el-table-column prop="loginTime" label="登录时间" min-width="170" />
-              <el-table-column prop="ip" label="IP" width="140" />
-              <el-table-column prop="browser" label="浏览器" width="130" align="center">
-                <template #default="scope">
-                  {{ scope.row.browser || '-' }}
-                </template>
-              </el-table-column>
-              <el-table-column prop="operatingSystem" label="操作系统" width="120" align="center">
-                <template #default="scope">
-                  {{ scope.row.operatingSystem || '-' }}
-                </template>
-              </el-table-column>
-              <el-table-column label="结果" width="90" align="center">
-                <template #default="scope">
-                  <el-tag v-if="scope.row.isSuccess" size="small" type="success" effect="light">
-                    成功
-                  </el-tag>
-                  <el-tag v-else size="small" type="danger" effect="light">
-                    失败
-                  </el-tag>
-                </template>
-              </el-table-column>
-              <el-table-column prop="failReason" label="失败原因" min-width="140" show-overflow-tooltip />
-            </el-table>
-
-            <div class="pager">
-              <el-pagination
-                v-model:current-page="logPage.pageIndex"
-                v-model:page-size="logPage.pageSize"
-                :total="logPage.total"
-                :page-sizes="[10, 20, 50]"
-                layout="total, sizes, prev, pager, next"
-                background
-                @current-change="loadRecentLogs"
-                @size-change="onLogSizeChange"
-              />
-            </div>
+            <PasswordForm />
           </el-card>
-        </div>
+        </section>
 
-        <div :ref="bindSectionRef('cancel')">
+        <section v-show="activeTab === 'logs'">
+          <el-card shadow="never" class="card">
+            <template #header>
+              <span class="card-title">登录记录</span>
+            </template>
+            <LoginLogs
+              :rows="recentLogs"
+              :loading="logLoading"
+              :current-page="logPage.pageIndex"
+              :page-size="logPage.pageSize"
+              :total="logPage.total"
+              @page-change="logPage.pageIndex = $event; loadRecentLogs()"
+              @size-change="onLogSizeChange"
+            />
+          </el-card>
+        </section>
+
+        <section v-show="activeTab === 'cancel'">
           <el-card shadow="never" class="card danger-card">
             <template #header>
               <span class="card-title">账号注销</span>
@@ -484,7 +341,7 @@ onMounted(() => {
               </el-button>
             </div>
           </el-card>
-        </div>
+        </section>
       </div>
     </div>
 
@@ -523,46 +380,142 @@ onMounted(() => {
 
 .profile-layout {
   display: grid;
-  grid-template-columns: 240px minmax(0, 1fr);
+  grid-template-columns: 400px minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
 
+// 左侧资料概览卡（sticky 纵向填满）
 .profile-aside {
   position: sticky;
   top: 16px;
-}
 
-.profile-aside__header {
-  padding-bottom: 14px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
-}
+  &__avatar {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 14px;
 
-.profile-aside__name {
-  font-size: 18px;
-  font-weight: 600;
-  color: var(--el-text-color-primary);
-}
+    // ImageUpload 落成圆形大头像：点击换图、hover 右上角叉叉删除
+    :deep(.image-upload .image-box) {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      overflow: hidden;
+    }
 
-.profile-aside__sub {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-top: 8px;
-  color: var(--el-text-color-secondary);
-  font-size: 13px;
-}
+    :deep(.image-upload .plus-icon) {
+      font-size: 26px;
+    }
+  }
 
-.profile-aside__nav {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
+  &__info {
+    text-align: center;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+  }
 
-.profile-aside__nav-item {
-  justify-content: flex-start;
-  padding-left: 0;
+  &__name {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--el-text-color-primary);
+    word-break: break-all;
+  }
+
+  &__sub {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+    color: var(--el-text-color-secondary);
+    font-size: 13px;
+  }
+
+  // 手机 / 邮箱摘要：两列卡片并排，撑满左栏减少右空白
+  &__meta {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px 0;
+    font-size: 13px;
+    color: var(--el-text-color-regular);
+
+    &-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: var(--el-fill-color-light);
+      color: var(--el-text-color-regular);
+
+      .el-icon {
+        flex-shrink: 0;
+        color: var(--el-text-color-secondary);
+      }
+
+      span {
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
+  }
+
+  // 最近登录摘要块
+  &__status {
+    padding: 12px 14px;
+    border-radius: var(--el-border-radius-base);
+    background: var(--el-fill-color-light);
+    font-size: 13px;
+
+    &-title {
+      font-weight: 600;
+      color: var(--el-text-color-primary);
+      margin-bottom: 6px;
+    }
+
+    &-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      color: var(--el-text-color-primary);
+    }
+  }
+
+  &__divider {
+    margin: 16px 0 12px;
+  }
+
+  // 导航：真 Tab 切换（div 化自控样式，保证 4 项等宽左对齐）
+  &__nav {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  &__nav-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: var(--el-border-radius-base);
+    color: var(--el-text-color-regular);
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease;
+    box-sizing: border-box;
+
+    &:hover {
+      background: var(--el-fill-color-light);
+    }
+
+    &.is-active {
+      color: var(--el-color-primary);
+      background: var(--el-color-primary-light-9);
+      font-weight: 600;
+    }
+  }
 }
 
 .profile-main {
@@ -573,103 +526,14 @@ onMounted(() => {
   font-weight: 600;
 }
 
-.profile-head {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  padding-bottom: 20px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--el-border-color-lighter);
-
-  &__name {
-    font-size: 18px;
-    font-weight: 600;
-    color: var(--el-text-color-primary);
-    line-height: 1.4;
-  }
-
-  &__sub {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-top: 8px;
-    color: var(--el-text-color-secondary);
-    font-size: 13px;
-  }
-
-  &__tip {
-    margin-top: 10px;
-    color: var(--el-text-color-secondary);
-    font-size: 13px;
-    line-height: 1.6;
-  }
-}
-
-.avatar-panel {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-}
-
-.avatar-panel__actions {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  width: 100%;
-  align-items: center;
-}
-
-.avatar-panel__hint {
-  color: var(--el-text-color-secondary);
-  font-size: 12px;
-}
-
-:deep(.avatar-uploader .el-upload) {
-  width: 96px;
-  height: 96px;
-  border: 1px dashed var(--el-border-color);
-  border-radius: 50%;
-  overflow: hidden;
-  cursor: pointer;
-  transition: border-color .2s ease;
-}
-
-:deep(.avatar-uploader .el-upload:hover) {
-  border-color: var(--el-color-primary);
-}
-
-.avatar-uploader__image {
-  width: 96px;
-  height: 96px;
-  display: block;
-  object-fit: cover;
-}
-
-.avatar-uploader__placeholder {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 96px;
-  height: 96px;
-  color: var(--el-text-color-secondary);
-  gap: 4px;
-  font-size: 12px;
-}
-
+// 表单宽度填满右侧卡片（去掉限宽避免右侧留白）
 .profile-form {
-  max-width: 820px;
+  width: 100%;
 }
 
-.pwd-form {
-  margin-top: 8px;
-}
-
-.pager {
-  display: flex;
+// 操作按钮右对齐（保存资料/确认修改统一右侧）
+:deep(.form-actions .el-form-item__content) {
   justify-content: flex-end;
-  margin-top: 16px;
 }
 
 .danger-card {
@@ -698,6 +562,7 @@ onMounted(() => {
   margin-bottom: 16px;
 }
 
+// 响应式：<992px 左侧概览卡置顶、导航转横向 Tab 条
 @media (max-width: 992px) {
   .profile-layout {
     grid-template-columns: 1fr;
@@ -705,16 +570,18 @@ onMounted(() => {
 
   .profile-aside {
     position: static;
-  }
 
-  .profile-aside__nav {
-    flex-direction: row;
-    flex-wrap: wrap;
-  }
+    &__nav {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
 
-  .profile-head {
-    flex-direction: column;
-    align-items: flex-start;
+    &__nav-item {
+      flex: 1 1 auto;
+      justify-content: center;
+      padding: 6px 12px;
+    }
   }
 }
 </style>
