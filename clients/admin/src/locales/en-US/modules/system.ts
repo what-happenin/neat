@@ -68,7 +68,6 @@ export default {
       upload: 'Upload File',
       play: 'Video Play',
     },
-    videoFormatError: 'Video format not supported or failed to load',
     upload: {
       clickToUpload: 'Click to Upload',
       start: 'Start Upload',

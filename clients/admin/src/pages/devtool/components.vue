@@ -5,6 +5,7 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import ChartTab from './components/ChartTab.vue'
 import ControlTab from './components/ControlTab.vue'
 import LayoutTab from './components/LayoutTab.vue'
+import MediaTab from './components/MediaTab.vue'
 import SearchTab from './components/SearchTab.vue'
 import TableTab from './components/TableTab.vue'
 import UploadTab from './components/UploadTab.vue'
@@ -39,6 +40,9 @@ const activeTab = ref('control')
         </el-tab-pane>
         <el-tab-pane label="文件上传" name="upload">
           <UploadTab />
+        </el-tab-pane>
+        <el-tab-pane label="媒体" name="media">
+          <MediaTab />
         </el-tab-pane>
         <!-- 图表（lazy：首次激活才挂载，避免隐藏容器下 ECharts 拿不到宽度渲染 100px 兜底） -->
         <el-tab-pane label="图表" name="chart" lazy>

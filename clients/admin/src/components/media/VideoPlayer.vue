@@ -79,7 +79,7 @@ defineExpose({
       preload="metadata"
       @error="handleError"
     />
-    <el-empty v-else :description="$t('system.file.videoFormatError')" :image-size="80" />
+    <el-empty v-else :description="$t('components.media.videoFormatError')" :image-size="80" />
   </div>
 </template>
 
