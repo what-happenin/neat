@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { ImageHistoryItem } from '../composables/useImageStudio'
-import { Delete, Download, MagicStick } from '@element-plus/icons-vue'
+import { Delete, Download, MagicStick, Picture } from '@element-plus/icons-vue'
 import { ref } from 'vue'
 import { loadFile } from '@/utils/url/file-url'
 
@@ -87,7 +87,18 @@ function downloadUrl(url: string) {
       </div>
     </template>
 
-    <el-empty v-if="images.length === 0 && history.length === 0 && !generating" description="输入提示词，点击「生成图片」开始" />
+    <!-- 空态：引导占位，避免打开即空白 -->
+    <el-empty
+      v-if="images.length === 0 && history.length === 0 && !generating"
+      description="输入提示词，点击「生成图片」开始"
+      class="gallery-empty"
+    >
+      <template #image>
+        <el-icon class="empty-icon" :size="56">
+          <Picture />
+        </el-icon>
+      </template>
+    </el-empty>
 
     <!-- 大图预览浮层 -->
     <el-dialog v-model="dialogVisible" width="auto" align-center destroy-on-close>
@@ -115,9 +126,20 @@ function downloadUrl(url: string) {
   color: var(--el-text-color-secondary);
 }
 
+// 空态引导：占位填满避免右侧空白，图标用品牌色
+.gallery-empty {
+  min-height: 280px;
+  border-radius: 8px;
+  background: var(--el-fill-color-lighter);
+
+  :deep(.empty-icon) {
+    color: var(--el-color-primary-light-5);
+  }
+}
+
 .result-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
   gap: 14px;
 }
 

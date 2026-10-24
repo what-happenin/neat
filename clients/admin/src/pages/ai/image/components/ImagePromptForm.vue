@@ -26,7 +26,7 @@ const emit = defineEmits<{
     <el-input
       :model-value="modelValue"
       type="textarea"
-      :rows="4"
+      :rows="6"
       resize="none"
       placeholder="描述你想生成的画面，例如：现代 SaaS 产品海报，明亮背景，品牌蓝主色调，极简排版"
       :disabled="generating"
@@ -95,11 +95,13 @@ const emit = defineEmits<{
   .label {
     font-size: 13px;
     color: var(--el-text-color-secondary);
+    white-space: nowrap;
   }
 }
 
 .generate-btn {
   flex-shrink: 0;
+  min-width: 140px;
 }
 
 .presets {

@@ -67,7 +67,8 @@ function goChat(text: string) {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  max-width: 960px;
+  // 不限宽：宽屏下表单与结果区撑满容器，避免右侧整条留白（原 max-width: 960px 截断）
+  width: 100%;
 }
 
 .studio-panel {

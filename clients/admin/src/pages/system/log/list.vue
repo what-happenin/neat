@@ -300,7 +300,7 @@ onMounted(() => {
           </template>
         </el-table-column>
         <el-table-column prop="path" label="请求路径" min-width="220" show-overflow-tooltip />
-        <el-table-column prop="browserInfo" label="浏览器信息" width="160" show-overflow-tooltip />
+        <!-- <el-table-column prop="browserInfo" label="浏览器信息" width="160" show-overflow-tooltip /> -->
         <el-table-column prop="osInfo" label="操作系统" width="120" show-overflow-tooltip />
         <el-table-column prop="duration" label="耗时" width="90" sortable="custom">
           <template #default="scope">

@@ -7,7 +7,8 @@ namespace Core.Infrastructure.AI.Bailian
     ///   "Bailian": {
     ///     "BaseUrl": "https://dashscope.aliyuncs.com",
     ///     "ApiKey": "sk-xxxxx",
-    ///     "DefaultModel": "qwen-max"
+    ///     "DefaultModel": "qwen-max",   // 对话模型
+    ///     "ImageModel": "wanx-v1"       // 文生图模型（需支持 text2image 任务）
     ///   }
     /// }
     /// </summary>
@@ -25,8 +26,13 @@ namespace Core.Infrastructure.AI.Bailian
         public string? ApiKey { get; set; }
 
         /// <summary>
-        /// 默认模型（例如：qwen-max / qwen-plus / qwen-turbo 等）。
+        /// 默认模型（例如：qwen-max / qwen-plus / qwen-turbo 等，仅用于对话）。
         /// </summary>
         public string? DefaultModel { get; set; }
+
+        /// <summary>
+        /// 文生图模型（如 wanx-v1；未配置时生图器兜底 wanx-v1，不复用 DefaultModel——对话模型不支持 text2image）。
+        /// </summary>
+        public string? ImageModel { get; set; }
     }
 }
