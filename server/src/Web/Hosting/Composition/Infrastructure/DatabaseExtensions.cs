@@ -36,6 +36,9 @@ namespace Web.Hosting.Composition
             // 4. 角色权限声明（admin 角色基线权限码，幂等）
             services.AddScoped<IDataSeeder, RoleClaimSeeder>();   // Order: 11 (admin 角色权限 Claims)
 
+            // 4.1 审计只读演示账号权限（auditor 角色全菜单 View 权限，幂等；neatu.cn 演示站公开账号）
+            services.AddScoped<IDataSeeder, AuditorRoleClaimSeeder>(); // Order: 12
+
             // 4. 业务模块 (Business Modules)
             services.AddScoped<IDataSeeder, NotifyTemplatesSeeder>();
 
