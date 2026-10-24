@@ -52,6 +52,13 @@ namespace Domain.Dtos.Identity
         public string Name { get; set; } = string.Empty;
 
         /// <summary>
+        /// 多语言 Key（可选）：前端开启多语言时用 i18n 解析显示名，无 Key 回退 Name 中文名
+        /// </summary>
+        [Display(Name = "多语言Key")]
+        [StringLength(100, ErrorMessage = "{0}不可超出{1}字符")]
+        public string? NameKey { get; set; }
+
+        /// <summary>
         /// 副标题
         /// </summary>
         [Display(Name = "副标题")]
@@ -179,6 +186,11 @@ namespace Domain.Dtos.Identity
         /// 名称 (显示名称)
         /// </summary>
         public string? Name { get; set; }
+
+        /// <summary>
+        /// 多语言 Key（可选）：前端按 key 翻译，无 key 回退 Name 中文名
+        /// </summary>
+        public string? NameKey { get; set; }
 
         public string? Component { get; set; }
         public string? Icon { get; set; }

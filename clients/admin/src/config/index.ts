@@ -63,3 +63,36 @@ export async function getPlatformConfig(): Promise<RuntimeConfig> {
     return configState
   }
 }
+
+/** 多语言开关状态（后端公开接口下发；缺省视为关闭，遵循「先隐藏、读到开启再显示」防闪烁） */
+export interface LocalizationStatus {
+  /** 是否启用多语言能力 */
+  i18nEnabled: boolean
+  /** 默认语言（关闭态/未指定偏好时使用的语言，如 zh-CN） */
+  defaultLanguage: string
+}
+
+/** 读取多语言开关（未加载时按关闭处理：隐藏切换、锁定中文，避免先显示后隐藏） */
+export function getLocalizationStatus(): LocalizationStatus {
+  const status = getConfig('localization') as LocalizationStatus | null
+  return status ?? { i18nEnabled: false, defaultLanguage: 'zh-CN' }
+}
+
+/**
+ * 启动时从后端公开接口拉取多语言开关（i18nEnabled / defaultLanguage）并合并进内存。
+ * 接口免鉴权（登录页也需在渲染前读取）；不可达时静默降级为「关闭」，不阻塞挂载。
+ */
+export async function loadLocalizationStatus(): Promise<LocalizationStatus> {
+  try {
+    const res = await fetch(`${getBaseApi()}/api/admin/system/localization`, { cache: 'no-store' })
+    if (!res.ok)
+      throw new Error(`HTTP ${res.status}`)
+    const status = await res.json() as LocalizationStatus
+    setConfig({ localization: status })
+    return status
+  }
+  catch (err) {
+    console.warn('[config] 多语言开关加载失败，默认关闭（隐藏切换、锁定中文）：', err)
+    return { i18nEnabled: false, defaultLanguage: 'zh-CN' }
+  }
+}

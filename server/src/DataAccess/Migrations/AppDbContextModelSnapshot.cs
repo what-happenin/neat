@@ -491,6 +491,11 @@ namespace DataAccess.Migrations
                         .HasColumnType("nvarchar(100)")
                         .HasComment("分类名称");
 
+                    b.Property<string>("NameKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("菜单多语言Key");
+
                     b.Property<long?>("OrgId")
                         .HasColumnType("bigint")
                         .HasComment("组织ID（预留）");

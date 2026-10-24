@@ -16,6 +16,12 @@ namespace DataAccess.Seeders.System
         public bool IsHidden { get; set; }
         public int SortOrder { get; set; }
 
+        /// <summary>
+        /// 菜单多语言 Key（可选）：按 i18n 解析显示名；为空时前端回退 Title（中文名）。
+        /// 种子内约定：<c>menu.{code}</c>（如 menu.sys_root），词条放前端 locales/*/modules/menu.ts。
+        /// </summary>
+        public string? NameKey { get; set; }
+
         // M3：Controller 已随 Menus.Controller 删除而不再落库（保留构造签名仅为避免改动既有调用点，值被忽略）
         public string Controller { get; set; }
         public string Resource { get; set; }
@@ -27,6 +33,9 @@ namespace DataAccess.Seeders.System
             Id = id;
             Title = title;
             Code = code;
+            // 默认赋予菜单多语言 Key（menu.{code}），词条在 zh-CN/en-US locales/*/modules/menu.ts；
+            // 开启多语言后按 key 翻译，词条缺失时 i18n fallback 自动回退中文，不出现裸 key。
+            NameKey ??= $"menu.{code}";
 
             // Validate Permission format (must not contain dots, only lowercase letters, numbers, colons, underscores)
             if (!string.IsNullOrEmpty(permission) && !MyRegex().IsMatch(permission))
@@ -66,6 +75,7 @@ namespace DataAccess.Seeders.System
                 ParentId = parentId ?? 0,
                 Code = Code,
                 Name = Title,
+                NameKey = NameKey,
                 Permission = Permission,
                 LinkUrl = LinkUrl,
                 Icon = Icon,

@@ -3,6 +3,8 @@ import type { RouteRecordRaw } from 'vue-router'
 import { defineStore } from 'pinia'
 import { createApi } from '@/api/client-factory'
 import { MenuApi } from '@/api/generated/system'
+import { getLocalizationStatus } from '../config'
+import i18n from '../locales'
 import router from '../router'
 
 // 导入 pages 目录下所有的 vue 文件（懒加载，返回 () => Promise<模块>）
@@ -13,6 +15,8 @@ export interface MenuNode {
   id?: number | null
   code?: string | null
   name?: string | null
+  /** 菜单多语言 Key（可选，来自后端菜单 NameKey） */
+  nameKey?: string | null
   icon?: string | null
   href?: string | null
   routerPath?: string | null
@@ -186,13 +190,20 @@ export const usePermissionStore = defineStore('permissionStore', {
      * @param {Array} menus 原始菜单数据
      */
     transformMenus(menus: MenuNode[]): MenuTreeItem[] {
+      // 多语言开关：开启时菜单名按 NameKey 翻译（词条缺失回退中文名 Name），关闭时直接用 Name
+      const i18nEnabled = getLocalizationStatus().i18nEnabled
       return menus.map((menu) => {
         // 确保 routerPath 以 / 开头
         const routePath = menu.routerPath ? (menu.routerPath.startsWith('/') ? menu.routerPath : `/${menu.routerPath}`) : ''
 
+        // 显示标题解析：开启多语言且有翻译词条 → 用 i18n；否则回退数据库中文名（Name）
+        const displayName = (i18nEnabled && menu.nameKey && i18n.global.te(menu.nameKey))
+          ? i18n.global.t(menu.nameKey)
+          : menu.name
+
         const newItem: MenuTreeItem = {
           ...menu,
-          text: menu.name, // Name 是显示标题
+          text: displayName, // 显示标题（按语言解析，无 Key/无词条回退中文）
           icon: menu.icon,
           // 如果可用，使用 DB 中的 href (LinkUrl) 进行具体导航，否则回退到 routePath
           href: menu.href || routePath,

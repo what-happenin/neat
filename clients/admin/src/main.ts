@@ -3,7 +3,7 @@ import ElementPlus from 'element-plus'
 import { createApp } from 'vue'
 import JsonViewer from 'vue3-json-viewer'
 import App from './App.vue'
-import { getPlatformConfig } from './config'
+import { getLocalizationStatus, getPlatformConfig, loadLocalizationStatus } from './config'
 import { setupDirectives } from './directives'
 import i18n from './locales/index'
 import http from './request/index'
@@ -12,6 +12,7 @@ import store from './stores/index'
 import { useThemeStore } from './stores/theme'
 import { initClientLogging, logger } from './utils/logger'
 import routerNav from './utils/router'
+import { removeItem, STORAGE_KEYS } from './utils/storage'
 import 'element-plus/dist/index.css'
 import './assets/scss/style.scss'
 import 'vue3-json-viewer/dist/vue3-json-viewer.css'
@@ -49,6 +50,14 @@ app.config.globalProperties.$nav = routerNav
 
 // 全局配置中心：挂载前拉取运行时下发的 platform-config.json 合并进 configState
 // （用 .then 而非顶层 await，兼容 Vite 5 默认 target 的 ES 构建）
-getPlatformConfig().then(() => {
+getPlatformConfig().then(async () => {
+  // 多语言开关：登录页/布局页渲染前读取（关闭态：强制默认中文并清本地偏好，隐藏 LangSwitch 在其自身判断）
+  await loadLocalizationStatus()
+  const localization = getLocalizationStatus()
+  if (!localization.i18nEnabled) {
+    // 关闭多语言：锁定默认语言（zh-CN）、清除本地英文偏好，避免首屏英文闪现后再回退
+    i18n.global.locale.value = (localization.defaultLanguage || 'zh-CN') as 'zh-CN' | 'en-US'
+    removeItem(STORAGE_KEYS.lang)
+  }
   app.mount('#app')
 })
