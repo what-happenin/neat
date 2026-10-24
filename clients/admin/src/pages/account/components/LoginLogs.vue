@@ -56,11 +56,13 @@ const emit = defineEmits<{
       </el-table-column>
       <el-table-column label="结果" width="90" align="center">
         <template #default="scope">
-          <el-tag v-if="scope.row.isSuccess" size="small" type="success" effect="light">
-            成功
-          </el-tag>
-          <el-tag v-else size="small" type="danger" effect="light">
-            失败
+          <!-- 单一 el-tag 动态 type：避免 v-if/v-else 双分支切换造成瞬时并存帧导致行高抖动 -->
+          <el-tag
+            size="small"
+            :type="scope.row.isSuccess ? 'success' : 'danger'"
+            effect="light"
+          >
+            {{ scope.row.isSuccess ? '成功' : '失败' }}
           </el-tag>
         </template>
       </el-table-column>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
+import { InfoFilled } from '@element-plus/icons-vue'
 import { getCurrentInstance, onMounted, ref } from 'vue'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
@@ -62,13 +63,12 @@ onMounted(() => {
 <template>
   <PageContainer>
     <PageForm title="系统设置">
-      <el-alert
-        type="info"
-        :closable="false"
-        show-icon
-        title="所有配置保存后立即生效，无需重启服务"
-        style="margin-bottom: 16px;"
-      />
+      <template #headerExtra>
+        <span class="save-tip">
+          <el-icon class="save-tip__icon"><InfoFilled /></el-icon>
+          所有配置保存后立即生效，无需重启服务
+        </span>
+      </template>
       <el-tabs v-model="activeTab">
         <!-- 基本信息 -->
         <el-tab-pane label="基本信息" name="info">
@@ -102,3 +102,18 @@ onMounted(() => {
     </PageForm>
   </PageContainer>
 </template>
+
+<style scoped lang="scss">
+.save-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: normal;
+  color: var(--el-color-primary);
+
+  &__icon {
+    font-size: 14px;
+  }
+}
+</style>

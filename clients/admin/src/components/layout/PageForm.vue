@@ -13,6 +13,8 @@ export interface PageFormProps {
 export interface PageFormSlots {
   /** 表单主体 */
   default?: () => VNode[]
+  /** 标题右侧附加内容（有内容时才渲染，与标题同行，常用于放提示/统计） */
+  headerExtra?: () => VNode[]
   /** 底部操作区（有内容时才渲染） */
   footer?: () => VNode[]
 }
@@ -30,7 +32,10 @@ defineSlots<PageFormSlots>()
     <el-card shadow="never" class="form-card">
       <template v-if="title" #header>
         <div class="card-header">
-          <span>{{ title }}</span>
+          <span class="card-header__title">{{ title }}</span>
+          <span v-if="$slots.headerExtra" class="card-header__extra">
+            <slot name="headerExtra" />
+          </span>
         </div>
       </template>
 
@@ -87,6 +92,18 @@ defineSlots<PageFormSlots>()
 
   .form-body {
     /* 表单内容区 */
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 12px;
+
+    &__extra {
+      display: inline-flex;
+      align-items: center;
+    }
   }
 
   .form-footer {

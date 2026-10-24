@@ -95,17 +95,38 @@ function parseJson(str?: string | null): Record<string, unknown> {
   }
 }
 
-// 解析 Header
+/** 请求头文本行分隔符（模块级常量，避免在 computed 内每次调用重复编译正则） */
+const HEADER_LINE_SPLIT_RE = /\r?\n/
+
+// 解析 Header（兼容后端两种存储格式）
+// 1. 原始 HTTP 头文本（当前后端 GlobalRequestFilter 实际格式）：每行 "Key: Value"
+// 2. JSON 对象字符串：{"Key": "Value"}（兼容历史/其他数据源）
 const parsedHeaders = computed<ParsedHeader[]>(() => {
-  if (!currentLog.value || !currentLog.value.requestHeaders)
+  const raw = currentLog.value?.requestHeaders
+  if (!raw)
     return []
+
+  // 先按 JSON 解析（对象格式）
   try {
-    const headers: Record<string, unknown> = JSON.parse(currentLog.value.requestHeaders)
-    return Object.keys(headers).map(key => ({ key, value: headers[key] }))
+    const headers: Record<string, unknown> = JSON.parse(raw)
+    if (headers && typeof headers === 'object' && !Array.isArray(headers))
+      return Object.keys(headers).map(key => ({ key, value: headers[key] }))
   }
   catch {
-    return []
+    // 非 JSON，继续按原始文本行解析
   }
+
+  // 原始文本：每行 "Key: Value"，按首个冒号分隔
+  return raw
+    .split(HEADER_LINE_SPLIT_RE)
+    .map(line => line.trim())
+    .filter(Boolean)
+    .map((line) => {
+      const idx = line.indexOf(':')
+      if (idx === -1)
+        return { key: line, value: '' }
+      return { key: line.slice(0, idx).trim(), value: line.slice(idx + 1).trim() }
+    })
 })
 
 // 全屏 JSON 查看
@@ -123,7 +144,7 @@ function openFull(title: string, jsonStr?: string | null) {
 <template>
   <el-dialog
     v-model="visible"
-    top="5vh"
+    class="log-detail-dialog"
     title="日志详情"
     width="1280px"
     append-to-body
@@ -181,8 +202,16 @@ function openFull(title: string, jsonStr?: string | null) {
             <el-descriptions-item label="请求头" :span="2">
               <div v-if="parsedHeaders.length > 0" class="headers-box">
                 <div v-for="(item, index) in parsedHeaders" :key="index" class="header-row">
-                  <span class="header-key">{{ item.key }}</span>
-                  <span class="header-val">{{ item.value }}</span>
+                  <span
+                    v-copy:click="item.key"
+                    class="header-key"
+                    :title="`复制 ${item.key}`"
+                  >{{ item.key }}:</span>
+                  <span
+                    v-copy:click="String(item.value)"
+                    class="header-val"
+                    title="点击复制该值"
+                  >{{ item.value }}</span>
                 </div>
               </div>
               <div v-else style="word-break: break-all;">
@@ -267,34 +296,64 @@ function openFull(title: string, jsonStr?: string | null) {
 <style scoped lang="scss">
 .detail-container {
   padding: 10px;
-  // 需求八：tab 内容区定高 62vh + 区内滚动，消除切 tab 弹窗高度抖动
+  flex: 1;
+  min-height: 0;
+  // flex 列布局 + 高度撑满 dialog body，el-tabs 高度闭环
+  display: flex;
+  flex-direction: column;
+
+  :deep(.el-tabs) {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
   :deep(.el-tabs__content) {
-    height: 62vh;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
   }
 }
 .headers-box {
-  max-height: 200px;
+  max-height: 240px;
   overflow-y: auto;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 4px;
 
   .header-row {
     display: flex;
-    border-bottom: 1px solid #eee;
-    padding: 4px 0;
+    align-items: flex-start;
+    padding: 4px 8px;
+    border-bottom: 1px solid var(--el-border-color-lighter);
+    transition: background-color .15s;
+
     &:last-child {
       border-bottom: none;
     }
 
+    &:hover {
+      background: var(--el-fill-color-light);
+    }
+
     .header-key {
-      font-weight: bold;
-      width: 150px;
+      width: 220px;
       flex-shrink: 0;
-      color: var(--el-text-color-regular);
+      margin-right: 8px;
+      font-family: 'JetBrains Mono', Consolas, Menlo, monospace;
+      font-size: 12px;
+      color: var(--el-color-primary);
+      cursor: pointer;
+      user-select: none;
     }
     .header-val {
       flex: 1;
-      word-break: break-all;
-      color: #333;
+      font-family: 'JetBrains Mono', Consolas, Menlo, monospace;
+      font-size: 12px;
+      color: var(--el-text-color-regular);
+      // 语义断行：允许长 token 断行但优先在可断点断，避免 break-all 硬切字母
+      overflow-wrap: anywhere;
+      cursor: pointer;
     }
   }
 }
@@ -335,5 +394,26 @@ function openFull(title: string, jsonStr?: string | null) {
   height: 100%;
   overflow-y: auto;
   background-color: #f5f7fa;
+}
+</style>
+
+<style lang="scss">
+/* 弹窗级布局（非 scoped：el-dialog append-to-body 挂到 body 下，scoped 样式匹配不到），
+   用 .log-detail-dialog 类隔离，不影响其它弹窗 */
+.log-detail-dialog {
+  display: flex;
+  flex-direction: column;
+  min-height: 85vh;
+  margin-top: 7vh;
+  margin-bottom: 0;
+  overflow: hidden;
+
+  .el-dialog__body {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
 }
 </style>
