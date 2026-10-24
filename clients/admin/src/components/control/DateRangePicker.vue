@@ -4,6 +4,9 @@ import { computed, ref } from 'vue'
 /** 日期区间取值：数组（日期对）或字符串（value-format 后的区间结果） */
 export type DateRangeValue = Date[] | string
 
+/** 日期范围控件类型（仅范围类：不处理单日期） */
+export type DateRangePickerType = 'daterange' | 'datetimerange' | 'monthrange'
+
 /** 快捷选项 */
 export interface DateRangeShortcut {
   text: string
@@ -14,10 +17,22 @@ export interface DateRangeShortcut {
 export interface DateRangePickerProps {
   /** 绑定值 */
   modelValue?: DateRangeValue
+  /** 范围控件类型（默认 datetimerange，兼容既有调用；搜索区可按需传 daterange） */
+  type?: DateRangePickerType
   /** 开始时间占位文案 */
   startPlaceholder?: string
   /** 结束时间占位文案 */
   endPlaceholder?: string
+  /** 面板显示格式（默认只显示日期，缩小占用宽度） */
+  format?: string
+  /** 值格式（影响 v-model 输出与后端取值，默认带时分秒） */
+  valueFormat?: string
+  /** 快捷项；传空数组 [] 表示不显示内置快捷项 */
+  shortcuts?: DateRangeShortcut[] | null
+  /** 默认时间（datetimerange 起止的时分秒，仅 type=datetimerange 生效） */
+  defaultTime?: [Date, Date]
+  /** 是否可清空 */
+  clearable?: boolean
 }
 
 /** DateRangePicker 事件 */
@@ -28,8 +43,14 @@ export interface DateRangePickerEmits {
 
 const props = withDefaults(defineProps<DateRangePickerProps>(), {
   modelValue: () => [],
+  type: 'datetimerange',
   startPlaceholder: '开始时间',
   endPlaceholder: '结束时间',
+  format: 'YYYY-MM-DD',
+  valueFormat: 'YYYY-MM-DD HH:mm:ss',
+  shortcuts: undefined,
+  defaultTime: undefined,
+  clearable: true,
 })
 
 const emit = defineEmits<DateRangePickerEmits>()
@@ -39,12 +60,15 @@ const modelValue = computed<DateRangeValue>({
   set: val => emit('update:modelValue', val || []),
 })
 
-const defaultTime = ref<[Date, Date]>([
-  new Date(2000, 1, 1, 0, 0, 0),
-  new Date(2000, 2, 1, 23, 59, 59),
-])
+const defaultTime = ref<[Date, Date]>(
+  props.defaultTime ?? [
+    new Date(2000, 1, 1, 0, 0, 0),
+    new Date(2000, 2, 1, 23, 59, 59),
+  ],
+)
 
-const shortcuts: DateRangeShortcut[] = [
+/** 内置快捷项：仅当 props.shortcuts 未显式提供时兜底展示 */
+const builtinShortcuts: DateRangeShortcut[] = [
   {
     text: '最近一周',
     value: () => {
@@ -81,20 +105,14 @@ const shortcuts: DateRangeShortcut[] = [
       return [start, end]
     },
   },
-  // {
-  //   text: '全部(默认)',
-  //   value: () => {
-  //       // 默认事件范围 一年前的某一天0点开始 到今天 23.59.59结束
-  //       // 这里理解为比较宽泛的时间范围，或者根据用户描述 "默认事件范围 一年前的某一天0点开始 到今天 23.59.59结束"
-  //       // 假设用户想要一个比较长的时间段作为"全部"或者"默认"
-  //       // 实际上"全部"通常意味着清空筛选，但这里作为快捷选项，我们可以提供一个较大的范围
-  //       // 或者按照用户描述：一年前的今天开始
-  //       const end = dayjs().endOf('day').toDate()
-  //       const start = dayjs().subtract(1, 'year').startOf('day').toDate()
-  //       return [start, end]
-  //   }
-  // }
 ]
+
+/** 生效的快捷项：显式传入（含 []）则用之；undefined 时用内置 */
+const effectiveShortcuts = computed<DateRangeShortcut[]>(() => {
+  if (props.shortcuts)
+    return props.shortcuts
+  return props.shortcuts === null ? [] : builtinShortcuts
+})
 
 function handleChange(val: DateRangeValue) {
   emit('change', val)
@@ -104,14 +122,15 @@ function handleChange(val: DateRangeValue) {
 <template>
   <el-date-picker
     v-model="modelValue"
-    type="datetimerange"
+    :type="type"
     range-separator="~"
     :start-placeholder="startPlaceholder"
     :end-placeholder="endPlaceholder"
-    format="YYYY-MM-DD"
-    value-format="YYYY-MM-DD HH:mm:ss"
-    :shortcuts="shortcuts"
-    :default-time="defaultTime"
+    :format="format"
+    :value-format="valueFormat"
+    :shortcuts="effectiveShortcuts"
+    :default-time="type === 'datetimerange' ? defaultTime : undefined"
+    :clearable="clearable"
     class="date-range-picker"
     v-bind="$attrs"
     @change="handleChange"

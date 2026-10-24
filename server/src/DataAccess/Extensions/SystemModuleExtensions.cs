@@ -73,11 +73,19 @@ namespace DataAccess.Extensions
                 query = query.Where(x => x.CreatedTime < toEnd);
             }
 
-            // 文件扩展名（大小写不敏感）
+            // 文件扩展名列表（逗号分隔，大小写不敏感）
+            // 前端按「图片/文档/压缩包/音频/视频」分组传值，如 jpg,jpeg,png → 转 IN 匹配
             if (!string.IsNullOrWhiteSpace(searchParam.FileExtension))
             {
-                var ext = searchParam.FileExtension.Trim().TrimStart('.');
-                query = query.Where(x => x.FileExtension != null && x.FileExtension.ToLower() == ext.ToLower());
+                var exts = searchParam.FileExtension
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+                    .Select(static e => e.TrimStart('.').ToLower())
+                    .Where(static e => e.Length > 0)
+                    .ToList();
+                if (exts.Count > 0)
+                {
+                    query = query.Where(x => x.FileExtension != null && exts.Contains(x.FileExtension.ToLower()));
+                }
             }
 
             // 大小范围（字节）

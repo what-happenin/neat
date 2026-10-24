@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { VNode } from 'vue'
+import type { DateRangePickerType, DateRangeValue } from '@/components/control/DateRangePicker.vue'
 import { computed, ref } from 'vue'
+import DateRangePicker from '@/components/control/DateRangePicker.vue'
 
 /**
  * 搜索表单字段值。
@@ -21,6 +23,43 @@ export interface SearchFormOption {
 /** el-date-picker 的 type 取值 */
 export type SearchFormDatePickerType = 'date' | 'datetime' | 'daterange' | 'datetimerange' | 'month' | 'monthrange' | 'year' | 'years'
 
+const props = withDefaults(defineProps<SearchFormProps>(), {
+  columns: () => [],
+  // 布局模式: 'auto' (默认，按条件数自动选择) | 'grid' (带label, 支持展开/收起) | 'inline' (紧凑单行)
+  layout: 'auto',
+  // 默认显示行数 (收起状态)
+  defaultCollapsedRows: 1,
+})
+
+const emit = defineEmits<SearchFormEmits>()
+
+defineSlots<SearchFormSlots>()
+
+/** 范围类日期控件类型（复用 DateRangePicker 封装；其余单日期仍用原生 el-date-picker） */
+const RANGE_PICKER_TYPES = new Set<SearchFormDatePickerType>(['daterange', 'datetimerange', 'monthrange'])
+
+/** 是否为范围类日期控件 */
+function isRangeDatePickerType(type?: SearchFormDatePickerType): boolean {
+  return !!type && RANGE_PICKER_TYPES.has(type)
+}
+
+/** 就地写入搜索模型字段（兼容日期区间等运行期异构值；与 SearchForm 就地修改 modelValue 的现有语义一致） */
+function assignField(prop: string, val: unknown) {
+  ;(props.modelValue as Record<string, unknown>)[prop] = val
+}
+
+/** 日期范围值类型桥接：渲染期模型字段可为 string/Date[]，收窄为 DateRangePicker 期望类型 */
+const toDateRangeValue = (val: SearchFormFieldValue): DateRangeValue => val as DateRangeValue
+
+/** 日期范围控件类型桥接：宽枚举收窄为 DateRangePicker 支持的类型（已由 isRangeDatePickerType 判定过） */
+const toDateRangePickerType = (type: SearchFormDatePickerType): DateRangePickerType => type as DateRangePickerType
+
+/** 范围日期快捷项（与 DateRangePicker 保持同构） */
+export interface SearchFormDateShortcut {
+  text: string
+  value: () => [Date, Date]
+}
+
 /** 列配置里 props 字段（透传给日期控件等） */
 export interface SearchFormColumnProps {
   /** 日期控件类型，默认 date */
@@ -29,6 +68,10 @@ export interface SearchFormColumnProps {
   endPlaceholder?: string
   format?: string
   valueFormat?: string
+  /** 范围日期快捷项（DateRangePicker 透传，缺省用内置快捷项） */
+  shortcuts?: SearchFormDateShortcut[] | null
+  /** 范围日期默认时分（DateRangePicker 透传，仅 datetimerange 生效） */
+  defaultTime?: [Date, Date]
   /** 其它透传项（当前模板未使用，仅供页面声明） */
   [key: string]: unknown
 }
@@ -83,18 +126,6 @@ export interface SearchFormSlots {
   /** inline 模式右侧的页面操作按钮区 */
   actions?: () => VNode[]
 }
-
-const props = withDefaults(defineProps<SearchFormProps>(), {
-  columns: () => [],
-  // 布局模式: 'auto' (默认，按条件数自动选择) | 'grid' (带label, 支持展开/收起) | 'inline' (紧凑单行)
-  layout: 'auto',
-  // 默认显示行数 (收起状态)
-  defaultCollapsedRows: 1,
-})
-
-const emit = defineEmits<SearchFormEmits>()
-
-defineSlots<SearchFormSlots>()
 
 /**
  * 条件数达到该值才启用 grid + 折叠。
@@ -199,6 +230,21 @@ function toggleCollapse() {
               />
             </el-select>
 
+            <DateRangePicker
+              v-else-if="item.type === 'date-picker' && isRangeDatePickerType(item.props?.type)"
+              :model-value="toDateRangeValue(modelValue[item.prop])"
+              :type="toDateRangePickerType(item.props?.type || 'datetimerange')"
+              :start-placeholder="item.props?.startPlaceholder || '开始日期'"
+              :end-placeholder="item.props?.endPlaceholder || '结束日期'"
+              :format="item.props?.format"
+              :value-format="item.props?.valueFormat"
+              :shortcuts="item.props?.shortcuts"
+              :default-time="item.props?.defaultTime"
+              clearable
+              style="width: 100%"
+              @update:model-value="(v) => assignField(item.prop, v)"
+            />
+
             <el-date-picker
               v-else-if="item.type === 'date-picker'"
               v-model="modelValue[item.prop]"
@@ -267,6 +313,21 @@ function toggleCollapse() {
                 :value="opt.value"
               />
             </el-select>
+
+            <DateRangePicker
+              v-else-if="item.type === 'date-picker' && isRangeDatePickerType(item.props?.type)"
+              :model-value="toDateRangeValue(modelValue[item.prop])"
+              :type="toDateRangePickerType(item.props?.type || 'datetimerange')"
+              :start-placeholder="item.props?.startPlaceholder || item.label || '开始日期'"
+              :end-placeholder="item.props?.endPlaceholder || '结束日期'"
+              :format="item.props?.format"
+              :value-format="item.props?.valueFormat"
+              :shortcuts="item.props?.shortcuts"
+              :default-time="item.props?.defaultTime"
+              clearable
+              style="width: 100%"
+              @update:model-value="(v) => assignField(item.prop, v)"
+            />
 
             <el-date-picker
               v-else-if="item.type === 'date-picker'"

@@ -86,7 +86,7 @@ namespace Domain.Dtos.System
         public DateTime? CreatedTo { get; set; }
 
         /// <summary>
-        /// 文件扩展名（不含点，大小写不敏感，如 png/zip/pdf）
+        /// 文件扩展名（逗号分隔，大小写不敏感；支持多值过滤，如 png,jpg 或 zip,rar）
         /// </summary>
         public string? FileExtension { get; set; }
 
