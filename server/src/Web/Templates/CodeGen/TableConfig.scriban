@@ -1,0 +1,19 @@
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using Domain.Entities.{{ ModuleName }};
+
+namespace DataAccess.Configurations
+{
+    /// <summary>
+    /// {{ ChineseName }} EF 表配置。
+    /// 注册方式：在 {Module}ModuleConfiguration 中增加 `IEntityTypeConfiguration&lt;{{ EntityName }}&gt;`，
+    /// 并补充 `Configure(EntityTypeBuilder&lt;{{ EntityName }}&gt;)` 重载（或在其中 `builder.ToTable(...)`）。
+    /// </summary>
+    public class {{ FeatureName }}TableConfiguration : IEntityTypeConfiguration<{{ EntityName }}>
+    {
+        public void Configure(EntityTypeBuilder<{{ EntityName }}> builder)
+        {
+            builder.ToTable("{{ FeatureName }}");
+        }
+    }
+}

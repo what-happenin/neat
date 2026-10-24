@@ -12,9 +12,9 @@ lastUpdated: true
 
 ### 入门 (Intro)
 
-- [快速开始](intro/getting-started.md)
-- [配置说明](intro/configuration.md)
-- [目录结构说明](intro/directory-structure.md)
+- [快速开始](./intro/快速开始.md)
+- [配置说明](./intro/配置说明.md)
+- [目录结构说明](./intro/目录结构说明.md)
 
 ### 基础设施 (Infrastructure)
 

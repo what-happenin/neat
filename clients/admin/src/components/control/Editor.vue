@@ -1,47 +1,69 @@
-<script setup>
+<script setup lang="ts">
+import type { IDomEditor, IEditorConfig, IToolbarConfig } from '@wangeditor/editor'
 import { Editor, Toolbar } from '@wangeditor/editor-for-vue'
+import { ElLoading } from 'element-plus'
 import { getCurrentInstance, onBeforeUnmount, reactive, shallowRef, watchEffect } from 'vue'
+import service from '@/request/http'
 import '@wangeditor/editor/dist/css/style.css'
+
+/** 编辑器上传图片回调（wangeditor 约定的插入函数） */
+export type EditorInsertImageFn = (url: string, alt: string, href: string) => void
+
+/** 编辑器上传视频回调 */
+export type EditorInsertVideoFn = (url: string, poster: string) => void
+
+/** 上传接口返回的文件信息 */
+export interface EditorUploadedFile {
+  filePath: string
+  fileName: string
+}
+
+/** Editor 属性 */
+export interface EditorProps {
+  /** 简洁模式 */
+  mini?: boolean
+  /** 绑定值（HTML 字符串） */
+  modelValue?: string
+  /** 占位文案 */
+  placeholder?: string
+}
+
+/** Editor 事件 */
+export interface EditorEmits {
+  'update:modelValue': [val: string]
+}
+
 // 接收props传值
-const props = defineProps({
-  mini: {
-    type: Boolean,
-    default: false,
-  },
-  modelValue: {
-    type: String,
-    default: '',
-  },
-  placeholder: {
-    type: String,
-    default: '',
-  },
+const props = withDefaults(defineProps<EditorProps>(), {
+  mini: false,
+  modelValue: '',
+  placeholder: '',
 })
 // 通知父组件响应
-const emits = defineEmits(['update:modelValue'])
+const emits = defineEmits<EditorEmits>()
 // 引入 css
 
-// 获取全局属性
-const { proxy } = getCurrentInstance()
+// 获取全局属性（setup 阶段组件实例与公共实例必然存在，断言仅为通过类型检查，运行期不变）
+const proxy = getCurrentInstance()!.proxy!
 // 编辑器实例，必须用 shallowRef
-const editorRef = shallowRef()
+const editorRef = shallowRef<IDomEditor>()
 // 定义组件变量
-const datas = reactive({
+const datas = reactive<{ isload: boolean, content: string, mode: string }>({
   isload: false,
   content: '',
   mode: props.mini ? 'simple' : 'default',
 })
 
 // 创建编辑器
-function handleCreated(editor) {
+function handleCreated(editor: IDomEditor) {
   editorRef.value = editor // 记录 editor 实例，重要！
   // 如果动态加载时有问题，加上下面这些代码
   if (props.modelValue) {
-    editorRef.value.setHtml(datas.content)
+    editorRef.value!.setHtml(datas.content)
   }
 }
 // 编辑器响应
-function handleChange(editor) {
+function handleChange(editor: IDomEditor) {
   const html = editor.getHtml()
   // 替换图片成相对路径
   const newContent = proxy.$api.replaceEditor(html)
@@ -49,42 +71,52 @@ function handleChange(editor) {
   emits('update:modelValue', newContent)
 }
 // 上传图片
-function handleUploadImage(file, insertFn) {
+function handleUploadImage(file: File, insertFn: EditorInsertImageFn) {
   const formData = new FormData()
   formData.append('file', file)
   // 开始上传
-  proxy.$api.request({
-    method: 'file',
+  const loadingInstance = ElLoading.service({ body: true, lock: true })
+  service<unknown, EditorUploadedFile[]>({
+    method: 'post',
     url: '/upload',
     data: formData,
-    loading: true,
-    success(res) {
-      const src = proxy.$api.loadFile(res.data[0].filePath)
-      const name = res.data[0].fileName
-      insertFn(src, name, '')
-    },
+    headers: { 'Content-Type': 'multipart/form-data' },
   })
+    .then((res) => {
+      const src = proxy.$api.loadFile(res[0].filePath)
+      const name = res[0].fileName
+      insertFn(src, name, '')
+    })
+    .catch(() => {
+      // 错误提示由 http.js 拦截器统一处理
+    })
+    .finally(() => loadingInstance.close())
 }
 // 上传视频
-function handleUploadVideo(file, insertFn) {
+function handleUploadVideo(file: File, insertFn: EditorInsertVideoFn) {
   const formData = new FormData()
   formData.append('file', file)
   // 开始上传
-  proxy.$api.request({
+  const loadingInstance = ElLoading.service({ body: true, lock: true })
+  service<unknown, EditorUploadedFile[]>({
+    method: 'post',
     url: '/upload',
-    method: 'file',
     data: formData,
-    loading: true,
-    success(res) {
-      const src = proxy.$api.loadFile(res.data[0].filePath)
-      insertFn(src, '')
-    },
+    headers: { 'Content-Type': 'multipart/form-data' },
   })
+    .then((res) => {
+      const src = proxy.$api.loadFile(res[0].filePath)
+      insertFn(src, '')
+    })
+    .catch(() => {
+      // 错误提示由 http.js 拦截器统一处理
+    })
+    .finally(() => loadingInstance.close())
 }
 
 // 编辑器工具栏配置
-const toolbarConfig = { }
-const editorConfig = {
+const toolbarConfig: Partial<IToolbarConfig> = { }
+const editorConfig: Partial<IEditorConfig> = {
   placeholder: props.placeholder,
   MENU_CONF: {
     // 配置上传图片
@@ -181,48 +213,6 @@ watchEffect(() => {
 		:deep(.w-e-text) {
 			word-break: break-word;
 			white-space: pre-wrap;
-		}
-	}
-
-	/* 暗夜模式适配 */
-	html.dark .editor-container {
-		/* 工具栏背景 */
-		:deep(.w-e-toolbar) {
-			background-color: var(--el-bg-color-overlay) !important;
-			color: var(--el-text-color-primary) !important;
-		}
-
-		/* 工具栏图标颜色 */
-		:deep(.w-e-toolbar .w-e-menu svg) {
-			fill: var(--el-text-color-primary) !important;
-		}
-
-		/* 悬停/激活状态背景 */
-		:deep(.w-e-toolbar .w-e-menu:hover) {
-			background-color: var(--el-fill-color-light) !important;
-		}
-		:deep(.w-e-toolbar .w-e-menu.w-e-active) {
-			background-color: var(--el-fill-color) !important;
-			color: var(--el-color-primary) !important;
-		}
-		:deep(.w-e-toolbar .w-e-menu.w-e-active svg) {
-			fill: var(--el-color-primary) !important;
-		}
-
-		/* 编辑区域背景 */
-		:deep(.w-e-text-container) {
-			background-color: var(--el-bg-color) !important;
-			color: var(--el-text-color-primary) !important;
-		}
-
-		/* 编辑器内部文字 */
-		:deep(.w-e-text) {
-			color: var(--el-text-color-primary) !important;
-		}
-
-		/* 占位符颜色 */
-		:deep(.w-e-text-placeholder) {
-			color: var(--el-text-color-placeholder) !important;
 		}
 	}
 </style>

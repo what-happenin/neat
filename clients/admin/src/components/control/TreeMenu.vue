@@ -1,41 +1,81 @@
-<script setup>
-import { ElCollapseTransition } from 'element-plus'
-import { h, onMounted, reactive, resolveComponent, watch } from 'vue'
+<script setup lang="ts">
+import type { VNode } from 'vue'
+import type { TreeNode as SharedTreeNode } from '@/utils/tree'
+import { ArrowDown } from '@element-plus/icons-vue'
+import { ElCollapseTransition, ElIcon } from 'element-plus'
+import { h, reactive, resolveComponent, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { getItem, getJson, setItem, setJson, STORAGE_KEYS } from '../../utils/storage'
 
-const props = defineProps({
-  mini: { type: Boolean, default: false },
-  selected: { type: String, default: null },
-  data: { type: Array, default: () => [] },
+/** 菜单节点：在通用树节点基础上补充菜单字段（复用 utils/tree 的 TreeNode） */
+export interface MenuNode extends SharedTreeNode {
+  id: number
+  text: string
+  href?: string
+  channelId?: number
+  parentId?: number
+  icon?: string
+  isHidden?: boolean
+  isExpand?: boolean
+  isSelected?: boolean
+  isAncestorOfSelected?: boolean
+  children?: MenuNode[]
+}
+
+/** TreeMenu 属性 */
+export interface TreeMenuProps {
+  /** Mini 模式 */
+  mini?: boolean
+  /** 全局组件尺寸（对齐 ThemeSize：空串=默认 / large / default / small），用于侧栏菜单跟随全局尺寸 */
+  size?: '' | 'large' | 'default' | 'small'
+  /** 菜单树数据 */
+  data?: MenuNode[]
+}
+
+/** 递归树节点组件的 props */
+export interface TreeNodeComponentProps {
+  item: MenuNode
+  rootItem?: MenuNode
+  siblings?: MenuNode[]
+  [key: string]: unknown
+}
+
+const props = withDefaults(defineProps<TreeMenuProps>(), {
+  mini: false,
+  size: 'default',
+  data: () => [],
 })
 
 const router = useRouter()
 const route = useRoute()
-const datas = reactive({
-  isLoad: true,
+const datas = reactive<{ listData: MenuNode[] }>({
   listData: [],
 })
 
-// 检查是否为 iconfont 类名
-function isIconFont(icon) {
-  return icon && icon.includes('iconfont')
+// 菜单图标统一走 Element Plus 图标组件：Icon 字段存组件名（如 User / Setting），
+// 未配置时按“有无可见子项”给出文件夹 / 文档
+function iconFor(item: MenuNode | null | undefined): string {
+  if (item && item.icon)
+    return item.icon
+  const visibleChildren = item && item.children ? item.children.filter(c => !c.isHidden) : []
+  return visibleChildren.length > 0 ? 'Folder' : 'Document'
 }
 
-const EXPAND_STATE_KEY = 'neat_admin_menu_expanded_ids'
+const EXPAND_STATE_KEY = STORAGE_KEYS.menuExpandedIds
+
+// 静态正则提到模块作用域，避免每次调用重复编译
+const TRAILING_SLASH_RE = /\/+$/
+const CHANNEL_ID_RE = /:channelId(\(.*\))?/
+const ID_PARAM_RE = /:id(\(.*\))?/
 
 // 辅助函数：获取展开的菜单ID列表
-function getExpandedIds() {
-  try {
-    const json = localStorage.getItem(EXPAND_STATE_KEY)
-    return json ? JSON.parse(json) : []
-  }
-  catch (e) {
-    return []
-  }
+function getExpandedIds(): number[] {
+  const ids = getJson<number[]>(EXPAND_STATE_KEY, [])
+  return Array.isArray(ids) ? ids : []
 }
 
 // 辅助函数：保存展开状态
-function saveExpandState(id, isExpand) {
+function saveExpandState(id: number, isExpand: boolean) {
   const ids = getExpandedIds()
   const index = ids.indexOf(id)
 
@@ -48,35 +88,34 @@ function saveExpandState(id, isExpand) {
       ids.splice(index, 1)
   }
 
-  localStorage.setItem(EXPAND_STATE_KEY, JSON.stringify(ids))
+  setJson(EXPAND_STATE_KEY, ids)
 }
 
 // 递归树节点组件
-function TreeNode(props) {
+function TreeNode(nodeProps: TreeNodeComponentProps): VNode {
   // 处理 props (支持 rootItem 的驼峰和短横线命名)
-  const item = props.item
-  const rootItem = props.rootItem || props['root-item']
-  const siblings = props.siblings || []
+  const item = nodeProps.item
+  // 短横线命名兜底：props 无索引签名约束，按运行期形状取值（运行期不变）
+  const rootItem = nodeProps.rootItem ?? (nodeProps as Record<string, unknown>)['root-item'] as MenuNode
+  const siblings = nodeProps.siblings || []
 
   const visibleChildren = item.children ? item.children.filter(c => !c.isHidden) : []
   const hasChildren = visibleChildren.length > 0
 
-  // 图标渲染
-  const renderNodeIcon = (icon) => {
-    if (icon && icon.includes('iconfont')) {
-      return h('i', { class: icon })
-    }
-    else if (icon) {
-      const comp = resolveComponent(icon)
-      return h(comp, { class: 'el-icon', style: { width: '1.2em', height: '1.2em', verticalAlign: 'middle', marginRight: '5px' } })
-    }
-    return h('i', { class: hasChildren ? 'iconfont icon-folder' : 'iconfont icon-file' })
-  }
+  // 图标尺寸与间距交给样式统一控制（见 `a .menu-icon`），避免内联样式与 CSS 打架
+  const renderNodeIcon = () => h(resolveComponent(iconFor(item)), {
+    class: 'menu-icon',
+    style: { width: '18px', height: '18px', verticalAlign: 'middle' },
+  })
 
   return h('li', [
     h('a', {
-      class: { selected: !hasChildren && item.isSelected },
-      onClick: (e) => {
+      class: {
+        'selected': !hasChildren && item.isSelected,
+        // 有子项的节点位于“当前选中项”的祖先链上时，走弱高亮（加粗 + 主色文字，不加底色）
+        'is-ancestor': hasChildren && item.isAncestorOfSelected,
+      },
+      onClick: (e: MouseEvent) => {
         e.stopPropagation()
         if (!hasChildren) {
           onSelect(rootItem, item)
@@ -99,12 +138,12 @@ function TreeNode(props) {
         }
       },
     }, [
-      renderNodeIcon(item.icon),
+      renderNodeIcon(),
       h('span', item.text),
       hasChildren
-        ? h('b', {
-            class: item.isExpand ? 'iconfont icon-open' : 'iconfont icon-close',
-          })
+        ? h(ElIcon, {
+            class: ['menu-arrow', item.isExpand ? 'is-expand' : ''],
+          }, { default: () => h(ArrowDown) })
         : null,
     ]),
     hasChildren
@@ -123,7 +162,7 @@ function TreeNode(props) {
 }
 
 // 事件处理
-function onRootClick(item, index) {
+function onRootClick(item: MenuNode, index: number) {
   const visibleChildren = item.children ? item.children.filter(c => !c.isHidden) : []
   // 如果没有可见子菜单，直接跳转
   if (visibleChildren.length === 0) {
@@ -149,26 +188,28 @@ function onRootClick(item, index) {
         saveExpandState(other.id, false)
       }
     })
-    // 保存当前激活的根节点 ID
-    localStorage.setItem('active_root_menu_id', item.id)
+    // 保存当前激活的根节点 ID（localStorage 只能存字符串，String(id) 与隐式转换结果一致）
+    setItem(STORAGE_KEYS.activeRootMenuId, String(item.id))
   }
 }
 
-function onSelect(rootItem, item) {
+function onSelect(rootItem: MenuNode, item: MenuNode) {
   // 清除所有选中状态
   clearSelection(datas.listData)
 
-  // 设置选中状态
+  // 设置选中状态：叶子 + 一级分组（一级用于 Mini 模式与分组标题样式）
   item.isSelected = true
   rootItem.isSelected = true
+  // 标记整条祖先链，让各级父菜单都能显示“含选中后代”的高亮
+  markAncestors(datas.listData, item)
 
   // 构建 URL
   let linkUrl = item.href
-  if (linkUrl && item.channelId > 0) {
-    // 智能替换参数或追加ID
+  if (linkUrl && item.channelId && item.channelId > 0) {
+    // 智能替换参数或追加ID（replace 第二参数为数字时会隐式转字符串，String() 结果一致）
     if (linkUrl.includes(':channelId') || linkUrl.includes(':id')) {
-      linkUrl = linkUrl.replace(/:channelId(\(.*\))?/, item.channelId)
-        .replace(/:id(\(.*\))?/, item.channelId)
+      linkUrl = linkUrl.replace(CHANNEL_ID_RE, String(item.channelId))
+        .replace(ID_PARAM_RE, String(item.channelId))
     }
     else {
       linkUrl += `/${item.channelId}`
@@ -177,63 +218,100 @@ function onSelect(rootItem, item) {
 
   // 存储并跳转
   if (linkUrl) {
-    localStorage.setItem('neat_admin_menu_url', linkUrl)
+    setItem(STORAGE_KEYS.menuUrl, linkUrl)
     router.push(linkUrl)
   }
 }
 
-function clearSelection(list) {
+function clearSelection(list: MenuNode[]) {
   list.forEach((item) => {
     item.isSelected = false
+    item.isAncestorOfSelected = false
     if (item.children)
       clearSelection(item.children)
   })
 }
 
-// 根据 URL 选中逻辑
-function selectUrl(list, href) {
-  // 移除 query 参数，只匹配 path，统一转换为小写以忽略大小写差异
-  const targetPath = href.split('?')[0].toLowerCase()
+// 查找目标节点在树中的完整路径（含自身），找不到返回 null
+function findPath(nodes: MenuNode[], target: MenuNode, path: MenuNode[] = []): MenuNode[] | null {
+  for (const node of nodes) {
+    if (node === target)
+      return [...path, node]
+    if (node.children) {
+      const result = findPath(node.children, target, [...path, node])
+      if (result)
+        return result
+    }
+  }
+  return null
+}
 
+// 标记 target 的所有祖先（含一级分组），供父菜单“含选中后代”的高亮使用
+function markAncestors(list: MenuNode[], target: MenuNode) {
+  const path = findPath(list, target)
+  if (!path)
+    return
+  // 去掉末尾的 target 自身，其余都是祖先
+  path.slice(0, -1).forEach((node) => {
+    node.isAncestorOfSelected = true
+  })
+}
+
+// 归一化路径：去 query、去末尾斜杠、转小写
+function normalizePath(url?: string): string {
+  if (!url)
+    return ''
+  return url.split('?')[0].toLowerCase().replace(TRAILING_SLASH_RE, '')
+}
+
+// 精确匹配：菜单 URL 与当前路由 path 完全一致
+function isExactMatch(linkUrl: string | undefined, targetPath: string): boolean {
+  return !!linkUrl && normalizePath(linkUrl) === targetPath
+}
+
+// 模块匹配：列表菜单（以 /list 结尾）下的子页面（编辑/详情/授权等）本身不在菜单里，
+// 用「去掉末尾 list 的模块前缀」做段级前缀匹配，保证进入子页面时对应菜单与上级仍高亮。
+function isModuleMatch(linkUrl: string | undefined, targetPath: string): boolean {
+  const menuPath = normalizePath(linkUrl)
+  if (!menuPath.endsWith('/list'))
+    return false
+  const baseSegs = menuPath.split('/').filter(Boolean).slice(0, -1)
+  const targetSegs = targetPath.split('/').filter(Boolean)
+  if (baseSegs.length === 0 || baseSegs.length > targetSegs.length)
+    return false
+  return baseSegs.every((seg, i) => targetSegs[i] === seg)
+}
+
+// 按给定规则在菜单树中查找并选中（回溯时标记祖先链）
+function matchUrl(list: MenuNode[], targetPath: string, predicate: (linkUrl: string | undefined, targetPath: string) => boolean): boolean {
   for (const item of list) {
     let linkUrl = item.href
-    if (linkUrl && item.channelId > 0)
+    if (linkUrl && item.channelId && item.channelId > 0)
       linkUrl += `/${item.channelId}`
 
-    const currentPath = linkUrl ? linkUrl.toLowerCase() : ''
-
-    // 找到匹配 (忽略 query 参数)
-    // 只要 URL 匹配即可，不再强制要求是叶子节点（因为列表页可能包含隐藏的编辑页子节点）
-    if (currentPath === targetPath) {
+    if (predicate(linkUrl, targetPath)) {
       item.isSelected = true
-
-      // 找到父节点并展开
       expandParents(datas.listData, item)
       return true
     }
 
-    if (item.children && selectUrl(item.children, href)) { // 递归传递原始 href (内部会再次处理)
+    if (item.children && matchUrl(item.children, targetPath, predicate)) {
+      item.isAncestorOfSelected = true
       return true
     }
   }
   return false
 }
 
-function expandParents(list, targetItem) {
-  // 查找路径辅助函数
-  const findPath = (nodes, target, path = []) => {
-    for (const node of nodes) {
-      if (node === target)
-        return [...path, node]
-      if (node.children) {
-        const result = findPath(node.children, target, [...path, node])
-        if (result)
-          return result
-      }
-    }
-    return null
-  }
+// 根据 URL 选中逻辑：先精确匹配；未命中再按“模块前缀”匹配子页面
+function selectUrl(list: MenuNode[], href: string): boolean {
+  const targetPath = normalizePath(href)
+  if (!targetPath && href !== '/')
+    return false
+  return matchUrl(list, targetPath, isExactMatch) || matchUrl(list, targetPath, isModuleMatch)
+}
 
+function expandParents(list: MenuNode[], targetItem: MenuNode) {
   const path = findPath(list, targetItem)
   if (path) {
     path.forEach((node) => {
@@ -243,9 +321,9 @@ function expandParents(list, targetItem) {
       if (node.parentId === 0)
         node.isSelected = true
     })
-    // 保存当前激活的根节点 ID
+    // 保存当前激活的根节点 ID（localStorage 只能存字符串，String(id) 与隐式转换结果一致）
     if (path.length > 0) {
-      localStorage.setItem('active_root_menu_id', path[0].id)
+      setItem(STORAGE_KEYS.activeRootMenuId, String(path[0].id))
     }
 
     // 关闭相邻的顶级节点
@@ -264,8 +342,8 @@ function expandParents(list, targetItem) {
 
 function initData() {
   // 1. 尝试恢复展开状态 (从 LocalStorage)
-  const restoreExpand = (nodes) => {
-    const expandedIds = getExpandedIds()
+  const expandedIds = getExpandedIds()
+  const restoreExpand = (nodes: MenuNode[]) => {
     nodes.forEach((node) => {
       // 如果ID在展开列表中，设置为展开
       if (expandedIds.includes(node.id)) {
@@ -278,17 +356,25 @@ function initData() {
   restoreExpand(datas.listData)
 
   // 优先使用当前路由 path
-  let href = route.path
-  if (!href || href === '/') {
-    // 如果当前是根路径，尝试从 localStorage 获取（可选，或者是默认首页）
-    href = localStorage.getItem('neat_admin_menu_url')
+  let href: string | null = route.path
+  // 根路径 '/' 即代表「首页」：优先用它匹配侧栏首页菜单
+  // 只有匹配失败（菜单树里恰好没有首页项）时才回退“上次点击的菜单”，
+  // 从而保证“回首页”时侧栏高亮同步回到首页，而不是停留在上一个菜单。
+  if (!href) {
+    href = getItem(STORAGE_KEYS.menuUrl)
   }
 
   // 先清除选中状态
   clearSelection(datas.listData)
 
   if (href) {
-    const found = selectUrl(datas.listData, href)
+    let found = selectUrl(datas.listData, href)
+    // 兜底：根路径未命中时回退上次点击的菜单，避免选中态空白
+    if (!found && href === '/') {
+      const last = getItem(STORAGE_KEYS.menuUrl)
+      if (last)
+        found = selectUrl(datas.listData, last)
+    }
     if (!found && datas.listData.length > 0) {
       // 如果没找到 URL 的回退逻辑
       // datas.listData[0].isExpand = true
@@ -297,30 +383,22 @@ function initData() {
   else if (datas.listData.length > 0) {
     datas.listData[0].isExpand = true
   }
-  datas.isLoad = false
 }
 
+// props.data 变化时同步并重算选中态；immediate 保证首次加载即完成初始化
 watch(() => props.data, (val) => {
-  console.log('props.data', val)
   datas.listData = val
   initData()
 }, { immediate: true })
 
 // 监听路由变化，自动更新选中状态
-watch(() => route.path, (val) => {
+watch(() => route.path, () => {
   initData()
-})
-
-onMounted(() => {
-  if (props.data && props.data.length > 0) {
-    datas.listData = props.data
-    initData()
-  }
 })
 </script>
 
 <template>
-  <div :class="{ mini }">
+  <div :class="[{ mini }, `menu-size-${props.size || 'default'}`]">
     <div
       v-for="(item, index) in datas.listData"
       :key="item.id"
@@ -329,23 +407,21 @@ onMounted(() => {
     >
       <!-- Mini 模式图标 -->
       <h1 :title="item.text" @click="onRootClick(item, index)">
-        <i v-if="isIconFont(item.icon)" :class="item.icon" />
-        <component :is="item.icon" v-else-if="item.icon" class="el-icon" />
-        <i v-else class="iconfont icon-folder" />
+        <component :is="iconFor(item)" class="menu-icon" />
       </h1>
 
       <!-- 正常模式 -->
       <div class="list-wrap">
         <h2 @click="onRootClick(item, index)">
-          <i v-if="isIconFont(item.icon)" :class="item.icon" />
-          <component :is="item.icon" v-else-if="item.icon" class="el-icon" />
-          <i v-else class="iconfont icon-folder" />
+          <component :is="iconFor(item)" class="menu-icon" />
           <span>{{ item.text }}</span>
-          <b
+          <ElIcon
             v-if="item.children && item.children.some(c => !c.isHidden)"
-            class="iconfont icon-arrow-down"
+            class="menu-arrow"
             :style="{ transform: item.isExpand ? 'rotate(180deg)' : 'rotate(0deg)' }"
-          />
+          >
+            <ArrowDown />
+          </ElIcon>
         </h2>
 
         <ElCollapseTransition>
@@ -362,9 +438,9 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .list-group {
-    background-color: var(--menu-bg-color);
-    border-radius: 4px;
-    margin-bottom: 4px; /* 减小一级菜单间距 */
+    /* 底色由侧边栏容器统一提供；这里保持透明，避免出现一块块白色方块 */
+    background-color: transparent;
+    margin-bottom: 2px;
     transition: all 0.3s ease;
 
     &.selected {
@@ -389,44 +465,51 @@ onMounted(() => {
     .list-wrap {
         padding: 0;
 
-        /* 二级菜单标题 (实际上是一级菜单的展开头) */
+        /* 一级菜单标题：内缩成圆角“胶囊”，取代原来的通栏色带 */
         h2 {
-            margin: 0;
-            padding: 0 20px;
-            height: 46px; /* 减小高度 */
-            line-height: 46px;
+            margin: 1px 8px;
+            padding: 0 12px;
+            height: 40px;
+            line-height: 40px;
+            border-radius: 6px;
             font-size: 14px;
-            font-weight: normal;
+            font-weight: 500; /* 一级比子项更重，形成层级 */
             cursor: pointer;
             color: var(--menu-text-color);
-            transition: all .3s;
+            transition: background-color .2s, color .2s;
             display: flex;
             align-items: center;
 
-            i, .el-icon {
+            .menu-icon {
                 margin-right: 10px;
                 font-size: 16px;
-                width: 24px;
+                width: 18px;
                 text-align: center;
                 color: var(--menu-icon-color);
             }
 
             span {
                 flex: 1;
+                /* 一级标题也做省略号截断，与二级保持一致（原来只有二级做了） */
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
 
-            b {
-                font-weight: normal;
+            .menu-arrow {
+                flex: 0 0 auto;
+                width: 1em;
+                height: 1em;
                 font-size: 12px;
-                transition: transform .3s;
                 color: var(--menu-text-secondary);
+                transition: transform .3s;
             }
 
             &:hover {
                 background-color: var(--menu-hover-bg);
                 color: var(--menu-primary-color);
 
-                i, .el-icon {
+                .menu-icon {
                     color: var(--menu-primary-color);
                 }
             }
@@ -441,24 +524,30 @@ onMounted(() => {
             li {
                 list-style: none;
 
+                /* 子项与一级共用同一套“胶囊”语言，靠 margin-left 逐级缩进 */
                 a {
-                    display: block;
-                    padding: 0 20px 0 54px;
-                    height: 40px;
-                    line-height: 40px;
+                    display: flex;
+                    align-items: center;
+                    margin: 1px 8px 1px 28px;
+                    padding: 0 12px;
+                    height: 36px;
+                    line-height: 36px;
+                    border-radius: 6px;
                     color: var(--menu-text-color);
-                    font-size: 14px; /* 增大字体 */
+                    font-size: 13px;
                     overflow: hidden;
                     text-overflow: ellipsis;
                     white-space: nowrap;
                     text-decoration: none;
-                    transition: all .3s;
+                    transition: background-color .2s, color .2s;
                     cursor: pointer;
-                    display: flex;
-                    align-items: center;
 
-                    i, .el-icon {
-                        margin-right: 5px;
+                    .menu-icon {
+                        /* 图标字形宽度不一，固定宽度才能让同层级文字纵向对齐 */
+                        width: 18px;
+                        margin-right: 8px;
+                        font-size: 14px;
+                        text-align: center;
                         color: var(--menu-text-secondary);
                     }
 
@@ -466,40 +555,69 @@ onMounted(() => {
                         flex: 1;
                     }
 
+                    /* 展开指示器：与一级菜单统一为同一个箭头图标 */
+                    .menu-arrow {
+                        flex: 0 0 auto;
+                        width: 1em;
+                        height: 1em;
+                        font-size: 12px;
+                        color: var(--menu-text-secondary);
+                        transition: transform .3s;
+
+                        &.is-expand {
+                            transform: rotate(180deg);
+                        }
+                    }
+
                     &:hover {
                         color: var(--menu-primary-color);
                         background-color: var(--menu-hover-bg);
 
-                        i, .el-icon {
+                        .menu-icon {
                             color: var(--menu-primary-color);
                         }
                     }
 
+                    /* 选中 = 主色胶囊，hover = 中性灰胶囊：形态一致、颜色不同，
+                       比“同色底 + 左侧色条”更直观，因此不再需要色条。 */
                     &.selected {
                         color: var(--menu-active-text);
                         background-color: var(--menu-active-bg);
-                        font-weight: 500; /* 加粗当前选中项 */
+                        font-weight: 600;
 
-                        i, .el-icon {
+                        .menu-icon {
                             color: var(--menu-active-text);
+                        }
+                    }
+
+                    /* 祖先链弱高亮：只加粗 + 文字/图标转主色，不加底色 */
+                    &.is-ancestor {
+                        color: var(--menu-primary-color);
+                        font-weight: 600;
+
+                        .menu-icon {
+                            color: var(--menu-primary-color);
                         }
                     }
                 }
 
-                /* 多级嵌套缩进 */
+                /* 三级及更深：继续缩进，与一级/二级形成稳定的文字节奏 */
                 ul li a {
-                    padding-left: 74px;
+                    margin-left: 48px;
                 }
             }
         }
     }
 
+    /* 组内有选中项时，一级标题同样进入祖先高亮：
+       加粗 + 文字/图标转主色，对齐 el-menu 的 .el-sub-menu.is-active 约定。
+       与当前项的“底色 + 左侧色条”区分开，不会产生两个同等强度的焦点。 */
     &.selected {
         .list-wrap h2 {
             color: var(--menu-primary-color);
             font-weight: 600;
 
-            i, .el-icon {
+            .menu-icon {
                 color: var(--menu-primary-color);
             }
         }
@@ -513,12 +631,13 @@ onMounted(() => {
 
         h1 {
             display: block;
-            margin: 0;
-            padding: 13px 0;
+            margin: 1px 6px;
+            padding: 12px 0;
+            border-radius: 6px;
             text-align: center;
             cursor: pointer;
 
-            i, .el-icon {
+            .menu-icon {
                 font-size: 20px;
                 color: var(--menu-text-color);
                 width: 20px;
@@ -528,7 +647,7 @@ onMounted(() => {
             &:hover {
                 background-color: var(--menu-hover-bg);
 
-                i, .el-icon {
+                .menu-icon {
                     color: var(--menu-primary-color);
                 }
             }
@@ -553,7 +672,7 @@ onMounted(() => {
                     color: var(--menu-text-color);
                 }
 
-                b { display: none; }
+                .menu-arrow { display: none; }
             }
 
             :deep(ul) { display: block !important; }
@@ -568,10 +687,25 @@ onMounted(() => {
         &.selected h1 {
             background-color: var(--menu-active-bg);
 
-            i, .el-icon {
+            .menu-icon {
                 color: var(--menu-active-text);
             }
         }
     }
 }
+
+/* ============ 全局组件尺寸跟随（problem #9） ============ */
+/* size 通过 ElConfigProvider 联动全站组件，侧栏菜单为自绘结构不自动跟随，
+   这里按 themeStore.size 显式调整菜单项高度与字号，与 Element 的 large/default/small 保持一致。 */
+.menu-size-large {
+    .list-wrap h2 { height: 44px; line-height: 44px; font-size: 15px; }
+    .list-wrap :deep(a) { height: 40px; line-height: 40px; font-size: 14px; }
+}
+.menu-size-small {
+    .list-wrap h2 { height: 34px; line-height: 34px; font-size: 13px; }
+    .list-wrap :deep(a) { height: 30px; line-height: 30px; font-size: 12px; }
+}
+/* mini 模式下悬浮面板的尺寸同样跟随 */
+.mini.menu-size-large .list-wrap { width: 220px; }
+.mini.menu-size-small .list-wrap { width: 180px; }
 </style>

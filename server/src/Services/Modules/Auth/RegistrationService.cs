@@ -1,0 +1,187 @@
+using Contracts;
+using Contracts.Modules.Auth;
+using Core.Constants;
+using Core.Exceptions;
+using Core.Infrastructure.Cache;
+using Core.Infrastructure.Serialization;
+using Domain.Dtos.Config;
+using Domain.Enums.System;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+
+namespace Services.Modules.Auth
+{
+    /// <summary>
+    /// 公开注册流程服务。
+    /// </summary>
+    public class RegistrationService(
+        UserManager<ApplicationUser> userManager,
+        RoleManager<ApplicationRole> roleManager,
+        IConfiguration configuration,
+        IConfigService configService,
+        IIdentityUserService identityUserService,
+        ICacheService cacheService,
+        IAuthSessionService authSessionService) : IRegistrationService
+    {
+        private readonly UserManager<ApplicationUser> _userManager = userManager;
+        private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
+        private readonly IConfiguration _configuration = configuration;
+        private readonly IConfigService _configService = configService;
+        private readonly IIdentityUserService _identityUserService = identityUserService;
+        private readonly ICacheService _cacheService = cacheService;
+        private readonly IAuthSessionService _authSessionService = authSessionService;
+
+        /// <summary>
+        /// 公开注册。
+        /// </summary>
+        /// <param name="dto">注册参数。</param>
+        /// <returns>注册结果。</returns>
+        public async Task<UserRegisterResultDto> RegisterAsync(UserRegisterDto dto)
+        {
+            var registerConfig = await TryLoadAccountRegisterConfigAsync();
+
+            if (registerConfig?.RegStatus == 1)
+            {
+                throw new ResponseException("系统已关闭注册，请联系管理员");
+            }
+
+            EnsureUserNameNotReserved(dto.UserName, registerConfig);
+
+            // 用户名唯一性检查：注册是匿名/轻身份场景，需绕过数据权限行级过滤，仅排除已删除账号
+            if (await _userManager.Users.IgnoreQueryFilters().Where(x => !x.IsDeleted)
+                .AnyAsync(x => x.UserName == dto.UserName))
+            {
+                throw new ResponseException("用户名已存在，请更换");
+            }
+
+            await EnsureRegisterIntervalAsync(registerConfig);
+
+            var role = await ResolveRegisterRoleAsync(registerConfig);
+            var created = await _identityUserService.AddAsync(new IdentityUsersEditDto
+            {
+                UserName = dto.UserName,
+                Password = dto.Password,
+                RoleId = role.Id,
+                Status = registerConfig?.RegVerify == 1 ? UserAccountStatus.PendingReview : UserAccountStatus.Normal
+            });
+
+            await MarkRegisterIntervalAsync(registerConfig);
+
+            return new UserRegisterResultDto
+            {
+                Id = created.Id,
+                UserName = created.UserName
+            };
+        }
+
+        /// <summary>
+        /// 读取账户注册设置。
+        /// </summary>
+        /// <returns>注册配置。</returns>
+        private async Task<AccountRegisterConfig?> TryLoadAccountRegisterConfigAsync()
+        {
+            var jsonData = await _configService.QueryByTypeAsync(ConfigType.AccountRegister);
+            if (jsonData == null || string.IsNullOrWhiteSpace(jsonData.JsonData))
+            {
+                return null;
+            }
+
+            return jsonData.JsonData.DeserializeJson<AccountRegisterConfig>();
+        }
+
+        /// <summary>
+        /// 校验用户名是否命中保留关键字。
+        /// </summary>
+        /// <param name="userName">用户名。</param>
+        /// <param name="config">注册配置。</param>
+        private static void EnsureUserNameNotReserved(string? userName, AccountRegisterConfig? config)
+        {
+            if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(config?.RegKeywords))
+            {
+                return;
+            }
+
+            var name = userName.Trim();
+            var reserved = config.RegKeywords.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+            if (reserved.Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase)))
+            {
+                throw new ResponseException("该用户名不可注册，请更换");
+            }
+        }
+
+        /// <summary>
+        /// 校验同一 IP 的注册间隔。
+        /// </summary>
+        /// <param name="config">注册配置。</param>
+        private async Task EnsureRegisterIntervalAsync(AccountRegisterConfig? config)
+        {
+            var ip = GetRegisterIp(config);
+            if (ip == null)
+            {
+                return;
+            }
+
+            var hours = config!.RegCtrl;
+            var lastTime = await _cacheService.GetAsync<DateTime?>(AuthCacheKeys.RegisterByIp(ip));
+            if (lastTime.HasValue && lastTime.Value.AddHours(hours) > DateTime.Now)
+            {
+                throw new ResponseException($"同一 IP 注册过于频繁，请 {hours} 小时后再试");
+            }
+        }
+
+        /// <summary>
+        /// 记录本次注册 IP 与时间。
+        /// </summary>
+        /// <param name="config">注册配置。</param>
+        private async Task MarkRegisterIntervalAsync(AccountRegisterConfig? config)
+        {
+            var ip = GetRegisterIp(config);
+            if (ip == null)
+            {
+                return;
+            }
+
+            await _cacheService.SetAsync(AuthCacheKeys.RegisterByIp(ip), DateTime.Now, TimeSpan.FromHours(config!.RegCtrl));
+        }
+
+        /// <summary>
+        /// 获取当前请求注册 IP。
+        /// </summary>
+        /// <param name="config">注册配置。</param>
+        /// <returns>IP 地址。</returns>
+        private string? GetRegisterIp(AccountRegisterConfig? config)
+        {
+            if (config?.RegCtrl is not > 0)
+            {
+                return null;
+            }
+
+            var ip = _authSessionService.GetClientInfo().Ip;
+            return string.IsNullOrWhiteSpace(ip) ? null : ip;
+        }
+
+        /// <summary>
+        /// 解析默认注册角色。
+        /// </summary>
+        /// <param name="registerConfig">注册配置。</param>
+        /// <returns>角色实体。</returns>
+        private async Task<ApplicationRole> ResolveRegisterRoleAsync(AccountRegisterConfig? registerConfig)
+        {
+            var roleName = registerConfig?.DefaultRole;
+            if (string.IsNullOrWhiteSpace(roleName))
+            {
+                roleName = _configuration["IdentitySettings:Register:DefaultRole"];
+            }
+
+            if (string.IsNullOrWhiteSpace(roleName))
+            {
+                roleName = RoleNames.Member;
+            }
+
+            return await _roleManager.FindByNameAsync(roleName)
+                ?? throw new ResponseException($"默认注册角色「{roleName}」不存在，请先在角色管理中创建该角色，或在系统设置中调整默认注册角色");
+        }
+    }
+}

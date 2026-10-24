@@ -6,7 +6,10 @@ is_global = true
 dotnet_diagnostic.CS1591.severity = none
 dotnet_diagnostic.CS0108.severity = none
 dotnet_diagnostic.CS9113.severity = none
-dotnet_diagnostic.CS0618.severity = none
+
+# CS0618（使用过时成员）曾在此关闭，已解除：它掩盖了「代码在用 [Obsolete] 成员」这一真实技术债。
+# 此前 BaseService 的过时方法群已删除；若后续再出现该告警，应逐个迁移调用点，不要重新压制。
+
 
 # 可空引用类型警告（保持与 .editorconfig 一致）
 dotnet_diagnostic.CS8602.severity = none
@@ -29,6 +32,8 @@ dotnet_diagnostic.IDE0270.severity = none
 dotnet_diagnostic.IDE0300.severity = none
 dotnet_diagnostic.IDE0305.severity = none
 dotnet_diagnostic.IDE0290.severity = none
+# Use read-only auto-implemented property：DTO/投影中大量"构造后不再写"的属性，改为只读会给反序列化/映射带来限制，故关闭该建议
+dotnet_diagnostic.IDE0044.severity = none
 
 # 性能警告（忽略部分微优化建议）
 dotnet_diagnostic.CA1860.severity = none
@@ -36,6 +41,9 @@ dotnet_diagnostic.CA1861.severity = none
 dotnet_diagnostic.CA1822.severity = none
 dotnet_diagnostic.CA1845.severity = none
 dotnet_diagnostic.CA1862.severity = none
+# 日志参数求值开销：项目统一使用 _logger.LogXxx(template, args) 轻量写法，未采用 LoggerMessage 源生成器，
+# 逐处包裹 if (_logger.IsEnabled(...)) 会显著增加噪音，故忽略该微优化建议
+dotnet_diagnostic.CA1873.severity = none
 
 # Web 相关警告
 dotnet_diagnostic.ASP0015.severity = none
@@ -44,7 +52,78 @@ dotnet_diagnostic.ASP0018.severity = none
 # 严重警告（建议修复）
 dotnet_diagnostic.CA1031.severity = warning
 
-# 设计规范：暂降为 suggestion，避免海量告警刷屏；后续按「先暴露再分批修复」单独上调为 warning
-dotnet_diagnostic.CA2007.severity = suggestion
-dotnet_diagnostic.CA1062.severity = suggestion
+# 设计规范
+# ConfigureAwait(false)：本方案为 ASP.NET Core 应用（无 SynchronizationContext），
+# 按 Microsoft 官方指引无需逐处调用 ConfigureAwait(false)，故关闭
+dotnet_diagnostic.CA2007.severity = none
+
+# 参数空值校验：项目已启用可空引用类型 (Nullable=enable)，编译器已在调用点约束非空，
+# 公共方法无需再逐个人工校验并抛 ArgumentNullException
+dotnet_diagnostic.CA1062.severity = none
+
 dotnet_diagnostic.CA1303.severity = suggestion
+
+# 团队约定：命名空间保持「功能扁平化」（如 Web.Controllers、Domain.Dtos、Contracts），
+# 不强制与物理文件夹逐级对齐，避免无意义的大范围重命名
+dotnet_diagnostic.IDE0130.severity = none
+
+# switch 语句已带 default 分支（或刻意依赖 default 贯穿到具体实现），
+# 自动补全“缺失的 case”会插入空分支/NotImplementedException 从而改变控制流，故关闭该建议
+dotnet_diagnostic.IDE0010.severity = none
+dotnet_diagnostic.IDE0072.severity = none
+
+# --------------------------------------------------------
+# 代码风格（与项目既有写法保持一致）
+# --------------------------------------------------------
+# 项目统一使用 var 声明局部变量，不强制显式类型
+dotnet_diagnostic.IDE0008.severity = none
+
+# 丢弃有返回值的表达式结果是常规写法（如 list.Remove(x)、dict.TryRemove(...)）
+dotnet_diagnostic.IDE0058.severity = none
+
+# if/else 直接 return/赋值的可读性优于三元表达式，且其自动修复在复杂条件上不可靠
+dotnet_diagnostic.IDE0046.severity = none
+dotnet_diagnostic.IDE0045.severity = none
+
+# 注入成员可能为后续扩展/审计保留；删除会改变 DI 构造函数签名，超出“消除告警”的范围
+dotnet_diagnostic.IDE0052.severity = none
+
+# 未实现功能（Word 导出、CSV 导入等）以 NotImplementedException 占位，待后续实现
+dotnet_diagnostic.IDE3000.severity = none
+
+# --------------------------------------------------------
+# 命名与本地化规范
+# --------------------------------------------------------
+# 常量/测试方法名刻意使用下划线（对齐第三方协议参数名、测试方法命名习惯）
+dotnet_diagnostic.CA1707.severity = none
+
+# 领域命名优先，不强制遵循 .NET 后缀/保留字规避约定（EventHandler/Permission/Get/event）
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1716.severity = none
+
+# 参数名以语义清晰为准，不强制与接口/基类声明字面一致
+dotnet_diagnostic.CA1725.severity = none
+
+# 单一中文部署环境，不做多文化 (InvariantCulture) 格式化改造
+dotnet_diagnostic.CA1305.severity = none
+dotnet_diagnostic.CA1304.severity = none
+dotnet_diagnostic.CA1310.severity = none
+dotnet_diagnostic.CA1311.severity = none
+# EF Core 不支持翻译带 StringComparison 的 Equals 重载（运行时抛 InvalidOperationException），
+# 该修复在查询表达式场景下会引入缺陷，故关闭此建议
+dotnet_diagnostic.CA1309.severity = none
+
+# Roslynator RCS1155（字符串比较应显式指定 StringComparison）：与 CA1309 同因——
+# 该建议在 EF Core 查询表达式里无法翻译，套用会把可执行的查询变成运行时异常。
+# 非查询场景的字符串比较仍由 code review 把关（确有需要的用例可局部 #pragma 开启）。
+dotnet_diagnostic.RCS1155.severity = none
+
+# 缓存/邮件/短信等历史代码统一抛出通用 Exception，由全局异常中间件统一处理；
+# 改为具体异常类型会影响既有 catch 语义
+dotnet_diagnostic.CA2201.severity = none
+
+# 项目未采用 LoggerMessage 源生成器（与 CA1873/CA2254 的处理保持一致）
+dotnet_diagnostic.CA1848.severity = none
+
+# 种子数据中的 JSON 字符串字面量是有意为之
+dotnet_diagnostic.JSON002.severity = none

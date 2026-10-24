@@ -1,0 +1,54 @@
+import * as ElIcon from '@element-plus/icons-vue'
+import ElementPlus from 'element-plus'
+import { createApp } from 'vue'
+import JsonViewer from 'vue3-json-viewer'
+import App from './App.vue'
+import { getPlatformConfig } from './config'
+import { setupDirectives } from './directives'
+import i18n from './locales/index'
+import http from './request/index'
+import router from './router/index'
+import store from './stores/index'
+import { useThemeStore } from './stores/theme'
+import { initClientLogging, logger } from './utils/logger'
+import routerNav from './utils/router'
+import 'element-plus/dist/index.css'
+import './assets/scss/style.scss'
+import 'vue3-json-viewer/dist/vue3-json-viewer.css'
+
+// 全局属性类型声明：$api（兼容层）与 $nav（导航工具）
+declare module 'vue' {
+  interface ComponentCustomProperties {
+    $api: typeof http
+    $nav: typeof routerNav
+  }
+}
+
+const app = createApp(App)
+// P1 前端日志：初始化全局异常上报（window.onerror / unhandledrejection / 页面卸载 flush）
+initClientLogging()
+// Vue 渲染错误兜底 → 上报统一 logger（info 为 Vue 内部错误信息）
+app.config.errorHandler = (err, _instance, info) => {
+  logger.error(`vue render error: ${info}`, err)
+}
+app.use(store)
+// 应用已保存的颜色主题（须在挂载前，避免首屏闪烁；默认主题不会写入任何属性）
+useThemeStore().init()
+app.use(router)
+app.use(JsonViewer)
+// 全局引入El图标
+Object.keys(ElIcon).forEach((key) => {
+  app.component(key, ElIcon[key as keyof typeof ElIcon])
+})
+app.use(ElementPlus)
+app.use(i18n)
+// 注册自定义指令（v-copy / v-permission 等，统一走 setupDirectives 循环注册）
+setupDirectives(app)
+app.config.globalProperties.$api = http
+app.config.globalProperties.$nav = routerNav
+
+// 全局配置中心：挂载前拉取运行时下发的 platform-config.json 合并进 configState
+// （用 .then 而非顶层 await，兼容 Vite 5 默认 target 的 ES 构建）
+getPlatformConfig().then(() => {
+  app.mount('#app')
+})

@@ -10,4 +10,4 @@ lastUpdated: true
 
 ## 目录
 
-- [读写分离架构优化方案](read-write-splitting.md)
+- [读写分离架构优化方案](./读写分离架构优化方案.md)

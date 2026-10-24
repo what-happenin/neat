@@ -5,9 +5,23 @@
 	<link rel="icon" href="./favicon.ico">
     <meta name="viewport" content="width=device-width,minimum-scale=1.0,maximum-scale=1.0,initial-scale=1.0,user-scalable=no">
     <title>简序 · Neat</title>
+    <script>
+      // 首屏主题防闪烁：在样式表与入口脚本之前应用已保存的主色，
+      // 避免先渲染默认色再跳到目标色。键名与默认值须与 src/stores/theme.js 保持一致。
+      (function () {
+        try {
+          var theme = localStorage.getItem('admin_theme_color')
+          if (theme && theme !== 'classic-black') {
+            document.documentElement.setAttribute('data-theme', theme)
+          }
+        } catch (e) {
+          // localStorage 不可用时忽略，回退默认主题
+        }
+      })()
+    </script>
   </head>
   <body>
     <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

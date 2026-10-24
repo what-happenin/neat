@@ -1,20 +1,31 @@
-<script setup>
+<script setup lang="ts">
 import { ElMessage } from 'element-plus'
 import { computed, ref } from 'vue'
 
-const props = defineProps({
-  modelValue: {
-    type: String,
-    default: '',
-  },
+/** TagInput 属性 */
+export interface TagInputProps {
+  /** 逗号分隔的标签字符串 */
+  modelValue?: string
+}
+
+/** TagInput 事件 */
+export interface TagInputEmits {
+  'update:modelValue': [val: string]
+}
+
+const props = withDefaults(defineProps<TagInputProps>(), {
+  modelValue: '',
 })
 
-const emits = defineEmits(['update:modelValue'])
+const emits = defineEmits<TagInputEmits>()
+
+// 静态正则提到模块作用域，避免每次调用重复编译
+const TRAILING_COMMA_RE = /[,，]$/
 
 const inputValue = ref('')
 
 // 计算标签列表（从逗号分隔字符串转为数组）
-const tagList = computed({
+const tagList = computed<string[]>({
   get: () => {
     if (!props.modelValue)
       return []
@@ -35,7 +46,7 @@ const showPlaceholder = computed(() => {
 
 // 添加标签
 function addTag() {
-  const input = inputValue.value.trim().replace(/[,，]$/, '') // 移除末尾逗号
+  const input = inputValue.value.trim().replace(TRAILING_COMMA_RE, '') // 移除末尾逗号
   if (!input)
     return
 
@@ -65,14 +76,14 @@ function addTag() {
 }
 
 // 删除标签
-function removeTag(index) {
+function removeTag(index: number) {
   const currentTags = tagList.value
   currentTags.splice(index, 1)
   tagList.value = currentTags
 }
 
 // 键盘处理：逗号自动添加；Backspace 删除最后一个标签
-function handleKeydown(e) {
+function handleKeydown(e: KeyboardEvent) {
   const key = e.key
   if (key === ',' || key === '，') {
     e.preventDefault()
@@ -91,7 +102,7 @@ function handleKeydown(e) {
 
 <template>
   <div class="tag-input-wrapper">
-    <div class="tag-input-container" @click="focusInput">
+    <div class="tag-input-container">
       <div class="tags-display">
         <el-tag
           v-for="(tag, index) in tagList"
@@ -104,7 +115,6 @@ function handleKeydown(e) {
         </el-tag>
       </div>
       <el-input
-        ref="inputRef"
         v-model="inputValue"
         :placeholder="showPlaceholder ? '输入标签后按 Enter 或逗号添加（最多 10 个）' : ''"
         clearable

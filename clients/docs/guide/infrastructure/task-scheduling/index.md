@@ -1,6 +1,6 @@
 ---
 title: 任务调度
-order: 999
+order: 90
 lastUpdated: true
 ---
 
@@ -10,5 +10,5 @@ lastUpdated: true
 
 ## 目录
 
-- [01-hangfire-integration](01-hangfire-integration.md)
-- [01-scheduled-tasks](01-scheduled-tasks.md)
+- [hangfire-integration](./Hangfire集成指南.md)
+- [refactoring-plan](./Hangfire架构重构与优化方案.md)

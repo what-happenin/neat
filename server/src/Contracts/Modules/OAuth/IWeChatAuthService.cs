@@ -1,0 +1,18 @@
+namespace Contracts.Modules.OAuth
+{
+    /// <summary>
+    /// 微信授权接口
+    /// </summary>
+    public interface IWeChatAuthService
+    {
+        /// <summary>
+        /// OAuth2生成授权跳转链接
+        /// </summary>
+        Task<string> OAuth2UrlAsync(string? type, string? redirectUri);
+
+        /// <summary>
+        /// OAuth2授权账户
+        /// </summary>
+        Task<int> OAuth2SignInAsync(string? type, string? code);
+    }
+}

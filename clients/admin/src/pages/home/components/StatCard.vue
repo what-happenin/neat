@@ -5,16 +5,23 @@
   - 图标展示 (支持动态颜色)
   - 标题、数值、单位展示
 -->
-<script setup>
-defineProps({
-  title: String,
-  value: [String, Number],
-  unit: String,
-  icon: String,
-  color: {
-    type: String,
-    default: 'var(--el-color-primary)',
-  },
+<script setup lang="ts">
+/** StatCard 属性 */
+interface StatCardProps {
+  /** 标题 */
+  title?: string
+  /** 数值 */
+  value?: string | number
+  /** 单位 */
+  unit?: string
+  /** 图标组件名（Element Plus 图标） */
+  icon: string
+  /** 图标底色（支持 CSS 变量） */
+  color?: string
+}
+
+withDefaults(defineProps<StatCardProps>(), {
+  color: 'var(--el-color-primary)',
 })
 </script>
 

@@ -10,4 +10,4 @@ lastUpdated: true
 
 ## 目录
 
-- [多库与异构数据库支持方案](multi-db-support.md)
+- [多库与异构数据库支持方案](./多库与异构数据库支持方案.md)

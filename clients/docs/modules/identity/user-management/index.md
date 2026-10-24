@@ -1,6 +1,7 @@
 ---
 title: 用户管理
-order: 999
+order: 30
+lastUpdated: true
 ---
 
 # 用户管理
@@ -11,4 +12,3 @@ order: 999
 
 - [管理员管理](admin-management/)
 - [账号模块](account-module/)
-- [会员中心重构](member-ui-refactor/)

@@ -1,0 +1,118 @@
+using Contracts;
+using Contracts.Modules.Auth;
+using Core.Constants;
+using Core.Enums;
+using Core.Exceptions;
+using Core.Infrastructure.Cache;
+using Domain.Dtos.Config;
+using Domain.Enums.System;
+using Microsoft.AspNetCore.Identity;
+
+namespace Services.Modules.Auth
+{
+    /// <summary>
+    /// 认证安全策略执行器。
+    /// </summary>
+    public class SecurityPolicyEnforcerService(
+        ICacheService cacheService,
+        IConfigService configService,
+        UserManager<ApplicationUser> userManager,
+        TimeProvider timeProvider) : ISecurityPolicyEnforcer
+    {
+        private readonly ICacheService _cacheService = cacheService;
+        private readonly IConfigService _configService = configService;
+        private readonly UserManager<ApplicationUser> _userManager = userManager;
+        private readonly TimeProvider _timeProvider = timeProvider;
+
+        /// <summary>
+        /// 生成防爆破计数键。
+        /// </summary>
+        /// <param name="identifier">输入标识。</param>
+        /// <param name="user">命中的账号。</param>
+        /// <returns>缓存键。</returns>
+        public string BuildGuardKey(string identifier, ApplicationUser? user)
+            => user != null ? AuthCacheKeys.LoginFailByUser(user.Id) : AuthCacheKeys.LoginFailByIdentifier(identifier);
+
+        /// <summary>
+        /// 校验是否处于锁定期。
+        /// </summary>
+        /// <param name="guardKey">防爆破计数键。</param>
+        public async Task EnsureNotLockedAsync(string guardKey)
+        {
+            var count = await _cacheService.GetAsync<int?>(guardKey) ?? 0;
+            var maxAttempts = await GetMaxFailedAttemptsAsync();
+            var lockMinutes = await GetLockMinutesAsync();
+            if (count >= maxAttempts)
+            {
+                throw new ResponseException($"失败次数过多，账户已锁定，请 {lockMinutes} 分钟后重试", ErrorCode.UserLocked);
+            }
+        }
+
+        /// <summary>
+        /// 累加失败次数；达到阈值时抛出锁定异常。
+        /// </summary>
+        /// <param name="guardKey">防爆破计数键。</param>
+        /// <param name="user">命中的账号。</param>
+        public async Task CountLoginFailureAsync(string guardKey, ApplicationUser? user = null)
+        {
+            var count = (await _cacheService.GetAsync<int?>(guardKey) ?? 0) + 1;
+            var maxAttempts = await GetMaxFailedAttemptsAsync();
+            var lockMinutes = await GetLockMinutesAsync();
+            await _cacheService.SetAsync(guardKey, count, TimeSpan.FromMinutes(lockMinutes));
+
+            if (count < maxAttempts)
+            {
+                return;
+            }
+
+            if (user != null)
+            {
+                await _userManager.SetLockoutEndDateAsync(user, _timeProvider.GetUtcNow().AddMinutes(lockMinutes));
+            }
+
+            throw new ResponseException($"失败次数过多，账户已锁定 {lockMinutes} 分钟", ErrorCode.UserLocked);
+        }
+
+        /// <summary>
+        /// 校验账号状态是否允许登录。
+        /// </summary>
+        /// <param name="user">账号实体。</param>
+        public void EnsureUserStatusValid(ApplicationUser user)
+        {
+            if (user.Status == UserAccountStatus.PendingVerification)
+            {
+                throw new ResponseException("账户未验证，请验证通过后登录");
+            }
+
+            if (user.Status == UserAccountStatus.PendingReview)
+            {
+                throw new ResponseException("账户待审核，请等待审核后登录");
+            }
+
+            if (user.Status == UserAccountStatus.Disable)
+            {
+                throw new ResponseException("账户异常，请联系管理员");
+            }
+        }
+
+        /// <summary>
+        /// 连续失败锁定阈值。
+        /// </summary>
+        /// <returns>阈值。</returns>
+        private async Task<int> GetMaxFailedAttemptsAsync()
+        {
+            var config = await _configService.GetAsync<SecurityPolicyConfig>();
+            return config.MaxFailedAttempts > 0 ? config.MaxFailedAttempts : 5;
+        }
+
+        /// <summary>
+        /// 锁定时长（分钟）。
+        /// </summary>
+        /// <returns>锁定分钟数。</returns>
+        private async Task<int> GetLockMinutesAsync()
+        {
+            var config = await _configService.GetAsync<SecurityPolicyConfig>();
+            return config.LockMinutes > 0 ? config.LockMinutes : 15;
+        }
+    }
+}

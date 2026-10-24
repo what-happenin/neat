@@ -1,0 +1,14 @@
+// =====================================================================
+// {{ FeatureName }} - DbSet 注册片段（可粘贴到 AppDbContext.cs）
+// 生成器：NEAT CodeGen v2　|　自动生成，请按需核对后使用
+// 位置：server/src/DataAccess/Database/AppDbContext.cs 的 #endregion 前
+// =====================================================================
+// 在 DbSet 声明区（#region/管理员等分组内）追加：
+//
+// public DbSet<{{ EntityName }}>? {{ FeatureName }}s { get; private set; }
+//
+// =====================================================================
+// 正式建表请通过 EF Migration（Migrations 只增不改）：
+//   dotnet ef migrations add Add{{ EntityName }} -p server/src/DataAccess -c AppDbContext
+//   dotnet ef database update -p server/src/DataAccess -s server/src/Web -c AppDbContext
+// =====================================================================

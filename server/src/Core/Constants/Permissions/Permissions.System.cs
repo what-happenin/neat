@@ -1,0 +1,53 @@
+namespace Core.Constants
+{
+    public partial class Permissions
+    {
+        /// <summary>
+        /// System 保留域：平台内核能力（地区/日志/文件/开发者工具/设置/任务）。
+        /// 前缀域段与保留域白名单对齐（TemplateFence.KeepDomains）。
+        /// </summary>
+        public static partial class System
+        {
+            public static class Area
+            {
+                public const string View = "system:area:view";
+                public const string Add = "system:area:add";
+                public const string Edit = "system:area:edit";
+                public const string Delete = "system:area:delete";
+            }
+
+            public static class Log
+            {
+                public const string View = "system:log:view";
+                public const string Delete = "system:log:delete"; // 通常只有查看和删除
+            }
+
+            public static class Job
+            {
+                public const string View = "system:job:view";
+                public const string Add = "system:job:add";
+                public const string Edit = "system:job:edit";
+                public const string Delete = "system:job:delete";
+            }
+
+            public static class FileAsset
+            {
+                public const string View = "system:file:view";
+                public const string Delete = "system:file:delete";
+            }
+
+            public static class DevTool
+            {
+                public const string View = "system:devtool:view";
+                public const string CodeGen = "system:devtool:codegen";
+                public const string Components = "system:devtool:components";
+            }
+
+            public static class Setting
+            {
+                public const string View = "system:setting:view";
+                public const string Edit = "system:setting:edit";
+            }
+        }
+    }
+}

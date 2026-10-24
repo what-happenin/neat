@@ -1,0 +1,23 @@
+# AI 工具的 pnpm 设置（替代 package.json 的 pnpm 字段，满足 eslint 规则 pnpm/json-prefer-workspace-settings）
+# 注意：pnpm-workspace.yaml 中 settings 为顶层字段，不要再包一层 pnpm:
+# overrides：强制把安全审计发现的传递依赖提升到已修复版本（2026-10）：
+#   crypto-js 4.2.0    ← logan-web 传递（GHSA-xwcq-pm8m-c4vf 等）
+#   shell-quote 1.11.0 ← @openapitools/openapi-generator-cli 传递（GHSA-pqg4-j6r4-53mv）
+#   basic-ftp 6.2.1    ← openapi-generator-cli 传递（GHSA-c475-qrg2-pj4r）
+#   glob 10.5.0        ← @vitest/coverage-v8 传递（GHSA-5j98-mcp5-4vw2）
+# allowBuilds：pnpm v11+ 默认 strictDepBuilds，未列出的依赖构建脚本会被拦截导致
+#   ERR_PNPM_IGNORED_BUILDS。这些包需要 postinstall 就位二进制/产物，按名字显式放行；
+#   新增需要构建脚本的依赖时按 pnpm 报错提示补入本列表。
+# shellEmulator：项目 eslint 规则强制显式声明（模拟 shell 执行脚本）
+shellEmulator: true
+overrides:
+  basic-ftp: ^6.2.1
+  crypto-js: ^4.2.0
+  glob: ^10.5.0
+  shell-quote: ^1.11.0
+allowBuilds:
+  '@openapitools/openapi-generator-cli': true
+  '@parcel/watcher': true
+  es5-ext: true
+  esbuild: true
+  vue-demi: true

@@ -1,0 +1,90 @@
+using DataAccess.Database;
+using Microsoft.EntityFrameworkCore;
+using Domain.Enums.System;
+
+namespace DataAccess.Seeders.System
+{
+    public class OrgSeeder(AppDbContext context) : IDataSeeder
+    {
+        private readonly AppDbContext _context = context;
+
+        public int Order => 2; // Run after JsonDataSeeder (Order 1)
+        public string Environment => "All";
+
+        public async Task SeedAsync()
+        {
+            // Use IgnoreQueryFilters to check if ANY data exists (including soft-deleted), to avoid PK conflicts
+            if (await _context.Set<OrgUnit>().IgnoreQueryFilters().AnyAsync())
+            {
+                return;
+            }
+
+            var orgs = new List<OrgUnit>
+            {
+                Create(1000, "示例集团", "ROOT", null, OrgType.Company),
+                Create(1100, "研发中心", "RD_CENTER", 1000, OrgType.Department),
+                Create(1110, "平台研发组", "RD_PLATFORM", 1100, OrgType.Department),
+                Create(1120, "质量保障组", "QA_CENTER", 1100, OrgType.Department),
+                Create(1200, "运营中心", "OPS_CENTER", 1000, OrgType.Department),
+                Create(1210, "技术支持组", "SUPPORT_CENTER", 1200, OrgType.Department),
+                Create(1300, "沙盒环境", "SANDBOX_ENV", 1000, OrgType.Department)
+            };
+
+            var dict = orgs.ToDictionary(x => x.Id);
+
+            string EnsurePath(OrgUnit org)
+            {
+                if (!string.IsNullOrEmpty(org.Path))
+                {
+                    return org.Path;
+                }
+
+                if (!org.ParentId.HasValue)
+                {
+                    org.Level = 1;
+                    org.Path = $",{org.Id},";
+                    return org.Path;
+                }
+
+                if (!dict.TryGetValue(org.ParentId.Value, out var parent))
+                {
+                    org.Level = 1;
+                    org.Path = $",{org.Id},";
+                    return org.Path;
+                }
+
+                var parentPath = EnsurePath(parent);
+                org.Level = parent.Level + 1;
+                org.Path = $"{parentPath}{org.Id},";
+                return org.Path;
+            }
+
+            foreach (var org in orgs)
+            {
+                EnsurePath(org);
+            }
+
+            // Insert with Identity Insert
+            await SeedHelper.InsertWithIdentityAsync(_context, orgs);
+        }
+
+        private OrgUnit Create(long id, string name, string code, long? parentId, OrgType type)
+        {
+            return new OrgUnit
+            {
+                Id = id,
+                Name = name,
+                Code = code,
+                ParentId = parentId,
+                Type = type,
+                IsActive = true,
+                SortOrder = (int)id, // Simple sort
+                Path = string.Empty,
+                Level = 0,
+                OrgId = id,
+                CreateId = 1
+            };
+        }
+    }
+}
+

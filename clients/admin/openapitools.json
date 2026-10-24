@@ -2,12 +2,37 @@
   "$schema": "node_modules/@openapitools/openapi-generator-cli/config.schema.json",
   "spaces": 2,
   "generator-cli": {
+    "_comment": [
+      "【本文件说明】OpenAPI Generator 代码生成配置：把后端 Swagger 文档生成为前端 TypeScript Axios 客户端。",
+      "【为何用 _comment】本文件是标准 JSON，不支持 // 注释；说明统一放在 _comment 字段里（不参与生成逻辑）。",
+      "【何为 codegen】codegen = 按后端接口文档自动生成前端调用代码（含方法、URL、DTO 类型），避免手写 URL 与后端不一致。",
+      "【分组约定】后端 Swagger 按模块分组（auth=通用认证、system=后台管理…），前端按同名分组生成到 src/api/generated/<组名>/。",
+      "【日常用法】pnpm gen:system（只生成 system）、pnpm gen:auth（只生成 auth）、pnpm gen:all（生成全部）。",
+      "【前提】执行生成前，后端需在 http://localhost:5200 运行，否则读不到 swagger.json。",
+      "【产物是否可手改】src/api/generated/** 全是自动生成产物，禁止手改（下次生成会覆盖）；手写的封装在 src/api/client-factory.ts。",
+      "【basePath 约定】生成客户端的 basePath 留空，请求前缀统一由 src/request/http.js 的 axios baseURL 提供（详见 client-factory.ts 注释）。"
+    ],
     "version": "7.1.0",
     "generators": {
       "system-api": {
+        "_comment": "system 分组：后台管理接口（账号/角色/菜单/组织/系统配置/登录日志等）",
         "generatorName": "typescript-axios",
         "output": "#{cwd}/src/api/generated/system",
         "inputSpec": "http://localhost:5200/swagger/system/swagger.json",
+        "templateDir": "#{cwd}/scripts/gen/templates",
+        "additionalProperties": {
+          "withSeparateModelsAndApi": true,
+          "apiPackage": "api",
+          "modelPackage": "model",
+          "supportsES6": true
+        }
+      },
+      "auth-api": {
+        "_comment": "auth 分组：通用认证接口（登录/短信登录/登出/注册/重置/换令牌），前后台共用",
+        "generatorName": "typescript-axios",
+        "output": "#{cwd}/src/api/generated/auth",
+        "inputSpec": "http://localhost:5200/swagger/auth/swagger.json",
+        "templateDir": "#{cwd}/scripts/gen/templates",
         "additionalProperties": {
           "withSeparateModelsAndApi": true,
           "apiPackage": "api",

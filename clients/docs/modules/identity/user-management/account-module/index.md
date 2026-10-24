@@ -1,6 +1,7 @@
 ---
 title: 账号模块
-order: 999
+order: 10
+lastUpdated: true
 ---
 
 # 账号模块
@@ -9,5 +10,4 @@ order: 999
 
 ## 目录
 
-- [01-account-module-design](account-module-design.md)
-- [02-role-type-refactor-adr](role-type-refactor-adr.md)
+- [账号模块设计](./账号模块设计.md)

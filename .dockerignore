@@ -17,8 +17,8 @@ deploy/data/
 deploy/logs/
 
 # User Uploads (should be mounted, not built into image)
-server/Web/wwwroot/upload/
-server/Web/wwwroot/images/
+server/src/Web/wwwroot/upload/
+server/src/Web/wwwroot/images/
 
 # Tests
 **/tests/

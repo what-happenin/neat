@@ -1,6 +1,6 @@
 ---
 title: 异常处理
-order: 999
+order: 40
 lastUpdated: true
 ---
 
@@ -10,4 +10,4 @@ lastUpdated: true
 
 ## 目录
 
-- [exception-handling-mechanism](./exception-handling-mechanism.md)
+> 原「CMS8 异常处理机制文档」属其他项目，已移入 `inbox/` 待处置；NEAT 自身的异常处理文档待补。

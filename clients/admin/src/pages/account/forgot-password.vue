@@ -1,23 +1,27 @@
-<script setup>
-import { Validators } from '@app/shared'
-import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
+<script setup lang="ts">
+import type { FormInstance } from 'element-plus'
+import { ElMessage } from 'element-plus'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { createApi } from '@/api/client-factory'
+import { IdentityUserApi } from '@/api/generated/system'
+import { Validators } from '@/utils/validate'
+
+/** 异步验证器回调（与 element-plus / async-validator 兼容） */
+type ValidateCallback = (error?: string | Error) => void
 
 const route = useRoute()
 const router = useRouter()
-const { proxy } = getCurrentInstance()
+const identityUserApi = createApi(IdentityUserApi)
 
-// 与服务端一致的密码复杂度
-const passwordComplexity = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^\da-zA-Z]).{8,}$/
-
-const emailFormRef = ref(null)
-const resetFormRef = ref(null)
+const emailFormRef = ref<FormInstance>()
+const resetFormRef = ref<FormInstance>()
 const sending = ref(false)
 const resetting = ref(false)
 const showPwd = ref(false)
 const showConfirm = ref(false)
 const countdown = ref(0)
-let timer = null
+let timer: ReturnType<typeof setInterval> | null = null
 
 const queryEmail = ref('')
 const queryToken = ref('')
@@ -40,7 +44,8 @@ function startCountdown(sec = 60) {
   timer = setInterval(() => {
     countdown.value--
     if (countdown.value <= 0) {
-      clearInterval(timer)
+      // 回调执行时 timer 必然已由下方 setInterval 赋值，断言仅为通过类型检查，运行期不变
+      clearInterval(timer!)
       timer = null
     }
   }, 1000)
@@ -53,16 +58,17 @@ function onSend() {
     if (!valid)
       return
     sending.value = true
-    proxy.$api.request({
-      method: 'post',
-      url: '/account/manager/forgot-password',
-      data: { email: emailModel.email },
-      success() {
-        proxy.$message.success('重置密码邮件已发送，请查收。')
+    identityUserApi.apiAdminIdentityAccountForgotPasswordPost({ email: emailModel.email })
+      .then(() => {
+        ElMessage.success('重置密码邮件已发送，请查收。')
         startCountdown(60)
-      },
-      complete() { sending.value = false },
-    })
+      })
+      .catch(() => {
+        // 错误提示由 http.js 统一处理
+      })
+      .finally(() => {
+        sending.value = false
+      })
   })
 }
 
@@ -71,11 +77,11 @@ const resetModel = reactive({ email: '', token: '', newPassword: '', confirmPass
 const resetRules = {
   newPassword: [
     { required: true, message: '请输入新密码', trigger: 'blur' },
-    Validators.passwordComplexity,
+    Validators.passwordMedium,
   ],
   confirmPassword: [
     { required: true, message: '请再次输入新密码', trigger: 'blur' },
-    { validator: (rule, val, cb) => {
+    { validator: (_rule: unknown, val: unknown, cb: ValidateCallback) => {
       if (val === resetModel.newPassword)
         return cb()
       cb(new Error('两次输入的密码不一致'))
@@ -90,16 +96,21 @@ function onReset() {
     if (!valid)
       return
     resetting.value = true
-    proxy.$api.request({
-      method: 'put',
-      url: '/account/manager/reset-password',
-      data: { email: resetModel.email, token: resetModel.token, newPassword: resetModel.newPassword },
-      success() {
-        proxy.$message.success('密码重置成功，请登录')
-        router.push('/account/login')
-      },
-      complete() { resetting.value = false },
+    identityUserApi.apiAdminIdentityAccountResetPasswordPut({
+      email: resetModel.email,
+      token: resetModel.token,
+      newPassword: resetModel.newPassword,
     })
+      .then(() => {
+        ElMessage.success('密码重置成功，请登录')
+        router.push('/account/login')
+      })
+      .catch(() => {
+        // 错误提示由 http.js 统一处理
+      })
+      .finally(() => {
+        resetting.value = false
+      })
   })
 }
 

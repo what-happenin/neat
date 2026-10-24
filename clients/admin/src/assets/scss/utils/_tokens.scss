@@ -14,8 +14,8 @@
 */
 :root {
   /* 间距布局 Token (Layout Spacing) */
-  --app-padding: 20px;       /* 页面内边距 */
-  --app-margin: 16px;        /* 模块间距 */
+  --app-padding: 16px;       /* 页面内边距（原 20，收紧一档） */
+  --app-margin: 12px;        /* 模块间距（原 16，收紧一档） */
   
   /* 容器尺寸 (Container Size) */
   --header-height: 60px;     /* 顶部导航高度 */

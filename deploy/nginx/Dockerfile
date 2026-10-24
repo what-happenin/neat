@@ -4,46 +4,48 @@
 FROM node:20-slim as builder
 WORKDIR /app
 
+# 安装 git：node:20-slim 基础镜像默认不含 git，但依赖安装(PnPm prepare)会跑
+# scripts/install-git-hooks.mjs(调用 git rev-parse)，缺 git 会以 ENOTCONN/ENOENT 失败中断构建。
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
+
 # 通过 corepack 安装 pnpm (推荐用于 Node 16+)
 RUN corepack enable && corepack prepare pnpm@latest --activate
 RUN pnpm config set registry https://registry.npmmirror.com
 
-# 复制工作区配置
-COPY .npmrc pnpm-workspace.yaml package.json ./
+# pnpm v11+ 默认 minimumReleaseAge=1440 分钟（1 天，供应链防投毒），会拒绝锁文件中 24 小时内
+# 发布的新包，导致构建报 “lockfile contains entries that the active policies reject” 失败。
+# 构建遵循已提交锁文件（可复现），故显式关闭该策略。注意：pnpm v11 起非认证类配置已从
+# .npmrc 迁移到全局 ~/.config/pnpm/config.yaml，故此处以 --global 写入。
+RUN pnpm config set --global minimumReleaseAge 0
 
-# 复制 packages/shared (依赖)
-COPY packages/shared/package.json ./packages/shared/
-COPY packages/shared/ ./packages/shared/
+# pnpm v12 会对 lockfile 每个条目再跑一遍 supply-chain 校验（重新应用 minimumReleaseAge /
+# trustPolicy）。锁文件中 undici-types@6.21.0 会触发 ERR_PNPM_TRUST_DOWNGRADE 误报导致安装失败。
+# 构建遵循已提交锁文件（可复现、可信），故同样关闭该校验 pass，将 lockfile 视为已信任。
+RUN pnpm config set --global trustLockfile true
 
-# 复制客户端 (Admin & Web)
+# 复制管理后台 Admin (Vue3)
 COPY clients/admin/package.json ./clients/admin/
 COPY clients/admin/ ./clients/admin/
 
-COPY clients/web/package.json ./clients/web/
-COPY clients/web/ ./clients/web/
-
-# 复制客户端 (Docs)
+# 复制文档中心 Docs (VitePress)
 COPY clients/docs/package.json ./clients/docs/
 COPY clients/docs/ ./clients/docs/
+
+# docs 的 build 前置门禁脚本位于仓库根（package.json 的 build = node ../../scripts/build/check-docs.mjs && vitepress build .），
+# 脚本内以自身位置解析 ../../clients/docs，故需按相同的相对层级拷到镜像内 /app/scripts/build/check-docs.mjs。
+COPY scripts/build/check-docs.mjs ./scripts/build/check-docs.mjs
 
 # 删除 package-lock.json 以避免 registry.npmjs.org 锁定问题
 RUN find . -name "package-lock.json" -delete
 
-# 安装依赖 (递归安装工作区依赖)
-# 注意: 不强制使用 lockfile，因为 pnpm-lock.yaml 可能缺失
-RUN pnpm install
-
 # 构建 Admin (Vue3)
 WORKDIR /app/clients/admin
-RUN pnpm run build
-
-# 构建 Web (Nuxt3)
-WORKDIR /app/clients/web
-RUN pnpm run generate
+RUN pnpm install && pnpm run build
 
 # 构建 Docs (VitePress)
 WORKDIR /app/clients/docs
-RUN pnpm run build
+RUN pnpm install && pnpm run build
 
 # ==========================================
 # 阶段 2: Nginx 运行时
@@ -58,8 +60,6 @@ RUN apk add --no-cache tzdata && \
 # 从构建阶段复制产物
 # Admin -> /html/admin (Vue dist)
 COPY --from=builder /app/clients/admin/dist /usr/share/nginx/html/admin
-# Web -> /html/web (Nuxt output)
-COPY --from=builder /app/clients/web/.output/public /usr/share/nginx/html/web
 # Docs -> /html/docs (VitePress dist)
 COPY --from=builder /app/clients/docs/.vitepress/dist /usr/share/nginx/html/docs
 
@@ -67,7 +67,7 @@ COPY --from=builder /app/clients/docs/.vitepress/dist /usr/share/nginx/html/docs
 COPY deploy/nginx/nginx.conf /etc/nginx/nginx.conf
 COPY deploy/nginx/conf.d/ /etc/nginx/conf.d/
 
-# 暴露端口 (80: Web, 81: Admin)
+# 暴露端口 (80: Docs, 81: Admin)
 EXPOSE 80 81
 
 CMD ["nginx", "-g", "daemon off;"]

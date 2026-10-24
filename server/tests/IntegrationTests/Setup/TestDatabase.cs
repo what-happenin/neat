@@ -39,11 +39,37 @@ namespace IntegrationTests.Setup
             var dbOptions = Options.Create(new DbContextOption
             {
                 DBType = DBType.SqlServer,
-                WriteConnection = ConnectionString
+                DefaultConnection = ConnectionString
             });
 
             using var context = new AppDbContext(options, dbOptions, new AuditInterceptor());
+            EnsureSchemaNotStale(context);
             context.Database.Migrate();
+        }
+
+        /// <summary>
+        /// 预检：测试库中记录的迁移必须仍存在于当前程序集。
+        /// <para>
+        /// 迁移历史被重建过（例如 <c>InitialCreate</c> 重新生成）时，旧测试库会出现"记录对不上、
+        /// 但 EF 认为无需迁移"的错位，表现为一堆 <c>Invalid column name</c> 的迷惑错误；
+        /// 这里提前给出可执行的处置建议。
+        /// </para>
+        /// </summary>
+        private static void EnsureSchemaNotStale(AppDbContext context)
+        {
+            if (!context.Database.CanConnect())
+            {
+                return; // 新库：交给 Migrate 创建
+            }
+
+            var known = context.Database.GetMigrations().ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var unknown = context.Database.GetAppliedMigrations().Where(x => !known.Contains(x)).ToList();
+            if (unknown.Count > 0)
+            {
+                throw new InvalidOperationException(
+                    $"测试库结构过期：库中记录的迁移 [{string.Join(", ", unknown)}] 在当前程序集中已不存在。" +
+                    $"请删除测试库（默认 {ConnectionString}）后重跑，让迁移全新执行一次。");
+            }
         }
 
         private static string BuildConnectionString()
@@ -51,7 +77,7 @@ namespace IntegrationTests.Setup
             var fromEnv = Environment.GetEnvironmentVariable("NEAT_TEST_DB");
             var cs = string.IsNullOrWhiteSpace(fromEnv)
                 ? "Server=(localdb)\\MSSQLLocalDB;Database=Neat_Test;Integrated Security=True;TrustServerCertificate=True;"
-                : fromEnv!;
+                : fromEnv;
 
             // 同一连接上会并存多个 Scoped DbContext，必须开启 MARS，避免"连接已有活动结果集"错误。
             if (!cs.Contains("MultipleActiveResultSets", StringComparison.OrdinalIgnoreCase))
@@ -63,3 +89,5 @@ namespace IntegrationTests.Setup
         }
     }
 }
+
+

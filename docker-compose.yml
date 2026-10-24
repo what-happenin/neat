@@ -7,17 +7,19 @@ services:
     image: mcr.microsoft.com/mssql/server:2019-CU32-GDR5-ubuntu-20.04
     environment:
       - ACCEPT_EULA=Y
-      # ⚠️ 生产环境请务必修改密码，或使用 .env 文件
-      - MSSQL_SA_PASSWORD=${DB_PASSWORD}
+      # ⚠️ 必须由 .env 注入：缺失时 compose 直接报错退出，不再提供弱口令兜底
+      - MSSQL_SA_PASSWORD=${DB_PASSWORD:?请在.env中设置DB_PASSWORD}
       - MSSQL_PID=Developer
       - TZ=Asia/Shanghai
     volumes:
       # 数据持久化挂载
       - ./deploy/data/mssql:/var/opt/mssql
     restart: unless-stopped
-    # 可选：对外开放 DB 端口（仅调试期间启用；生产不建议长期暴露）
-    ports:
-      - '${DB_PORT:-14333}:1433' # Win11 连接用：<服务器IP>,${DB_PORT:-14333}  用户=sa  密码=上方设置
+    # 默认不对宿主机/局域网暴露数据库端口：容器网络内（neat-api → neat-sqlserver:1433）已可互通。
+    # 需要从宿主机或局域网直连调试（如 Win11 连接 <服务器IP>,14333）时，取消下面两行注释，
+    # 并在 .env 中按需调整 DB_PORT。
+    # ports:
+    #   - '${DB_PORT:-14333}:1433'
     # 健康检查：1433 端口连通
     healthcheck:
       test: [CMD-SHELL, "bash -c 'echo > /dev/tcp/127.0.0.1/1433' || exit 1"]
@@ -29,36 +31,42 @@ services:
       - app-net
 
   # ==========================================
-  # 1.5 日志服务 (Seq)
+  # 1.6 缓存服务 (Redis)
   # ==========================================
-  seq:
-    image: docker.1panel.live/datalust/seq:2024.2
-    container_name: neat-seq
+  neat-redis:
+    image: docker.1panel.live/library/redis:7.4-alpine
+    container_name: neat-redis
     environment:
-      - ACCEPT_EULA=Y
-    ports:
-      - '5341:80'
+      - TZ=Asia/Shanghai
+    # 开启 AOF 持久化：容器重启后可快速恢复缓存；缓存本身可重建，如需降低 IO 可去掉该参数
+    command: ["redis-server", "--appendonly", "yes"]
     volumes:
-      - ./deploy/data/seq:/data
+      - ./deploy/data/redis:/data
     restart: unless-stopped
+    # 刻意不映射宿主端口：仅容器网络内可达，避免缓存被外部直连
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
     networks:
       - app-net
 
   # ==========================================
-  # 2. 后端 API 服务 (.NET 8)
+  # 2. 后端 API 服务 (.NET 10)
   # ==========================================
   neat-api:
     container_name: neat-api
     build:
       context: .
-      dockerfile: server/Web/Dockerfile
+      dockerfile: server/build/docker/Web.Dockerfile
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
       - TZ=Asia/Shanghai
       # JWT 签名密钥：通过 .env / 环境变量注入，禁止写入代码库（缺失或过短启动会快速失败）
       - IdentitySettings__Jwt__SecretKey=${JWT_SECRET_KEY:-}
-      - ConnectionStrings__WriteConnection=Server=${DB_HOST:-neat-sqlserver},1433;Encrypt=False;TrustServerCertificate=True;uid=${DB_USER:-sa};pwd=${DB_PASSWORD:-Qwer!234};database=${DB_NAME:-DataOrg}
-      - ConnectionStrings__ReadConnectionList__0=Server=${DB_HOST:-neat-sqlserver},1433;Encrypt=False;TrustServerCertificate=True;uid=${DB_USER:-sa};pwd=${DB_PASSWORD:-Qwer!234};database=${DB_NAME:-DataOrg}
+      - ConnectionStrings__DefaultConnection=Server=${DB_HOST:-neat-sqlserver},1433;Encrypt=False;TrustServerCertificate=True;uid=${DB_USER:-sa};pwd=${DB_PASSWORD:?请在.env中设置DB_PASSWORD};database=${DB_NAME:-DataOrg}
       - FileServer=${FILE_SERVER:-aliyun-oss}
       - Aliyun__AccessKeyId=${ALIYUN_ACCESS_KEY_ID:-}
       - Aliyun__AccessKeySecret=${ALIYUN_ACCESS_KEY_SECRET:-}
@@ -66,15 +74,25 @@ services:
       - Aliyun__Oss__Bucket=${ALIYUN_OSS_BUCKET:-}
       - Aliyun__Oss__PublicDomain=${ALIYUN_OSS_PUBLIC_DOMAIN:-}
       - Aliyun__Bailian__ApiKey=${ALIYUN_BAILIAN_API_KEY:-}
+      # 缓存配置：Provider=Redis 时启用分布式缓存（默认 InMemory，保持单机行为）
+      - CacheSettings__Enabled=${CACHE_ENABLED:-false}
+      - CacheSettings__Provider=${CACHE_PROVIDER:-InMemory}
+      - CacheSettings__RedisServer=${REDIS_SERVER:-neat-redis:6379}
+      - CacheSettings__InstanceName=${CACHE_INSTANCE_NAME:-Neat:}
+      - CacheSettings__FallbackToInMemory=${CACHE_FALLBACK_TO_INMEMORY:-true}
     depends_on:
       neat-sqlserver:
+        condition: service_healthy
+      neat-redis:
         condition: service_healthy
     restart: unless-stopped
     volumes:
       # 用户上传物：挂载而非打进镜像（.dockerignore 已排除该目录）。
       # 仅当 FileServer 为本地存储模式时写入；走 aliyun-oss 时此目录为空。
       # 不挂载的话，本地存储模式下上传的文件会随容器重建而丢失。
-      - ./server/Web/wwwroot/upload:/app/wwwroot/upload
+      - ./server/src/Web/wwwroot/upload:/app/wwwroot/upload
+      # Serilog 文件日志：落盘到宿主机，重建不丢、宿主机可直接查看/清理。
+      - ./deploy/logs/app:/app/logs
     # 存活探针：探测 /health/live（不检查任何依赖）。
     # 此处刻意不用 /health（含数据库探测），否则数据库瞬断会让容器被反复重启，把局部故障放大成服务雪崩。
     # start_period 给足 60s：启动时会同步执行全部数据种子（IDataSeeder）。

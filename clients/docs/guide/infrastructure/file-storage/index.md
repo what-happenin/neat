@@ -1,6 +1,6 @@
 ---
 title: 文件存储
-order: 999
+order: 70
 lastUpdated: true
 ---
 
@@ -10,6 +10,5 @@ lastUpdated: true
 
 ## 目录
 
-- [01-optimization-plan](01-optimization-plan.md)
-- [02-file-storage-guide](02-file-storage-guide.md)
-- [03 Aliyun Oss](03-aliyun-oss/)
+- [文件存储模块开发与使用文档](./文件存储模块开发与使用文档.md)
+- [阿里云 OSS](aliyun-oss/)

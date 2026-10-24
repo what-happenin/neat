@@ -1,6 +1,7 @@
 ---
 title: 菜单权限
-order: 999
+order: 10
+lastUpdated: true
 ---
 
 # 菜单权限
@@ -9,5 +10,4 @@ order: 999
 
 ## 目录
 
-- [01-开发指南](development-guide.md)
-- [02-optimization-suggestions](optimization-suggestions.md)
+- [开发指南](./菜单权限开发指南.md)

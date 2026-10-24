@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+	<Product>Contracts</Product>
+	<Company>soft</Company>
+	<Authors>WhatHappenin</Authors>
+	<Copyright>Copyright 2009 - 2024  All Rights Reserved.</Copyright>
+	<AssemblyVersion>10.0.0.0</AssemblyVersion>
+	<FileVersion>10.0.0.0</FileVersion>
+	<Version>10.0.0</Version>
+	<Description>Contracts 数据访问层接口类库</Description>
+  </PropertyGroup>
+
+  <!-- 版本统一由 server/Directory.Packages.props（中央包管理）维护，此处只声明引用 -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.JsonPatch" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.csproj" />
+    <ProjectReference Include="..\Domain\Domain.csproj" />
+  </ItemGroup>
+
+</Project>

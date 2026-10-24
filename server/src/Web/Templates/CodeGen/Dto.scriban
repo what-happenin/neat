@@ -1,0 +1,67 @@
+using System.ComponentModel.DataAnnotations;
+using Domain.Abstractions.Dtos;
+
+namespace Domain.Dtos.{{ ModuleName }}
+{
+    /// <summary>
+    /// {{ ChineseName }}（显示）DTO
+    /// </summary>
+    public class {{ FeatureName }}Dto : {{ FeatureName }}ReqDto
+    {
+        /// <summary>
+        /// 主键ID
+        /// </summary>
+        [Display(Name = "主键ID")]
+        public long Id { get; set; }
+
+        /// <summary>
+        /// 创建时间
+        /// </summary>
+        [Display(Name = "创建时间")]
+        public DateTime CreatedTime { get; set; }
+    }
+
+    /// <summary>
+    /// {{ ChineseName }}（新增/修改）DTO
+    /// </summary>
+    public class {{ FeatureName }}ReqDto
+    {
+{{- for field in Fields }}
+
+        /// <summary>
+        /// {{ field.Comment }}
+        /// </summary>
+        [Display(Name = "{{ field.Comment }}")]
+{{- if field.IsRequired }}
+        [Required]
+{{- end }}
+{{- if field.MaxLength > 0 }}
+        [StringLength({{ field.MaxLength }}, ErrorMessage = "{{ field.Comment }}长度不能超过{{ field.MaxLength }}个字符")]
+{{- end }}
+{{- if field.ClrType != "string" }}
+        // 注：值类型字段默认注值为 default(0/false)。若 0 有业务含义（如 Status=0 表示禁用），请将该字段改为可空类型（int?/bool?）避免新建时误带默认值
+{{- end }}
+        public {{ field.CsNullableType }} {{ field.Name }} { get; set; } = {{ if field.CsNullableType == "string" || field.CsNullableType == "string?" }}string.Empty{{ else }}default{{ end }};
+{{- end }}
+    }
+
+    /// <summary>
+    /// {{ ChineseName }}查询参数
+    /// </summary>
+    public class {{ FeatureName }}Parameter : BaseParameter
+    {
+        /// <summary>
+        /// 选项数量上限（仅 Options 接口使用）
+        /// </summary>
+        public int Limit { get; set; } = 1000;
+{{- for field in Fields }}
+{{- if field.ClrType != "bool" && field.ClrType != "DateTime" }}
+
+        /// <summary>
+        /// {{ field.Comment }}{{- if field.ClrType == "string" }}（string 字段支持精确查询，与 Keyword 模糊搜索互补）{{- end }}
+        /// </summary>
+        public {{ field.CsNullableType }} {{ field.Name }} { get; set; }
+{{- end }}
+{{- end }}
+    }
+}

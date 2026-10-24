@@ -1,0 +1,61 @@
+{
+  "default": true,
+  // MD013/line-length: 行长度限制
+  // 理由：文档含长链接、宽表格，强制换行破坏可读性。
+  "MD013": false,
+  // MD001/heading-increment: 标题级别逐级增加
+  // 理由：兼容历史文档标题层级，减少干扰（doc 规范建议 H2/H3 逐级但不强拦）。
+  "MD001": false,
+  // MD025/single-title/single-h1: 文档只能有一个一级标题
+  // 理由：VitePress 站点统一用 front-matter 的 title: 作为页面主标题，正文 H1 可省略或与 title 一致。
+  // 但 markdownlint MD025 只要 front matter 出现 title: 就认定为第二个一级标题，
+  // 且正文 H1 若非第一行（本项目 front matter 占前几行）永不通过，导致全库系统性误报。
+  // 该规则与 VitePress 生态固有冲突，无法靠配置规避，故关闭；文档体内的重复 H1 由人工评审把关。
+  "MD025": false,
+  // MD033/no-inline-html: 禁止内联 HTML
+  // 理由：VitePress / 复杂排版（图标、卡片）需内联 HTML。
+  "MD033": false,
+  // MD041/first-line-h1: 第一行必须是 H1
+  // 理由：文档普遍带 YAML front-matter，第一行不是 H1，需关闭。
+  "MD041": false,
+  // MD024/no-duplicate-heading: 禁止重复标题
+  // 理由：不同层级允许同义子标题。
+  "MD024": {
+    "siblings_only": true
+  },
+  // MD007/ul-indent: 无序列表缩进
+  // 理由：统一 4 空格缩进，适配项目习惯。
+  "MD007": {
+    "indent": 4
+  },
+  // MD009/no-trailing-spaces: 禁止行尾空格
+  // 理由：历史文档难免，关闭减少报错。
+  "MD009": false,
+  // MD010/no-hard-tabs: 禁止 Tab
+  // 理由：兼容历史混合缩进。
+  "MD010": false,
+  // MD012/no-multiple-blanks: 禁止连续空行
+  // 理由：允许空行分区。
+  "MD012": false,
+  // MD026/no-trailing-punctuation: 标题末尾禁止标点
+  // 理由：允许标题带问号（如 FAQ 类）。
+  "MD026": false,
+  // MD029/ol-prefix: 有序列表必须递增
+  // 理由：统一 1. 前缀，便于维护。
+  "MD029": false,
+  // MD034/no-bare-urls: 禁止直接使用 URL
+  // 理由：文档直接粘贴官方链接高频。
+  "MD034": false,
+  // MD040/fenced-code-language: 代码块必须指定语言
+  // 理由：对齐《doc文档规范》：代码块必须标语言（bash/csharp/sql…），便于高亮与 AI 理解。
+  "MD040": true,
+  // MD042/no-empty-links: 禁止空链接
+  // 理由：正式文档不应有占位空链，若确需占位请改纯文本。
+  "MD042": true,
+  // MD032/blanks-around-lists: 列表前后必须有空行
+  // 理由：文档站重视排版，列表前后需空行分隔（历史文档改起来工作量大，故暂关，达标前宽松）。
+  "MD032": false,
+  // MD036/no-emphasis-as-heading: 禁止用强调当标题
+  // 理由：文档常用加粗行作小结，关闭。
+  "MD036": false
+}

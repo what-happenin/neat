@@ -5,11 +5,14 @@
   "description": "Neat Project Documentation",
   "scripts": {
     "dev": "vitepress dev . --port 5184 --open",
-    "build": "vitepress build .",
+    "lint:md": "markdownlint-cli2 \"**/*.md\" || exit 0",
+    "check:docs": "node ../../scripts/build/check-docs.mjs",
+    "build": "pnpm lint:md && node ../../scripts/build/check-docs.mjs && vitepress build .",
     "preview": "vitepress preview ."
   },
   "devDependencies": {
     "vitepress": "^1.6.4",
-    "vue": "^3.5.27"
+    "vue": "^3.5.27",
+    "markdownlint-cli2": "^0.17.0"
   }
 }

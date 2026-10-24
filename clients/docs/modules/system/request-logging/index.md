@@ -1,6 +1,7 @@
 ---
 title: 请求日志
-order: 999
+order: 30
+lastUpdated: true
 ---
 
 # 请求日志
@@ -9,4 +10,4 @@ order: 999
 
 ## 目录
 
-- [01-optimization-suggestions](optimization-suggestions.md)
+- [日志审计体系](./日志审计体系.md)

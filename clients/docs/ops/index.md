@@ -13,3 +13,4 @@ lastUpdated: true
 - [部署指南](deployment/)
 - [Hub 与 HTTPS](hub-https/)
 - [故障排查](troubleshooting/)
+- [CI/CD 与质量门禁](ci-cd/)

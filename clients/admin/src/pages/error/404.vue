@@ -1,10 +1,12 @@
-<script setup>
+<script setup lang="ts">
 import { useRouter } from 'vue-router'
-// 使用路由
+import { removeItem, STORAGE_KEYS } from '../../utils/storage'
+
 const router = useRouter()
-// 返回首页
+
 function backHome() {
-  localStorage.removeItem('dtcms_admin_menu_url')
+  // 回到首页前清掉后台菜单缓存
+  removeItem(STORAGE_KEYS.menuUrl)
   router.push('/')
 }
 </script>
@@ -28,7 +30,7 @@ function backHome() {
   </div>
 </template>
 
-<style lang="scss">
+<style lang="scss" scoped>
 	.exception {
 		border-radius: 4px;
 		display: flex;

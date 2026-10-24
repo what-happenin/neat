@@ -1,0 +1,129 @@
+using Serilog;
+using Serilog.Context;
+using System.Reflection;
+using Core.Infrastructure.EventBus;
+using Web.Hosting.Composition;
+using Web.Hosting.Cors;
+using Web.Hosting.Localization;
+using Web.Hosting.RateLimit;
+using Web.Hosting.Trace;
+using Web.Hosting.Middlewares;
+
+namespace Web.Hosting
+{
+    /// <summary>
+    /// Web 宿主统一装配入口（对齐 Java starter-web 心智）：
+    /// 聚合各关注点的服务注册与中间件管线，<c>Program.cs</c> 只调用它。
+    /// </summary>
+    /// <remarks>
+    /// [装配层] 只做"接线"，不含契约：错误码/响应契约仍在 Core，不在此定义。
+    /// </remarks>
+    public static class WebModule
+    {
+        /// <summary>注册 Web 相关服务（基础设施能力 + Web 关注点）。</summary>
+        public static WebApplicationBuilder AddWebModule(this WebApplicationBuilder builder)
+        {
+            // 日志与本地配置需最先加载（后续绑定/读取依赖它们）
+            builder.AddSerilogLogging();
+            builder.AddLocalConfiguration();
+            builder.ConfigureHostLimits();   // Kestrel / 表单 / IIS 请求体限制
+
+            var services = builder.Services;
+            var configuration = builder.Configuration;
+            var environment = builder.Environment;
+
+            // 基础设施能力
+            services.AddConfigurationOptions(configuration);
+            services.AddDatabaseModule(configuration);
+            services.AddIdentityModule(configuration);
+            services.AddHttpModule();
+            services.AddStorageModule(configuration, environment);
+            services.AddAiModule(configuration);
+            services.AddEmailService();
+            services.AddSecurityServices();
+            services.AddCacheModule(configuration);
+            services.AddRealtimeServices();
+            services.AddHangfireModule(configuration);
+            services.AddIOModule();
+            services.AddParsingModule();
+
+            // 其他基础设施能力：事件总线（读 EventBusSettings:Provider，默认 InMemory；扫描 Services 层处理器）
+            services.AddEventBus(configuration, Assembly.Load("Services"));
+
+            // Web 关注点
+            services.AddControllersModule();
+            services.AddCorsModule(configuration);
+            services.AddSwaggerModule();
+            services.AddCustomLocalization(environment);
+            services.AddCustomRateLimiter(configuration);
+            services.AddHealthCheckModule();
+            services.AddForwardedHeadersConfiguration();
+
+            // 业务服务（反射批量注册）
+            services.AddProjectServices();
+
+            return builder;
+        }
+
+        /// <summary>装配中间件管线（顺序即语义，勿随意调整）。</summary>
+        public static WebApplication UseWebModule(this WebApplication app)
+        {
+            // 1) 反向代理头必须最前，确保后续拿到真实 IP
+            app.UseForwardedHeaders();
+
+            // 2) RequestId 链路追踪
+            app.Use(static async (context, next) =>
+            {
+                using (LogContext.PushProperty("RequestId", context.TraceIdentifier))
+                {
+                    await next();
+                }
+            });
+
+            // 3) 开发环境启用 Swagger
+            if (app.Environment.IsDevelopment())
+            {
+                app.UseSwaggerModule();
+            }
+
+            app.UseStaticFiles();
+
+            // 4) 请求日志
+            app.UseSerilogRequestLogging(options =>
+            {
+                options.MessageTemplate = "Handled {RequestPath}";
+                options.EnrichDiagnosticContext = static (diagnosticContext, httpContext) =>
+                {
+                    diagnosticContext.Set("RequestHost", httpContext.Request.Host.Value);
+                    diagnosticContext.Set("UserAgent", httpContext.Request.Headers["User-Agent"]);
+                };
+            });
+
+            // 5) 全局异常
+            app.UseMiddleware<GlobalExceptionMiddleware>();
+
+            // 6) 路由 / 跨域 / IP 黑名单
+            app.UseRouting();
+            app.UseCors("cors");
+            app.UseMiddleware<IpBlockMiddleware>();
+
+            // 7) 认证 → 限流 → 数据权限 → 实时 → 授权（顺序不可换）
+            //    限流必须排在认证之后：OpenApiPerClient / GeneralPolicy 等策略要读 context.User 中的
+            //    client_id / sub 声明，认证在前才能拿到；登录防爆破类（StrictPolicy 按 IP）不受影响。
+            app.UseAuthentication();
+            app.UseRateLimiter();
+            app.UseDataScopeMiddleware();
+            app.UseRealtime();
+            app.UseAuthorization();
+
+            // 8) Hangfire Dashboard + 作业注册
+            app.UseHangfireModule(app.Configuration, app.Environment);
+
+            // 9) 端点映射
+            app.MapControllers();
+            app.MapHealthModule();
+
+            return app;
+        }
+    }
+}

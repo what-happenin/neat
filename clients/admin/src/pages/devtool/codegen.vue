@@ -1,4 +1,5 @@
-<script setup>
+<script setup lang="ts">
+import type { CodeGenConfigDto } from '@/api/generated/system'
 import { DocumentCopy } from '@element-plus/icons-vue'
 import { useClipboard } from '@vueuse/core'
 import { ElMessage, ElMessageBox } from 'element-plus'
@@ -7,9 +8,40 @@ import csharp from 'highlight.js/lib/languages/csharp'
 import javascript from 'highlight.js/lib/languages/javascript'
 import xml from 'highlight.js/lib/languages/xml'
 import { onMounted, reactive, ref } from 'vue'
-import { CodeGenApi } from '@/api/dev/codegen'
+import { createApi } from '@/api/client-factory'
+import { CodeGenApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
+import service from '@/request/http'
 import 'highlight.js/styles/atom-one-dark.css'
+
+/** 生成客户端把响应体标注为 void，运行时 http 拦截器返回完整 AxiosResponse；此处按实际形状收窄 */
+interface ApiResponse<T> { data?: T }
+
+/** 代码生成实体元信息 */
+interface CodeGenEntity {
+  name: string
+  description?: string | null
+  fullName?: string | null
+}
+
+/** 代码预览结果（单个文件） */
+interface CodeGenPreviewFile {
+  fileName: string
+  filePath: string
+  content: string
+}
+
+/** 代码生成表单（对应 CodeGenConfigDto 的实际消费字段） */
+interface CodeGenForm {
+  entityName: string
+  moduleName: string
+  featureName: string
+  chineseName: string
+  generateService: boolean
+  generateController: boolean
+  generateVuePages: boolean
+  uniqueFields: string[]
+}
 
 // 注册需要的语言
 hljs.registerLanguage('csharp', csharp)
@@ -17,15 +49,16 @@ hljs.registerLanguage('javascript', javascript)
 hljs.registerLanguage('xml', xml)
 hljs.registerLanguage('vue', xml) // Vue template as XML/HTML
 
-const { copy, copied, isSupported } = useClipboard()
+const { copy, isSupported } = useClipboard()
 
+const codeGenApi = createApi(CodeGenApi)
 const loading = ref(false)
 const generating = ref(false)
-const entities = ref([])
-const previewResults = ref([])
+const entities = ref<CodeGenEntity[]>([])
+const previewResults = ref<CodeGenPreviewFile[]>([])
 const activeTab = ref('')
 
-const config = reactive({
+const config = reactive<CodeGenForm>({
   entityName: '',
   moduleName: '',
   featureName: '',
@@ -33,16 +66,45 @@ const config = reactive({
   generateService: true,
   generateController: true,
   generateVuePages: true,
+  uniqueFields: [],
 })
 
 onMounted(() => {
   loadEntities()
 })
 
+/** 字段元数据（table-meta 接口返回） */
+const fieldMeta = reactive<{ fields: any[] }>({ fields: [] })
+
+/** 加载选中实体的字段配置 */
+async function loadFieldMeta() {
+  fieldMeta.fields = []
+  try {
+    const res: any = await service.post('/api/admin/system/code-gen/table-meta', config, { returnRaw: true } as never)
+    const meta = res?.data
+    if (meta && Array.isArray(meta.fields)) {
+      fieldMeta.fields = meta.fields
+    }
+  }
+  catch (err) {
+    console.error('table-meta 加载失败', err)
+  }
+}
+
+/** 切换字段是否唯一（对应 CodeGenConfigDto.UniqueFields，生成 ExistsAsync 防重校验） */
+function toggleUnique(fieldName: string, checked: boolean) {
+  const idx = config.uniqueFields.indexOf(fieldName)
+  if (checked && idx < 0)
+    config.uniqueFields.push(fieldName)
+  else if (!checked && idx >= 0)
+    config.uniqueFields.splice(idx, 1)
+}
+
 async function loadEntities() {
   try {
-    const res = await CodeGenApi.getEntities()
-    entities.value = res.data || res
+    const res = await codeGenApi.apiAdminSystemCodeGenEntitiesGet()
+    const payload = res as unknown as ApiResponse<CodeGenEntity[]>
+    entities.value = payload.data || (res as unknown as CodeGenEntity[])
   }
   catch (err) {
     console.error(err)
@@ -50,7 +112,7 @@ async function loadEntities() {
   }
 }
 
-function handleEntityChange(val) {
+function handleEntityChange(val: string) {
   const entity = entities.value.find(e => e.name === val)
   if (entity) {
     // Auto fill chinese name from description
@@ -73,6 +135,8 @@ function handleEntityChange(val) {
     else {
       config.featureName = entity.name
     }
+
+    loadFieldMeta()
   }
 }
 
@@ -84,8 +148,11 @@ async function handlePreview() {
 
   loading.value = true
   try {
-    const res = await CodeGenApi.preview(config)
-    previewResults.value = res.data || res
+    // CodeGenForm 与 CodeGenConfigDto 字段一致，可直接作为入参
+    const dto: CodeGenConfigDto = config
+    const res = await codeGenApi.apiAdminSystemCodeGenPreviewPost(dto)
+    const payload = res as unknown as ApiResponse<CodeGenPreviewFile[]>
+    previewResults.value = payload.data || (res as unknown as CodeGenPreviewFile[])
     if (previewResults.value.length > 0) {
       activeTab.value = previewResults.value[0].fileName
     }
@@ -113,7 +180,9 @@ async function handleGenerate() {
     })
 
     generating.value = true
-    await CodeGenApi.generate(config)
+    // CodeGenForm 与 CodeGenConfigDto 字段一致，可直接作为入参
+    const dto: CodeGenConfigDto = config
+    await codeGenApi.apiAdminSystemCodeGenGeneratePost(dto)
     ElMessage.success('代码生成成功！请在VS Code中查看生成的代码。')
   }
   catch (err) {
@@ -127,7 +196,7 @@ async function handleGenerate() {
   }
 }
 
-async function handleCopyCode(content) {
+async function handleCopyCode(content: string) {
   if (!isSupported.value) {
     ElMessage.warning('您的浏览器不支持自动复制')
     return
@@ -137,7 +206,7 @@ async function handleCopyCode(content) {
 }
 
 // 代码高亮函数
-function highlightCode(fileName, content) {
+function highlightCode(fileName: string, content: string): string {
   if (!content)
     return ''
   let language = 'csharp' // default
@@ -211,7 +280,41 @@ function highlightCode(fileName, content) {
               </div>
             </el-form-item>
 
-            <el-form-item>
+            <!-- 字段配置预览（table-meta 返回） -->
+            <el-divider>字段清单</el-divider>
+            <el-empty v-if="fieldMeta.fields.length === 0" description="选择实体后展示字段配置" :image-size="48" />
+            <el-table
+              v-else
+              :data="fieldMeta.fields"
+              size="small"
+              border
+              max-height="320"
+            >
+              <el-table-column prop="name" label="字段" width="120" />
+              <el-table-column prop="clrType" label="类型" width="90" />
+              <el-table-column prop="controlType" label="控件" width="90" />
+              <el-table-column prop="comment" label="说明" min-width="120" show-overflow-tooltip />
+              <el-table-column label="必填" width="60" align="center">
+                <template #default="scope">
+                  <el-tag v-if="scope.row.isRequired" size="small" type="danger">
+                    是
+                  </el-tag>
+                  <el-tag v-else size="small" type="info">
+                    否
+                  </el-tag>
+                </template>
+              </el-table-column>
+              <el-table-column label="唯一" width="60" align="center">
+                <template #default="scope">
+                  <el-checkbox
+                    :model-value="config.uniqueFields.includes(scope.row.name)"
+                    @change="(val: boolean | string | number) => toggleUnique(scope.row.name, Boolean(val))"
+                  />
+                </template>
+              </el-table-column>
+            </el-table>
+
+            <el-form-item class="form-actions">
               <el-button type="primary" :loading="loading" @click="handlePreview">
                 预览代码
               </el-button>
@@ -264,6 +367,20 @@ function highlightCode(fileName, content) {
 }
 .config-card {
   height: 100%;
+}
+/* 复选框组：竖排且拉开行距，便于阅读 */
+.checkbox-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+/* 底部操作按钮：与上方字段清单拉开间距，按钮组内边距统一 */
+.form-actions {
+  margin-top: 4px;
+  :deep(.el-form-item__content) {
+    justify-content: flex-start;
+    gap: 8px;
+  }
 }
 .preview-card {
   height: 100%;

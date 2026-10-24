@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+	<Product>Services</Product>
+	<Company>soft</Company>
+	<Authors>WhatHappenin</Authors>
+	<Copyright>Copyright 2009 - 2024  All Rights Reserved.</Copyright>
+	<AssemblyVersion>10.0.0.0</AssemblyVersion>
+	<FileVersion>10.0.0.0</FileVersion>
+	<Version>10.0.0</Version>
+	<Description>Services 数据访问层接口实现类库</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="_Share\**" />
+    <EmbeddedResource Remove="_Share\**" />
+    <None Remove="_Share\**" />
+  </ItemGroup>
+
+  <!-- 版本统一由 server/Directory.Packages.props（中央包管理）维护，此处只声明引用 -->
+  <ItemGroup>
+    <PackageReference Include="HtmlAgilityPack" />
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="Microsoft.Extensions.AI" />
+    <!-- Scriban 模板引擎（代码生成器 CodeGenService 使用） -->
+    <PackageReference Include="Scriban" />
+    <!-- Hangfire 核心 API（用于 IRecurringJobManager 等类型） -->
+    <PackageReference Include="Hangfire.Core" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Core\Core.csproj" />
+    <ProjectReference Include="..\DataAccess\DataAccess.csproj" />
+    <ProjectReference Include="..\Contracts\Contracts.csproj" />
+    <ProjectReference Include="..\Domain\Domain.csproj" />
+  </ItemGroup>
+
+</Project>

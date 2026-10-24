@@ -1,6 +1,7 @@
 ---
 title: 架构设计
-order: 999
+order: 10
+lastUpdated: true
 ---
 
 # 架构设计
@@ -9,4 +10,4 @@ order: 999
 
 ## 目录
 
-- [01-jwt-identity-principles](jwt-identity-principles.md)
+- [JWT 与 ASP.NET Core Identity 原理速览](./JWT与Identity原理速览.md)

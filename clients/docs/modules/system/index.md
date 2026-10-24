@@ -1,18 +1,22 @@
 ---
-title: 系统模块
-order: 999
+title: 系统管理与底座配置
+order: 20
+lastUpdated: true
+category: modules/system
 ---
 
-# 系统模块
+# 系统管理与底座配置
 
-欢迎访问 系统模块 模块文档。
+> **模块职责**: 提供全系统的基础配置能力，包括菜单导航、组织架构、日志审计。
 
-## 目录
+## 📖 核心文档
 
-- [菜单权限](menu-permission/)
-- [组织架构](organization/)
-- [请求日志](request-logging/)
-- [主题样式](theme-replacement/)
-- [任务中心](task-center/)
-- [API 设计](api-design-refactor/)
-- [Logo 设计](logo-design/)
+- **[菜单权限](./menu-permission/)**: 动态路由配置、前端菜单展示逻辑。
+- **[组织架构](./organization/)**: 树形组织结构设计、部门与岗位管理。
+- **[请求日志](./request-logging/)**: 接口审计、请求链路追踪与性能监控。
+- **[任务中心](./task-center/)**: 后台 Job 调度、Hangfire 集成与执行监控。
+
+> **说明**：主题配色 / Logo / 前端登录对接等前端视觉与对接文档已统一归档到「[前端开发](../../guide/frontend/)」目录。
+
+---
+*最后更新：2026-10-03*

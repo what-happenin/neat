@@ -1,66 +1,58 @@
 <!--
   TrendChart.vue
-  功能：趋势图表组件，用于展示时间维度的统计数据。
-  包含：
-  - 7日/30日 切换功能
+  功能：登录趋势图表（折线图），数据由父组件通过 data prop 传入
+  - 7日/30日/一年 切换（发起 range-change 事件，由父组件重新拉取数据）
   - ECharts 折线图渲染
   - 渐变色区域填充
+  - 响应式与卸载清理由 useEcharts 管理
 -->
-<script setup>
-import * as echarts from 'echarts'
-import { onMounted, onUnmounted, ref } from 'vue'
+<script setup lang="ts">
+import type { EChartsOption } from 'echarts'
+import type { TrendPointDto } from '@/api/generated/system'
+import { graphic } from 'echarts/core'
+import { computed, ref, watch } from 'vue'
+import { useEcharts } from '@/composables/useEcharts'
 
-const props = defineProps({
-  title: String,
+const props = withDefaults(defineProps<{
+  title?: string
+  /** 登录趋势数据（后端 yyyy-MM-dd，按日期升序） */
+  data?: TrendPointDto[]
+}>(), {
+  data: () => [],
 })
 
+const emit = defineEmits<{
+  /** 区间切换（参数为天数：7/30/365） */
+  (e: 'rangeChange', days: number): void
+}>()
+
+/** 当前区间（与父组件请求的天数对应） */
 const dateRange = ref('30d')
-const chartRef = ref(null)
-let chartInstance = null
+const chartRef = ref<HTMLDivElement | null>(null)
 
-// Mock Data Generators
-function getDays(count) {
-  const days = []
-  for (let i = count - 1; i >= 0; i--) {
-    const d = new Date()
-    d.setDate(d.getDate() - i)
-    days.push(`${d.getMonth() + 1}-${d.getDate()}`)
-  }
-  return days
+/** 区间标签 → 天数映射 */
+const RangeDays: Record<string, number> = { '7d': 7, '30d': 30, '1y': 365 }
+
+/** 无数据（接口未返回或为空） */
+const isEmpty = computed(() => props.data.length === 0)
+
+/** 日期显示格式化：30 天内显示 MM-dd，一年内显示 yyyy-MM */
+function formatX(date: string | null | undefined): string {
+  const value = date ?? ''
+  const isYear = dateRange.value === '1y'
+  return isYear ? value.slice(0, 7) : value.slice(5)
 }
 
-function getMonths() {
-  const months = []
-  const today = new Date()
-  for (let i = 11; i >= 0; i--) {
-    const d = new Date(today.getFullYear(), today.getMonth() - i, 1)
-    months.push(`${d.getFullYear()}-${d.getMonth() + 1}`)
-  }
-  return months
-}
-
-function getData(count) {
-  return Array.from({ length: count }, () => Math.floor(Math.random() * 200) + 50)
-}
-
-function updateChartData() {
-  let xData, yData
-
-  if (dateRange.value === '1y') {
-    xData = getMonths()
-    yData = getData(12)
-  }
-  else {
-    const count = dateRange.value === '7d' ? 7 : 30
-    xData = getDays(count)
-    yData = getData(count)
-  }
+/** 根据外部数据构建 option（data 变化或区间切换时重绘） */
+function buildTrendOption(): EChartsOption {
+  const xData = props.data.map(item => formatX(item.date))
+  const yData = props.data.map(item => item.loginCount ?? 0)
 
   // 获取 CSS 变量颜色
   const style = getComputedStyle(document.documentElement)
   const primaryColor = style.getPropertyValue('--el-color-primary').trim() || '#409EFF'
 
-  const option = {
+  return {
     tooltip: {
       trigger: 'axis',
     },
@@ -79,20 +71,21 @@ function updateChartData() {
     },
     yAxis: {
       type: 'value',
+      minInterval: 1,
       axisLine: { show: false },
       axisTick: { show: false },
       splitLine: { lineStyle: { color: '#E4E7ED', type: 'dashed' } },
     },
     series: [
       {
-        name: '访问量',
+        name: '登录次数',
         type: 'line',
         smooth: true,
         showSymbol: false,
         itemStyle: { color: primaryColor },
         areaStyle: {
-          color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
-            { offset: 0, color: primaryColor }, // 使用主色
+          color: new graphic.LinearGradient(0, 0, 0, 1, [
+            { offset: 0, color: primaryColor },
             { offset: 1, color: 'rgba(255, 255, 255, 0)' },
           ]),
           opacity: 0.2,
@@ -101,33 +94,24 @@ function updateChartData() {
       },
     ],
   }
-  chartInstance.setOption(option)
 }
 
+// 统一由 useEcharts 管理初始化 / ResizeObserver / 卸载 dispose
+const { setOption } = useEcharts(chartRef, {
+  buildOption: buildTrendOption,
+})
+
+// 数据变化时重绘（切换区间由父组件回填新数据）
+watch(
+  () => props.data,
+  () => setOption(),
+  { deep: true },
+)
+
+// 切换区间：通知父组件按天数重新拉取
 function handleDateChange() {
-  updateChartData()
+  emit('rangeChange', RangeDays[dateRange.value] ?? 30)
 }
-
-function initChart() {
-  if (!chartRef.value)
-    return
-  chartInstance = echarts.init(chartRef.value)
-  updateChartData()
-  window.addEventListener('resize', resizeChart)
-}
-
-function resizeChart() {
-  chartInstance?.resize()
-}
-
-onMounted(() => {
-  initChart()
-})
-
-onUnmounted(() => {
-  window.removeEventListener('resize', resizeChart)
-  chartInstance?.dispose()
-})
 </script>
 
 <template>
@@ -136,19 +120,25 @@ onUnmounted(() => {
       <div class="card-header">
         <span>{{ title }}</span>
         <el-radio-group v-model="dateRange" size="small" @change="handleDateChange">
-          <el-radio-button label="7d">
+          <el-radio-button value="7d">
             近7日
           </el-radio-button>
-          <el-radio-button label="30d">
+          <el-radio-button value="30d">
             近30日
           </el-radio-button>
-          <el-radio-button label="1y">
+          <el-radio-button value="1y">
             近一年
           </el-radio-button>
         </el-radio-group>
       </div>
     </template>
-    <div ref="chartRef" style="width: 100%; height: 100%;" />
+    <div class="chart-body">
+      <!-- 图表容器常驻：useEcharts 仅 onMounted 初始化一次，切换 v-if 会导致实例丢失 -->
+      <div ref="chartRef" style="width: 100%; height: 100%;" />
+      <div v-if="isEmpty" class="chart-empty">
+        暂无数据
+      </div>
+    </div>
   </el-card>
 </template>
 
@@ -157,6 +147,22 @@ onUnmounted(() => {
   height: 100%;
   display: flex;
   flex-direction: column;
+}
+.chart-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+.chart-empty {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+  background: var(--el-bg-color);
 }
 .card-header {
   display: flex;
@@ -169,6 +175,7 @@ onUnmounted(() => {
 }
 :deep(.el-card__body) {
     flex: 1;
+    min-height: 0;
     overflow: hidden;
 }
 </style>

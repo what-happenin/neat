@@ -1,0 +1,17 @@
+# 忽略依赖与构建
+node_modules/
+dist/
+.vitepress/
+
+# 忽略暂存区（inbox 不参与站点构建，正文非规范产物）
+inbox/
+
+# 忽略素材目录（图片等资源，不做文本 lint）
+images/
+assets/
+img/
+public/
+
+# 忽略自动/生成文件
+**/*.min.js
+**/*.min.css

@@ -1,0 +1,47 @@
+NEAT
+Copyright (c) 2024-2026 简序 · Neat
+
+本仓库以 MIT License 发布，补充说明如下。
+
+## 发布范围
+
+公开分发的是 NEAT 底座在特定阶段剪裁出来的**精简快照**，只包含系统与权限内核：
+
+- **后端域**：`System`、`Manager`、`OAuth`、`Notification`、`OpenApi`
+- **前端**：`clients/admin`（管理端）、`clients/docs`（文档中心）
+- **数据库**：剪裁后自建的迁移基线（不含主项目历史迁移）
+
+不在公开发布范围内的内容：
+
+- **业务模块**：内容、会员、订单、报名、学习、实训等，仅作为 NEAT 项目自身的资产持续演进
+- **用户端**：`clients/web` 不随快照发布
+
+主项目是唯一的“活体”，快照为单向产出，缺陷一律回到主项目修复后再重新发布快照。
+
+## 代码来源
+
+公开发布的这份代码为 NEAT 独立实现：项目演进过程中已移除历史遗留命名空间与兼容层，并重建了数据库迁移基线，使公开发布版不携带历史项目的演进痕迹；其中承载业务逻辑的服务、控制器、数据映射与前端页面均已按独立实现重写。
+
+## 第三方组件
+
+本项目使用若干开源依赖（.NET / Vue 生态），其许可证与版权声明归属各自作者，清单见：
+
+- `server/*/*.csproj`（.NET 依赖）
+- `clients/*/package.json`（前端依赖）
+- `clients/admin/src/assets/iconfont/`（图标字体，来源 iconfont.cn）
+
+### 许可证扫描记录
+
+**扫描日期**：2026-10-23（AutoMapper 降级 14.0.0 后由 `scripts/compliance/scan-licenses.mjs` 重扫，脚本可重复执行）
+**扫描范围**：`server/` 227 个 NuGet 包（含传递依赖）+ `clients/*/` 543 个 npm 包 = **770** 个。
+**台账**：完整清单见 `clients/docs/ops/compliance/许可证台账.md`（含包名/版本/许可证/风险）。
+
+**结论**：
+
+- **🟢 宽松**：`AutoMapper 14.0.0`（**MIT**，2026-10-23 由 16.2.0 降级）等 654 包与 MIT 兼容。
+
+  > ⚠️ **升版红线**：AutoMapper **15.0.0+** 已由 Lucky Penny Software 改为 **RPL-1.5**（强 Copyleft，Deploy 即须向社区公开源码，强于 AGPL）或商业 EULA 双许可；**禁止升级到 15+**，升级前先过合规扫描（同规则适用于 MediatR ≥13.0.0）。处置评估见《需求-11-AutoMapper许可证合规评估与处置》。
+- **🟡 弱 Copyleft**：`Hangfire.Core/AspNetCore/SqlServer/NetCore 1.8.15`（LGPL-3.0，动态链接使用并保留声明即可）、`RabbitMQ.Client 6.8.1`（`Apache-2.0 OR MPL-2.0` 双许可，可选宽松的 Apache-2.0）。
+- **⚪ 待人工核实**：122 个包本地元数据未声明许可证（含 `AlibabaCloud.*`、`TencentCloudSDK.*`、7 个 npm 包未安装）；其中阿里/腾讯系 SDK 官方仓库以 Apache-2.0 发布，需逐个核对源仓库。
+
+> ⚠️ 本记录由扫描脚本自动生成核对，新增依赖后请运行 `node scripts/compliance/scan-licenses.mjs -o clients/docs/ops/compliance/许可证台账.md` 重新扫描。第三方组件的许可证与版权声明归属各自作者，本项目仅作分发，不做担保。

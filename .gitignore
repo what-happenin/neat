@@ -33,7 +33,7 @@ bld/
 [Bb]in/
 [Oo]bj/
 [Oo]ut/
-[Ll]og/
+/[Ll]og/
 [Ll]ogs/
 
 # Visual Studio 2015/2017 cache/options directory
@@ -267,15 +267,15 @@ FakesAssemblies/
 node_modules/
 npm-debug.log
 yarn-error.log
-# 注意：pnpm-lock.yaml 必须入库，它是 monorepo 依赖可复现的唯一保证，不要在此忽略。
-# 本仓库统一使用 pnpm（见根 package.json 的 packageManager 与 pnpm-workspace.yaml），
+# 注意：各前端项目的 pnpm-lock.yaml 必须入库，它是依赖可复现的唯一保证，不要在此忽略。
+# 本仓库前端统一使用 pnpm（admin / docs 各自目录安装），
 # 不要提交 npm/yarn 产生的 package-lock.json 或 yarn.lock，避免双锁漂移。
 pnpm-debug.log
 .pnpm-store
 package-lock.json
 yarn.lock
 
-# Monorepo / Clients——前端三端的构建产物
+# Clients——前端的构建产物
 # 注意：旧布局曾叫 apps/，已改名 clients/，不要再写 apps/* 规则
 clients/*/dist
 clients/*/.output
@@ -298,16 +298,31 @@ venv/
 # Docker
 /deploy/data/mssql/*
 !/deploy/data/mssql/.gitkeep
+/deploy/data/redis/*
+!/deploy/data/redis/.gitkeep
+# seq 为纯运行时目录：容器首次启动时会以 root 属主创建它。若在此跟踪占位文件，
+# 部署时 git reset --hard 会因部署账号无权在该目录创建文件而整体失败。故整目录忽略，由容器自建。
+/deploy/data/seq/
 /deploy/logs/*
 !/deploy/logs/.gitkeep
 
 # Secrets——只放密钥，不要在此堆放构建产物
 neat-secrets.md
-/server/Web/appsettings.Local.json
+/server/src/Web/appsettings.Local.json
+
+# 一次性合规扫描产物（如 license-scan-result.csv），结论已记入 NOTICE，不入库
+license-scan-result.csv
 
 # 运行时产物：用户上传物与数据库备份，一律不入库
 # 上传物应通过 docker volume 挂载（.dockerignore 已声明它不该进镜像）。
 # 注意：不要改成忽略整个 wwwroot/——watermark.png 与 swagger-custom.js 是必须入库的静态资源。
-server/Web/wwwroot/upload/
+server/src/Web/wwwroot/upload/
 database/backups/
 *.bak
+
+# AI 助手本地配置：依个人环境而定，不入库
+# 通用项目规则以 .trae/rules.md 为准；.qoder 与 .codebuddy 的规则由 Keel 龙骨仓库分发，本地不追踪
+.qoder/
+.codebuddy/
+# .trae 为工具产物目录，规则由 Keel 龙骨仓库 distribute-rules.mjs 分发，本地不追踪、勿手改
+/.trae/

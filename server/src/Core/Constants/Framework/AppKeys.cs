@@ -1,0 +1,25 @@
+namespace Core.Constants
+{
+    public static class AppKeys
+    {
+        //系统版本===================================================
+        /// <summary>
+        /// 产品名称
+        /// </summary>
+        public const string ASSEMBLY_NAME = "Neat";
+        /// <summary>
+        /// 版本号全称
+        /// </summary>
+        public const string ASSEMBLY_VERSION = "0.0.1";
+        /// <summary>
+        /// 版本年号
+        /// </summary>
+        public const string ASSEMBLY_YEAR = "2025";
+
+        //Directory==================================================
+        /// <summary>
+        /// 静态文件目录名
+        /// </summary>
+        public const string DIRECTORY_WEB_PATH = "wwwroot";
+    }
+}

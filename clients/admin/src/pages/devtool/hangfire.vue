@@ -1,9 +1,13 @@
-<script setup>
+<script setup lang="ts">
+import type { ComponentPublicInstance } from 'vue'
 import { getCurrentInstance } from 'vue'
-import { useUserStore } from '../../stores/user.js'
-import config from '/public/config.js'
+import { getBaseApi } from '@/config'
+import { useUserStore } from '../../stores/user'
 
-const { proxy } = getCurrentInstance()
+/** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
+type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
+
+const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
 const userStore = useUserStore()
 
 function goHangfire() {
@@ -12,7 +16,7 @@ function goHangfire() {
     proxy.$message.error('尚未登录或令牌失效')
     return
   }
-  window.location.href = `${config.baseApi}/admin/hangfire?access_token=${encodeURIComponent(token)}`
+  window.location.href = `${getBaseApi()}/admin/hangfire?access_token=${encodeURIComponent(token)}`
 }
 
 function openNew() {
@@ -21,7 +25,7 @@ function openNew() {
     proxy.$message.error('尚未登录或令牌失效')
     return
   }
-  window.open(`${config.baseApi}/admin/hangfire?access_token=${encodeURIComponent(token)}`, '_blank')
+  window.open(`${getBaseApi()}/admin/hangfire?access_token=${encodeURIComponent(token)}`, '_blank')
 }
 </script>
 
@@ -66,8 +70,8 @@ function openNew() {
 .card { border-radius: 10px; }
 :deep(.el-card__body) { padding: 24px 28px; }
 .header .title { font-size: 18px; font-weight: 600; margin: 4px 0 6px; }
-.header .subtitle { font-size: 13px; color: #909399; margin-bottom: 10px; }
-.content p { margin: 12px 0 18px; color: #606266; }
+.header .subtitle { font-size: 13px; color: var(--el-text-color-secondary); margin-bottom: 10px; }
+.content p { margin: 12px 0 18px; color: var(--el-text-color-regular); }
 .actions { margin-top: 6px; }
 .actions :deep(.el-button) { min-width: 140px; }
 .actions :deep(.el-button + .el-button) { margin-left: 12px; }

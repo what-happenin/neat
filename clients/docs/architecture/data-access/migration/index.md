@@ -10,9 +10,9 @@ lastUpdated: true
 
 ## 目录
 
-- [开发工作流](dev-workflow.md)
-- [生产部署与脚本管理](production-deploy.md)
-- [常见问题与故障排除](troubleshooting.md)
+- [开发工作流](./开发工作流.md)
+- [生产部署与脚本管理](./生产部署与脚本管理.md)
+- [常见问题与故障排除](./常见问题与故障排除.md)
 
 ## 核心原则
 
