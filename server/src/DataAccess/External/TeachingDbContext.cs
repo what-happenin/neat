@@ -8,7 +8,6 @@ namespace DataAccess.External
         {
         }
 
-        // TODO: Add Teaching System DbSets here
         // public DbSet<Student> Students { get; set; }
     }
 }

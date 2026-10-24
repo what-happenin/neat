@@ -74,6 +74,7 @@ services:
       - Aliyun__Oss__Bucket=${ALIYUN_OSS_BUCKET:-}
       - Aliyun__Oss__PublicDomain=${ALIYUN_OSS_PUBLIC_DOMAIN:-}
       - Aliyun__Bailian__ApiKey=${ALIYUN_BAILIAN_API_KEY:-}
+      - Aliyun__Bailian__BaseUrl=${ALIYUN_BAILIAN_BASE_URL:-https://llm-oddpufo65gcssp2o.cn-beijing.maas.aliyuncs.com}
       # 缓存配置：Provider=Redis 时启用分布式缓存（默认 InMemory，保持单机行为）
       - CacheSettings__Enabled=${CACHE_ENABLED:-false}
       - CacheSettings__Provider=${CACHE_PROVIDER:-InMemory}

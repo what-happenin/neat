@@ -25,7 +25,7 @@ namespace Domain.Dtos.Config
         /// </summary>
         [Display(Name = "主站域名")]
         [Required(ErrorMessage = "{0}不可为空")]
-        public string WebUrl { get; set; } = "https://neatu.com";
+        public string WebUrl { get; set; } = "https://neatu.cn";
 
         /// <summary>
         /// 系统版本号

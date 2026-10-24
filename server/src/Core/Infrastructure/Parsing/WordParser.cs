@@ -78,7 +78,6 @@ namespace Core.Infrastructure.Parsing
             catch { }
 
             // 2. 尝试解析 .doc (NPOI)
-            // TODO: 解决 NPOI.HWPF 命名空间缺失问题，暂时禁用 .doc 支持
             /*
             try
             {

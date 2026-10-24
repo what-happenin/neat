@@ -41,6 +41,22 @@
   </PropertyGroup>
 
   <!--
+    NuGet 漏洞审计定向豁免（NuGetAuditSuppress）：
+    - 只豁免下方列出的 advisory URL，其余漏洞审计（NU1901~NU1904）保持开启，出现新的漏洞仍会以错误形式阻断构建；
+    - 与上方 NoWarn 中 NU1608 的思路一致：写明「为什么豁免」与「解除条件」。
+  -->
+  <ItemGroup>
+    <!-- GHSA-rvv3-g6hj-g44x (CVE-2026-32933)：AutoMapper DoS（递归栈耗尽，CVSS 7.5）。
+         为何豁免：本方案 AutoMapper 固定在 14.0.0（14.x 为 MIT，NuGet 上 14.x 仅此一版、无补丁）；
+                   官方修复版本 15.1.1 / 16.1.1 属 15.x+（Lucky Penny 已改为 RPL-1.5 强 Copyleft + 商业双许可），
+                   升级会破坏 MIT 开源合规（见 NOTICE 与合规台账）。故对该 advisory 定向豁免。
+         风险缓释：该 DoS 仅在「把不受信任的深层嵌套对象图直接交给映射」时触发；本项目 AutoMapper 映射的
+                   均为受控 DTO/实体（请求经 ModelState 校验、分页参数收敛），攻击面不可达，风险可接受。
+         解除条件：AutoMapper 发布 MIT 许可的修复版本，或本项目迁移到无审计漏洞的映射方案（如 Mapperly）时删除本条。 -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-rvv3-g6hj-g44x" />
+  </ItemGroup>
+
+  <!--
     静态分析器：统一在这里为所有项目启用，避免逐个项目文件重复声明。
     PrivateAssets=all + IncludeAssets 只含 analyzers：分析器只在「编译期」参与检查，
     不会进入产物、也不会传递给引用方，属于纯开发期依赖。
