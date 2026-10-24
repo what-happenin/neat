@@ -3,6 +3,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
 import type { AreasImportEditDto } from '@/api/generated/system'
 import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
+import type { ImportResult } from '@/components/import/ImportDialog.vue'
 import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
 import { computed, getCurrentInstance, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
@@ -15,6 +16,7 @@ import SearchForm from '@/components/search/SearchForm.vue'
 import ProTreeTable from '@/components/table/ProTreeTable.vue'
 import { useConfirmDelete, usePatchField } from '@/composables/useListHelpers'
 import { DIALOG_WIDTH } from '@/constants/layout'
+import { formatDateTime } from '@/utils/format'
 import EditPage from './edit.vue'
 
 /** 补上 element-plus 的全局属性 $message / $confirm 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
@@ -32,6 +34,8 @@ interface AreaRow {
   isActive?: boolean
   sortOrder?: number
   parentId?: number
+  createdTime?: string
+  modifiedTime?: string
   hasChildren?: boolean
   isMatched?: boolean
   children?: AreaRow[]
@@ -48,7 +52,7 @@ interface ProTreeTableExposed {
   规范：PageContainer + SearchForm（Inline，搜索与操作同行）+ ProTreeTable（树表，展开时按级拉取）
   搜索：组合条件（关键字/级别/状态/上级），后端返回化简树（命中节点+祖先链），同一张树表内高亮命中
   编辑：弹窗（edit.vue），支持改父级（后端级联重算）；行内可改排序/状态
-  导入：文件上传走 ImportDialog（异步作业 + 轮询，进度与轮询清理由组件内部收口）；复制粘贴仅限小量自定义区划
+  导入：文件上传走 ImportDialog（统一任务域 + 实时事件推送，进度与退订由组件内部收口）；复制粘贴仅限小量自定义区划
 */
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
 const tableRef = ref<ProTreeTableExposed>()
@@ -298,10 +302,13 @@ function rowClassName({ row }: { row: AreaRow }): string {
   return row.isMatched ? 'area-matched-row' : ''
 }
 
-// ============ 导入：文件上传（复用 ImportDialog，异步作业轮询由组件内部收口） ============
+// ============ 导入：文件上传（复用 ImportDialog，实时事件等待由组件内部收口） ============
 
-// 文件导入成功（ImportDialog 轮询 done 后触发）：重新拉取树数据
-function handleImportSuccess() {
+// 文件导入成功（ImportDialog 收到 job.completed 后触发）：自动收起内外两层弹窗 → 提示结果 → 刷新树数据
+function handleImportSuccess(result: ImportResult) {
+  datas.showFileImportDialog = false
+  datas.showImportDialog = false
+  proxy.$message.success(result?.message || '导入完成')
   resetSearch()
 }
 
@@ -367,7 +374,7 @@ initData()
           <el-button type="primary" icon="Plus" @click="openAddChild(null)">
             新增
           </el-button>
-          <el-button icon="CopyDocument" @click="datas.showImportDialog = true">
+          <el-button icon="Upload" @click="datas.showImportDialog = true">
             导入
           </el-button>
           <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
@@ -438,6 +445,17 @@ initData()
           </template>
         </el-table-column>
 
+        <el-table-column label="添加时间" width="170">
+          <template #default="scope">
+            {{ formatDateTime(scope.row.createdTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column label="更新时间" width="170">
+          <template #default="scope">
+            {{ formatDateTime(scope.row.modifiedTime) }}
+          </template>
+        </el-table-column>
+
         <el-table-column fixed="right" label="操作" width="160" align="center">
           <template #default="scope">
             <el-button size="small" icon="Edit" title="编辑" @click="openEdit(scope.row.id)" />
@@ -455,20 +473,21 @@ initData()
       </ProTreeTable>
     </el-card>
 
-    <!-- 批量导入弹窗：上传文件 → ImportDialog（异步作业 + 进度轮询收口），复制粘贴仅小量自定义区划 -->
+    <!-- 批量导入弹窗：上传文件 → ImportDialog（统一任务域 + 实时事件），复制粘贴仅小量自定义区划 -->
     <el-dialog v-model="datas.showImportDialog" title="批量导入" :width="DIALOG_WIDTH.lg">
       <el-tabs v-model="datas.importTab">
-        <!-- 页签1：文件上传（点击按钮唤起 ImportDialog，选择/进度/轮询清理均由组件内部管理） -->
+        <!-- 页签1：文件上传（点击按钮唤起 ImportDialog，选择/进度/退订均由组件内部管理） -->
         <el-tab-pane label="上传文件" name="file">
           <div style="padding: 8px 4px;">
-            <p class="grey" style="line-height:24px;">
-              标准行政区划数据（省市区）推荐上传 slightlee/regions-data 导出的 JSON 文件（数据来源：国家地名信息库，网址 https://github.com/slightlee/regions-data）。
-              支持扁平结构（含 code/name/parent_code/level 字段）或树形结构（含 children 字段）。
-            </p>
-            <p class="grey" style="line-height:24px;">
-              导入在后台异步执行，不会卡住页面；按行政区划代码幂等合并（存在则更新、不存在则新增），无 code 的记录作为自定义区划新增，不会被标准数据覆盖。完成后会提示「新增/更新」条数。
-            </p>
-            <el-divider />
+            <el-alert type="info" :closable="false" show-icon style="margin-bottom: 16px;">
+              <template #title>
+                <div class="import-tips">
+                  <p>1. 推荐上传 <a href="https://github.com/slightlee/regions-data" target="_blank" rel="noopener">slightlee/regions-data</a> 导出的标准数据，支持扁平结构（code/name/parent_code/level）或树形结构（children）。</p>
+                  <p>2. 按行政区划代码幂等合并：存在则更新、不存在则新增；无 code 记录作为自定义区划新增，不被标准数据覆盖。</p>
+                  <p>3. 后台异步执行不卡页面，完成实时提示「新增/更新」数；历史任务可在「异步作业列表」查看。</p>
+                </div>
+              </template>
+            </el-alert>
             <el-button type="primary" icon="UploadFilled" @click="datas.showFileImportDialog = true">
               开始导入 JSON 文件
             </el-button>
@@ -506,12 +525,15 @@ initData()
       </el-tabs>
     </el-dialog>
 
-    <!-- 文件导入向导（异步作业：上传 → 轮询状态 → 结果/错误明细；关闭自动停止轮询） -->
+    <!-- 文件导入向导（统一任务域：上传 → 订阅 job.* 实时事件 → 结果/错误明细；关闭自动退订） -->
     <ImportDialog
       v-model="datas.showFileImportDialog"
       title="批量导入（JSON 文件）"
       import-url="/api/admin/system/areas/import/file"
-      poll-url="/api/admin/system/areas/import/status"
+      realtime-done-event="job.completed"
+      realtime-failed-event="job.failed"
+      realtime-progress-event="job.progress"
+      job-id-field="jobId"
       file-field-name="uploadFile"
       accept=".json"
       :max-size="20 * 1024 * 1024"
@@ -550,5 +572,29 @@ initData()
 /* 搜索命中行高亮 */
 :deep(.area-matched-row) {
   background-color: var(--el-color-primary-light-9);
+}
+
+/* 导入提示条目：清除 el-alert 标题默认加粗，行内链接可点击 */
+.import-tips {
+  font-weight: normal;
+  line-height: 24px;
+  text-align: left;
+
+  a {
+    color: var(--el-color-primary);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  p {
+    margin: 0;
+
+    & + p {
+      margin-top: 4px;
+    }
+  }
 }
 </style>

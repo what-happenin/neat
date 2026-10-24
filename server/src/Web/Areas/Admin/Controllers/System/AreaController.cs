@@ -1,15 +1,11 @@
 using AutoMapper;
-using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Web.Filters;
 using Core.Extensions;
-using Core.Infrastructure.Serialization;
 using Core.Exceptions;
-using Contracts;
+using Core.Constants;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
-using Core.Constants;
-using Services.BackgroundJobs.Jobs.OnDemand.System;
 // 业务实体 Areas（地区）与 ASP.NET Core 的 Areas 命名空间重名，用别名消除歧义
 using AreaEntity = Domain.Entities.System.Areas;
 
@@ -22,11 +18,11 @@ namespace Web.Areas.Admin.Controllers.System
     [Route("api/admin/system/areas")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class AreaController(IAreaService areaService, IMapper mapper, IWebHostEnvironment hostEnv) : ControllerBase
+    public class AreaController(IAreaService areaService, IMapper mapper, IAreaImportService areaImportService) : ControllerBase
     {
         private readonly IAreaService _areaService = areaService;
         private readonly IMapper _mapper = mapper;
-        private readonly IWebHostEnvironment _hostEnv = hostEnv;
+        private readonly IAreaImportService _areaImportService = areaImportService;
 
         /// <summary>
         /// 按 ID 取单个地区
@@ -224,46 +220,30 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
-        /// 文件上传导入行政区划 JSON（异步作业：立即返回 taskId，前端轮询状态）
+        /// 文件上传导入行政区划 JSON（统一任务域：业务编排在服务层，立即返回 jobId；前端按 jobId 订阅实时事件，无轮询）
         /// 示例：/admin/area/import/file
         /// </summary>
         [HttpPost("import/file")]
         [PermissionAuthorize(Permissions.System.Area.Add)]
-        public IActionResult ImportByFile(IFormFile uploadFile)
+        public async Task<IActionResult> ImportByFile(IFormFile uploadFile)
         {
             if (uploadFile == null || uploadFile.Length == 0)
             {
                 throw new ResponseException("请选择要上传的 JSON 文件");
             }
-            const long maxFileSize = 20L * 1024 * 1024;
-            if (uploadFile.Length > maxFileSize)
-            {
-                throw new ResponseException("文件过大（>20MB），请使用服务端脚本导入");
-            }
 
-            // 1) 临时落盘（上传目录，作业内流式读取后自动删除）
-            var tempDir = global::System.IO.Path.Combine(_hostEnv.WebRootPath ?? global::System.IO.Path.GetTempPath(), "upload", "temp");
-            global::System.IO.Directory.CreateDirectory(tempDir);
-            var tempFile = global::System.IO.Path.Combine(tempDir, $"{Guid.NewGuid():N}.json");
-            using (var stream = global::System.IO.File.Create(tempFile))
-            {
-                uploadFile.CopyTo(stream);
-            }
-
-            // 2) 入队异步作业（taskId 关联进度缓存，前端轮询）
-            var taskId = Guid.NewGuid().ToString("N");
-            BackgroundJob.Enqueue<AreaImportJob>(job => job.ExecuteAsync(taskId, tempFile));
-
-            // 3) 立即返回 taskId
-            return Ok(new { taskId });
+            await using var stream = uploadFile.OpenReadStream();
+            var jobId = await _areaImportService.EnqueueFileImportAsync(uploadFile.FileName, uploadFile.Length, stream);
+            return Ok(new { jobId });
         }
 
         /// <summary>
-        /// 查询文件导入作业进度（前端轮询）
+        /// 查询文件导入作业进度（兼容旧入口，新版前端已改实时事件订阅，不再轮询）
         /// 示例：/admin/area/import/status?taskId=xxx
         /// </summary>
         [HttpGet("import/status")]
         [PermissionAuthorize(Permissions.System.Area.View)]
+        [Obsolete("兼容旧入口：新版前端按 jobId 订阅 job.* 实时事件，待统一任务域稳定后下线")]
         public async Task<IActionResult> ImportStatus([FromQuery] string taskId)
         {
             if (string.IsNullOrWhiteSpace(taskId))

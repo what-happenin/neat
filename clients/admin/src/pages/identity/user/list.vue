@@ -21,6 +21,7 @@ import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination }
 import { DIALOG_WIDTH } from '@/constants/layout'
 import { useEnumStore } from '@/stores/enums'
 import { exportFile } from '@/utils/file'
+import { formatDateTime } from '@/utils/format'
 
 /** 补上 element-plus 的全局属性 $message/$confirm 类型（运行期由 ElementPlus 安装注入） */
 type PageProxy = ComponentPublicInstance & {
@@ -161,11 +162,6 @@ const searchColumns = computed<SearchFormColumn[]>(() => [
   },
   { prop: 'createTimeRange', label: '创建时间', slot: 'createTimeRange' },
 ])
-
-// 格式化时间
-function formatTime(time?: string | null) {
-  return time || '-'
-}
 
 // 是否锁定
 function isLocked(row: UserRow) {
@@ -410,10 +406,7 @@ function getStatusType(val: number) {
 
 <template>
   <PageContainer>
-    <!-- 搜索区域（6 个条件 → grid + 折叠） -->
     <el-card shadow="never" class="search-card">
-      <!-- SearchForm 仅在内部就地修改 modelValue 且不会 emit update:modelValue，
-           这里用单向绑定 + 断言兼容含 boolean/日期区间的搜索模型（运行期行为与 v-model 一致） -->
       <SearchForm
         :model-value="datas.searchParam as unknown as SearchFormModel"
         :columns="searchColumns"
@@ -509,12 +502,13 @@ function getStatusType(val: number) {
                 <el-tooltip v-if="isLocked(scope.row)" placement="top">
                   <template #content>
                     <div>已锁定</div>
-                    <div>解锁时间: {{ formatTime(scope.row.lockoutEnd) }}</div>
+                    <div>解锁时间: {{ formatDateTime(scope.row.lockoutEnd) || '-' }}</div>
                     <div>失败次数: {{ scope.row.accessFailedCount }}</div>
                   </template>
                   <el-icon color="red"><Lock /></el-icon>
                 </el-tooltip>
-                <el-tooltip v-else-if="scope.row.accessFailedCount > 0" placement="top">
+                <!-- accessFailedCount 为 0 即 falsy、正整数为 truthy，与 > 0 等价；属性值内避免出现 > 以防高亮器分词错乱 -->
+                <el-tooltip v-else-if="scope.row.accessFailedCount" placement="top">
                   <template #content>
                     <div>失败次数: {{ scope.row.accessFailedCount }}</div>
                   </template>
@@ -573,7 +567,7 @@ function getStatusType(val: number) {
         <el-table-column label="最后登录" width="180" sortable="custom" prop="lastLoginTime">
           <template #default="scope">
             <div v-if="scope.row.lastLoginTime">
-              {{ formatTime(scope.row.lastLoginTime) }}
+              {{ formatDateTime(scope.row.lastLoginTime) || '-' }}
             </div>
             <div v-if="scope.row.lastLoginIp" style="font-size: 12px; color: #999;">
               IP: {{ scope.row.lastLoginIp }}
@@ -585,12 +579,12 @@ function getStatusType(val: number) {
         </el-table-column>
         <el-table-column prop="createdTime" label="创建时间" width="160" sortable="custom">
           <template #default="scope">
-            {{ formatTime(scope.row.createdTime) }}
+            {{ formatDateTime(scope.row.createdTime) || '-' }}
           </template>
         </el-table-column>
         <el-table-column prop="modifiedTime" label="修改时间" width="160" sortable="custom">
           <template #default="scope">
-            {{ formatTime(scope.row.modifiedTime) }}
+            {{ formatDateTime(scope.row.modifiedTime) || '-' }}
           </template>
         </el-table-column>
         <el-table-column fixed="right" label="操作" width="200" align="center">

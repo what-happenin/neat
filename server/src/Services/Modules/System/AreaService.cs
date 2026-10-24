@@ -85,6 +85,8 @@ namespace Services.Modules.System
                 Level = x.Level,
                 SortOrder = x.SortOrder,
                 IsActive = x.IsActive,
+                CreatedTime = x.CreatedTime,
+                ModifiedTime = x.ModifiedTime,
                 HasChildren = hasChildSet.Contains(x.Id),
             }).ToList();
         }
@@ -541,6 +543,8 @@ namespace Services.Modules.System
                     Level = model.Level,
                     SortOrder = model.SortOrder,
                     IsActive = model.IsActive,
+                    CreatedTime = model.CreatedTime,
+                    ModifiedTime = model.ModifiedTime,
                     // 是否有子级：由真实子级决定（自定义区划也有可能带下级），供前端展示展开箭头
                     HasChildren = children.Count > 0,
                 };
@@ -619,6 +623,8 @@ namespace Services.Modules.System
                     Level = area.Level,
                     SortOrder = area.SortOrder,
                     IsActive = area.IsActive,
+                    CreatedTime = area.CreatedTime,
+                    ModifiedTime = area.ModifiedTime,
                     IsMatched = matched,
                 };
                 need[id] = dto;

@@ -11,7 +11,7 @@
  * 因此这里锁的是**语义**（哪些输入算空、截断怎么补省略号），而不是实现细节。
  */
 import { describe, expect, it } from 'vitest'
-import { convertDateTime, formatString, stripHtml } from './index'
+import { convertDateTime, formatDateTime, formatString, stripHtml } from './index'
 
 // 占位符按 {0} {1} 的序号取值。注意它允许同一序号重复出现（`{0}` 写几次就替换几次），
 // 这一点容易被"只能替换一次"的实现改坏，故专门用例锁定。
@@ -66,5 +66,29 @@ describe('stripHtml', () => {
 describe('convertDateTime', () => {
   it('与 Date.parse 结果一致', () => {
     expect(convertDateTime('2026-10-06T00:00:00Z')).toBe(Date.parse('2026-10-06T00:00:00Z'))
+  })
+})
+
+/*
+ * 列表时间列的通用格式化。用例刻意用「本地时区的构造方式」（new Date(y,m,d)）而非 ISO 字符串，
+ * 这样跑在哪个时区都能得到一致的断言结果。空值/非法值两条用例防止列表出现''显示或 NaN。
+ */
+describe('formatDateTime', () => {
+  it('空值返回空串', () => {
+    expect(formatDateTime('')).toBe('')
+    expect(formatDateTime(undefined)).toBe('')
+    expect(formatDateTime(null)).toBe('')
+  })
+
+  it('默认格式化为 YYYY-MM-DD HH:mm（补零）', () => {
+    expect(formatDateTime(new Date(2026, 9, 24, 9, 5))).toBe('2026-10-24 09:05')
+  })
+
+  it('withSeconds 时精确到秒', () => {
+    expect(formatDateTime(new Date(2026, 9, 24, 9, 5, 6), true)).toBe('2026-10-24 09:05:06')
+  })
+
+  it('无法解析的字符串原样返回（避免列表显示 NaN）', () => {
+    expect(formatDateTime('not-a-date')).toBe('not-a-date')
   })
 })

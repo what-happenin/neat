@@ -25,8 +25,7 @@ export const jobStatusMeta: Record<number, JobStatusMetaItem> = {
 }
 
 export const jobCategoryMeta: Record<string, string> = {
-  'QO': '题目整理',
-  'DataOrg.SmartRefine': '数据精炼',
+  RegionImport: '地区导入',
 }
 
 export const getJobCategoryText = (v: string): string => jobCategoryMeta[v] || v

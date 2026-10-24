@@ -86,7 +86,10 @@ namespace DataAccess.Seeders.System
             notification.AddChild(new MenuNode(844, "我的消息", "notification_inbox", "", "/system/notification/inbox", "BellFilled", "system/notification/inbox.vue", "/system/notification/inbox", "Notification", "show") { IsHidden = true, SortOrder = 40 });
             root.AddChild(notification);
 
-            root.AddChild(new MenuNode(860, "异步作业", "jobs", Permissions.System.Job.View, "/system/jobs/list", "AlarmClock", "system/jobs/list.vue", "/system/jobs/list", "Job", "show,view,edit,add,delete") { SortOrder = 60 });
+            var jobs = new MenuNode(860, "异步作业", "jobs", Permissions.System.Job.View, "/system/jobs/list", "AlarmClock", "system/jobs/list.vue", "/system/jobs/list", "Job", "show,view,edit,add,delete") { SortOrder = 60 };
+            // 隐藏菜单「异步作业详情」：仅注册路由不显示（列表"详情"跳转 /system/jobs/item/:id 用，避免 404），对应 pages/system/jobs/item.vue
+            jobs.AddChild(new MenuNode(8601, "异步作业详情", "jobs_item", Permissions.System.Job.View, "/system/jobs/item/:id", "AlarmClock", "system/jobs/item.vue", "/system/jobs/item/:id", "Job", "show") { IsHidden = true, SortOrder = 10 });
+            root.AddChild(jobs);
             root.AddChild(new MenuNode(861, "文件资产", "file_list", Permissions.System.FileAsset.View, "/system/file/list", "FolderOpened", "system/file/list.vue", "/system/file/list", "FileAsset", "show,view,delete") { SortOrder = 61 });
             root.AddChild(new MenuNode(862, "开放应用", "openapi_client", Permissions.OpenApi.Client.View, "/system/openapi-client/list", "Grid", "system/openapi-client/list.vue", "/system/openapi-client/list", "OpenApiClient", "show,view,add,edit,delete") { SortOrder = 62 });
             var area = new MenuNode(863, "地区管理", "area", Permissions.System.Area.View, "/system/area/list", "Location", "system/area/list.vue", "/system/area/list", "Area", "show,view,add,edit,delete") { SortOrder = 63 };

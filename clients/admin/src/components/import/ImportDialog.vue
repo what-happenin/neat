@@ -5,6 +5,7 @@ import { UploadFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onUnmounted, ref, watch } from 'vue'
 import { exportFile, importFile } from '@/utils/file'
 import { useImportPoll } from './use-import-poll'
+import { useImportRealtime } from './use-import-realtime'
 
 /** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
 type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
@@ -49,6 +50,17 @@ export interface ImportDialogProps {
    * 未配则按同步导入处理（上传接口直接返回导入结果）。
    */
   pollUrl?: string
+  /**
+   * 实时模式-完成事件名（如 job.completed）
+   * 配了则上传接口返回 { [jobIdField]: jobId }，组件订阅实时事件等待结果，不再轮询 pollUrl。
+   */
+  realtimeDoneEvent?: string
+  /** 实时模式-失败事件名（如 job.failed） */
+  realtimeFailedEvent?: string
+  /** 实时模式-进度事件名（如 job.progress，可选：用于更新等待进度条百分比） */
+  realtimeProgressEvent?: string
+  /** 上传接口返回的任务标识字段名（默认 taskId；实时模式通常传 jobId） */
+  jobIdField?: string
   /** 模板下载地址 */
   templateUrl?: string
   /** multipart 文件字段名（默认 file；个别后端约定不同，如 area 导入为 uploadFile） */
@@ -92,6 +104,10 @@ const props = withDefaults(defineProps<ImportDialogProps>(), {
   templateUrl: '',
   accept: '.xlsx,.xls',
   pollUrl: '',
+  realtimeDoneEvent: '',
+  realtimeFailedEvent: '',
+  realtimeProgressEvent: '',
+  jobIdField: 'taskId',
   fileFieldName: 'file',
   // 10MB
   maxSize: 10 * 1024 * 1024,
@@ -135,6 +151,32 @@ const { polling, pollMessage, start: startPolling, stop: stopPolling } = useImpo
   },
 })
 
+// 异步导入作业实时等待（配 realtimeDoneEvent/realtimeFailedEvent 时使用）：订阅 job.* 事件按 jobId 过滤，无轮询
+const realtimeMode = computed(() => !!(props.realtimeDoneEvent && props.realtimeFailedEvent))
+const { waiting: realtimeWaiting, progressValue: realtimeProgressValue, subscribe: subscribeRealtime, unsubscribe: unsubscribeRealtime } = useImportRealtime({
+  doneEvent: props.realtimeDoneEvent || 'job.completed',
+  failedEvent: props.realtimeFailedEvent || 'job.failed',
+  progressEvent: props.realtimeProgressEvent,
+  onDone: (payload) => {
+    const inserted = payload.inserted ?? 0
+    const updated = payload.updated ?? 0
+    const total = inserted + updated
+    importResult.value = {
+      hasErrors: (payload.failed ?? 0) > 0,
+      message: payload.message || `导入完成：新增 ${inserted} 条，更新 ${updated} 条`,
+      totalCount: total || (payload.total ?? 0),
+      successCount: (payload.succeeded ?? 0) || total,
+      failureCount: payload.failed ?? 0,
+    }
+    emit('success', importResult.value)
+    view.value = 'result'
+  },
+  onFailed: (payload) => {
+    proxy.$message.error(payload.message || '导入失败')
+    emit('error', new Error(payload.message || '导入失败'))
+  },
+})
+
 const visible = computed<boolean>({
   get: () => props.modelValue,
   set: val => emit('update:modelValue', val),
@@ -160,6 +202,7 @@ const maxSizeText = computed(() => {
 
 function resetState() {
   stopPolling()
+  unsubscribeRealtime()
   view.value = 'upload'
   importResult.value = null
   selectedFile.value = null
@@ -240,6 +283,17 @@ async function handleImport() {
     extraData: props.extraData,
     onBefore: () => { importing.value = true },
     onSuccess: (result) => {
+      // 实时模式：上传接口返回 { [jobIdField]: jobId }，订阅 job.* 事件等待结果（无轮询）
+      if (realtimeMode.value) {
+        const body = result as Record<string, unknown>
+        const jobId = body?.[props.jobIdField]
+        if (!jobId) {
+          proxy.$message.error('导入任务未创建成功，请重试')
+          return
+        }
+        subscribeRealtime(String(jobId))
+        return
+      }
       // 异步作业导入：上传接口返回 { taskId }，需继续轮询 pollUrl 直到 done/failed
       if (props.pollUrl) {
         const body = result as { taskId?: string }
@@ -268,11 +322,15 @@ async function handleImport() {
 
 function handleClose() {
   stopPolling()
+  unsubscribeRealtime()
   visible.value = false
 }
 
-// 页面卸载时兜底清理轮询（防泄漏）
-onUnmounted(stopPolling)
+// 页面卸载时兜底清理轮询与实时订阅（防泄漏）
+onUnmounted(() => {
+  stopPolling()
+  unsubscribeRealtime()
+})
 </script>
 
 <template>
@@ -345,14 +403,19 @@ onUnmounted(stopPolling)
           </template>
         </el-upload>
 
-        <!-- 异步导入进度（配了 pollUrl 且已提交） -->
-        <div v-if="polling" style="margin-top: 15px;">
-          <el-progress :percentage="50" :indeterminate="true" :duration="2" :show-text="false" />
+        <!-- 异步导入进度（实时模式已提交，或配了 pollUrl 且已提交） -->
+        <div v-if="polling || realtimeWaiting" style="margin-top: 15px;">
+          <el-progress
+            :percentage="realtimeWaiting ? (realtimeProgressValue || 0) : 50"
+            :indeterminate="realtimeWaiting ? realtimeProgressValue === 0 : true"
+            :duration="2"
+            :show-text="false"
+          />
           <el-alert
             type="info"
             :closable="false"
             show-icon
-            :title="pollMessage || '正在导入，请稍候…'"
+            :title="realtimeWaiting ? '已提交后台执行，等待实时结果…' : (pollMessage || '正在导入，请稍候…')"
             style="margin-top: 10px;"
           />
         </div>
@@ -396,8 +459,8 @@ onUnmounted(stopPolling)
           <el-button @click="handleClose">
             取消
           </el-button>
-          <el-button type="primary" :loading="importing" :disabled="polling" @click="handleImport">
-            {{ polling ? '导入中…' : '开始导入' }}
+          <el-button type="primary" :loading="importing" :disabled="polling || realtimeWaiting" @click="handleImport">
+            {{ polling ? '导入中…' : (realtimeWaiting ? '等待结果…' : '开始导入') }}
           </el-button>
         </template>
         <!-- 结果视图的按钮 -->
