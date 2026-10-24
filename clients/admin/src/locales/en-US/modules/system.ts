@@ -15,6 +15,20 @@ export default {
     secretNotice: 'Save the App Secret now (shown only once)',
     secretTip: 'The secret is shown only once and cannot be viewed again. Copy and store it securely; if lost, reset it.',
     secretSaved: 'I Saved It',
+    // New-secret dialog: app info and CSV download
+    newSecretApp: 'App',
+    newSecretAppKey: 'AppKey',
+    downloadCsv: 'Download CSV',
+    // Reset confirmation (prevent accidental clicks: make the old-secret impact explicit)
+    resetConfirmTitle: 'Reset secret?',
+    resetConfirmMsg: 'After reset, the old secret becomes invalid immediately and integrations using it will fail at once; this cannot be undone. The new secret is shown only once.',
+    resetConfirmOk: 'Confirm Reset',
+    // New-secret standalone dialog
+    newSecretTitle: 'New Secret Generated',
+    newSecretNotice: 'The new secret is shown only once and cannot be viewed again after closing. The old secret is now invalid; please update all integrations.',
+    newSecretOldInvalid: 'The old secret is now invalid. Please update all integrations that use it.',
+    secretCopyFirst: 'Please copy and store the secret, or check "I have saved it" before closing.',
+    secretSavedConfirm: 'I have saved it',
     placeholder: {
       name: 'Name/Desc/Key',
       ownerUserId: 'Owner User ID',
@@ -44,8 +58,8 @@ export default {
       copySecretFailed: 'Copy failed, please select and copy manually',
     },
     dialog: {
-      add: 'Add App',
-      edit: 'Edit App',
+      add: 'Add Open App',
+      edit: 'Edit Open App',
     },
   },
   file: {
@@ -60,8 +74,27 @@ export default {
     contentType: 'MIME Type',
     createdTime: 'Created Time',
     metaJson: 'Meta Info',
+    deleteEmptyHint: 'Select files to delete first',
+    deleteConfirm: 'Delete selected files? (Only the asset records are removed, OSS objects stay untouched)',
     placeholder: {
       name: 'Search by filename',
+    },
+    search: {
+      createdRange: 'Upload Time',
+      start: 'Start Date',
+      end: 'End Date',
+      storageProvider: 'Storage',
+      fileType: 'File Type',
+    },
+    actions: {
+      copyLink: 'Copy Link',
+      download: 'Download',
+      open: 'Open',
+    },
+    detail: {
+      noPreview: 'Preview not supported for this type, download to view',
+      loadFailed: 'Image failed to load, you may download it',
+      pdfEmbedHint: 'Embedded preview unavailable?',
     },
     dialog: {
       detail: 'File Detail',
@@ -69,10 +102,11 @@ export default {
       play: 'Video Play',
     },
     upload: {
-      clickToUpload: 'Click to Upload',
+      clickToUpload: 'Upload File',
       start: 'Start Upload',
       dragTip: 'Drag file here or click to upload',
-      tip: 'Any file type, max 100MB recommended',
+      tip: 'Drag or click to select multiple files. Supported: images/docs/archives/audio/video, single file under 100MB.',
+      successCount: '{count} file(s) uploaded',
     },
   },
 }

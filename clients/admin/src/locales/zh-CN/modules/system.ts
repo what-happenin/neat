@@ -15,6 +15,20 @@ export default {
     secretNotice: '请立即保存 AppSecret（仅本次展示一次）',
     secretTip: '密钥只显示一次，关闭后不可再查看；请复制并妥善保存到安全位置，丢失只能重新重置。',
     secretSaved: '我已保存',
+    // 新密钥弹框：应用信息与 CSV 下载
+    newSecretApp: '关联应用',
+    newSecretAppKey: 'AppKey',
+    downloadCsv: '下载 CSV',
+    // 重置确认（防误点：明确旧钥失效后果）
+    resetConfirmTitle: '确认重置密钥？',
+    resetConfirmMsg: '重置后旧密钥立即失效，正在使用旧密钥的对接方将立刻调用失败，且不可恢复；新密钥仅本次展示一次。',
+    resetConfirmOk: '确定重置',
+    // 新密钥独立弹框
+    newSecretTitle: '新密钥已生成',
+    newSecretNotice: '新密钥仅本次展示，关闭后不可再查看；旧密钥已立即失效，请同步更新所有对接方。',
+    newSecretOldInvalid: '旧密钥已立即失效，请同步更新所有使用旧密钥的对接方。',
+    secretCopyFirst: '请先复制密钥并妥善保存，或勾选「我已妥善保存」后再关闭。',
+    secretSavedConfirm: '我已妥善保存',
     placeholder: {
       name: '名称/描述/Key',
       ownerUserId: '负责人用户ID',
@@ -44,8 +58,8 @@ export default {
       copySecretFailed: '复制失败，请手动选中复制',
     },
     dialog: {
-      add: '新增三方应用',
-      edit: '编辑三方应用',
+      add: '新增开放应用',
+      edit: '编辑开放应用',
     },
   },
   file: {
@@ -60,8 +74,27 @@ export default {
     contentType: 'MIME类型',
     createdTime: '上传时间',
     metaJson: '扩展信息',
+    deleteEmptyHint: '请先勾选要删除的文件',
+    deleteConfirm: '确认删除选中的文件吗？（仅删除台账记录，不影响 OSS 上的文件对象）',
     placeholder: {
       name: '输入文件名搜索',
+    },
+    search: {
+      createdRange: '上传时间',
+      start: '开始日期',
+      end: '结束日期',
+      storageProvider: '存储方式',
+      fileType: '文件类型',
+    },
+    actions: {
+      copyLink: '复制链接',
+      download: '下载',
+      open: '打开',
+    },
+    detail: {
+      noPreview: '该类型暂不支持内嵌预览，请下载查看',
+      loadFailed: '图片加载失败，可下载查看',
+      pdfEmbedHint: '内嵌预览不可用？',
     },
     dialog: {
       detail: '文件资产详情',
@@ -69,10 +102,11 @@ export default {
       play: '视频播放',
     },
     upload: {
-      clickToUpload: '点击上传',
+      clickToUpload: '上传文件',
       start: '开始上传',
       dragTip: '将文件拖到此处，或点击上传',
-      tip: '支持任意文件格式，建议不超过 100MB',
+      tip: '支持拖拽/点击多选上传；允许 图片/文档/压缩包/音视频 等格式，单文件不超过 100MB。',
+      successCount: '已上传 {count} 个文件',
     },
   },
 }

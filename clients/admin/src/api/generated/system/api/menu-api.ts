@@ -91,7 +91,7 @@ export const MenuApiAxiosParamCreator = function (configuration?: Configuration)
             };
         },
         /**
-         * 与鉴权链路同源（直接复用 Contracts.Platform.Security.IPermissionService），避免\"按钮显示但接口 403\"的错位。
+         * 与鉴权链路同源（直接复用 Contracts.Foundation.Security.IPermissionService），避免\"按钮显示但接口 403\"的错位。
          * @summary 当前账号：获取自己拥有的全部权限码数组（按钮级权限真值来源）  示例：/api/admin/identity/account/permissions
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -483,7 +483,7 @@ export const MenuApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
         /**
-         * 与鉴权链路同源（直接复用 Contracts.Platform.Security.IPermissionService），避免\"按钮显示但接口 403\"的错位。
+         * 与鉴权链路同源（直接复用 Contracts.Foundation.Security.IPermissionService），避免\"按钮显示但接口 403\"的错位。
          * @summary 当前账号：获取自己拥有的全部权限码数组（按钮级权限真值来源）  示例：/api/admin/identity/account/permissions
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -623,7 +623,7 @@ export const MenuApiFactory = function (configuration?: Configuration, basePath?
             return localVarFp.apiAdminIdentityAccountMenuGet(keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
-         * 与鉴权链路同源（直接复用 Contracts.Platform.Security.IPermissionService），避免\"按钮显示但接口 403\"的错位。
+         * 与鉴权链路同源（直接复用 Contracts.Foundation.Security.IPermissionService），避免\"按钮显示但接口 403\"的错位。
          * @summary 当前账号：获取自己拥有的全部权限码数组（按钮级权限真值来源）  示例：/api/admin/identity/account/permissions
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -741,7 +741,7 @@ export class MenuApi extends BaseAPI {
     }
 
     /**
-     * 与鉴权链路同源（直接复用 Contracts.Platform.Security.IPermissionService），避免\"按钮显示但接口 403\"的错位。
+     * 与鉴权链路同源（直接复用 Contracts.Foundation.Security.IPermissionService），避免\"按钮显示但接口 403\"的错位。
      * @summary 当前账号：获取自己拥有的全部权限码数组（按钮级权限真值来源）  示例：/api/admin/identity/account/permissions
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

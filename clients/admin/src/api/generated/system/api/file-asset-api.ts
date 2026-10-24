@@ -73,6 +73,11 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * 
          * @param {string} [storageProvider] 
          * @param {string} [sha256] 
+         * @param {string} [createdFrom] 
+         * @param {string} [createdTo] 
+         * @param {string} [fileExtension] 
+         * @param {number} [sizeFrom] 
+         * @param {number} [sizeTo] 
          * @param {string} [keyword] 
          * @param {number} [status] 
          * @param {string} [orderBy] 
@@ -83,7 +88,7 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminSystemFileAssetsGet: async (storageProvider?: string, sha256?: string, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiAdminSystemFileAssetsGet: async (storageProvider?: string, sha256?: string, createdFrom?: string, createdTo?: string, fileExtension?: string, sizeFrom?: number, sizeTo?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/admin/system/file-assets`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -106,6 +111,30 @@ export const FileAssetApiAxiosParamCreator = function (configuration?: Configura
 
             if (sha256 !== undefined) {
                 localVarQueryParameter['Sha256'] = sha256;
+            }
+
+            if (createdFrom !== undefined) {
+                localVarQueryParameter['CreatedFrom'] = (createdFrom as any instanceof Date) ?
+                    (createdFrom as any).toISOString() :
+                    createdFrom;
+            }
+
+            if (createdTo !== undefined) {
+                localVarQueryParameter['CreatedTo'] = (createdTo as any instanceof Date) ?
+                    (createdTo as any).toISOString() :
+                    createdTo;
+            }
+
+            if (fileExtension !== undefined) {
+                localVarQueryParameter['FileExtension'] = fileExtension;
+            }
+
+            if (sizeFrom !== undefined) {
+                localVarQueryParameter['SizeFrom'] = sizeFrom;
+            }
+
+            if (sizeTo !== undefined) {
+                localVarQueryParameter['SizeTo'] = sizeTo;
             }
 
             if (keyword !== undefined) {
@@ -285,6 +314,11 @@ export const FileAssetApiFp = function(configuration?: Configuration) {
          * 
          * @param {string} [storageProvider] 
          * @param {string} [sha256] 
+         * @param {string} [createdFrom] 
+         * @param {string} [createdTo] 
+         * @param {string} [fileExtension] 
+         * @param {number} [sizeFrom] 
+         * @param {number} [sizeTo] 
          * @param {string} [keyword] 
          * @param {number} [status] 
          * @param {string} [orderBy] 
@@ -295,8 +329,8 @@ export const FileAssetApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminSystemFileAssetsGet(storageProvider?: string, sha256?: string, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemFileAssetsGet(storageProvider, sha256, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
+        async apiAdminSystemFileAssetsGet(storageProvider?: string, sha256?: string, createdFrom?: string, createdTo?: string, fileExtension?: string, sizeFrom?: number, sizeTo?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemFileAssetsGet(storageProvider, sha256, createdFrom, createdTo, fileExtension, sizeFrom, sizeTo, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['FileAssetApi.apiAdminSystemFileAssetsGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
@@ -361,6 +395,11 @@ export const FileAssetApiFactory = function (configuration?: Configuration, base
          * 
          * @param {string} [storageProvider] 
          * @param {string} [sha256] 
+         * @param {string} [createdFrom] 
+         * @param {string} [createdTo] 
+         * @param {string} [fileExtension] 
+         * @param {number} [sizeFrom] 
+         * @param {number} [sizeTo] 
          * @param {string} [keyword] 
          * @param {number} [status] 
          * @param {string} [orderBy] 
@@ -371,8 +410,8 @@ export const FileAssetApiFactory = function (configuration?: Configuration, base
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminSystemFileAssetsGet(storageProvider?: string, sha256?: string, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminSystemFileAssetsGet(storageProvider, sha256, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
+        apiAdminSystemFileAssetsGet(storageProvider?: string, sha256?: string, createdFrom?: string, createdTo?: string, fileExtension?: string, sizeFrom?: number, sizeTo?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemFileAssetsGet(storageProvider, sha256, createdFrom, createdTo, fileExtension, sizeFrom, sizeTo, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -427,6 +466,11 @@ export class FileAssetApi extends BaseAPI {
      * 
      * @param {string} [storageProvider] 
      * @param {string} [sha256] 
+     * @param {string} [createdFrom] 
+     * @param {string} [createdTo] 
+     * @param {string} [fileExtension] 
+     * @param {number} [sizeFrom] 
+     * @param {number} [sizeTo] 
      * @param {string} [keyword] 
      * @param {number} [status] 
      * @param {string} [orderBy] 
@@ -438,8 +482,8 @@ export class FileAssetApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof FileAssetApi
      */
-    public apiAdminSystemFileAssetsGet(storageProvider?: string, sha256?: string, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
-        return FileAssetApiFp(this.configuration).apiAdminSystemFileAssetsGet(storageProvider, sha256, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminSystemFileAssetsGet(storageProvider?: string, sha256?: string, createdFrom?: string, createdTo?: string, fileExtension?: string, sizeFrom?: number, sizeTo?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+        return FileAssetApiFp(this.configuration).apiAdminSystemFileAssetsGet(storageProvider, sha256, createdFrom, createdTo, fileExtension, sizeFrom, sizeTo, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

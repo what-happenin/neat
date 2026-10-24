@@ -1,5 +1,6 @@
 using Core.Enums;
 using Core.Infrastructure.Serialization;
+using Core.Infrastructure.Urls;
 using Core.Exceptions;
 using Contracts;
 using Microsoft.AspNetCore.Authorization;
@@ -24,12 +25,14 @@ namespace Web.Areas.Admin.Controllers.System
         private readonly IFileAssetService _fileAssetService;
         private readonly ICurrentUserService _currentUserService;
         private readonly IMapper _mapper;
+        private readonly IFileUrlProvider _urlProvider;
 
-        public FileAssetController(IFileAssetService fileAssetService, ICurrentUserService currentUserService, IMapper mapper)
+        public FileAssetController(IFileAssetService fileAssetService, ICurrentUserService currentUserService, IMapper mapper, IFileUrlProvider urlProvider)
         {
             _fileAssetService = fileAssetService;
             _currentUserService = currentUserService;
             _mapper = mapper;
+            _urlProvider = urlProvider;
         }
 
         [HttpGet]
@@ -61,6 +64,7 @@ namespace Web.Areas.Admin.Controllers.System
             }
 
             var dto = _mapper.Map<FileAssetDto>(asset);
+            dto.Url = _urlProvider.ToPublicUrl(asset.Path) ?? asset.Path;
 
             return Ok(dto);
         }
@@ -95,6 +99,7 @@ namespace Web.Areas.Admin.Controllers.System
             {
                 Id = id,
                 Path = fileAsset.Path,
+                Url = _urlProvider.ToPublicUrl(fileAsset.Path) ?? fileAsset.Path,
                 Size = fileAsset.Size,
                 ContentType = fileAsset.ContentType
             });

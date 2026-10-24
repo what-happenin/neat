@@ -3,6 +3,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
 import type { OpenApiClientReqDto } from '@/api/generated/system'
 import { QuestionFilled } from '@element-plus/icons-vue'
+import { ElMessageBox } from 'element-plus'
 import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
@@ -36,6 +37,9 @@ const emits = defineEmits<{
   'closed': []
 }>()
 
+/** CSV 单元格转义：双引号翻倍（模块级常量，避免每次调用重新编译正则） */
+const CSV_QUOTE_RE = /"/g
+
 const openApiClientApi = createApi(OpenApiClientApi)
 
 /*
@@ -58,6 +62,11 @@ const dialogVisible = computed({
 // 新增/重置后一次性展示的明文密钥（仅当次创建或重置有效，关闭后清空）
 const createdSecret = ref<string>('')
 const secretVisible = computed(() => Boolean(createdSecret.value))
+
+// 独立「新密钥」弹框（重置流程专用）：edit 弹框关闭后仍存活，专门展示一次性密钥
+const newSecretVisible = ref(false)
+// 是否已复制（防丢失：勾选「我已妥善保存」或点过复制后才放行关闭）
+const copyConfirmed = ref(false)
 
 // 创建默认数据模型 (工厂方法)
 function createDefaultModel(id = 0): ClientFormModel {
@@ -166,11 +175,23 @@ async function submitForm() {
   }
 }
 
-// 重置客户端密钥：重新生成并加密写库，明文仅本次返回
+// 重置客户端密钥：二次确认 → 重新生成并加密写库，明文仅本次返回
 async function resetSecret() {
   const targetId = currentId.value || datas.model.id || 0
   if (!targetId)
     return
+
+  // 二次确认：重置不可恢复且旧密钥立即失效，防误点
+  try {
+    await ElMessageBox.confirm(t('system.app.resetConfirmMsg'), t('system.app.resetConfirmTitle'), {
+      confirmButtonText: t('system.app.resetConfirmOk'),
+      cancelButtonText: t('common.cancel'),
+      type: 'warning',
+    })
+  }
+  catch {
+    return // 用户取消
+  }
 
   datas.loading = true
   try {
@@ -178,11 +199,16 @@ async function resetSecret() {
     datas.model.id = targetId
     if (res.data && res.data.createdSecret) {
       createdSecret.value = res.data.createdSecret
+      // 重置成功：关闭编辑弹框 → 打开独立的「新密钥」弹框集中展示
+      emitSaved()
+      closeDialog()
+      newSecretVisible.value = true
+      copyConfirmed.value = false
     }
     else {
       proxy.$message.success(t('common.success'))
+      emitSaved()
     }
-    emits('saved', datas.model) // 触发保存成功事件（刷新列表）
   }
   catch {
     // 错误处理由全局拦截器负责
@@ -192,26 +218,69 @@ async function resetSecret() {
   }
 }
 
-// 复制一次性密钥到剪贴板
+// 发出 saved 事件（刷新列表），编辑态与创建态共用
+function emitSaved() {
+  emits('saved', datas.model)
+}
+
+// 复制一次性密钥到剪贴板（复制即视为已妥善保存）
 async function copySecret() {
   try {
     await navigator.clipboard.writeText(createdSecret.value)
     proxy.$message.success(t('common.copied'))
+    copyConfirmed.value = true
   }
   catch {
     proxy.$message.warning(t('system.app.tips.copySecretFailed'))
   }
 }
 
+// 下载新密钥 CSV（应用名称 / AppKey / 新密钥 三列，便于归档到对接文档）
+function downloadSecretCsv() {
+  const escape = (val: string) => `"${(val || '').replace(CSV_QUOTE_RE, '""')}"`
+  const rows = [
+    [t('system.app.name'), t('system.app.appKey'), 'AppSecret'],
+    [datas.model.name || '', datas.model.appKey || '', createdSecret.value],
+  ]
+  const csv = `\uFEFF${rows.map(r => r.map(escape).join(',')).join('\r\n')}` // BOM 防 Excel 中文乱码
+  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = `openapi-app-${datas.model.appKey || datas.model.id || 'secret'}.csv`
+  a.click()
+  URL.revokeObjectURL(url)
+  copyConfirmed.value = true
+}
+
 // 我已保存：确认后清空一次性密钥并关闭弹窗
 function confirmSecretSaved() {
   createdSecret.value = ''
+  newSecretVisible.value = false
+  copyConfirmed.value = false
   closeDialog()
 }
 
 // 关闭弹窗
 function closeDialog() {
   emits('update:modelValue', false)
+}
+
+// 新密钥弹框关闭（勾选「我已妥善保存」或点过复制才放行；未确认则提示防丢）
+function onNewSecretClose(done: () => void) {
+  if (copyConfirmed.value) {
+    createdSecret.value = ''
+    copyConfirmed.value = false
+    done()
+    return
+  }
+  proxy.$message.warning(t('system.app.secretCopyFirst'))
+}
+
+// 新密钥弹框完全关闭后的兜底清空（防明文残留）
+function handleNewSecretClosed() {
+  createdSecret.value = ''
+  copyConfirmed.value = false
 }
 
 // 弹窗完全关闭后的回调
@@ -416,6 +485,63 @@ onMounted(async () => {
         </div>
       </template>
     </el-dialog>
+
+    <!-- 独立「新密钥」弹框：重置密钥成功后展示（编辑弹框关闭后仍存活），一次性明文，确认保存后才放行关闭 -->
+    <el-dialog
+      v-model="newSecretVisible"
+      :title="$t('system.app.newSecretTitle')"
+      width="640px"
+      append-to-body
+      :close-on-click-modal="false"
+      :close-on-press-escape="false"
+      :show-close="false"
+      :before-close="onNewSecretClose"
+      @close="handleNewSecretClosed"
+    >
+      <!-- 关联应用信息：明确该密钥服务于哪个应用 -->
+      <el-descriptions :column="2" border size="small" class="new-secret-app-info">
+        <el-descriptions-item :label="$t('system.app.newSecretApp')">
+          {{ datas.model.name || '-' }}
+        </el-descriptions-item>
+        <el-descriptions-item :label="$t('system.app.newSecretAppKey')">
+          <span class="new-secret-appkey">{{ datas.model.appKey || '-' }}</span>
+        </el-descriptions-item>
+      </el-descriptions>
+
+      <el-alert type="warning" :closable="false" class="new-secret-alert">
+        <template #title>
+          {{ $t('system.app.newSecretNotice') }}
+        </template>
+      </el-alert>
+      <p class="new-secret-old-invalid">
+        {{ $t('system.app.newSecretOldInvalid') }}
+      </p>
+      <div class="secret-box">
+        <el-input :model-value="createdSecret" readonly :rows="2" type="textarea" class="secret-input" />
+        <div class="new-secret-actions">
+          <el-button type="primary" plain icon="CopyDocument" @click="copySecret">
+            {{ $t('common.copy') }}
+          </el-button>
+          <el-button plain icon="Download" @click="downloadSecretCsv">
+            {{ $t('system.app.downloadCsv') }}
+          </el-button>
+        </div>
+      </div>
+      <el-checkbox v-model="copyConfirmed" class="new-secret-check">
+        {{ $t('system.app.secretSavedConfirm') }}
+      </el-checkbox>
+      <template #footer>
+        <div class="dialog-footer">
+          <el-button
+            type="primary"
+            :disabled="!copyConfirmed"
+            @click="confirmSecretSaved"
+          >
+            {{ $t('system.app.secretSaved') }}
+          </el-button>
+        </div>
+      </template>
+    </el-dialog>
   </div>
 </template>
 
@@ -455,5 +581,38 @@ onMounted(async () => {
   margin-top: 6px;
   font-size: 12px;
   line-height: 1.5;
+}
+
+// 重置流程「新密钥」独立弹框样式
+.new-secret-app-info {
+  margin-bottom: 16px;
+
+  .new-secret-appkey {
+    font-family: 'JetBrains Mono', Consolas, Menlo, monospace;
+    font-size: 12px;
+  }
+}
+
+.new-secret-alert {
+  margin-bottom: 12px;
+}
+
+.new-secret-old-invalid {
+  margin: 12px 0;
+  font-size: 13px;
+  color: var(--el-color-danger);
+  line-height: 1.6;
+}
+
+// 密钥区：输入框 + 操作按钮（复制 / 下载 CSV）上下排列，聚焦密钥展示
+.new-secret-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.new-secret-check {
+  display: block;
+  margin-top: 14px;
 }
 </style>

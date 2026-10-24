@@ -58,6 +58,41 @@ namespace DataAccess.Extensions
                                       || x.Path.Contains(kw));
             }
 
+            // 上传时间范围
+            if (searchParam.CreatedFrom.HasValue)
+            {
+                var from = searchParam.CreatedFrom.Value;
+                query = query.Where(x => x.CreatedTime >= from);
+            }
+
+            if (searchParam.CreatedTo.HasValue)
+            {
+                var to = searchParam.CreatedTo.Value;
+                // 时间范围止按当天末尾取，避免 23:59:59 之后的记录被漏掉
+                var toEnd = to.Date.AddDays(1);
+                query = query.Where(x => x.CreatedTime < toEnd);
+            }
+
+            // 文件扩展名（大小写不敏感）
+            if (!string.IsNullOrWhiteSpace(searchParam.FileExtension))
+            {
+                var ext = searchParam.FileExtension.Trim().TrimStart('.');
+                query = query.Where(x => x.FileExtension != null && x.FileExtension.ToLower() == ext.ToLower());
+            }
+
+            // 大小范围（字节）
+            if (searchParam.SizeFrom.HasValue)
+            {
+                var from = searchParam.SizeFrom.Value;
+                query = query.Where(x => x.Size >= from);
+            }
+
+            if (searchParam.SizeTo.HasValue)
+            {
+                var to = searchParam.SizeTo.Value;
+                query = query.Where(x => x.Size <= to);
+            }
+
             return query;
         }
     }

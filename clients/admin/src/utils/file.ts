@@ -3,12 +3,51 @@
 
 import { ElLoading } from 'element-plus'
 import service from '@/request/http'
+import { loadFile } from '@/utils/url/file-url'
 
 // 静态正则提到模块作用域，避免每次调用重复编译
 const FILENAME_STAR_RE = /filename\*=UTF-8''([^;]+)/
 const FILENAME_RE = /filename[^*][^;=\n]*=((['"]).*?\2|[^;\n]*)/
 const LEADING_DOT_RE = /^\./
 const QUOTE_RE = /['"]/g
+
+// 文件资产类型判定（list/detail 等页面共用，避免各页重复维护正则）
+const IMAGE_MIME_RE = /^image\//i
+const IMAGE_EXT_RE = /\.(jpe?g|png|gif|bmp|webp|svg)$/i
+const VIDEO_MIME_RE = /^video\//i
+
+/** 文件资产字段子集（共用于类型判定与 URL 解析） */
+export interface FileAssetLike {
+  contentType?: string | null
+  path?: string | null
+  url?: string | null
+}
+
+/** 是否为图片资产（MIME image/* 或扩展名命中） */
+export function isImageAsset(asset?: FileAssetLike | null): boolean {
+  if (!asset)
+    return false
+  const ct = (asset.contentType ?? '').toLowerCase()
+  return IMAGE_MIME_RE.test(ct) || IMAGE_EXT_RE.test(asset.path ?? '')
+}
+
+/** 是否为视频资产（MIME video/*） */
+export function isVideoAsset(asset?: FileAssetLike | null): boolean {
+  if (!asset)
+    return false
+  return VIDEO_MIME_RE.test((asset.contentType ?? '').toLowerCase())
+}
+
+/**
+ * 解析资产完整可访问 URL：
+ * - 优先利用后端下发的 url（OSS 场景为公网域名，后端是域名唯一知情方）；
+ * - 缺失时回退 loadFile 拼接（本地存储/兼容兜底，绝对 URL 直通）。
+ */
+export function resolveAssetUrl(asset?: FileAssetLike | null): string {
+  if (!asset)
+    return ''
+  return (asset.url as string | undefined) || loadFile(asset.path)
+}
 
 /**
  * 将字节数格式化成人类可读的文件大小

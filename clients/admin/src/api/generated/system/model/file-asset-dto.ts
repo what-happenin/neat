@@ -34,6 +34,12 @@ export interface FileAssetDto {
     'path'?: string | null;
     /**
      * 
+     * @type {string}
+     * @memberof FileAssetDto
+     */
+    'url'?: string | null;
+    /**
+     * 
      * @type {number}
      * @memberof FileAssetDto
      */

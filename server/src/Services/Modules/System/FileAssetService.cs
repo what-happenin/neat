@@ -1,4 +1,5 @@
 using Core.Extensions;
+using Core.Infrastructure.Urls;
 using DataAccess.Extensions;
 using DataAccess.Repositories;
 using Contracts;
@@ -17,11 +18,13 @@ namespace Services.Modules.System
     /// 1. 负责文件元数据管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class FileAssetService(Repository repository, ICacheService cacheService)
+    public class FileAssetService(Repository repository, ICacheService cacheService, IFileUrlProvider urlProvider)
         : BaseService(repository, cacheService), IFileAssetService
     {
         private static readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new();
         private const string DefaultSortOrder = "-Id";
+
+        private readonly IFileUrlProvider _urlProvider = urlProvider;
 
         /// <summary>
         /// 按ID集合获取当前用户的文件资产
@@ -115,10 +118,11 @@ namespace Services.Modules.System
             query = LinqExtensions.OrderByBatch(query, orderBy);
 
             var page = await PaginationList<FileAsset>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
-            var dtoItems = page.Items.Select(static x => new FileAssetDto
+            var dtoItems = page.Items.Select(x => new FileAssetDto
             {
                 Id = x.Id,
                 Path = x.Path,
+                Url = _urlProvider.ToPublicUrl(x.Path) ?? x.Path,
                 Size = x.Size,
                 ContentType = x.ContentType,
                 OriginalName = x.OriginalName,

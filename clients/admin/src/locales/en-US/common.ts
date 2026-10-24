@@ -10,6 +10,7 @@ export default {
   confirm: 'Confirm',
   copy: 'Copy',
   copied: 'Copied',
+  copyFailed: 'Copy failed, please copy manually',
   loading: 'Loading...',
   success: 'Operation Success',
   error: 'Operation Failed',
