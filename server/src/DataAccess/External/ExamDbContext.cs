@@ -8,7 +8,6 @@ namespace DataAccess.External
         {
         }
 
-        // TODO: Add Exam System DbSets here
         // public DbSet<ExamPaper> ExamPapers { get; set; }
     }
 }
