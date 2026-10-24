@@ -19,6 +19,7 @@ using Microsoft.Extensions.Configuration;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using System.Net;
 using System.Security.Claims;
+using Core.Infrastructure.Security.Masking;
 using Core.Infrastructure.Security.Context;
 using Core.Models;
 
@@ -1073,8 +1074,8 @@ namespace Services.Modules.Identity
             UserName = user.UserName,
             RealName = user.RealName,
             Avatar = user.Avatar,
-            Email = MaskEmail(user.Email),
-            Phone = MaskPhone(user.PhoneNumber)
+            Email = SensitiveDataMasker.MaskEmail(user.Email),
+            Phone = SensitiveDataMasker.MaskPhone(user.PhoneNumber)
         };
 
         /// <summary>追加注销后缀，用于释放唯一字段占用</summary>
@@ -1084,37 +1085,6 @@ namespace Services.Modules.Identity
         /// <summary>生成注销账号的占位邮箱，避免把非法邮箱格式写入库</summary>
         private static string BuildDeletedEmail(int userId, string suffix)
             => $"deleted_{userId}{suffix}@deleted.local";
-
-        /// <summary>邮箱脱敏：ab***@domain.com</summary>
-        private static string? MaskEmail(string? email)
-        {
-            if (string.IsNullOrWhiteSpace(email))
-            {
-                return email;
-            }
-
-            var at = email.IndexOf('@');
-            if (at <= 0)
-            {
-                return "***";
-            }
-
-            var name = email[..at];
-            var domain = email[at..];
-            var head = name.Length <= 2 ? name[..1] : name[..2];
-            return $"{head}***{domain}";
-        }
-
-        /// <summary>手机号脱敏：138****1234</summary>
-        private static string? MaskPhone(string? phone)
-        {
-            if (string.IsNullOrWhiteSpace(phone))
-            {
-                return phone;
-            }
-
-            return phone.Length >= 7 ? $"{phone[..3]}****{phone[^4..]}" : "****";
-        }
 
         #region 周期任务 (Scheduled Cleanup)
 

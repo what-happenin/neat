@@ -26,12 +26,14 @@ namespace Services.Foundation.Security
         IPermissionService permissionService,
         IConfigService configService,
         IConfiguration configuration,
+        TimeProvider timeProvider,
         ILogger<AuthSessionService> logger) : BaseService(repository, cacheService), IAuthSessionService
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly IPermissionService _permissionService = permissionService;
         private readonly IConfigService _configService = configService;
         private readonly IConfiguration _configuration = configuration;
+        private readonly TimeProvider _timeProvider = timeProvider;
         private readonly ILogger<AuthSessionService> _logger = logger;
 
         /// <summary>最大会话数（动态安全策略配置，保存后立即生效；兜底 20，避免配置为 0 时清空所有会话）</summary>
@@ -49,7 +51,7 @@ namespace Services.Foundation.Security
                 return;
             }
 
-            var kickoutAt = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+            var kickoutAt = _timeProvider.GetUtcNow().ToUnixTimeSeconds();
             await _cacheService.SetAsync(AuthCacheKeys.Kickout(userId), kickoutAt, GetKickoutTtl());
             await RemoveSessionsAsync(userId);
             await _permissionService.ClearAsync(userId);
@@ -98,7 +100,7 @@ namespace Services.Foundation.Security
             sessions[session.SessionId] = session;
 
             var alive = sessions.Values
-                .Where(x => x.ExpiredTime > DateTime.Now)
+                .Where(x => x.ExpiredTime > _timeProvider.GetLocalNow())
                 .OrderByDescending(x => x.LoginTime)
                 .Take(await GetMaxSessionsAsync())
                 .ToList();
@@ -116,7 +118,7 @@ namespace Services.Foundation.Security
 
             var sessions = await LoadSessionsAsync(userId);
             var alive = sessions.Values
-                .Where(x => x.ExpiredTime > DateTime.Now)
+                .Where(x => x.ExpiredTime > _timeProvider.GetLocalNow())
                 .OrderByDescending(x => x.LoginTime)
                 .ToList();
 

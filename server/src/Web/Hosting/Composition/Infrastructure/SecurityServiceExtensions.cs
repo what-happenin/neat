@@ -8,6 +8,9 @@ namespace Web.Hosting.Composition
     {
         public static IServiceCollection AddSecurityServices(this IServiceCollection services)
         {
+            // 时间抽象统一注入 TimeProvider.System（服务层经构造函数依赖注入，便于测试用 FakeTimeProvider 快进）
+            services.AddSingleton(TimeProvider.System);
+
             services.AddSingleton<ISignatureService, Sha256WithRsaSignatureService>();
             services.AddSingleton<IEncryptionService, AesGcmEncryptionService>();
             services.AddSingleton<IMd5HashingService, Md5HashingService>();

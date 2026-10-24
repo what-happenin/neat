@@ -16,11 +16,13 @@ namespace Services.Modules.Auth
     public class SecurityPolicyEnforcerService(
         ICacheService cacheService,
         IConfigService configService,
-        UserManager<ApplicationUser> userManager) : ISecurityPolicyEnforcer
+        UserManager<ApplicationUser> userManager,
+        TimeProvider timeProvider) : ISecurityPolicyEnforcer
     {
         private readonly ICacheService _cacheService = cacheService;
         private readonly IConfigService _configService = configService;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
+        private readonly TimeProvider _timeProvider = timeProvider;
 
         /// <summary>
         /// 生成防爆破计数键。
@@ -65,7 +67,7 @@ namespace Services.Modules.Auth
 
             if (user != null)
             {
-                await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.UtcNow.AddMinutes(lockMinutes));
+                await _userManager.SetLockoutEndDateAsync(user, _timeProvider.GetUtcNow().AddMinutes(lockMinutes));
             }
 
             throw new ResponseException($"失败次数过多，账户已锁定 {lockMinutes} 分钟", ErrorCode.UserLocked);

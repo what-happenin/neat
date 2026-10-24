@@ -24,10 +24,11 @@ namespace Services.Modules.Statistics
     /// 2. 统计查询一律 AsNoTracking，不追踪实体
     /// 3. 低变化数据（趋势/分布/健康度）缓存 5 分钟，写操作不做主动失效，靠 TTL 兜底
     /// </remarks>
-    public class DashboardService(Repository repository, ICacheService cacheService, IConfiguration configuration)
+    public class DashboardService(Repository repository, ICacheService cacheService, IConfiguration configuration, TimeProvider timeProvider)
         : BaseService(repository, cacheService), IDashboardService
     {
         private readonly IConfiguration _configuration = configuration;
+        private readonly TimeProvider _timeProvider = timeProvider;
 
         /// <summary>
         /// 顶部统计卡：今日活跃登录数 / 用户总数 / 组织数量 / 近 7 天操作数
@@ -36,7 +37,7 @@ namespace Services.Modules.Statistics
         {
             return await _cacheService.GetOrSetAsync(DashboardCacheKeys.Overview, async () =>
             {
-                var today = DateTime.Now.Date;
+                var today = _timeProvider.GetLocalNow().Date;
 
                 // 今日活跃登录数：今日成功登录去重后的用户数
                 var activeUsers = await _repository.Query<LoginLog>(asNoTracking: true)
@@ -59,7 +60,7 @@ namespace Services.Modules.Statistics
                 }
 
                 var orgTotal = await _repository.CountAsync<OrgUnit>(_ => true);
-                var operation7d = await _repository.CountAsync<AuditLogs>(log => log.CreatedTime >= DateTime.Now.AddDays(-7));
+                var operation7d = await _repository.CountAsync<AuditLogs>(log => log.CreatedTime >= _timeProvider.GetLocalNow().AddDays(-7));
 
                 return new DashboardOverviewDto
                 {
@@ -79,7 +80,7 @@ namespace Services.Modules.Statistics
         public async Task<List<TrendPointDto>> GetTrendsAsync(int days, bool onlySuccess = false)
         {
             days = ValidateDays(days, DashboardDefaults.MaxTrendDays);
-            var start = DateTime.Now.AddDays(1 - days).Date;
+            var start = _timeProvider.GetLocalNow().AddDays(1 - days).Date;
             var cacheKey = DashboardCacheKeys.Trends(days, onlySuccess);
 
             return await _cacheService.GetOrSetAsync(cacheKey, async () =>
@@ -118,7 +119,7 @@ namespace Services.Modules.Statistics
         public async Task<List<DistributionItemDto>> GetLoginUaAsync(int days)
         {
             days = ValidateDays(days, DashboardDefaults.MaxTrendDays);
-            var start = DateTime.Now.AddDays(1 - days).Date;
+            var start = _timeProvider.GetLocalNow().AddDays(1 - days).Date;
             var cacheKey = DashboardCacheKeys.LoginUa(days);
 
             return await _cacheService.GetOrSetAsync(cacheKey, async () =>
@@ -156,7 +157,7 @@ namespace Services.Modules.Statistics
         public async Task<SystemHealthDto> GetHealthAsync(int days)
         {
             days = ValidateDays(days, DashboardDefaults.MaxHealthDays);
-            var start = DateTime.Now.AddDays(1 - days).Date;
+            var start = _timeProvider.GetLocalNow().AddDays(1 - days).Date;
             var cacheKey = DashboardCacheKeys.Health(days);
 
             return await _cacheService.GetOrSetAsync(cacheKey, async () =>
