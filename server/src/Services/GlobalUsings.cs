@@ -30,6 +30,7 @@ global using Services.Foundation.Base;
 global using Contracts.Foundation.Security;
 global using Contracts.Foundation.Config;
 global using Contracts.Foundation.Storage;
+global using Contracts.Foundation.Jobs;
 global using Contracts.Modules.Auth;
 global using Contracts.Modules.Identity;
 global using Contracts.Modules.Notification;

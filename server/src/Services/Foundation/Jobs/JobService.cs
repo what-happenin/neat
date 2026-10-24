@@ -7,7 +7,7 @@ using Domain.Enums.System;
 using Core.Extensions;
 using Core.Models;
 
-namespace Services.Modules.System
+namespace Services.Foundation.Jobs
 {
     /// <summary>
     /// 通用任务服务实现（统一任务域）
