@@ -141,7 +141,7 @@ namespace Services.Modules.Notification
             var receiverIds = reqDto.UserIds.Distinct().ToList();
             if (receiverIds.Count == 0)
             {
-                throw new ResponseException("接收人不可为空");
+                throw new ResponseException(_textProvider.Get("Notification.UserMessage.ReceiverRequired"));
             }
 
             // 站内信默认触达渠道为应用内（IN_APP）；SSE/短信等由上层渠道组件另行推送

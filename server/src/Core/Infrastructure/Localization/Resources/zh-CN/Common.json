@@ -2,5 +2,12 @@
   "Common.DbContextNotInitialized": "DbContext 尚未初始化，请先调用 CreateContext。",
   "Common.InvalidParameter": "参数不符合规范",
   "Common.InvalidSortParameter": "请输入正确的排序参数",
-  "Common.DataNotFound": "数据不存在或已删除"
+  "Common.DataNotFound": "数据不存在或已删除",
+  "Common.UserNotFound": "用户不存在或已删除",
+  "Common.PasswordRequired": "密码不能为空",
+  "Common.UpdateFailed": "更新失败",
+  "Common.DeleteFailed": "删除失败",
+  "Common.MoveIntoSelf": "父级不能是自己",
+  "Common.MoveIntoChild": "不能将节点移动到自己的子节点下",
+  "Common.PrimaryKeyPatchNotAllowed": "主键不允许局部更新"
 }

@@ -1,0 +1,6 @@
+{
+  "Ai.Chat.MessagesRequired": "Chat messages cannot be empty.",
+  "Ai.Chat.EmptyResponse": "The model did not return valid content.",
+  "Ai.Image.PromptRequired": "Image description cannot be empty.",
+  "Ai.Service.NotConfigured": "The AI service is not configured, please contact the administrator to enable it."
+}

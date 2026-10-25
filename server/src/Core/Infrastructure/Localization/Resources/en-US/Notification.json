@@ -1,4 +1,6 @@
 {
   "Notification.UserMessage.NotFound": "User message does not exist or has been deleted.",
-  "Notification.Announcement.NotFound": "Announcement does not exist or has been deleted."
+  "Notification.UserMessage.ReceiverRequired": "The receiver cannot be empty.",
+  "Notification.Announcement.NotFound": "Announcement does not exist or has been deleted.",
+  "Notification.NotifyTemplate.SystemTemplateCannotDelete": "System default templates cannot be deleted."
 }

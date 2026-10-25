@@ -12,12 +12,13 @@ namespace Services.Modules.OAuth
     /// </summary>
     public class QQAuthService(IOAuthProviderService oAuthService,
         IOAuthLoginRecordService oAuthLoginService, IEnumerable<IOAuthAccountProvisioner> accountProvisioners,
-        HttpClientWrapper httpClient) : IQQAuthService
+        HttpClientWrapper httpClient, ITextProvider textProvider) : IQQAuthService
     {
         private readonly IOAuthProviderService _oAuthService = oAuthService;
         private readonly IOAuthLoginRecordService _oAuthLoginService = oAuthLoginService;
         private readonly IOAuthAccountProvisioner? _accountProvisioner = accountProvisioners.FirstOrDefault();
         private readonly HttpClientWrapper _http = httpClient;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <inheritdoc />
         public async Task<string> OAuth2UrlAsync(string? type, string? redirectUri)
@@ -48,7 +49,7 @@ namespace Services.Modules.OAuth
         /// <summary>取当前启用的 QQ 开放平台配置</summary>
         private async Task<OAuthProviders> RequireProviderAsync(string? type)
             => await _oAuthService.GetEnabledAsync(QQConfig.Provider, type)
-               ?? throw new ResponseException("授权平台设置有误，请联系客服");
+               ?? throw new ResponseException(_textProvider.Get("OAuth.Provider.ConfigError"));
 
         /// <summary>第一步：用授权 code 换取 AccessToken</summary>
         private async Task<string> ExchangeTokenAsync(OAuthProviders provider, string? code, string? redirectUri)
@@ -81,12 +82,12 @@ namespace Services.Modules.OAuth
             var (profile, _) = await GetJsonAsync<UserInfoResultDto>(url);
             if (profile == null || profile.Ret != "0")
             {
-                throw new ResponseException($"获取用户信息失败，错误码：{profile?.Ret}，错误消息：{profile?.Msg}，请联系客服");
+                throw new ResponseException(_textProvider.Get("OAuth.Provider.UserInfoFailed", profile?.Ret, profile?.Msg));
             }
 
             var userId = await OAuthAccountProvision.ProvisionAsync(
-                _accountProvisioner, provider.Provider, openId, profile.NickName, profile.FigureUrl2)
-                ?? throw new ResponseException("开通账户失败，请联系客服");
+                _accountProvisioner, provider.Provider, openId, profile.NickName, profile.FigureUrl2, _textProvider)
+                ?? throw new ResponseException(_textProvider.Get("OAuth.Provision.ProvisionFailed"));
 
             await _oAuthLoginService.AddAsync(new OAuthLoginRecords
             {

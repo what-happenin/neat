@@ -2,5 +2,12 @@
   "Common.DbContextNotInitialized": "DbContext not initialized, please call CreateContext first.",
   "Common.InvalidParameter": "Invalid parameter",
   "Common.InvalidSortParameter": "Please enter valid sort parameters",
-  "Common.DataNotFound": "Data does not exist or has been deleted."
+  "Common.DataNotFound": "Data does not exist or has been deleted.",
+  "Common.UserNotFound": "User does not exist or has been deleted.",
+  "Common.PasswordRequired": "Password cannot be empty.",
+  "Common.UpdateFailed": "Update failed.",
+  "Common.DeleteFailed": "Delete failed.",
+  "Common.MoveIntoSelf": "A parent cannot be itself.",
+  "Common.MoveIntoChild": "Cannot move a node under one of its own children.",
+  "Common.PrimaryKeyPatchNotAllowed": "The primary key does not allow partial updates."
 }

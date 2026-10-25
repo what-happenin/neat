@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+using AutoMapper;
 using Core.Exceptions;
 using Core.Extensions;
 using DataAccess.Repositories;
@@ -31,11 +31,13 @@ namespace Services.Modules.Identity
         private const string DefaultSortOrder = "Id";
         private readonly Repository _repository;
         private readonly IMapper _mapper;
+        private readonly ITextProvider _textProvider;
 
-        public PositionService(Repository repository, IMapper mapper)
+        public PositionService(Repository repository, IMapper mapper, ITextProvider textProvider)
         {
             _repository = repository;
             _mapper = mapper;
+            _textProvider = textProvider;
         }
 
         /// <inheritdoc />
@@ -82,7 +84,7 @@ namespace Services.Modules.Identity
         public async Task<PositionDto> GetByIdAsync(long id)
         {
             var entity = await _repository.QueryAsync<Position>(x => x.Id == id)
-                ?? throw new ResponseException($"岗位[{id}]不存在或已删除");
+                ?? throw new ResponseException(_textProvider.Get("Common.DataNotFound"));
             return _mapper.Map<PositionDto>(entity);
         }
 
@@ -99,12 +101,12 @@ namespace Services.Modules.Identity
         public async Task UpdateAsync(long id, PositionReqDto reqDto)
         {
             var model = await _repository.QueryAsync<Position>(x => x.Id == id)
-                ?? throw new ResponseException($"岗位[{id}]不存在或已删除");
+                ?? throw new ResponseException(_textProvider.Get("Common.DataNotFound"));
 
             _mapper.Map(reqDto, model);
             if (!await _repository.SaveAsync())
             {
-                throw new ResponseException("更新失败");
+                throw new ResponseException(_textProvider.Get("Common.UpdateFailed"));
             }
         }
 
@@ -112,7 +114,7 @@ namespace Services.Modules.Identity
         public async Task PatchAsync(long id, JsonPatchDocument<PositionReqDto> patchDoc)
         {
             var model = await _repository.QueryAsync<Position>(x => x.Id == id)
-                ?? throw new ResponseException($"岗位[{id}]不存在或已删除");
+                ?? throw new ResponseException(_textProvider.Get("Common.DataNotFound"));
 
             // 主键路径不允许出现在 patch 操作中
             var forbidden = patchDoc.Operations.Any(op =>
@@ -120,7 +122,7 @@ namespace Services.Modules.Identity
                 && op.path.Contains("id", StringComparison.OrdinalIgnoreCase));
             if (forbidden)
             {
-                throw new ResponseException("主键不允许局部更新");
+                throw new ResponseException(_textProvider.Get("Common.PrimaryKeyPatchNotAllowed"));
             }
 
             var dtoToPatch = _mapper.Map<PositionReqDto>(model);
@@ -137,7 +139,7 @@ namespace Services.Modules.Identity
             _mapper.Map(dtoToPatch, model);
             if (!await _repository.SaveAsync())
             {
-                throw new ResponseException("更新失败");
+                throw new ResponseException(_textProvider.Get("Common.UpdateFailed"));
             }
         }
 
@@ -147,13 +149,13 @@ namespace Services.Modules.Identity
             var list = await _repository.Query<Position>().Where(funcWhere).ToListAsync();
             if (list.Count == 0)
             {
-                throw new ResponseException("数据不存在或已删除");
+                throw new ResponseException(_textProvider.Get("Common.DataNotFound"));
             }
 
             await _repository.DeleteRangeAsync(list, autoSave: false);
             if (!await _repository.SaveAsync())
             {
-                throw new ResponseException("删除失败");
+                throw new ResponseException(_textProvider.Get("Common.DeleteFailed"));
             }
         }
     }

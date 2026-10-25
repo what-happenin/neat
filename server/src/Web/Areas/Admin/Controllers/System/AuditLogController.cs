@@ -6,6 +6,7 @@ using Core.Exceptions;
 using Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Web.Areas.Admin.Controllers.System
 {
@@ -16,13 +17,14 @@ namespace Web.Areas.Admin.Controllers.System
     [Route("api/admin/system/audit-logs")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class AuditLogController(IAuditLogService auditLogService, IMapper mapper) : ControllerBase
+    public class AuditLogController(IAuditLogService auditLogService, IMapper mapper, ITextProvider textProvider) : ControllerBase
     {
         /// <summary>日志默认保留天数</summary>
         private const int RetainDays = 30;
 
         private readonly IAuditLogService _auditLogService = auditLogService;
         private readonly IMapper _mapper = mapper;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 分页查询管理日志
@@ -75,19 +77,19 @@ namespace Web.Areas.Admin.Controllers.System
                 totalPages
             }).SerializeJson());
 
-        private static void EnsureFieldsValid(BaseParameter searchParam)
+        private void EnsureFieldsValid(BaseParameter searchParam)
         {
             if (!searchParam.Fields.IsPropertyExists<AuditLogsDto>())
             {
-                throw new ResponseException("请输入正确的属性参数");
+                throw new ResponseException(_textProvider.Get("Identity.InvalidFieldParameter"));
             }
         }
 
-        private static void EnsureOrderValid(BaseParameter searchParam)
+        private void EnsureOrderValid(BaseParameter searchParam)
         {
             if (searchParam.OrderBy != null && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<AuditLogsDto>())
             {
-                throw new ResponseException("请输入正确的排序参数");
+                throw new ResponseException(_textProvider.Get("Common.InvalidSortParameter"));
             }
         }
     }

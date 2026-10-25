@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Text.RegularExpressions;
 using Contracts.Modules.Notification;
 using Domain.Entities.Notification;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Web.Areas.Admin.Controllers.System
 {
@@ -29,7 +30,8 @@ namespace Web.Areas.Admin.Controllers.System
         INotifyTemplateService notifyTemplateService, ICurrentUserService currentUserService,
         ICacheService cacheService,
         IMd5HashingService md5HashingService,
-        IConfiguration configuration) : ControllerBase
+        IConfiguration configuration,
+        ITextProvider textProvider) : ControllerBase
     {
         /// <summary>短信模板类型</summary>
         private const int SmsTemplateType = 2;
@@ -48,6 +50,7 @@ namespace Web.Areas.Admin.Controllers.System
         private readonly IEmailSender _emailSender = emailSender;
         private readonly IMd5HashingService _md5HashingService = md5HashingService;
         private readonly IConfiguration _configuration = configuration;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 获取图形验证码（有效期 120 秒）
@@ -79,28 +82,28 @@ namespace Web.Areas.Admin.Controllers.System
         {
             if (!MyRegex().IsMatch(mobile))
             {
-                throw new ResponseException("手机号码有误");
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.MobileInvalid"));
             }
 
             var client = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
             if (string.IsNullOrWhiteSpace(client))
             {
-                throw new ResponseException("无法获取客户端IP");
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.ClientIpUnavailable"));
             }
 
             // 同一客户端在间隔窗口内只允许请求一次
             var throttleKey = _md5HashingService.Hash32($"code:{client}");
             if (await _cacheService.GetAsync<string>(throttleKey) != null)
             {
-                throw new ResponseException("请求频繁，请稍候重试");
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.TooFrequent"));
             }
 
             if (check > 0 && !await _currentUserService.ExistsByPhoneAsync(mobile))
             {
-                throw new ResponseException("手机账户不存在，请重试");
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.MobileAccountNotFound"));
             }
 
-            var template = await RequireTemplateAsync(SmsTemplateType, "短信模板有误，请联系管理员");
+            var template = await RequireTemplateAsync(SmsTemplateType, _textProvider.Get("System.VerifyCode.SmsTemplateInvalid"));
             var siteConfig = await _configService.GetAsync<SiteBaseConfig>();
             var registerConfig = await LoadAccountRegisterConfigAsync();
 
@@ -129,33 +132,33 @@ namespace Web.Areas.Admin.Controllers.System
         {
             if (!EmailRegex().IsMatch(email))
             {
-                throw new ResponseException("邮箱格式有误");
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.EmailInvalid"));
             }
 
             // 与短信对齐：同一客户端在间隔窗口内只允许请求一次（服务层兜底，SmsPolicy 在前端入口再挡一层）
             var client = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
             if (string.IsNullOrWhiteSpace(client))
             {
-                throw new ResponseException("无法获取客户端IP");
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.ClientIpUnavailable"));
             }
             var throttleKey = _md5HashingService.Hash32($"code:{client}");
             if (await _cacheService.GetAsync<string>(throttleKey) != null)
             {
-                throw new ResponseException("请求频繁，请稍候重试");
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.TooFrequent"));
             }
 
             if (check > 0 && !await _currentUserService.ExistsByEmailAsync(email))
             {
-                throw new ResponseException("邮箱账户不存在，请重试");
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.EmailAccountNotFound"));
             }
 
-            var template = await RequireTemplateAsync(EmailTemplateType, "邮箱模板有误，请联系管理员");
+            var template = await RequireTemplateAsync(EmailTemplateType, _textProvider.Get("System.VerifyCode.EmailTemplateInvalid"));
             var siteConfig = await _configService.GetAsync<SiteBaseConfig>();
             var emailConfig = await _configService.GetAsync<EmailConfig>();
             var emailPassword = _configuration["Email:Password"];
             if (string.IsNullOrEmpty(emailConfig.EmailSmtp) || string.IsNullOrEmpty(emailConfig.EmailFrom) || string.IsNullOrEmpty(emailPassword))
             {
-                throw new ResponseException("邮箱账户未设置，请联系管理员");
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.EmailAccountNotConfigured"));
             }
 
             var registerConfig = await LoadAccountRegisterConfigAsync();
@@ -168,7 +171,7 @@ namespace Web.Areas.Admin.Controllers.System
             }
             catch (Exception e)
             {
-                throw new ResponseException($"邮件发送失败：{e.Message}");
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.EmailSendFailed", e.Message));
             }
 
             // 记录发送节流（与短信一致，用 RegCodeCtrl 作为请求间隔窗口）
@@ -191,7 +194,7 @@ namespace Web.Areas.Admin.Controllers.System
         {
             var key = verifyCode.CodeKey ?? string.Empty;
             var cached = await _cacheService.GetAsync<string>(key)
-                ?? throw new ResponseException("验证码已过期，请重试");
+                ?? throw new ResponseException(_textProvider.Get("System.VerifyCode.CodeExpired"));
 
             if (cached.ToLower() != verifyCode.CodeValue?.ToLower())
             {
@@ -204,10 +207,10 @@ namespace Web.Areas.Admin.Controllers.System
                 {
                     await _cacheService.RemoveAsync(failKey);
                     await _cacheService.RemoveAsync(key);
-                    throw new ResponseException("验证码错误次数过多，请重新获取");
+                    throw new ResponseException(_textProvider.Get("System.VerifyCode.TooManyAttempts"));
                 }
                 await _cacheService.SetAsync(failKey, fails, TimeSpan.FromMinutes(15));
-                throw new ResponseException("验证码有误，请重试");
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.CodeInvalid"));
             }
 
             // 校验通过：删除验证码缓存，避免一次性验证码被重复使用
@@ -230,9 +233,9 @@ namespace Web.Areas.Admin.Controllers.System
         private async Task<AccountRegisterConfig> LoadAccountRegisterConfigAsync()
         {
             var jsonData = await _configService.QueryByTypeAsync(ConfigType.AccountRegister)
-                ?? throw new ResponseException("会员设置有误，请联系管理员");
+                ?? throw new ResponseException(_textProvider.Get("System.VerifyCode.MemberConfigInvalid"));
             return jsonData.JsonData.DeserializeJson<AccountRegisterConfig>()
-                ?? throw new ResponseException("会员设置格式有误，请联系管理员");
+                ?? throw new ResponseException(_textProvider.Get("System.VerifyCode.MemberConfigFormatInvalid"));
         }
 
         /// <summary>把站点信息与注册设置填入通知模板占位符</summary>

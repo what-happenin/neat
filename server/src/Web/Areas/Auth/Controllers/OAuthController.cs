@@ -5,6 +5,7 @@ using Contracts;
 using Contracts.Modules.Auth;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Server.Core.Infrastructure.Localization.Abstractions;
 using System.Net;
 
 namespace Web.Areas.Auth.Controllers
@@ -16,11 +17,12 @@ namespace Web.Areas.Auth.Controllers
     [Route($"api/auth/{ApiRouteVersions.V1}/oauth")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "auth")]
-    public class OAuthController(IAuthService authService, IQQAuthService qqAuthExecute, IWeChatAuthService wechatAuthExecute) : ControllerBase
+    public class OAuthController(IAuthService authService, IQQAuthService qqAuthExecute, IWeChatAuthService wechatAuthExecute, ITextProvider textProvider) : ControllerBase
     {
         private readonly IAuthService _authService = authService;
         private readonly IQQAuthService _qqAuthExecute = qqAuthExecute;
         private readonly IWeChatAuthService _wechatAuthExecute = wechatAuthExecute;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 生成第三方授权跳转链接
@@ -78,6 +80,6 @@ namespace Web.Areas.Auth.Controllers
 
         private ProviderEndpoint RequireEndpoint(string? provider)
             => SupportedEndpoints().FirstOrDefault(e => e.Provider == provider)
-               ?? throw new ResponseException("暂无该授权登录方式");
+               ?? throw new ResponseException(_textProvider.Get("OAuth.Provider.Unsupported"));
     }
 }

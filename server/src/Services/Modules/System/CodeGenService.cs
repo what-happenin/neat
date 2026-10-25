@@ -31,6 +31,7 @@ namespace Services.Modules.System
     public partial class CodeGenService : ICodeGenService
     {
         private readonly IWebHostEnvironment _env;
+        private readonly ITextProvider _textProvider;
 
         /// <summary>审计/系统字段：不进 ReqDto（新增/编辑），不参与表单</summary>
         private static readonly HashSet<string> AuditFieldNames =
@@ -46,9 +47,10 @@ namespace Services.Modules.System
             "server/src/", "clients/admin/src/", "database/scripts/"
         ];
 
-        public CodeGenService(IWebHostEnvironment env)
+        public CodeGenService(IWebHostEnvironment env, ITextProvider textProvider)
         {
             _env = env;
+            _textProvider = textProvider;
         }
 
         /// <inheritdoc />
@@ -81,7 +83,7 @@ namespace Services.Modules.System
         public GenTableMeta GetTableMeta(CodeGenConfigDto config)
         {
             var type = ResolveEntityType(config.EntityName)
-                ?? throw new ResponseException($"未找到实体[{config.EntityName}]");
+                ?? throw new ResponseException(_textProvider.Get("System.CodeGen.EntityNotFound", config.EntityName));
 
             return BuildTableMeta(type, config);
         }
@@ -90,7 +92,7 @@ namespace Services.Modules.System
         public List<GenPreviewDto> Preview(CodeGenConfigDto config)
         {
             var type = ResolveEntityType(config.EntityName)
-                ?? throw new ResponseException($"未找到实体[{config.EntityName}]");
+                ?? throw new ResponseException(_textProvider.Get("System.CodeGen.EntityNotFound", config.EntityName));
 
             var table = BuildTableMeta(type, config);
             var context = BuildTemplateContext(table, config);
@@ -104,11 +106,11 @@ namespace Services.Modules.System
             // 安全护栏 1：仅 dev 环境允许写盘，防止生产被恶意覆盖源码
             if (!_env.IsDevelopment())
             {
-                throw new ResponseException("代码生成仅允许在 Development 环境执行，当前环境已拦截。");
+                throw new ResponseException(_textProvider.Get("System.CodeGen.DevOnly"));
             }
 
             var type = ResolveEntityType(config.EntityName)
-                ?? throw new ResponseException($"未找到实体[{config.EntityName}]");
+                ?? throw new ResponseException(_textProvider.Get("System.CodeGen.EntityNotFound", config.EntityName));
             var table = BuildTableMeta(type, config);
             var context = BuildTemplateContext(table, config);
 
@@ -723,24 +725,24 @@ namespace Services.Modules.System
         /// 安全写入：路径白名单校验 + 防目录穿越 + UTF-8 写盘（避免中文乱码）。
         /// overwrite=false 时若目标已存在则跳过（用于保护已有实体等源文件）。
         /// </summary>
-        private static void WriteSafe(string relPath, string content, bool overwrite)
+        private void WriteSafe(string relPath, string content, bool overwrite)
         {
             var rel = relPath.Replace("\\", "/").TrimStart('/');
 
             // 拒绝 Windows 绝对路径（C:\ 等）
             if (rel.Contains(':'))
-                throw new ResponseException($"目标路径非法：{relPath}");
+                throw new ResponseException(_textProvider.Get("System.CodeGen.InvalidTargetPath", relPath));
 
             var root = RepositoryRoot();
             var target = Path.GetFullPath(Path.Combine(root, rel));
 
             // 防目录穿越：最终绝对路径必须落在仓库根之下
             if (!target.StartsWith(Path.GetFullPath(root), StringComparison.OrdinalIgnoreCase))
-                throw new ResponseException($"目标路径越界：{relPath}");
+                throw new ResponseException(_textProvider.Get("System.CodeGen.TargetPathOutOfRange", relPath));
 
             // 白名单：只允许 server/src、clients/admin/src、database/scripts 前缀
             if (!WriteAllowedPrefixes.Any(p => rel.StartsWith(p, StringComparison.OrdinalIgnoreCase)))
-                throw new ResponseException($"目标路径不在白名单内：{relPath}");
+                throw new ResponseException(_textProvider.Get("System.CodeGen.TargetPathNotInWhitelist", relPath));
 
             // 保护源文件：overwrite=false 时已存在则跳过写入
             if (!overwrite && File.Exists(target))

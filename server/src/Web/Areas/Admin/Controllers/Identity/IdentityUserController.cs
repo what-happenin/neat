@@ -12,6 +12,7 @@ using Microsoft.EntityFrameworkCore;
 using Core.Infrastructure.IO.Factories;
 using Core.Infrastructure.IO.Models;
 using Core.Constants;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Web.Areas.Admin.Controllers.Identity
 {
@@ -26,7 +27,8 @@ namespace Web.Areas.Admin.Controllers.Identity
         , ILogger<IdentityUserController> logger
         , DataExporterFactory exporterFactory
         , IAuthSessionService authSessionService
-        , ILoginLogService loginLogService) : ControllerBase
+        , ILoginLogService loginLogService
+        , ITextProvider textProvider) : ControllerBase
     {
         private readonly IIdentityUserService _IdentityUserService = IdentityUserService;
         private readonly ICurrentUserService _currentUserService = currentUserService;
@@ -35,6 +37,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         private readonly DataExporterFactory _exporterFactory = exporterFactory;
         private readonly IAuthSessionService _authSessionService = authSessionService;
         private readonly ILoginLogService _loginLogService = loginLogService;
+        private readonly ITextProvider _textProvider = textProvider;
 
         #region CRUD接口==========================
         /// <summary>
@@ -48,11 +51,11 @@ namespace Web.Areas.Admin.Controllers.Identity
             //检测参数是否合法
             if (!param.Fields.IsPropertyExists<IdentityUsersDto>())
             {
-                throw new ResponseException("请输入正确的属性参数");
+                throw new ResponseException(_textProvider.Get("Identity.InvalidFieldParameter"));
             }
             //查询数据库获取实体
             var model = await _IdentityUserService.GetEntityAsync(id, includeRoles: true)
-                ?? throw new ResponseException($"数据{id}不存在或已删除");
+                ?? throw new ResponseException(_textProvider.Get("Identity.User.NotFound", id));
 
             //使用AutoMapper转换成ViewModel，根据字段进行塑形
             var result = _mapper.Map<IdentityUsersDto>(model).ShapeData(param.Fields);
@@ -72,11 +75,11 @@ namespace Web.Areas.Admin.Controllers.Identity
             if (searchParam.OrderBy != null
                 && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<ApplicationUser>())
             {
-                throw new ResponseException("请输入正确的排序参数");
+                throw new ResponseException(_textProvider.Get("Common.InvalidSortParameter"));
             }
             if (!searchParam.Fields.IsPropertyExists<IdentityUsersDto>())
             {
-                throw new ResponseException("请输入正确的属性参数");
+                throw new ResponseException(_textProvider.Get("Identity.InvalidFieldParameter"));
             }
 
             var list = await _IdentityUserService.GetPageAsync(pageParam, searchParam);
@@ -128,7 +131,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] JsonPatchDocument<IdentityUsersDto> patchDocument)
         {
             var model = await _IdentityUserService.GetEntityAsync(id)
-                ?? throw new ResponseException($"数据[{id}]不存在或已删除");
+                ?? throw new ResponseException(_textProvider.Get("Identity.User.NotFound", id));
 
             var modelToPatch = _mapper.Map<IdentityUsersDto>(model);
             patchDocument.ApplyTo(modelToPatch, ModelState);
@@ -176,7 +179,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         {
             if (ids == null || ids.Length == 0)
             {
-                throw new ResponseException("传输参数不可为空");
+                throw new ResponseException(_textProvider.Get("Identity.ParameterRequired"));
             }
 
             await _IdentityUserService.DeleteBatchAsync(ids);
@@ -194,7 +197,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         {
             if (dto == null || dto.Ids == null || dto.Ids.Count == 0)
             {
-                throw new ResponseException("传输参数不可为空");
+                throw new ResponseException(_textProvider.Get("Identity.ParameterRequired"));
             }
 
             await _IdentityUserService.UpdateStatusBatchAsync(dto.Ids, dto.Status);
@@ -211,7 +214,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         {
             if (id <= 0)
             {
-                throw new ResponseException("请输入正确的用户ID");
+                throw new ResponseException(_textProvider.Get("Identity.User.InvalidUserId"));
             }
 
             await _authSessionService.KickoutAsync(id, "管理员手动踢出");
@@ -336,12 +339,12 @@ namespace Web.Areas.Admin.Controllers.Identity
             //检测参数是否合法
             if (!param.Fields.IsPropertyExists<IdentityUsersDto>())
             {
-                throw new ResponseException("请输入正确的属性参数");
+                throw new ResponseException(_textProvider.Get("Identity.InvalidFieldParameter"));
             }
             //查询数据库获取实体
             int userId = _currentUserService.GetUserId();
             var model = await _IdentityUserService.GetEntityAsync(userId, includeRoles: true)
-                ?? throw new ResponseException("用户不存在或已删除，请重试");
+                ?? throw new ResponseException(_textProvider.Get("Identity.User.NotFound", userId));
 
             //根据字段进行塑形
             var result = _mapper.Map<IdentityUsersDto>(model).ShapeData(param.Fields);
@@ -424,13 +427,13 @@ namespace Web.Areas.Admin.Controllers.Identity
         {
             if (string.IsNullOrWhiteSpace(sessionId))
             {
-                throw new ResponseException("请输入正确的会话标识");
+                throw new ResponseException(_textProvider.Get("Identity.User.SessionIdRequired"));
             }
 
             var removed = await _authSessionService.RevokeSessionAsync(_currentUserService.GetUserId(), sessionId);
             if (!removed)
             {
-                throw new ResponseException("会话不存在或已失效");
+                throw new ResponseException(_textProvider.Get("Identity.User.SessionNotFound"));
             }
 
             return NoContent();

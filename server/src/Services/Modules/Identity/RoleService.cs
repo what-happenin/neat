@@ -268,7 +268,7 @@ namespace Services.Modules.Identity
             // M8：内置角色禁止修改权限与数据范围
             if (role.IsSystem == 1)
             {
-                throw new ResponseException("内置角色禁止修改权限");
+                throw new ResponseException(_textProvider.Get("Identity.Role.SystemRoleCannotModifyPermission"));
             }
 
             // M7：用事务包住 DataScope 更新与 Claim 覆盖写入，中途失败可整体回滚（对齐 IdentityUserService 范式）

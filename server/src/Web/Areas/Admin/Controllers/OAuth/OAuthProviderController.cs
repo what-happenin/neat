@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
 using Domain.Enums.System;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Web.Areas.Admin.Controllers.OAuth
 {
@@ -19,10 +20,11 @@ namespace Web.Areas.Admin.Controllers.OAuth
     [Route("api/admin/oauth/providers")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class OAuthProviderController(IOAuthProviderService oAuthService, IMapper mapper) : ControllerBase
+    public class OAuthProviderController(IOAuthProviderService oAuthService, IMapper mapper, ITextProvider textProvider) : ControllerBase
     {
         private readonly IOAuthProviderService _oAuthService = oAuthService;
         private readonly IMapper _mapper = mapper;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 按 ID 取一条配置
@@ -128,7 +130,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         public async Task<IActionResult> Delete([FromRoute] int id)
         {
             var removed = await _oAuthService.DeleteAsync(id);
-            return removed ? NoContent() : throw new ResponseException($"数据[{id}]不存在或已删除");
+            return removed ? NoContent() : throw new ResponseException(_textProvider.Get("System.OAuthProvider.NotFound", id));
         }
 
         /// <summary>
@@ -141,9 +143,9 @@ namespace Web.Areas.Admin.Controllers.OAuth
         {
             if (string.IsNullOrWhiteSpace(Ids))
             {
-                throw new ResponseException("传输参数不可为空");
+                throw new ResponseException(_textProvider.Get("Identity.ParameterRequired"));
             }
-            var providerIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("传输参数不符合规范");
+            var providerIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException(_textProvider.Get("Common.InvalidParameter"));
             await _oAuthService.DeleteByIdsAsync(providerIds);
             return NoContent();
         }
@@ -167,7 +169,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
 
         private async Task<OAuthProviders> RequireProviderAsync(int id)
             => await _oAuthService.GetEntityAsync(id)
-               ?? throw new ResponseException($"数据[{id}]不存在或已删除");
+               ?? throw new ResponseException(_textProvider.Get("System.OAuthProvider.NotFound", id));
 
         private void AttachPaginationHeader(int totalCount, int pageSize, int pageIndex, int totalPages)
             => Response.Headers.Append("x-pagination", (new
@@ -181,16 +183,16 @@ namespace Web.Areas.Admin.Controllers.OAuth
         private string BuildCacheKey()
             => $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
 
-        private static void EnsureFieldsValid(BaseParameter param)
+        private void EnsureFieldsValid(BaseParameter param)
         {
             if (!param.Fields.IsPropertyExists<OAuthProvidersDto>())
             {
-                throw new ResponseException("请输入正确的属性参数");
+                throw new ResponseException(_textProvider.Get("Identity.InvalidFieldParameter"));
             }
         }
 
         /// <summary>校验排序字段；两种列表接口沿用各自原有的横线前缀处理方式</summary>
-        private static void EnsureOrderValid(BaseParameter searchParam, bool trimLeadingDashOnly)
+        private void EnsureOrderValid(BaseParameter searchParam, bool trimLeadingDashOnly)
         {
             if (searchParam.OrderBy == null)
             {
@@ -199,7 +201,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
             var field = trimLeadingDashOnly ? searchParam.OrderBy.TrimStart('-') : searchParam.OrderBy.Replace("-", "");
             if (!field.IsPropertyExists<OAuthProvidersDto>())
             {
-                throw new ResponseException("请输入正确的排序参数");
+                throw new ResponseException(_textProvider.Get("Common.InvalidSortParameter"));
             }
         }
     }

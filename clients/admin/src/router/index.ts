@@ -1,5 +1,6 @@
 import type { RouteLocationRaw, Router } from 'vue-router'
 import { createRouter, createWebHashHistory } from 'vue-router'
+import i18n from '../locales'
 import { usePermissionStore } from '../stores/permission'
 import { useUserStore } from '../stores/user'
 import config from './config'
@@ -20,7 +21,11 @@ router.beforeEach(async (to) => {
   const userStore = useUserStore()
   const permissionStore = usePermissionStore()
 
-  if (to.meta.title) {
+  // document.title：优先走 i18n key（titleKey），确保切语言后浏览器标签标题跟随；无 key 时回退静态 title
+  if (to.meta.titleKey) {
+    document.title = i18n.global.t(to.meta.titleKey)
+  }
+  else if (to.meta.title) {
     document.title = to.meta.title
   }
 

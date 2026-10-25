@@ -13,11 +13,13 @@ namespace Services.Modules.Auth
     public class CaptchaValidatorService(
         IConfiguration configuration,
         IWebHostEnvironment env,
-        ICacheService cacheService) : ICaptchaValidator
+        ICacheService cacheService,
+        ITextProvider textProvider) : ICaptchaValidator
     {
         private readonly IConfiguration _configuration = configuration;
         private readonly IWebHostEnvironment _env = env;
         private readonly ICacheService _cacheService = cacheService;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 校验图形验证码（开发/本地/测试环境可跳过）。
@@ -32,11 +34,11 @@ namespace Services.Modules.Auth
             }
 
             var code = await _cacheService.GetAsync<string>(codeKey ?? string.Empty)
-                ?? throw new ResponseException("验证码已过期，请重试");
+                ?? throw new ResponseException(_textProvider.Get("Auth.Captcha.Expired"));
 
             if (!string.Equals(code, codeValue, StringComparison.OrdinalIgnoreCase))
             {
-                throw new ResponseException("验证码有误，请重试");
+                throw new ResponseException(_textProvider.Get("Auth.Captcha.Invalid"));
             }
 
             await _cacheService.RemoveAsync(codeKey ?? string.Empty);

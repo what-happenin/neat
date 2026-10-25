@@ -8,6 +8,7 @@ using Core.Infrastructure.Media;
 using System.Diagnostics.CodeAnalysis;
 using System.Net.Sockets;
 using System.Security.Cryptography;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Services.Foundation.Storage
 {
@@ -38,11 +39,13 @@ namespace Services.Foundation.Storage
         private readonly SemaphoreSlim _semaphore = new(1, 10);
         private readonly IConfigService _configService;
         private readonly IFileStorage _storage;
+        private readonly ITextProvider _textProvider;
 
-        public FileService(IConfigService configService, IFileStorage storage)
+        public FileService(IConfigService configService, IFileStorage storage, ITextProvider textProvider)
         {
             _configService = configService;
             _storage = storage;
+            _textProvider = textProvider;
         }
 
         /// <summary>
@@ -52,11 +55,11 @@ namespace Services.Foundation.Storage
         {
             if (file.Length == 0)
             {
-                throw new ResponseException("请选择要上传的文件");
+                throw new ResponseException(_textProvider.Get("Foundation.File.SelectFile"));
             }
             if (fileExt == null)
             {
-                throw new ResponseException("未知文件上传失败");
+                throw new ResponseException(_textProvider.Get("Foundation.File.UnknownUploadFailed"));
             }
 
             fileExt = fileExt.Trim('.');
@@ -137,11 +140,11 @@ namespace Services.Foundation.Storage
             var fileExt = PathKeyHelper.GetFileExt(fileUri);
             if (string.IsNullOrEmpty(fileExt) || !IsImage(fileExt))
             {
-                throw new ResponseException("该文件不是图片");
+                throw new ResponseException(_textProvider.Get("Foundation.File.NotImage"));
             }
 
             var byteData = await LoadSourceBytesAsync(fileUri)
-                ?? throw new ResponseException("无法获取原图片");
+                ?? throw new ResponseException(_textProvider.Get("Foundation.File.OriginalImageUnavailable"));
 
             byteData = ImageHelper.MakeThumbnail(byteData, fileExt, cropWidth, cropHeight, X, Y);
             var result = await SaveImageAsync(byteData, fileUri);
@@ -163,15 +166,15 @@ namespace Services.Foundation.Storage
             using var response = await client.GetAsync(sourceUri);
             if (response == null)
             {
-                throw new ResponseException("抓取文件错误");
+                throw new ResponseException(_textProvider.Get("Foundation.File.FetchFailed"));
             }
             if (response.StatusCode != HttpStatusCode.OK)
             {
-                throw new ResponseException($"错误码：{response.StatusCode}, {response.RequestMessage}");
+                throw new ResponseException(_textProvider.Get("Foundation.File.FetchError", response.StatusCode, response.RequestMessage));
             }
             if (response.Content.Headers.ContentType?.MediaType?.Contains("image") == false)
             {
-                throw new ResponseException("抓取的不是图片文件");
+                throw new ResponseException(_textProvider.Get("Foundation.File.FetchedNotImage"));
             }
 
             return await SaveImageAsync(await response.Content.ReadAsByteArrayAsync(), sourceUri);
@@ -196,7 +199,7 @@ namespace Services.Foundation.Storage
             var fileExt = PathKeyHelper.GetFileExt(fileName);
             if (string.IsNullOrEmpty(fileExt) || !IsImage(fileExt))
             {
-                throw new ResponseException("该文件不是图片");
+                throw new ResponseException(_textProvider.Get("Foundation.File.NotImage"));
             }
 
             var config = await GetConfigAsync();
@@ -289,15 +292,15 @@ namespace Services.Foundation.Storage
         }
 
         /// <summary>扩展名与体积双重校验，不通过直接拒绝上传</summary>
-        private static void EnsureUploadAllowed(StorageConfig config, string fileExt, long fileSize)
+        private void EnsureUploadAllowed(StorageConfig config, string fileExt, long fileSize)
         {
             if (!CheckFileExt(config, fileExt))
             {
-                throw new ResponseException($"不允许上传{fileExt}类型的文件");
+                throw new ResponseException(_textProvider.Get("Foundation.File.ExtNotAllowed", fileExt));
             }
             if (!CheckFileSize(config, fileExt, fileSize))
             {
-                throw new ResponseException("文件超过限制的大小");
+                throw new ResponseException(_textProvider.Get("Foundation.File.ExceedsSizeLimit"));
             }
         }
 

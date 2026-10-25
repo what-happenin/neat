@@ -6,6 +6,7 @@ using AutoMapper;
 using Web.Filters;
 using Core.Constants;
 using Domain.Dtos.Identity;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Web.Areas.Admin.Controllers.Identity
 {
@@ -17,10 +18,11 @@ namespace Web.Areas.Admin.Controllers.Identity
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
     [Authorize]
-    public class OrgController(IOrgService OrgService, IMapper mapper) : ControllerBase
+    public class OrgController(IOrgService OrgService, IMapper mapper, ITextProvider textProvider) : ControllerBase
     {
         private readonly IOrgService _OrgService = OrgService;
         private readonly IMapper _mapper = mapper;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 获取组织树
@@ -90,7 +92,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         {
             // 1. 获取实体 (使用 QueryAsync 获取 Entity，以便 AutoMapper 准确映射)
             var entity = await _OrgService.GetEntityAsync(id)
-                ?? throw new ResponseException($"组织[{id}]不存在");
+                ?? throw new ResponseException(_textProvider.Get("Identity.Org.NotFound", id));
 
             // 2. 转换为 ReqDto
             var reqDto = _mapper.Map<OrgReqDto>(entity);

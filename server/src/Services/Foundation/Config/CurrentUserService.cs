@@ -8,6 +8,7 @@ using Contracts.Modules.Auth;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 using System.IdentityModel.Tokens.Jwt;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Services.Foundation.Config
 {
@@ -27,7 +28,8 @@ namespace Services.Foundation.Config
         IUserContext userContext,
         ICacheService cacheService,
         IPasswordComplexityValidator passwordComplexityValidator,
-        IAuthSessionService authSessionService) : BaseService(repository, cacheService), ICurrentUserService
+        IAuthSessionService authSessionService,
+        ITextProvider textProvider) : BaseService(repository, cacheService), ICurrentUserService
     {
         /// <summary>超级管理员角色标识</summary>
         private const string SuperAdminRole = "SuperAdmin";
@@ -37,6 +39,7 @@ namespace Services.Foundation.Config
         private readonly IUserContext _userContext = userContext;
         private readonly IPasswordComplexityValidator _passwordComplexityValidator = passwordComplexityValidator;
         private readonly IAuthSessionService _authSessionService = authSessionService;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <inheritdoc />
         public int GetUserId()
@@ -95,13 +98,13 @@ namespace Services.Foundation.Config
 
             if (!await _userManager.CheckPasswordAsync(user, oldPassword))
             {
-                throw new ResponseException("旧密码不正确，请重试");
+                throw new ResponseException(_textProvider.Get("Foundation.User.OldPasswordIncorrect"));
             }
 
             var changeResult = await _userManager.ChangePasswordAsync(user, oldPassword, newPassword);
             if (!changeResult.Succeeded)
             {
-                throw new ResponseException($"错误代码：{changeResult.Errors.FirstOrDefault()?.Code}");
+                throw new ResponseException(_textProvider.Get("Foundation.User.PasswordChangeFailed", changeResult.Errors.FirstOrDefault()?.Code));
             }
 
             // 改密后强制下线：作废刷新令牌并刷新安全戳，已签发的 access token 由踢出时间戳判失效
@@ -163,22 +166,22 @@ namespace Services.Foundation.Config
             var userId = _userContext.UserId;
             if (userId == 0)
             {
-                throw new ResponseException("尚未登录或已超时，请登录后操作", ErrorCode.TokenExpired);
+                throw new ResponseException(_textProvider.Get("Foundation.Auth.NotLoggedIn"), ErrorCode.TokenExpired);
             }
             return await _userManager.FindByIdAsync(userId.ToString())
-                ?? throw new ResponseException("尚未登录或已超时，请登录后操作", ErrorCode.TokenExpired);
+                ?? throw new ResponseException(_textProvider.Get("Foundation.Auth.NotLoggedIn"), ErrorCode.TokenExpired);
         }
 
         /// <summary>校验改密入参，返回已确认非空的旧密码与新密码</summary>
-        private static (string OldPassword, string NewPassword) ValidatePasswordChange(PasswordDto modelDto)
+        private (string OldPassword, string NewPassword) ValidatePasswordChange(PasswordDto modelDto)
         {
             if (modelDto.Password == null)
             {
-                throw new ResponseException("请输入旧密码");
+                throw new ResponseException(_textProvider.Get("Foundation.User.OldPasswordRequired"));
             }
             if (modelDto.NewPassword == null || modelDto.NewPassword != modelDto.ConfirmPassword)
             {
-                throw new ResponseException("两次输入的密码不一致，请重试");
+                throw new ResponseException(_textProvider.Get("Foundation.User.PasswordsMismatch"));
             }
             return (modelDto.Password, modelDto.NewPassword);
         }

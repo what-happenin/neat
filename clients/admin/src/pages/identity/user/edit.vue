@@ -3,7 +3,6 @@ import type { FormInstance } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
 import type { IdentityUsersEditDto } from '@/api/generated/system'
 import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
-import type { EnumItem } from '@/stores/enums'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -13,7 +12,7 @@ import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import ImageUpload from '@/components/upload/ImageUpload.vue'
-import { useEnumStore } from '@/stores/enums'
+import { USER_ACCOUNT_STATUS_META } from '@/constants/enum-i18n'
 import { Validators } from '@/utils/validate'
 
 /** 补上 element-plus 的全局属性 $message/$nav 类型（运行期由 ElementPlus 安装注入） */
@@ -24,9 +23,6 @@ type PageProxy = ComponentPublicInstance & {
 
 /** 异步验证器回调（与 element-plus / async-validator 兼容） */
 type ValidateCallback = (error?: string | Error) => void
-
-/** 枚举项（后端可能额外返回 tagType） */
-type EnumOption = EnumItem & { tagType?: string }
 
 /** 角色下拉选项 */
 interface RoleOption {
@@ -66,11 +62,15 @@ const props = defineProps({
 const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
 const formRef = ref<FormInstance>()
-const statusOptions = ref<EnumOption[]>([])
-const enumStore = useEnumStore()
 const identityUserApi = createApi(IdentityUserApi)
 const roleApi = createApi(RoleApi)
 const orgApi = createApi(OrgApi)
+
+// 用户状态前端映射（P0-2：后端枚举 label 为中文，改用 i18n key 渲染，对齐登录日志标杆）
+const statusOptions = computed(() => USER_ACCOUNT_STATUS_META.map(item => ({
+  value: item.value,
+  label: t(`identity.user.accountStatus.${item.key}`),
+})))
 
 const pageTitle = computed(() => (Number(props.id) > 0 ? t('identity.user.dialog.editTitle') : t('identity.user.dialog.addTitle')))
 
@@ -146,7 +146,6 @@ async function initData() {
     const promises: Promise<unknown>[] = [
       roleApi.apiAdminIdentityRolesViewTopGet(500).then((r) => { datas.roleList = (r.data as unknown as RoleOption[]) }),
       orgApi.apiAdminIdentityOrgTreeGet(undefined, true, undefined).then((r) => { datas.orgList = (r.data as unknown as DropdownSelectNode[]) || [] }),
-      enumStore.getEnum('UserAccountStatus').then((res) => { statusOptions.value = res }),
     ]
 
     if (props.id) {
@@ -282,7 +281,7 @@ onMounted(() => {
             <el-form-item>
               <template #label>
                 <span class="label-help">
-                  <span>{{ $t('identity.user.accountStatus') }}</span>
+                  <span>{{ $t('identity.user.accountStatusLabel') }}</span>
                   <el-tooltip :content="$t('identity.user.tips.statusTip')" placement="top" effect="dark">
                     <el-icon class="qtip"><QuestionFilled /></el-icon>
                   </el-tooltip>

@@ -17,11 +17,12 @@ namespace Services.Modules.OAuth
             string? provider,
             string? openId,
             string? nickName,
-            string? avatar)
+            string? avatar,
+            ITextProvider textProvider)
         {
             if (provisioner == null)
             {
-                throw new ResponseException("当前系统未接入第三方登录开户能力，请先将第三方账号绑定到已有账号");
+                throw new ResponseException(textProvider.Get("OAuth.Provision.NotProvisioned"));
             }
 
             return await provisioner.ProvisionAsync(new OAuthProvisionContext

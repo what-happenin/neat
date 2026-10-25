@@ -17,10 +17,11 @@ namespace Services.Modules.Identity
     /// 1. 负责部门、公司等组织结构管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class OrgService(Repository repository, ICacheService cacheService, IMapper mapper)
+    public class OrgService(Repository repository, ICacheService cacheService, IMapper mapper, ITextProvider textProvider)
         : BaseService(repository, cacheService), IOrgService
     {
         private readonly IMapper _mapper = mapper;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 获取组织树列表
@@ -134,7 +135,7 @@ namespace Services.Modules.Identity
             if (entity.ParentId.HasValue && entity.ParentId.Value > 0)
             {
                 parent = await _repository.FindAsync<OrgUnit>(entity.ParentId.Value)
-                    ?? throw new ResponseException($"父级组织[{entity.ParentId}]不存在");
+                    ?? throw new ResponseException(_textProvider.Get("Identity.Org.ParentNotFound", entity.ParentId));
             }
             else
             {
@@ -145,7 +146,7 @@ namespace Services.Modules.Identity
             var exists = await _repository.ExistsAsync<OrgUnit>(x => x.ParentId == entity.ParentId && x.Name == entity.Name);
             if (exists)
             {
-                throw new ResponseException($"同级下已存在名称为[{entity.Name}]的组织");
+                throw new ResponseException(_textProvider.Get("Identity.Org.NameDuplicate", entity.Name));
             }
 
             // 3. 计算 Level
@@ -167,7 +168,7 @@ namespace Services.Modules.Identity
         public async Task<bool> UpdateAsync(long id, OrgReqDto reqDto)
         {
             var entity = await _repository.FindAsync<OrgUnit>(id)
-                ?? throw new ResponseException($"组织[{id}]不存在");
+                ?? throw new ResponseException(_textProvider.Get("Identity.Org.NotFound", id));
 
             var oldParentId = entity.ParentId;
             var oldPath = entity.Path;
@@ -182,14 +183,14 @@ namespace Services.Modules.Identity
 
             if (entity.ParentId == id)
             {
-                throw new ResponseException("父级不能是自己");
+                throw new ResponseException(_textProvider.Get("Common.MoveIntoSelf"));
             }
 
             // 1. 校验同级名称重复 (排除自己)
             var exists = await _repository.ExistsAsync<OrgUnit>(x => x.ParentId == entity.ParentId && x.Name == entity.Name && x.Id != id);
             if (exists)
             {
-                throw new ResponseException($"同级下已存在名称为[{entity.Name}]的组织");
+                throw new ResponseException(_textProvider.Get("Identity.Org.NameDuplicate", entity.Name));
             }
 
             // 2. 处理父级变更 -> 级联更新 Path
@@ -199,11 +200,11 @@ namespace Services.Modules.Identity
                 if (entity.ParentId.HasValue)
                 {
                     var newParent = await _repository.FindAsync<OrgUnit>(entity.ParentId.Value)
-                         ?? throw new ResponseException($"父级组织[{entity.ParentId}]不存在");
+                         ?? throw new ResponseException(_textProvider.Get("Identity.Org.ParentNotFound", entity.ParentId));
 
                     if (newParent.Path != null && newParent.Path.StartsWith(oldPath ?? "UNKNOWN"))
                     {
-                        throw new ResponseException("不能将节点移动到自己的子节点下");
+                        throw new ResponseException(_textProvider.Get("Common.MoveIntoChild"));
                     }
 
                     entity.Level = newParent.Level + 1;
@@ -237,20 +238,20 @@ namespace Services.Modules.Identity
             var hasChildren = await _repository.ExistsAsync<OrgUnit>(x => x.ParentId == id);
             if (hasChildren)
             {
-                throw new ResponseException($"组织[{entity.Name}]下存在子组织，禁止删除");
+                throw new ResponseException(_textProvider.Get("Identity.Org.HasChildren", entity.Name));
             }
 
             // 2. 校验是否有用户关联 (UserOrg 多对多 或 ApplicationUser.OrgId)
             var hasUserOrgs = await _repository.ExistsAsync<UserOrg>(x => x.OrgId == id);
             if (hasUserOrgs)
             {
-                throw new ResponseException($"组织[{entity.Name}]存在关联的用户组织，禁止删除");
+                throw new ResponseException(_textProvider.Get("Identity.Org.HasUserOrgs", entity.Name));
             }
 
             var hasUsers = await _repository.ExistsAsync<ApplicationUser>(u => u.OrgId == id);
             if (hasUsers)
             {
-                throw new ResponseException($"组织[{entity.Name}]下存在关联用户，禁止删除");
+                throw new ResponseException(_textProvider.Get("Identity.Org.HasUsers", entity.Name));
             }
 
             // 3. 执行删除
@@ -276,7 +277,7 @@ namespace Services.Modules.Identity
                     .CountAsync(o => ids.Contains(o.Id));
                 if (existingCount != ids.Count)
                 {
-                    throw new ResponseException("存在无效的组织ID，无法完成归属设置");
+                    throw new ResponseException(_textProvider.Get("Identity.Org.InvalidOrgIds"));
                 }
             }
 

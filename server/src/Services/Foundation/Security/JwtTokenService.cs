@@ -17,6 +17,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Services.Foundation.Security
 {
@@ -35,13 +36,15 @@ namespace Services.Foundation.Security
         UserManager<ApplicationUser> userManager,
         ICacheService cacheService,
         IAuthSessionService authSessionService,
-        OpenApiSecretProtector openApiSecretProtector) : BaseService(repository, cacheService), ITokenService
+        OpenApiSecretProtector openApiSecretProtector,
+        ITextProvider textProvider) : BaseService(repository, cacheService), ITokenService
     {
         private readonly IConfiguration _configuration = configuration;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly IAuthSessionService _authSessionService = authSessionService;
         private readonly OpenApiSecretProtector _openApiSecretProtector = openApiSecretProtector;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 刷新Token
@@ -53,11 +56,11 @@ namespace Services.Foundation.Security
             // 走 tracking 查询以避免与 CreateTokenAsync 内 LoadUserForTokenAsync 的跟踪实例冲突。
             var user = await _repository.Query<ApplicationUser>().IgnoreQueryFilters()
                 .FirstOrDefaultAsync(x => !x.IsDeleted && x.RefreshToken == refreshToken)
-                ?? throw new ResponseException("认证失效，请重新登录", ErrorCode.TokenExpired, StatusCodes.Status401Unauthorized);
+                ?? throw new ResponseException(_textProvider.Get("Foundation.Auth.TokenInvalid"), ErrorCode.TokenExpired, StatusCodes.Status401Unauthorized);
 
             if (user.RefreshTokenExpiredTime == null || DateTime.Now > user.RefreshTokenExpiredTime.Value)
             {
-                throw new ResponseException("认证过期，请重新登录", ErrorCode.TokenExpired, StatusCodes.Status401Unauthorized);
+                throw new ResponseException(_textProvider.Get("Foundation.Auth.TokenExpired"), ErrorCode.TokenExpired, StatusCodes.Status401Unauthorized);
             }
 
             return await CreateTokenAsync(user.Id);
@@ -167,7 +170,7 @@ namespace Services.Foundation.Security
             // 若用 AsNoTracking 则与 ChangeTracker 中已跟踪的同一实体冲突（EF Core IdentityMap 冲突）。
             return await _repository.Query<ApplicationUser>().IgnoreQueryFilters()
                 .FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userId)
-                ?? throw new ResponseException("用户不存在或已删除");
+                ?? throw new ResponseException(_textProvider.Get("Foundation.Auth.UserNotFound"));
         }
 
         /// <summary>
@@ -260,7 +263,7 @@ namespace Services.Foundation.Security
             var result = await SaveAsync();
             if (!result)
             {
-                throw new ResponseException("获取Token时发生错误");
+                throw new ResponseException(_textProvider.Get("Foundation.Auth.TokenCreationFailed"));
             }
 
             return user.RefreshTokenExpiredTime.Value;

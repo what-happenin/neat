@@ -39,4 +39,23 @@ export default {
   tabs: {
     info: 'Basic Information',
   },
+  validate: {
+    passwordComplexity: 'At least 8 characters including uppercase, lowercase, digits and special characters',
+    passwordMedium: 'At least 8 characters including letters and digits',
+    phone: 'Invalid phone number format',
+    email: 'Invalid email format',
+  },
+  title: {
+    adminCenter: 'Admin Center',
+    changePassword: 'Change Password',
+    profile: 'Profile',
+    sessions: 'Active Devices',
+    notFound: '404 Page Not Found',
+    forbidden: 'Access Forbidden',
+    serverError: 'Server Internal Error',
+    login: 'Admin Login',
+    register: 'Admin Registration',
+    forgotPassword: 'Forgot Password',
+    forcePassword: 'Force Change Password',
+  },
 }

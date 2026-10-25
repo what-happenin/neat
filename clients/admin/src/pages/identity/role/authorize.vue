@@ -2,7 +2,6 @@
 import type { FormInstance } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
 import type { RoleAuthorizeDto } from '@/api/generated/system'
-import type { EnumItem } from '@/stores/enums'
 import type { TreeNode } from '@/utils/tree'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
@@ -12,14 +11,11 @@ import { createApi } from '@/api/client-factory'
 import { RoleApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
-import { useEnumStore } from '@/stores/enums'
+import { DATA_SCOPE_META } from '@/constants/enum-i18n'
 import * as TreeUtils from '@/utils/tree'
 
 /** 补上 element-plus 的全局属性 $message 类型（运行期由 ElementPlus 安装注入） */
 type PageProxy = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
-
-/** 枚举项（后端可能额外返回 name，用于兼容展示） */
-type EnumOption = EnumItem & { name?: string }
 
 /** 权限资源节点 */
 interface MenuResourceNode extends TreeNode {
@@ -56,7 +52,6 @@ interface ElNode {
 const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
 const route = useRoute()
-const enumStore = useEnumStore()
 const roleApi = createApi(RoleApi)
 const menuTreeRef = ref<MenuTreeInstance>()
 const formRef = ref<FormInstance>()
@@ -86,13 +81,10 @@ const datas = reactive({
   },
   menuTree: [] as MenuTreeNode[],
 
-  dataScopeOptions: computed(() => {
-    const enums: EnumOption[] = enumStore.dict.DataScopeMode || []
-    return enums.map(item => ({
-      value: item.value,
-      label: item.label || item.name,
-    }))
-  }),
+  dataScopeOptions: computed(() => DATA_SCOPE_META.map(item => ({
+    value: item.value,
+    label: t(`identity.role.dataScopes.${item.key}`),
+  }))),
 
   rules: computed(() => ({
     dataScope: [{ required: true, message: t('identity.role.tips.selectDataScope'), trigger: 'change' }],
@@ -100,7 +92,7 @@ const datas = reactive({
 })
 
 const isBuiltInRole = computed(() => datas.isSystem === 1)
-const builtInRoleTip = '内置角色的权限与数据范围由系统保护，当前页面仅允许查看，不允许修改。'
+const builtInRoleTip = t('identity.role.tips.builtInRoleTip')
 
 // 初始化
 async function initData() {
@@ -315,14 +307,13 @@ function dedupeResourceLabels(node: MenuTreeNode) {
     seen.add(key)
     if (resource.name?.toLowerCase() === 'show' || resource.name?.toLowerCase() === 'view') {
       resource.name = 'view'
-      resource.title = '查看'
+      resource.title = t('identity.role.tips.viewAction')
     }
     return true
   })
 }
 
 onMounted(() => {
-  enumStore.getEnum('DataScopeMode')
   if (datas.id > 0) {
     initData()
   }
@@ -331,7 +322,7 @@ onMounted(() => {
 
 <template>
   <PageContainer>
-    <PageForm title="角色授权">
+    <PageForm :title="$t('identity.role.authorizeTitle')">
       <el-form ref="formRef" :model="datas.model" :rules="datas.rules" label-width="150px" @submit.prevent>
         <el-form-item :label="$t('identity.role.displayName')">
           <el-input v-model="datas.roleName" disabled />
@@ -350,7 +341,7 @@ onMounted(() => {
           <template #label>
             <span class="label-help">
               <span>{{ $t('identity.role.dataScope') }}</span>
-              <el-tooltip content="内置角色的数据范围由系统保护，普通角色才允许在此页调整。" placement="top" effect="dark">
+              <el-tooltip :content="$t('identity.role.tips.dataScopeTip')" placement="top" effect="dark">
                 <el-icon class="qtip"><QuestionFilled /></el-icon>
               </el-tooltip>
             </span>

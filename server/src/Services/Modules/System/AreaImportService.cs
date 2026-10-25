@@ -20,7 +20,8 @@ namespace Services.Modules.System
         IRealtimeService realtimeService,
         ICurrentUserService currentUser,
         IWebHostEnvironment hostEnv,
-        ILogger<AreaImportService> logger) : IAreaImportService
+        ILogger<AreaImportService> logger,
+        ITextProvider textProvider) : IAreaImportService
     {
         /// <summary>单文件大小上限（与前端上传组件一并限制，超出引导使用服务端脚本）</summary>
         private const long MaxFileSize = 20L * 1024 * 1024;
@@ -30,7 +31,7 @@ namespace Services.Modules.System
         {
             if (length > MaxFileSize)
             {
-                throw new ResponseException("文件过大（>20MB），请使用服务端脚本导入");
+                throw new ResponseException(textProvider.Get("System.Area.ImportFileTooLarge"));
             }
 
             // 1) 临时落盘（上传目录，作业内读取后自动删除）

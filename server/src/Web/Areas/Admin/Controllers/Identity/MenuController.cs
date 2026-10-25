@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Web.Areas.Admin.Controllers.Identity
 {
@@ -19,12 +20,13 @@ namespace Web.Areas.Admin.Controllers.Identity
     [Route("api/admin/identity/menus")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class MenuController(IMenuService MenuService, ICurrentUserService currentUserService, IMapper mapper, IPermissionService permissionService) : ControllerBase
+    public class MenuController(IMenuService MenuService, ICurrentUserService currentUserService, IMapper mapper, IPermissionService permissionService, ITextProvider textProvider) : ControllerBase
     {
         private readonly IMenuService _MenuService = MenuService;
         private readonly ICurrentUserService _currentUserService = currentUserService;
         private readonly IMapper _mapper = mapper;
         private readonly IPermissionService _permissionService = permissionService;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 获取导航树目录列表
@@ -48,7 +50,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         public async Task<IActionResult> GetById([FromRoute] int navId, [FromQuery] BaseParameter param)
         {
             EnsureFieldsValid(param);
-            var model = await RequireMenuAsync(navId, $"数据{navId}不存在或已删除");
+            var model = await RequireMenuAsync(navId, _textProvider.Get("Identity.Menu.NotFound", navId));
             return Ok(_mapper.Map<MenusDto>(model).ShapeData(param.Fields));
         }
 
@@ -77,7 +79,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         [PermissionAuthorize(Permissions.Identity.Menu.Edit)]
         public async Task<IActionResult> Update([FromRoute] int navId, [FromBody] MenusEditDto modelDto)
         {
-            var model = await RequireMenuAsync(navId, "数据不存在或已删除");
+            var model = await RequireMenuAsync(navId, _textProvider.Get("Identity.Menu.NotFound", navId));
             _mapper.Map(modelDto, model);
             // 交由服务层处理标识唯一性与路径级联
             await _MenuService.UpdateAsync(model);
@@ -93,7 +95,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         [PermissionAuthorize(Permissions.Identity.Menu.Edit)]
         public async Task<IActionResult> Patch([FromRoute] int navId, [FromBody] JsonPatchDocument<MenusEditDto> patchDocument)
         {
-            var model = await RequireMenuAsync(navId, $"数据[{navId}]不存在或已删除");
+            var model = await RequireMenuAsync(navId, _textProvider.Get("Identity.Menu.NotFound", navId));
 
             var patched = _mapper.Map<MenusEditDto>(model);
             patchDocument.ApplyTo(patched, ModelState);
@@ -114,7 +116,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         [PermissionAuthorize(Permissions.Identity.Menu.Delete)]
         public async Task<IActionResult> Delete([FromRoute] int navId)
         {
-            await RequireMenuAsync(navId, $"数据[{navId}]不存在或已删除");
+            await RequireMenuAsync(navId, _textProvider.Get("Identity.Menu.NotFound", navId));
             await _MenuService.DeleteAsync(x => x.Id == navId);
             return NoContent();
         }
@@ -129,9 +131,9 @@ namespace Web.Areas.Admin.Controllers.Identity
         {
             if (string.IsNullOrWhiteSpace(Ids))
             {
-                throw new ResponseException("传输参数不可为空");
+                throw new ResponseException(_textProvider.Get("Identity.ParameterRequired"));
             }
-            var menuIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("传输参数不符合规范");
+            var menuIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException(_textProvider.Get("Common.InvalidParameter"));
             await _MenuService.DeleteAsync(x => menuIds.Contains(x.Id));
             return NoContent();
         }
@@ -172,15 +174,15 @@ namespace Web.Areas.Admin.Controllers.Identity
             var identifier = (name ?? string.Empty).ToLower();
             if (await _MenuService.ExistsByCodeAsync(identifier))
             {
-                throw new ResponseException($"菜单名称[{name}]已存在，请更换后重试", ErrorCode.RepeatField);
+                throw new ResponseException(_textProvider.Get("Identity.Menu.NameExists", name), ErrorCode.RepeatField);
             }
         }
 
-        private static void EnsureFieldsValid(BaseParameter param)
+        private void EnsureFieldsValid(BaseParameter param)
         {
             if (!param.Fields.IsPropertyExists<MenusDto>())
             {
-                throw new ResponseException("请输入正确的属性参数");
+                throw new ResponseException(_textProvider.Get("Identity.InvalidFieldParameter"));
             }
         }
     }

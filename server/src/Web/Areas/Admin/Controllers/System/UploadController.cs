@@ -10,6 +10,7 @@ using Core.Infrastructure.Storage;
 using Newtonsoft.Json;
 using Core.Constants;
 using Web.Filters;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Web.Areas.Admin.Controllers.System
 {
@@ -26,7 +27,8 @@ namespace Web.Areas.Admin.Controllers.System
         ICurrentUserService currentUserService,
         IFileUrlProvider urlProvider,
         HttpClientWrapper httpClient,
-        IFileStorage fileStorage) : ControllerBase
+        IFileStorage fileStorage,
+        ITextProvider textProvider) : ControllerBase
     {
         private readonly IFileService _fileService = fileService;
         private readonly IFileAssetService _fileAssetService = fileAssetService;
@@ -34,6 +36,7 @@ namespace Web.Areas.Admin.Controllers.System
         private readonly IFileUrlProvider _urlProvider = urlProvider;
         private readonly HttpClientWrapper _httpClient = httpClient;
         private readonly IFileStorage _fileStorage = fileStorage;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 文件上传
@@ -46,7 +49,7 @@ namespace Web.Areas.Admin.Controllers.System
             //检查是否有文件上传
             if (formCollection.Files.Count == 0)
             {
-                throw new ResponseException("请选择要上传文件");
+                throw new ResponseException(_textProvider.Get("System.Upload.FileRequired"));
             }
             var userId = _currentUserService.GetUserId();
             //if (userId <= 0) { throw new ResponseException("尚未登录或已超时，请登录后操作", Core.Enums.ErrorCode.TokenExpired); }
@@ -105,7 +108,7 @@ namespace Web.Areas.Admin.Controllers.System
         {
             if (string.IsNullOrWhiteSpace(fileUri))
             {
-                throw new ResponseException("文件路径不能为空");
+                throw new ResponseException(_textProvider.Get("System.Upload.FilePathRequired"));
             }
             await _fileService.DeleteAsync(fileUri);
             return Ok();
@@ -121,7 +124,7 @@ namespace Web.Areas.Admin.Controllers.System
         {
             if (string.IsNullOrWhiteSpace(uri) || !uri.StartsWith("http"))
             {
-                throw new ResponseException("请填写正确的网址");
+                throw new ResponseException(_textProvider.Get("System.Upload.InvalidUrl"));
             }
             var request = new HttpRequest
             {
@@ -133,14 +136,14 @@ namespace Web.Areas.Admin.Controllers.System
 
             if (response.ContentHeaders?.ContentType?.MediaType?.IndexOf("image") == -1)
             {
-                throw new ResponseException($"抓取的不是图片文件");
+                throw new ResponseException(_textProvider.Get("System.Upload.NotImage"));
             }
             byte[] byteData;
             using (var stream = response.Stream)
             {
                 if (stream == null)
                 {
-                    throw new ResponseException("无法获取文件流");
+                    throw new ResponseException(_textProvider.Get("System.Upload.FileStreamUnavailable"));
                 }
 
                 using var ms = new MemoryStream();
@@ -167,7 +170,7 @@ namespace Web.Areas.Admin.Controllers.System
         {
             if (string.IsNullOrWhiteSpace(fileName))
             {
-                throw new ResponseException("文件名不能为空");
+                throw new ResponseException(_textProvider.Get("System.Upload.FileNameRequired"));
             }
 
             // 规范化目录类型，防止路径穿越
@@ -188,7 +191,7 @@ namespace Web.Areas.Admin.Controllers.System
             }
             catch (NotSupportedException)
             {
-                throw new ResponseException("当前存储模式不支持直传功能");
+                throw new ResponseException(_textProvider.Get("System.Upload.DirectUploadNotSupported"));
             }
         }
 
@@ -207,7 +210,7 @@ namespace Web.Areas.Admin.Controllers.System
             // 校验参数
             if (string.IsNullOrWhiteSpace(input.ObjectKey))
             {
-                throw new ResponseException("ObjectKey不能为空");
+                throw new ResponseException(_textProvider.Get("System.Upload.ObjectKeyRequired"));
             }
 
             // 登记文件资产 (使用 AddOrGetAsync 实现幂等)

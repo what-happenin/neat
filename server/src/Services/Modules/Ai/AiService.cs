@@ -22,11 +22,13 @@ namespace Services.Modules.Ai
         IChatClient chatClient,
         IImageGenerator imageGenerator,
         IOptions<BailianOptions> bailianOptions,
+        ITextProvider textProvider,
         ILogger<AiService> logger) : IAiService
     {
         private readonly IChatClient _chatClient = chatClient;
         private readonly IImageGenerator _imageGenerator = imageGenerator;
         private readonly ILogger<AiService> _logger = logger;
+        private readonly ITextProvider _textProvider = textProvider;
         private readonly BailianOptions _bailianOptions = bailianOptions.Value;
 
         /// <summary>
@@ -36,7 +38,7 @@ namespace Services.Modules.Ai
         {
             if (request.Messages == null || request.Messages.Count == 0)
             {
-                throw new ResponseException("对话消息不能为空");
+                throw new ResponseException(_textProvider.Get("Ai.Chat.MessagesRequired"));
             }
 
             EnsureAiConfigured();
@@ -50,7 +52,7 @@ namespace Services.Modules.Ai
             var content = response.Text;
             if (string.IsNullOrWhiteSpace(content))
             {
-                throw new ResponseException("模型未返回有效内容");
+                throw new ResponseException(_textProvider.Get("Ai.Chat.EmptyResponse"));
             }
 
             return new AiChatResponseDto { Content = content };
@@ -63,7 +65,7 @@ namespace Services.Modules.Ai
         {
             if (string.IsNullOrWhiteSpace(request.Prompt))
             {
-                throw new ResponseException("图片描述不能为空");
+                throw new ResponseException(_textProvider.Get("Ai.Image.PromptRequired"));
             }
 
             EnsureAiConfigured();
@@ -110,7 +112,7 @@ namespace Services.Modules.Ai
         {
             if (string.IsNullOrWhiteSpace(_bailianOptions.ApiKey))
             {
-                throw new ResponseException("AI 服务未配置，请联系管理员在系统中启用");
+                throw new ResponseException(_textProvider.Get("Ai.Service.NotConfigured"));
             }
         }
     }

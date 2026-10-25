@@ -9,6 +9,8 @@ declare module 'vue-router' {
   interface RouteMeta {
     /** 页面标题 */
     title?: string | null
+    /** 页面标题 i18n key（优先于 title，供 document.title 跟随语言；动态菜单路由已由 transformMenus 解析，无需设置） */
+    titleKey?: string | null
     /** 是否要求登录 */
     requiresAuth?: boolean
     /** 菜单图标名 */
@@ -28,6 +30,7 @@ const accountRoutes: RouteRecordRaw[] = [
     component: AccountLogin,
     meta: {
       title: '管理员登录',
+      titleKey: 'common.title.login',
       requiresAuth: false,
     },
   },
@@ -37,6 +40,7 @@ const accountRoutes: RouteRecordRaw[] = [
     component: () => import('../pages/account/register.vue'),
     meta: {
       title: '管理员注册',
+      titleKey: 'common.title.register',
       requiresAuth: false,
     },
   },
@@ -46,6 +50,7 @@ const accountRoutes: RouteRecordRaw[] = [
     component: () => import('../pages/account/forgot-password.vue'),
     meta: {
       title: '找回密码',
+      titleKey: 'common.title.forgotPassword',
       requiresAuth: false,
     },
   },
@@ -55,6 +60,7 @@ const accountRoutes: RouteRecordRaw[] = [
     component: () => import('../pages/account/force-password.vue'),
     meta: {
       title: '强制修改密码',
+      titleKey: 'common.title.forcePassword',
       requiresAuth: true,
     },
   },
@@ -84,6 +90,7 @@ const errorRoutes: RouteRecordRaw[] = [
     component: () => import('../pages/error/404.vue'),
     meta: {
       title: '404页面不存在',
+      titleKey: 'common.title.notFound',
       requiresAuth: false,
     },
   },
@@ -93,6 +100,7 @@ const errorRoutes: RouteRecordRaw[] = [
     component: () => import('../pages/error/403.vue'),
     meta: {
       title: '页面禁止访问',
+      titleKey: 'common.title.forbidden',
       requiresAuth: false,
     },
   },
@@ -102,6 +110,7 @@ const errorRoutes: RouteRecordRaw[] = [
     component: () => import('../pages/error/500.vue'),
     meta: {
       title: '服务器内部错误',
+      titleKey: 'common.title.serverError',
       requiresAuth: false,
     },
   },
@@ -119,6 +128,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../pages/home/dashboard.vue'),
         meta: {
           title: '管理中心',
+          titleKey: 'common.title.adminCenter',
           requiresAuth: true,
         },
       },
@@ -128,6 +138,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../pages/identity/password.vue'),
         meta: {
           title: '修改密码',
+          titleKey: 'common.title.changePassword',
           requiresAuth: true,
         },
       },
@@ -137,6 +148,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../pages/account/profile.vue'),
         meta: {
           title: '个人资料',
+          titleKey: 'common.title.profile',
           requiresAuth: true,
         },
       },
@@ -146,6 +158,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('../pages/account/sessions.vue'),
         meta: {
           title: '在线设备',
+          titleKey: 'common.title.sessions',
           requiresAuth: true,
         },
       },

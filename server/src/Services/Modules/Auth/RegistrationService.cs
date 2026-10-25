@@ -22,7 +22,8 @@ namespace Services.Modules.Auth
         IConfigService configService,
         IIdentityUserService identityUserService,
         ICacheService cacheService,
-        IAuthSessionService authSessionService) : IRegistrationService
+        IAuthSessionService authSessionService,
+        ITextProvider textProvider) : IRegistrationService
     {
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
@@ -31,6 +32,7 @@ namespace Services.Modules.Auth
         private readonly IIdentityUserService _identityUserService = identityUserService;
         private readonly ICacheService _cacheService = cacheService;
         private readonly IAuthSessionService _authSessionService = authSessionService;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 公开注册。
@@ -43,7 +45,7 @@ namespace Services.Modules.Auth
 
             if (registerConfig?.RegStatus == 1)
             {
-                throw new ResponseException("系统已关闭注册，请联系管理员");
+                throw new ResponseException(_textProvider.Get("Auth.Registration.Disabled"));
             }
 
             EnsureUserNameNotReserved(dto.UserName, registerConfig);
@@ -52,7 +54,7 @@ namespace Services.Modules.Auth
             if (await _userManager.Users.IgnoreQueryFilters().Where(x => !x.IsDeleted)
                 .AnyAsync(x => x.UserName == dto.UserName))
             {
-                throw new ResponseException("用户名已存在，请更换");
+                throw new ResponseException(_textProvider.Get("Auth.Registration.UserNameExists"));
             }
 
             await EnsureRegisterIntervalAsync(registerConfig);
@@ -95,7 +97,7 @@ namespace Services.Modules.Auth
         /// </summary>
         /// <param name="userName">用户名。</param>
         /// <param name="config">注册配置。</param>
-        private static void EnsureUserNameNotReserved(string? userName, AccountRegisterConfig? config)
+        private void EnsureUserNameNotReserved(string? userName, AccountRegisterConfig? config)
         {
             if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(config?.RegKeywords))
             {
@@ -107,7 +109,7 @@ namespace Services.Modules.Auth
 
             if (reserved.Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase)))
             {
-                throw new ResponseException("该用户名不可注册，请更换");
+                throw new ResponseException(_textProvider.Get("Auth.Registration.UserNameReserved"));
             }
         }
 
@@ -127,7 +129,7 @@ namespace Services.Modules.Auth
             var lastTime = await _cacheService.GetAsync<DateTime?>(AuthCacheKeys.RegisterByIp(ip));
             if (lastTime.HasValue && lastTime.Value.AddHours(hours) > DateTime.Now)
             {
-                throw new ResponseException($"同一 IP 注册过于频繁，请 {hours} 小时后再试");
+                throw new ResponseException(_textProvider.Get("Auth.Registration.TooManyAttempts", hours));
             }
         }
 
@@ -181,7 +183,7 @@ namespace Services.Modules.Auth
             }
 
             return await _roleManager.FindByNameAsync(roleName)
-                ?? throw new ResponseException($"默认注册角色「{roleName}」不存在，请先在角色管理中创建该角色，或在系统设置中调整默认注册角色");
+                ?? throw new ResponseException(_textProvider.Get("Auth.Registration.DefaultRoleMissing", roleName));
         }
     }
 }

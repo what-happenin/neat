@@ -7,8 +7,8 @@ global using System.Threading.Tasks;
 // Model Layer - Base
 global using Domain.Abstractions.Dtos;
 
-// Infrastructure (Optional, if needed broadly)
-// global using Core.Infrastructure;
+// Infrastructure
+global using Server.Core.Infrastructure.Localization.Abstractions;
 
 global using Domain.Entities.Identity;
 global using Domain.Entities.OAuth;

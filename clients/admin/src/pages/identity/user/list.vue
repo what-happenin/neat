@@ -5,7 +5,6 @@ import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue
 import type { ImportResult } from '@/components/import/ImportDialog.vue'
 import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
 import type { ConfirmDeleteProxy, PaginationMeta, SortChange } from '@/composables/useListHelpers'
-import type { EnumItem } from '@/stores/enums'
 import { CircleCheck, CircleClose } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -19,6 +18,7 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
+import { findEnumI18nKey, findEnumTagType, USER_ACCOUNT_STATUS_META } from '@/constants/enum-i18n'
 import { DIALOG_WIDTH } from '@/constants/layout'
 import { useEnumStore } from '@/stores/enums'
 import { exportFile } from '@/utils/file'
@@ -29,9 +29,6 @@ type PageProxy = ComponentPublicInstance & {
   $message: typeof import('element-plus')['ElMessage']
   $confirm: ConfirmDeleteProxy['$confirm']
 }
-
-/** 枚举项（后端可能额外返回 tagType） */
-type EnumOption = EnumItem & { tagType?: string }
 
 /** 角色下拉选项 */
 interface RoleOption {
@@ -92,11 +89,17 @@ interface UserQuery {
 const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
 const tableRef = ref<{ clearSelection: () => void }>()
-const statusOptions = ref<EnumOption[]>([])
-const enumStore = useEnumStore()
 const identityUserApi = createApi(IdentityUserApi)
 const roleApi = createApi(RoleApi)
 const orgApi = createApi(OrgApi)
+const enumStore = useEnumStore()
+
+// 用户状态前端映射（P0-2：后端枚举 label 为中文，改用 i18n key 渲染，对齐登录日志标杆）
+const statusOptions = computed(() => USER_ACCOUNT_STATUS_META.map(item => ({
+  value: item.value,
+  label: t(`identity.user.accountStatus.${item.key}`),
+  tagType: item.tagType,
+})))
 
 // 分页与列表助手
 const { p, setFromHeaders } = usePagination()
@@ -151,7 +154,7 @@ const searchColumns = computed<SearchFormColumn[]>(() => [
     placeholder: t('common.placeholder.select'),
     options: (datas.roleList || []).map(item => ({ label: item.title as string, value: item.id })),
   },
-  { prop: 'status', label: t('identity.user.accountStatus'), type: 'select', placeholder: t('common.placeholder.select'), options: statusOptions.value },
+  { prop: 'status', label: t('identity.user.accountStatusLabel'), type: 'select', placeholder: t('common.placeholder.select'), options: statusOptions.value },
   {
     prop: 'isLocked',
     label: t('identity.user.lockStatus'),
@@ -389,20 +392,18 @@ onMounted(() => {
     loadRoles(),
     loadOrgList(),
     enumStore.getEnum('DataScopeMode'),
-    enumStore.getEnum('UserAccountStatus').then(res => statusOptions.value = res),
   ]).then(() => {
     initData()
   })
 })
 
 function getStatusLabel(val: number) {
-  const opt = statusOptions.value.find(x => x.value === val)
-  return opt ? opt.label : t('identity.user.status.unknown')
+  const key = findEnumI18nKey(USER_ACCOUNT_STATUS_META, val)
+  return key ? t(`identity.user.accountStatus.${key}`) : t('identity.user.status.unknown')
 }
 
 function getStatusType(val: number) {
-  const opt = statusOptions.value.find(x => x.value === val)
-  return opt ? (opt.tagType || 'info') : 'info'
+  return findEnumTagType(USER_ACCOUNT_STATUS_META, val)
 }
 </script>
 

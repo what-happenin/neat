@@ -163,10 +163,10 @@ namespace Services.Modules.Identity
             {
                 //检查角色是否存在
                 var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
-                    ?? throw new ResponseException("指定的角色不存在");
+                    ?? throw new ResponseException(_textProvider.Get("Identity.User.RoleNotFound"));
                 if (string.IsNullOrWhiteSpace(modelDto.Password))
                 {
-                    throw new ResponseException("密码不能为空");
+                    throw new ResponseException(_textProvider.Get("Common.PasswordRequired"));
                 }
 
                 // 后端强校验密码复杂度
@@ -176,19 +176,19 @@ namespace Services.Modules.Identity
                 if (!string.IsNullOrWhiteSpace(modelDto.UserName)
                     && await _userManager.FindByNameAsync(modelDto.UserName) != null)
                 {
-                    throw new ResponseException("用户名已存在");
+                    throw new ResponseException(_textProvider.Get("Identity.User.UsernameExists"));
                 }
 
                 if (!string.IsNullOrWhiteSpace(modelDto.Email)
                     && await _userManager.FindByEmailAsync(modelDto.Email) != null)
                 {
-                    throw new ResponseException("邮箱已存在");
+                    throw new ResponseException(_textProvider.Get("Identity.User.EmailExists"));
                 }
 
                 if (!string.IsNullOrWhiteSpace(modelDto.Phone)
                     && await _userManager.Users.AnyAsync(u => u.PhoneNumber == modelDto.Phone))
                 {
-                    throw new ResponseException("手机号已存在");
+                    throw new ResponseException(_textProvider.Get("Identity.User.PhoneExists"));
                 }
 
                 //创建用户对象（表合并后档案字段直接落在 User 表）
@@ -248,9 +248,9 @@ namespace Services.Modules.Identity
         public async Task<bool> UpdateAsync(int id, IdentityUsersEditDto modelDto)
         {
             var user = await _userManager.FindByIdAsync(id.ToString())
-                ?? throw new ResponseException("用户不存在或已删除");
+                ?? throw new ResponseException(_textProvider.Get("Common.UserNotFound"));
             var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
-                ?? throw new ResponseException("指定的角色不存在");
+                ?? throw new ResponseException(_textProvider.Get("Identity.User.RoleNotFound"));
 
             var ownsTransaction = await BeginTransactionIfNeededAsync();
             try
@@ -488,7 +488,7 @@ namespace Services.Modules.Identity
 
                 if (role == null)
                 {
-                    throw new ResponseException($"角色[{item.RoleName}]不存在");
+                    throw new ResponseException(_textProvider.Get("Identity.User.RoleNotFoundByName", item.RoleName));
                 }
 
                 // 查找用户
@@ -570,7 +570,7 @@ namespace Services.Modules.Identity
             if (user == null)
             {
                 // 为了安全，可能不需要明确告知用户不存在，但在API中通常会告知
-                throw new ResponseException("该邮箱未注册或不存在，请检查后重试。", ErrorCode.NotFound, 404);
+                throw new ResponseException(_textProvider.Get("Identity.User.EmailNotRegistered"), ErrorCode.NotFound, 404);
             }
 
             // 生成 Token
@@ -583,7 +583,7 @@ namespace Services.Modules.Identity
 
             if (string.IsNullOrEmpty(emailConfig.EmailSmtp) || string.IsNullOrEmpty(emailConfig.EmailFrom) || string.IsNullOrEmpty(emailPassword))
             {
-                throw new ResponseException("系统邮件配置不完整，请联系管理员。");
+                throw new ResponseException(_textProvider.Get("Identity.User.EmailConfigIncomplete"));
             }
 
             // 生成重置链接
@@ -645,7 +645,7 @@ namespace Services.Modules.Identity
             var result = await _userManager.ResetPasswordAsync(user, dto.Token, dto.NewPassword);
             if (!result.Succeeded)
             {
-                throw new ResponseException(result.Errors.FirstOrDefault()?.Description ?? "重置密码失败");
+                throw new ResponseException(result.Errors.FirstOrDefault()?.Description ?? _textProvider.Get("Identity.User.ResetPasswordFailed"));
             }
 
             // 重置密码后作废该用户全部旧凭证（含已签发的 access token）
@@ -703,13 +703,13 @@ namespace Services.Modules.Identity
         {
             if (dto == null || !dto.Confirm)
             {
-                throw new ResponseException("请先确认注销操作");
+                throw new ResponseException(_textProvider.Get("Identity.User.CancelConfirmRequired"));
             }
 
             var user = await RequireCurrentUserAsync();
             if (user.IsDeleted)
             {
-                throw new ResponseException("账号已注销");
+                throw new ResponseException(_textProvider.Get("Identity.User.AccountCancelled"));
             }
 
             // 已设置密码的账号必须校验密码，防止会话被盗后恶意注销
@@ -717,12 +717,12 @@ namespace Services.Modules.Identity
             {
                 if (string.IsNullOrWhiteSpace(dto.Password))
                 {
-                    throw new ResponseException("请输入登录密码");
+                    throw new ResponseException(_textProvider.Get("Identity.User.LoginPasswordRequired"));
                 }
 
                 if (!await _userManager.CheckPasswordAsync(user, dto.Password))
                 {
-                    throw new ResponseException("登录密码不正确");
+                    throw new ResponseException(_textProvider.Get("Identity.User.PasswordIncorrect"));
                 }
             }
 
@@ -870,7 +870,7 @@ namespace Services.Modules.Identity
         /// <summary>
         /// 创建用户失败时统一收口 Identity 错误，避免把底层约束/字段细节直接暴露给调用方。
         /// </summary>
-        private static ResponseException BuildCreateUserFailedException(IdentityResult result)
+        private ResponseException BuildCreateUserFailedException(IdentityResult result)
         {
             var errorCodes = result.Errors
                 .Select(static error => error.Code)
@@ -879,30 +879,30 @@ namespace Services.Modules.Identity
 
             if (errorCodes.Contains("DuplicateUserName"))
             {
-                return new ResponseException("用户名已存在");
+                return new ResponseException(_textProvider.Get("Identity.User.UsernameExists"));
             }
 
             if (errorCodes.Contains("DuplicateEmail"))
             {
-                return new ResponseException("邮箱已存在");
+                return new ResponseException(_textProvider.Get("Identity.User.EmailExists"));
             }
 
             if (errorCodes.Contains("InvalidUserName"))
             {
-                return new ResponseException("用户名格式不正确");
+                return new ResponseException(_textProvider.Get("Identity.User.UsernameInvalid"));
             }
 
             if (errorCodes.Contains("InvalidEmail"))
             {
-                return new ResponseException("邮箱格式不正确");
+                return new ResponseException(_textProvider.Get("Identity.User.EmailInvalid"));
             }
 
             if (errorCodes.Any(static code => code.StartsWith("Password", StringComparison.OrdinalIgnoreCase)))
             {
-                return new ResponseException("密码不符合安全要求，请检查后重试");
+                return new ResponseException(_textProvider.Get("Identity.User.PasswordNotMeetRequirement"));
             }
 
-            return new ResponseException("创建失败，请检查输入");
+            return new ResponseException(_textProvider.Get("Identity.User.CreateFailed"));
         }
 
         /// <summary>
@@ -1059,11 +1059,11 @@ namespace Services.Modules.Identity
             var userId = _userContext.UserId;
             if (userId <= 0)
             {
-                throw new ResponseException("尚未登录或已超时，请登录后操作", ErrorCode.TokenExpired);
+                throw new ResponseException(_textProvider.Get("Identity.User.NotLoggedIn"), ErrorCode.TokenExpired);
             }
 
             return await _userManager.FindByIdAsync(userId.ToString())
-                ?? throw new ResponseException("用户不存在或已删除");
+                ?? throw new ResponseException(_textProvider.Get("Common.UserNotFound"));
         }
 
         /// <summary>用户实体 → 个人资料 DTO（联系方式的输出做脱敏处理）</summary>

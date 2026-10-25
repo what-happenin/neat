@@ -149,7 +149,7 @@ namespace Web.Areas.Admin.Controllers.Notification
             }
             if (entity.IsSystem == 1)
             {
-                throw new ResponseException("系统默认模板不允许删除");
+                throw new ResponseException(_textProvider.Get("Notification.NotifyTemplate.SystemTemplateCannotDelete"));
             }
 
             await _notifyTemplateService.DeleteAsync(x => x.Id == id);

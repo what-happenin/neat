@@ -7,6 +7,7 @@ using Contracts.Modules.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.JsonPatch;
 using Core.Constants;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Web.Areas.Admin.Controllers.Identity
 {
@@ -17,10 +18,11 @@ namespace Web.Areas.Admin.Controllers.Identity
     [Route("api/admin/identity/roles")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class RoleController(IRoleService RoleService, IMenuService MenuService) : ControllerBase
+    public class RoleController(IRoleService RoleService, IMenuService MenuService, ITextProvider textProvider) : ControllerBase
     {
         private readonly IRoleService _RoleService = RoleService;
         private readonly IMenuService _MenuService = MenuService;
+        private readonly ITextProvider _textProvider = textProvider;
 
         #region 管理员调用接口==========================
 
@@ -123,7 +125,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         {
             if (patchDoc == null)
             {
-                throw new ResponseException("请求参数不能为空");
+                throw new ResponseException(_textProvider.Get("Identity.Role.ParameterRequired"));
             }
             await _RoleService.PatchAsync(id, patchDoc);
             return NoContent();
@@ -151,7 +153,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         {
             if (ids == null || !ids.Any())
             {
-                throw new ResponseException("请选择要删除的记录");
+                throw new ResponseException(_textProvider.Get("Identity.Role.SelectRecordsToDelete"));
             }
 
             await _RoleService.DeleteAsync(x => ids.Contains(x.Id));
@@ -170,7 +172,7 @@ namespace Web.Areas.Admin.Controllers.Identity
             var result = await _MenuService.QueryListByRoleIdAsync(roleId);
             if (result == null)
             {
-                throw new ResponseException("菜单导航不存在或已删除");
+                throw new ResponseException(_textProvider.Get("Identity.Menu.NavigationNotFound"));
             }
             return Ok(result);
         }
@@ -203,7 +205,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         {
             if (id != dto.RoleId)
             {
-                throw new ResponseException("角色ID不匹配");
+                throw new ResponseException(_textProvider.Get("Identity.Role.IdMismatch"));
             }
             await _RoleService.SaveAuthorizeAsync(dto);
             return NoContent();

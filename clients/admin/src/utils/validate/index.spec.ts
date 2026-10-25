@@ -67,7 +67,8 @@ describe('验证器规则集 Validators', () => {
     // 用遍历而不是逐个断言：以后新增规则会自动纳入检查，不会出现"加了规则但漏了用例"
     for (const rule of Object.values(Validators)) {
       expect(rule.pattern).toBeInstanceOf(RegExp)
-      expect(typeof rule.message).toBe('string')
+      // P1-5 起 message 改为函数（惰性读 i18n 词条），保证切换语言后校验提示跟随语言
+      expect(typeof rule.message).toBe('function')
       expect(rule.trigger).toBe('blur')
     }
   })
