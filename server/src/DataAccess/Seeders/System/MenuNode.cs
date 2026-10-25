@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using Core.Constants;
 
 namespace DataAccess.Seeders.System
 {
@@ -35,7 +36,7 @@ namespace DataAccess.Seeders.System
             Code = code;
             // 默认赋予菜单多语言 Key（menu.{code}），词条在 zh-CN/en-US locales/*/modules/menu.ts；
             // 开启多语言后按 key 翻译，词条缺失时 i18n fallback 自动回退中文，不出现裸 key。
-            NameKey ??= $"menu.{code}";
+            NameKey ??= MenuLocalizationConsts.NameKeyPrefix + code;
 
             // Validate Permission format (must not contain dots, only lowercase letters, numbers, colons, underscores)
             if (!string.IsNullOrEmpty(permission) && !MyRegex().IsMatch(permission))

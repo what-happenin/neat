@@ -55,8 +55,10 @@ getPlatformConfig().then(async () => {
   await loadLocalizationStatus()
   const localization = getLocalizationStatus()
   if (!localization.i18nEnabled) {
-    // 关闭多语言：锁定默认语言（zh-CN）、清除本地英文偏好，避免首屏英文闪现后再回退
-    i18n.global.locale.value = (localization.defaultLanguage || 'zh-CN') as 'zh-CN' | 'en-US'
+    // 关闭多语言：锁定默认语言（zh-CN）、清除本地英文偏好，避免首屏英文闪现后再回退。
+    // defaultLanguage 走白名单校验：仅支持 i18n messages 已注册的语言，非法值回退 zh-CN，防止 App.vue elLocale 取空白屏
+    const forcedLocale: 'zh-CN' | 'en-US' = localization.defaultLanguage === 'en-US' ? 'en-US' : 'zh-CN'
+    i18n.global.locale.value = forcedLocale
     removeItem(STORAGE_KEYS.lang)
   }
   app.mount('#app')

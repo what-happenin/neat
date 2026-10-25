@@ -403,6 +403,7 @@ namespace Services.Modules.Identity
 
             // 更新属性（M1：显式逐字段回写，补全 Redirect/IsKeepAlive/IsAffix/Badge/IsHidden/ChannelId）
             existing.Name = menu.Name;
+            existing.NameKey = menu.NameKey;
             existing.SubTitle = menu.SubTitle;
             existing.Code = menu.Code;
             existing.Permission = menu.Permission;

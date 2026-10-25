@@ -49,6 +49,12 @@ export interface MenusEditDto {
      * @type {string}
      * @memberof MenusEditDto
      */
+    'nameKey'?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof MenusEditDto
+     */
     'subTitle'?: string | null;
     /**
      * 

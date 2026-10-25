@@ -318,7 +318,7 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
-         * @summary 文件上传导入行政区划 JSON（异步作业：立即返回 taskId，前端轮询状态）  示例：/admin/area/import/file
+         * @summary 文件上传导入行政区划 JSON（统一任务域：业务编排在服务层，立即返回 jobId；前端按 jobId 订阅实时事件，无轮询）  示例：/admin/area/import/file
          * @param {File} [uploadFile] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -399,9 +399,10 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
-         * @summary 查询文件导入作业进度（前端轮询）  示例：/admin/area/import/status?taskId=xxx
+         * @summary 查询文件导入作业进度（兼容旧入口，新版前端已改实时事件订阅，不再轮询）  示例：/admin/area/import/status?taskId=xxx
          * @param {string} [taskId] 
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         apiAdminSystemAreasImportStatusGet: async (taskId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
@@ -893,7 +894,7 @@ export const AreaApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 文件上传导入行政区划 JSON（异步作业：立即返回 taskId，前端轮询状态）  示例：/admin/area/import/file
+         * @summary 文件上传导入行政区划 JSON（统一任务域：业务编排在服务层，立即返回 jobId；前端按 jobId 订阅实时事件，无轮询）  示例：/admin/area/import/file
          * @param {File} [uploadFile] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -919,9 +920,10 @@ export const AreaApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 查询文件导入作业进度（前端轮询）  示例：/admin/area/import/status?taskId=xxx
+         * @summary 查询文件导入作业进度（兼容旧入口，新版前端已改实时事件订阅，不再轮询）  示例：/admin/area/import/status?taskId=xxx
          * @param {string} [taskId] 
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         async apiAdminSystemAreasImportStatusGet(taskId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
@@ -1116,7 +1118,7 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
         },
         /**
          * 
-         * @summary 文件上传导入行政区划 JSON（异步作业：立即返回 taskId，前端轮询状态）  示例：/admin/area/import/file
+         * @summary 文件上传导入行政区划 JSON（统一任务域：业务编排在服务层，立即返回 jobId；前端按 jobId 订阅实时事件，无轮询）  示例：/admin/area/import/file
          * @param {File} [uploadFile] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -1136,9 +1138,10 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
         },
         /**
          * 
-         * @summary 查询文件导入作业进度（前端轮询）  示例：/admin/area/import/status?taskId=xxx
+         * @summary 查询文件导入作业进度（兼容旧入口，新版前端已改实时事件订阅，不再轮询）  示例：/admin/area/import/status?taskId=xxx
          * @param {string} [taskId] 
          * @param {*} [options] Override http request option.
+         * @deprecated
          * @throws {RequiredError}
          */
         apiAdminSystemAreasImportStatusGet(taskId?: string, options?: any): AxiosPromise<void> {
@@ -1324,7 +1327,7 @@ export class AreaApi extends BaseAPI {
 
     /**
      * 
-     * @summary 文件上传导入行政区划 JSON（异步作业：立即返回 taskId，前端轮询状态）  示例：/admin/area/import/file
+     * @summary 文件上传导入行政区划 JSON（统一任务域：业务编排在服务层，立即返回 jobId；前端按 jobId 订阅实时事件，无轮询）  示例：/admin/area/import/file
      * @param {File} [uploadFile] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1348,9 +1351,10 @@ export class AreaApi extends BaseAPI {
 
     /**
      * 
-     * @summary 查询文件导入作业进度（前端轮询）  示例：/admin/area/import/status?taskId=xxx
+     * @summary 查询文件导入作业进度（兼容旧入口，新版前端已改实时事件订阅，不再轮询）  示例：/admin/area/import/status?taskId=xxx
      * @param {string} [taskId] 
      * @param {*} [options] Override http request option.
+     * @deprecated
      * @throws {RequiredError}
      * @memberof AreaApi
      */

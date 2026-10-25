@@ -13,6 +13,7 @@ api/dashboard-api.ts
 api/file-asset-api.ts
 api/identity-user-api.ts
 api/job-api.ts
+api/localization-api.ts
 api/login-log-api.ts
 api/menu-api.ts
 api/notify-template-api.ts
