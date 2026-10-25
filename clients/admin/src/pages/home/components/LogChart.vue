@@ -9,6 +9,7 @@
 import type { EChartsOption } from 'echarts'
 import type { SystemHealthDto } from '@/api/generated/system'
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useEcharts } from '@/composables/useEcharts'
 
 const props = withDefaults(defineProps<{
@@ -18,6 +19,8 @@ const props = withDefaults(defineProps<{
 }>(), {
   data: () => ({ normal: 0, abnormal: 0 }),
 })
+
+const { t } = useI18n()
 
 /** 无数据（正常与异常均为 0） */
 const isEmpty = computed(() => (props.data?.normal ?? 0) + (props.data?.abnormal ?? 0) === 0)
@@ -42,7 +45,7 @@ const { setOption } = useEcharts(chartRef, {
       },
       series: [
         {
-          name: '系统日志',
+          name: t('home.health.series'),
           type: 'pie',
           radius: ['40%', '70%'],
           center: ['50%', '45%'],
@@ -67,8 +70,8 @@ const { setOption } = useEcharts(chartRef, {
             show: false,
           },
           data: [
-            { value: props.data?.normal ?? 0, name: '正常', itemStyle: { color: successColor } },
-            { value: props.data?.abnormal ?? 0, name: '异常', itemStyle: { color: dangerColor } },
+            { value: props.data?.normal ?? 0, name: t('home.health.normal'), itemStyle: { color: successColor } },
+            { value: props.data?.abnormal ?? 0, name: t('home.health.abnormal'), itemStyle: { color: dangerColor } },
           ],
         },
       ],
@@ -95,7 +98,7 @@ watch(
       <!-- 图表容器常驻：useEcharts 仅 onMounted 初始化一次，切换 v-if 会导致实例丢失 -->
       <div ref="chartRef" style="width: 100%; height: 100%;" />
       <div v-if="isEmpty" class="chart-empty">
-        暂无数据
+        {{ $t('home.health.empty') }}
       </div>
     </div>
   </el-card>

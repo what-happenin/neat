@@ -1,5 +1,6 @@
 {
   "Common.DbContextNotInitialized": "DbContext not initialized, please call CreateContext first.",
   "Common.InvalidParameter": "Invalid parameter",
-  "Common.InvalidSortParameter": "Please enter valid sort parameters"
+  "Common.InvalidSortParameter": "Please enter valid sort parameters",
+  "Common.DataNotFound": "Data does not exist or has been deleted."
 }

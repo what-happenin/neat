@@ -11,6 +11,7 @@ import type { EChartsOption } from 'echarts'
 import type { TrendPointDto } from '@/api/generated/system'
 import { graphic } from 'echarts/core'
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useEcharts } from '@/composables/useEcharts'
 
 const props = withDefaults(defineProps<{
@@ -25,6 +26,8 @@ const emit = defineEmits<{
   /** 区间切换（参数为天数：7/30/365） */
   (e: 'rangeChange', days: number): void
 }>()
+
+const { t } = useI18n()
 
 /** 当前区间（与父组件请求的天数对应） */
 const dateRange = ref('30d')
@@ -78,7 +81,7 @@ function buildTrendOption(): EChartsOption {
     },
     series: [
       {
-        name: '登录次数',
+        name: t('home.trend.loginCount'),
         type: 'line',
         smooth: true,
         showSymbol: false,
@@ -121,13 +124,13 @@ function handleDateChange() {
         <span>{{ title }}</span>
         <el-radio-group v-model="dateRange" size="small" @change="handleDateChange">
           <el-radio-button value="7d">
-            近7日
+            {{ $t('home.trend.range7d') }}
           </el-radio-button>
           <el-radio-button value="30d">
-            近30日
+            {{ $t('home.trend.range30d') }}
           </el-radio-button>
           <el-radio-button value="1y">
-            近一年
+            {{ $t('home.trend.range1y') }}
           </el-radio-button>
         </el-radio-group>
       </div>
@@ -136,7 +139,7 @@ function handleDateChange() {
       <!-- 图表容器常驻：useEcharts 仅 onMounted 初始化一次，切换 v-if 会导致实例丢失 -->
       <div ref="chartRef" style="width: 100%; height: 100%;" />
       <div v-if="isEmpty" class="chart-empty">
-        暂无数据
+        {{ $t('home.trend.empty') }}
       </div>
     </div>
   </el-card>

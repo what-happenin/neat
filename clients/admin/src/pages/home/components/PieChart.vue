@@ -96,7 +96,7 @@ watch(() => props.data, () => {
       <!-- 图表容器常驻：useEcharts 仅 onMounted 初始化一次，切换 v-if 会导致实例丢失 -->
       <div ref="chartRef" style="width: 100%; height: 100%;" />
       <div v-if="isEmpty" class="chart-empty">
-        暂无数据
+        {{ $t('home.browser.empty') }}
       </div>
     </div>
   </el-card>

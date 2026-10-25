@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { DistributionItemDto, SystemEnvironmentDto, SystemHealthDto, TrendPointDto } from '@/api/generated/system'
 import type { ChartPieDataItem } from '@/components/chart/ChartPie.vue'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { DashboardApi } from '@/api/generated/system'
 import LogChart from './components/LogChart.vue'
@@ -45,17 +46,19 @@ interface StatItem {
 }
 
 /** 顶部统计卡片基础配置（数值来自 overview 接口，标签/图标/配色固定） */
-const STAT_CARD_BASE = [
-  { title: '今日活跃', unit: '人', icon: 'UserFilled', color: 'var(--el-color-primary)' },
-  { title: '用户总数', unit: '位', icon: 'User', color: 'var(--el-color-success)' },
-  { title: '组织数量', unit: '个', icon: 'OfficeBuilding', color: 'var(--el-color-warning)' },
-  { title: '近7天操作', unit: '次', icon: 'Timer', color: 'var(--el-color-info)' },
-] as const
+const { t } = useI18n()
+/** 统计卡片标题/单位（随语言切换响应式更新，数值固定 0 占位） */
+const STAT_CARD_BASE = computed(() => [
+  { title: t('home.stat.todayActive'), unit: t('home.stat.unitPeople'), icon: 'UserFilled', color: 'var(--el-color-primary)' },
+  { title: t('home.stat.userTotal'), unit: t('home.stat.unitUser'), icon: 'User', color: 'var(--el-color-success)' },
+  { title: t('home.stat.orgTotal'), unit: t('home.stat.unitOrg'), icon: 'OfficeBuilding', color: 'var(--el-color-warning)' },
+  { title: t('home.stat.operation7d'), unit: t('home.stat.unitTimes'), icon: 'Timer', color: 'var(--el-color-info)' },
+])
 
 const dashboardApi = createApi(DashboardApi)
 
 // 顶部统计卡（真实数据，来自 overview 接口）
-const stats = ref<StatItem[]>(STAT_CARD_BASE.map(item => ({ ...item, value: 0 })))
+const stats = ref<StatItem[]>(STAT_CARD_BASE.value.map(item => ({ ...item, value: 0 })))
 
 // 浏览器分布（真实数据，来自 login-ua 接口）
 const pieData = ref<ChartPieDataItem[]>([])
@@ -77,10 +80,10 @@ async function loadOverview() {
     const res = await dashboardApi.apiAdminStatisticsDashboardOverviewGet()
     const overview = res.data
     stats.value = [
-      { ...STAT_CARD_BASE[0], value: overview.todayActiveUsers ?? 0 },
-      { ...STAT_CARD_BASE[1], value: overview.userTotal ?? 0 },
-      { ...STAT_CARD_BASE[2], value: overview.orgTotal ?? 0 },
-      { ...STAT_CARD_BASE[3], value: overview.operation7d ?? 0 },
+      { ...STAT_CARD_BASE.value[0], value: overview.todayActiveUsers ?? 0 },
+      { ...STAT_CARD_BASE.value[1], value: overview.userTotal ?? 0 },
+      { ...STAT_CARD_BASE.value[2], value: overview.orgTotal ?? 0 },
+      { ...STAT_CARD_BASE.value[3], value: overview.operation7d ?? 0 },
     ]
   }
   catch {
@@ -178,17 +181,17 @@ onMounted(async () => {
     <!-- 中部图表区域 (Flex 1) -->
     <el-row :gutter="20" class="row-charts">
       <el-col :xs="24" :lg="16" class="col-chart-left">
-        <TrendChart title="登录趋势" :data="trendData" @range-change="handleRangeChange" />
+        <TrendChart :title="$t('home.trend.title')" :data="trendData" @range-change="handleRangeChange" />
       </el-col>
       <el-col :xs="24" :lg="8" class="col-chart-right">
-        <PieChart title="浏览器分布" :data="pieData" />
+        <PieChart :title="$t('home.browser.title')" :data="pieData" />
       </el-col>
     </el-row>
 
     <!-- 底部区域 (Flex 1) -->
     <el-row :gutter="20" class="row-bottom">
       <el-col :xs="24" :lg="8" class="col-bottom">
-        <LogChart title="系统健康度" :data="healthData" />
+        <LogChart :title="$t('home.health.title')" :data="healthData" />
       </el-col>
       <el-col :xs="24" :lg="8" class="col-bottom">
         <SystemInfo :user="user" :config="config" :environment="environment" />

@@ -1,5 +1,6 @@
 {
   "Common.DbContextNotInitialized": "DbContext 尚未初始化，请先调用 CreateContext。",
   "Common.InvalidParameter": "参数不符合规范",
-  "Common.InvalidSortParameter": "请输入正确的排序参数"
+  "Common.InvalidSortParameter": "请输入正确的排序参数",
+  "Common.DataNotFound": "数据不存在或已删除"
 }
