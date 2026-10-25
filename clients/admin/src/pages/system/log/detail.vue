@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { AuditLogApi } from '@/api/generated/system'
 
@@ -43,6 +44,7 @@ const emits = defineEmits<{
 }>()
 
 const auditLogApi = createApi(AuditLogApi)
+const { t } = useI18n()
 
 const visible = computed({
   get: () => props.modelValue,
@@ -145,7 +147,7 @@ function openFull(title: string, jsonStr?: string | null) {
   <el-dialog
     v-model="visible"
     class="log-detail-dialog"
-    title="日志详情"
+    :title="$t('system.requestLog.title')"
     width="1280px"
     append-to-body
     destroy-on-close
@@ -153,64 +155,64 @@ function openFull(title: string, jsonStr?: string | null) {
     <div v-if="currentLog" class="detail-container">
       <el-tabs v-model="activeTab" type="border-card">
         <!-- 基本信息 Tab -->
-        <el-tab-pane label="基本信息" name="basic">
+        <el-tab-pane :label="$t('system.requestLog.tab.basic')" name="basic">
           <el-descriptions :column="2" border label-width="110px">
-            <el-descriptions-item label="操作用户">
+            <el-descriptions-item :label="$t('system.requestLog.operatorUser')">
               {{ currentLog.userName }}
             </el-descriptions-item>
-            <el-descriptions-item label="IP地址">
+            <el-descriptions-item :label="$t('system.requestLog.ipAddress')">
               {{ currentLog.ip }}
             </el-descriptions-item>
-            <el-descriptions-item label="控制器">
+            <el-descriptions-item :label="$t('system.requestLog.controller')">
               {{ currentLog.controllerName || '-' }}
             </el-descriptions-item>
-            <el-descriptions-item label="动作">
+            <el-descriptions-item :label="$t('system.requestLog.action')">
               {{ currentLog.actionName || '-' }}
             </el-descriptions-item>
-            <el-descriptions-item label="请求方式">
+            <el-descriptions-item :label="$t('system.requestLog.method')">
               <el-tag size="small">
                 {{ currentLog.method }}
               </el-tag>
             </el-descriptions-item>
-            <el-descriptions-item label="状态码">
+            <el-descriptions-item :label="$t('system.requestLog.statusCode')">
               <el-tag :type="(currentLog.statusCode ?? 0) >= 400 ? 'danger' : 'success'">
                 {{ currentLog.statusCode }}
               </el-tag>
             </el-descriptions-item>
-            <el-descriptions-item label="耗时">
+            <el-descriptions-item :label="$t('system.requestLog.duration')">
               <span :style="{ color: (currentLog.duration ?? 0) > 1000 ? 'orange' : 'inherit' }">{{ currentLog.duration }}ms</span>
             </el-descriptions-item>
-            <el-descriptions-item label="操作时间">
+            <el-descriptions-item :label="$t('system.requestLog.createdTime')">
               {{ currentLog.createdTime }}
             </el-descriptions-item>
-            <el-descriptions-item label="操作系统">
+            <el-descriptions-item :label="$t('system.requestLog.os')">
               {{ currentLog.osInfo || '-' }}
             </el-descriptions-item>
-            <el-descriptions-item label="浏览器">
+            <el-descriptions-item :label="$t('system.requestLog.browser')">
               {{ currentLog.browserInfo || '-' }}
             </el-descriptions-item>
 
-            <el-descriptions-item label="请求地址" :span="2">
+            <el-descriptions-item :label="$t('system.requestLog.requestUrl')" :span="2">
               {{ currentLog.path }}
             </el-descriptions-item>
-            <el-descriptions-item label="URL参数" :span="2">
+            <el-descriptions-item :label="$t('system.requestLog.urlParams')" :span="2">
               <div style="word-break: break-all;">
                 {{ currentLog.query || '-' }}
               </div>
             </el-descriptions-item>
 
-            <el-descriptions-item label="请求头" :span="2">
+            <el-descriptions-item :label="$t('system.requestLog.requestHeaders')" :span="2">
               <div v-if="parsedHeaders.length > 0" class="headers-box">
                 <div v-for="(item, index) in parsedHeaders" :key="index" class="header-row">
                   <span
                     v-copy:click="item.key"
                     class="header-key"
-                    :title="`复制 ${item.key}`"
+                    :title="`${$t('system.requestLog.copy')} ${item.key}`"
                   >{{ item.key }}:</span>
                   <span
                     v-copy:click="String(item.value)"
                     class="header-val"
-                    title="点击复制该值"
+                    :title="$t('system.requestLog.copyValue')"
                   >{{ item.value }}</span>
                 </div>
               </div>
@@ -222,13 +224,13 @@ function openFull(title: string, jsonStr?: string | null) {
         </el-tab-pane>
 
         <!-- 请求/响应信息 Tab -->
-        <el-tab-pane label="请求/响应信息" name="req_res">
+        <el-tab-pane :label="$t('system.requestLog.tab.reqRes')" name="req_res">
           <el-descriptions :column="1" border direction="vertical">
-            <el-descriptions-item label="请求Body">
+            <el-descriptions-item :label="$t('system.requestLog.requestBody')">
               <div class="json-wrapper">
                 <div class="json-tools">
-                  <el-button link type="primary" size="small" icon="FullScreen" @click="openFull('请求Body', currentLog.body)">
-                    全屏查看
+                  <el-button link type="primary" size="small" icon="FullScreen" @click="openFull(t('system.requestLog.requestBody'), currentLog.body)">
+                    {{ $t('system.requestLog.fullscreen') }}
                   </el-button>
                 </div>
                 <div class="json-scroll">
@@ -244,11 +246,11 @@ function openFull(title: string, jsonStr?: string | null) {
               </div>
             </el-descriptions-item>
 
-            <el-descriptions-item label="响应Body">
+            <el-descriptions-item :label="$t('system.requestLog.responseBody')">
               <div class="json-wrapper">
                 <div class="json-tools">
-                  <el-button link type="primary" size="small" icon="FullScreen" @click="openFull('响应Body', currentLog.responseBody)">
-                    全屏查看
+                  <el-button link type="primary" size="small" icon="FullScreen" @click="openFull(t('system.requestLog.responseBody'), currentLog.responseBody)">
+                    {{ $t('system.requestLog.fullscreen') }}
                   </el-button>
                 </div>
                 <div class="json-scroll">
@@ -267,11 +269,11 @@ function openFull(title: string, jsonStr?: string | null) {
         </el-tab-pane>
 
         <!-- 异常信息 Tab -->
-        <el-tab-pane label="异常信息" name="error">
+        <el-tab-pane :label="$t('system.requestLog.tab.error')" name="error">
           <div v-if="currentLog.errorMessage" class="error-box">
             <pre>{{ currentLog.errorMessage }}</pre>
           </div>
-          <el-empty v-else description="无异常信息" />
+          <el-empty v-else :description="$t('system.requestLog.noError')" />
         </el-tab-pane>
       </el-tabs>
     </div>

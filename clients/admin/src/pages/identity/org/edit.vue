@@ -4,6 +4,7 @@ import type { ComponentPublicInstance, PropType } from 'vue'
 import type { OrgReqDto } from '@/api/generated/system'
 import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
 import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { OrgApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
@@ -41,6 +42,7 @@ const props = defineProps({
 })
 const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 const proxy = getCurrentInstance()!.proxy as PageProxy
+const { t } = useI18n()
 const editFormRef = ref<FormInstance>()
 const orgApi = createApi(OrgApi)
 
@@ -50,7 +52,7 @@ const dialogVisible = computed({
 })
 
 const currentId = computed(() => props.id || 0)
-const dialogTitle = computed(() => (currentId.value > 0 ? '编辑组织' : '新增组织'))
+const dialogTitle = computed(() => (currentId.value > 0 ? t('identity.org.dialog.editTitle') : t('identity.org.dialog.addTitle')))
 
 // 默认模型
 function createDefaultModel(id = 0, parentId: number | null = null): OrgFormModel {
@@ -79,8 +81,8 @@ const datas = reactive<{
   parentList: [],
   model: createDefaultModel(),
   rules: {
-    name: [{ required: true, message: '请输入组织名称', trigger: 'blur' }],
-    type: [{ required: true, message: '请选择组织类型', trigger: 'change' }],
+    name: [{ required: true, message: t('identity.org.validate.inputName'), trigger: 'blur' }],
+    type: [{ required: true, message: t('identity.org.validate.selectType'), trigger: 'change' }],
   },
 })
 
@@ -155,11 +157,11 @@ async function submitForm() {
     // 表单模型与生成 DTO 形状一致（type 为数字枚举），断言仅用于通过类型检查，发送内容不变
     if (currentId.value > 0) {
       await orgApi.apiAdminIdentityOrgIdPut(currentId.value, payload as unknown as OrgReqDto)
-      proxy.$message.success('修改成功')
+      proxy.$message.success(t('identity.org.tips.updateSuccess'))
     }
     else {
       await orgApi.apiAdminIdentityOrgPost(payload as unknown as OrgReqDto)
-      proxy.$message.success('新增成功')
+      proxy.$message.success(t('identity.org.tips.addSuccess'))
     }
     emits('saved')
 
@@ -200,24 +202,24 @@ async function submitForm() {
             <!-- 第一行：上级组织和组织类型 -->
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item prop="parentId" label="上级组织">
+                <el-form-item prop="parentId" :label="$t('identity.org.parentOrg')">
                   <DropdownSelect
                     v-model="datas.model.parentId"
                     :data="datas.parentList"
                     :props-options="{ label: 'name' }"
                     :disabled-id="datas.model.id"
-                    placeholder="无 (作为根组织)"
+                    :placeholder="$t('identity.org.placeholder.noParent')"
                     :clearable="true"
                   />
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item prop="type" label="组织类型">
-                  <el-select v-model="datas.model.type" placeholder="请选择类型" style="width:100%">
-                    <el-option label="公司" :value="10" />
-                    <el-option label="学校" :value="100" />
-                    <el-option label="部门" :value="200" />
-                    <el-option label="班级" :value="300" />
+                <el-form-item prop="type" :label="$t('identity.org.type')">
+                  <el-select v-model="datas.model.type" :placeholder="$t('identity.org.placeholder.selectType')" style="width:100%">
+                    <el-option :label="$t('identity.org.typeCompany')" :value="10" />
+                    <el-option :label="$t('identity.org.typeSchool')" :value="100" />
+                    <el-option :label="$t('identity.org.typeDept')" :value="200" />
+                    <el-option :label="$t('identity.org.typeClass')" :value="300" />
                   </el-select>
                 </el-form-item>
               </el-col>
@@ -226,13 +228,13 @@ async function submitForm() {
             <!-- 第二行：名称和编码 -->
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item prop="name" label="组织名称">
-                  <el-input v-model="datas.model.name" placeholder="必填，50字符内" />
+                <el-form-item prop="name" :label="$t('identity.org.name')">
+                  <el-input v-model="datas.model.name" :placeholder="$t('identity.org.placeholder.name')" />
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item prop="code" label="组织编码">
-                  <el-input v-model="datas.model.code" placeholder="可选，唯一标识" />
+                <el-form-item prop="code" :label="$t('identity.org.code')">
+                  <el-input v-model="datas.model.code" :placeholder="$t('identity.org.placeholder.code')" />
                 </el-form-item>
               </el-col>
             </el-row>
@@ -240,13 +242,13 @@ async function submitForm() {
             <!-- 第三行：负责人和电话 -->
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item prop="leader" label="负责人">
-                  <el-input v-model="datas.model.leader" placeholder="负责人姓名" />
+                <el-form-item prop="leader" :label="$t('identity.org.leader')">
+                  <el-input v-model="datas.model.leader" :placeholder="$t('identity.org.placeholder.leader')" />
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item prop="phone" label="联系电话">
-                  <el-input v-model="datas.model.phone" placeholder="联系电话" />
+                <el-form-item prop="phone" :label="$t('identity.org.contactPhone')">
+                  <el-input v-model="datas.model.phone" :placeholder="$t('identity.org.contactPhone')" />
                 </el-form-item>
               </el-col>
             </el-row>
@@ -254,7 +256,7 @@ async function submitForm() {
             <!-- 第四行：排序和启用 -->
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item prop="sortOrder" label="排序数字">
+                <el-form-item prop="sortOrder" :label="$t('identity.org.sortNumber')">
                   <el-input-number
                     v-model="datas.model.sortOrder"
                     :min="0"
@@ -267,18 +269,18 @@ async function submitForm() {
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item label="是否启用">
+                <el-form-item :label="$t('identity.org.isEnabled')">
                   <el-switch v-model="datas.model.isActive" />
                 </el-form-item>
               </el-col>
             </el-row>
 
-            <el-form-item prop="address" label="详细地址">
-              <el-input v-model="datas.model.address" placeholder="地址" />
+            <el-form-item prop="address" :label="$t('identity.org.address')">
+              <el-input v-model="datas.model.address" :placeholder="$t('identity.org.placeholder.address')" />
             </el-form-item>
 
-            <el-form-item label="备注描述">
-              <el-input v-model="datas.model.description" type="textarea" placeholder="500个字符内" :rows="3" />
+            <el-form-item :label="$t('identity.org.description')">
+              <el-input v-model="datas.model.description" type="textarea" :placeholder="$t('identity.org.placeholder.description')" :rows="3" />
             </el-form-item>
           </div>
         </el-form>
@@ -287,10 +289,10 @@ async function submitForm() {
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="closeDialog">
-            取 消
+            {{ $t('common.cancel') }}
           </el-button>
           <el-button type="primary" :loading="datas.loading" @click="submitForm">
-            确 认
+            {{ $t('common.confirm') }}
           </el-button>
         </div>
       </template>

@@ -2,6 +2,7 @@
 import type { ComponentPublicInstance } from 'vue'
 import { InfoFilled } from '@element-plus/icons-vue'
 import { getCurrentInstance, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import AccountForm from './setting/AccountForm.vue'
@@ -17,6 +18,7 @@ type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('ele
  * 每个子组件自包含 model/rules/load/save，本壳仅负责编排（加载全部 / 保存当前 Tab）。
  */
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const { t } = useI18n()
 
 // 当前激活的 Tab（保存按钮按此提交对应表单）
 const activeTab = ref('info')
@@ -52,7 +54,7 @@ async function saveCurrentTab() {
   }
 
   await form.save()
-  proxy.$message.success('保存成功')
+  proxy.$message.success(t('common.saveSuccess'))
 }
 
 onMounted(() => {
@@ -62,41 +64,41 @@ onMounted(() => {
 
 <template>
   <PageContainer>
-    <PageForm title="系统设置">
+    <PageForm :title="$t('system.config.title')">
       <template #headerExtra>
         <span class="save-tip">
           <el-icon class="save-tip__icon"><InfoFilled /></el-icon>
-          所有配置保存后立即生效，无需重启服务
+          {{ $t('system.config.saveTip') }}
         </span>
       </template>
       <el-tabs v-model="activeTab">
         <!-- 基本信息 -->
-        <el-tab-pane label="基本信息" name="info">
+        <el-tab-pane :label="$t('system.config.tab.info')" name="info">
           <SiteBaseForm ref="siteFormRef" />
         </el-tab-pane>
 
         <!-- 账号设置（注册 + 安全策略） -->
-        <el-tab-pane label="账号设置" name="account">
+        <el-tab-pane :label="$t('system.config.tab.account')" name="account">
           <AccountForm ref="accountFormRef" />
         </el-tab-pane>
 
         <!-- 邮箱设置 -->
-        <el-tab-pane label="邮箱设置" name="email">
+        <el-tab-pane :label="$t('system.config.tab.email')" name="email">
           <EmailForm ref="emailFormRef" />
         </el-tab-pane>
 
         <!-- 上传设置 -->
-        <el-tab-pane label="上传设置" name="upload">
+        <el-tab-pane :label="$t('system.config.tab.upload')" name="upload">
           <StorageForm ref="storageFormRef" />
         </el-tab-pane>
       </el-tabs>
 
       <template #footer>
         <el-button type="primary" @click="saveCurrentTab">
-          确认保存
+          {{ $t('system.config.confirmSave') }}
         </el-button>
         <el-button plain @click="$nav.back()">
-          返回上一页
+          {{ $t('system.config.back') }}
         </el-button>
       </template>
     </PageForm>

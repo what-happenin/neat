@@ -3,6 +3,7 @@ import type { EChartsOption } from 'echarts'
 import type { TrendPointDto } from '@/api/generated/system'
 import { DataAnalysis, DataLine, Flag } from '@element-plus/icons-vue'
 import { computed, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { DashboardApi } from '@/api/generated/system'
 import { useEcharts } from '@/composables/useEcharts'
@@ -17,6 +18,8 @@ const props = withDefaults(defineProps<{
 const emits = defineEmits<{
   'update:modelValue': [val: boolean]
 }>()
+
+const { t } = useI18n()
 
 const visible = computed({
   get: () => props.modelValue,
@@ -91,7 +94,7 @@ function buildOption(): EChartsOption {
     tooltip: {
       formatter: (params: unknown) => {
         const { value } = params as { value: [string, number] }
-        return `${value[0]}：${value[1]} 次成功登录`
+        return `${value[0]}：${value[1]} ${t('system.loginLog.trend.successTimes')}`
       },
     },
     // 颜色图例：从浅到深的主题色渐变，0 与缺失日期同为浅灰
@@ -103,7 +106,7 @@ function buildOption(): EChartsOption {
       bottom: 0,
       itemWidth: 12,
       itemHeight: 80,
-      text: ['多', '少'],
+      text: [t('system.loginLog.trend.more'), t('system.loginLog.trend.less')],
       textStyle: { color: '#909399' },
       inRange: {
         color: ['#ebedf0', `${primaryColor}33`, `${primaryColor}80`, primaryColor],
@@ -126,8 +129,8 @@ function buildOption(): EChartsOption {
       // 只保留月份标签，星期行标签省略（格子行稀疏，回归信息量有限）
       dayLabel: { show: false },
       monthLabel: {
-        // 中文月份标签：1月 ~ 12月
-        nameMap: ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'],
+        // 月份标签：按当前语言输出 1月 ~ 12月
+        nameMap: Array.from({ length: 12 }, (_, i) => t('system.loginLog.trend.monthName', { month: i + 1 })),
         color: '#909399',
       },
     },
@@ -149,7 +152,7 @@ watch(trendData, () => setOption(), { deep: true })
 <template>
   <el-dialog
     v-model="visible"
-    title="登录趋势（近一年每日成功登录）"
+    :title="$t('system.loginLog.trend.title')"
     width="1000px"
     append-to-body
   >
@@ -161,7 +164,7 @@ watch(trendData, () => setOption(), { deep: true })
             <el-icon><DataAnalysis /></el-icon>
           </div>
           <div class="stat-info">
-            <span class="stat-label">全年成功次数</span>
+            <span class="stat-label">{{ $t('system.loginLog.trend.total') }}</span>
             <span class="stat-value">{{ summary.total }}</span>
           </div>
         </div>
@@ -170,7 +173,7 @@ watch(trendData, () => setOption(), { deep: true })
             <el-icon><DataLine /></el-icon>
           </div>
           <div class="stat-info">
-            <span class="stat-label">日均</span>
+            <span class="stat-label">{{ $t('system.loginLog.trend.avg') }}</span>
             <span class="stat-value">{{ summary.avg }}</span>
           </div>
         </div>
@@ -179,7 +182,7 @@ watch(trendData, () => setOption(), { deep: true })
             <el-icon><Flag /></el-icon>
           </div>
           <div class="stat-info">
-            <span class="stat-label">峰值日</span>
+            <span class="stat-label">{{ $t('system.loginLog.trend.peak') }}</span>
             <span class="stat-value">{{ summary.peak }}</span>
             <span class="stat-date">{{ summary.peakDate }}</span>
           </div>
@@ -187,7 +190,7 @@ watch(trendData, () => setOption(), { deep: true })
       </div>
       <!-- 图表容器常驻：useEcharts 仅初始化一次，不支持 v-if 重建 -->
       <div v-show="trendData.length > 0" ref="chartRef" class="trend-chart" />
-      <el-empty v-if="trendData.length === 0" description="暂无登录数据" />
+      <el-empty v-if="trendData.length === 0" :description="$t('system.loginLog.trend.empty')" />
     </div>
   </el-dialog>
 </template>

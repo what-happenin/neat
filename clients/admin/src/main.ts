@@ -35,7 +35,6 @@ app.config.errorHandler = (err, _instance, info) => {
 app.use(store)
 // 应用已保存的颜色主题（须在挂载前，避免首屏闪烁；默认主题不会写入任何属性）
 useThemeStore().init()
-app.use(router)
 app.use(JsonViewer)
 // 全局引入El图标
 Object.keys(ElIcon).forEach((key) => {
@@ -61,5 +60,8 @@ getPlatformConfig().then(async () => {
     i18n.global.locale.value = forcedLocale
     removeItem(STORAGE_KEYS.lang)
   }
+  // 多语言开关状态已就绪后再装路由：路由初始导航会触发 loadRoutes → transformMenus，
+  // 需保证 getLocalizationStatus().i18nEnabled 已从后端加载，否则菜单按 i18nEnabled=false 缓存中文快照
+  app.use(router)
   app.mount('#app')
 })

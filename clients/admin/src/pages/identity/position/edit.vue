@@ -3,6 +3,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
 import type { PositionReqDto } from '@/api/generated/system'
 import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { PositionApi } from '@/api/generated/system'
 import PageForm from '@/components/layout/PageForm.vue'
@@ -45,6 +46,7 @@ const positionApi = createApi(PositionApi)
 // ---------------------------------------------------------------------------
 
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const { t } = useI18n()
 const formRef = ref<FormInstance | null>(null)
 const dialogVisible = computed({
   get: () => props.modelValue,
@@ -72,16 +74,16 @@ const datas = reactive<{
   model: createDefaultModel(props.id),
   rules: {
     sortOrder: [
-      { required: true, message: '显示排序不能为空', trigger: 'blur' },
+      { required: true, message: t('identity.position.validate.sortOrderRequired'), trigger: 'blur' },
     ],
     isActive: [
-      { required: true, message: '状态不能为空', trigger: 'blur' },
+      { required: true, message: t('identity.position.validate.statusRequired'), trigger: 'blur' },
     ],
   },
 })
 
 const dialogTitle = computed(() =>
-  datas.model.id > 0 ? '编辑岗位' : '新增岗位',
+  datas.model.id > 0 ? t('identity.position.dialog.editTitle') : t('identity.position.dialog.addTitle'),
 )
 
 const currentId = computed(() => props.id || 0)
@@ -103,10 +105,10 @@ async function initData() {
 
 // 提交
 async function submitForm() {
-  if (!formRef.value) 
+  if (!formRef.value)
 return
   const valid = await formRef.value.validate().catch(() => false)
-  if (!valid) 
+  if (!valid)
 return
 
   const payload = { ...datas.model }
@@ -124,7 +126,7 @@ return
       const res: any = await positionApi.apiAdminIdentityPositionsPost(payload)
       datas.model = (res?.data ?? res) as unknown as PositionFormModel
     }
-    proxy.$message.success('保存成功')
+    proxy.$message.success(t('common.saveSuccess'))
     emits('saved', payload)
     closeDialog()
   }
@@ -173,33 +175,33 @@ onMounted(async () => {
         <el-form ref="formRef" :model="datas.model" :rules="datas.rules" label-width="120px" @submit.prevent>
           <el-row :gutter="20">
             <el-col :span="12">
-              <el-form-item label="岗位名称" prop="name">
+              <el-form-item :label="$t('identity.position.name')" prop="name">
                 <el-input
                   v-model="datas.model.name"
-                  placeholder="请输入岗位名称"
+                  :placeholder="$t('identity.position.placeholder.name')"
                 />
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="岗位编码" prop="code">
+              <el-form-item :label="$t('identity.position.code')" prop="code">
                 <el-input
                   v-model="datas.model.code"
-                  placeholder="请输入岗位编码"
+                  :placeholder="$t('identity.position.placeholder.code')"
                 />
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="岗位描述" prop="description">
+              <el-form-item :label="$t('identity.position.description')" prop="description">
                 <el-input
                   v-model="datas.model.description"
                   type="textarea"
                   :rows="3"
-                  placeholder="请输入岗位描述"
+                  :placeholder="$t('identity.position.placeholder.description')"
                 />
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="显示排序" prop="sortOrder">
+              <el-form-item :label="$t('identity.position.sortOrder')" prop="sortOrder">
                 <el-input-number
                   v-model="datas.model.sortOrder"
                   :min="0"
@@ -209,7 +211,7 @@ onMounted(async () => {
               </el-form-item>
             </el-col>
             <el-col :span="12">
-              <el-form-item label="状态" prop="isActive">
+              <el-form-item :label="$t('identity.position.field.status')" prop="isActive">
                 <el-switch v-model="datas.model.isActive" :active-value="true" :inactive-value="false" />
               </el-form-item>
             </el-col>
@@ -220,10 +222,10 @@ onMounted(async () => {
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="closeDialog">
-            取消
+            {{ $t('common.cancel') }}
           </el-button>
           <el-button type="primary" :loading="datas.loading" @click="submitForm">
-            确定
+            {{ $t('common.confirm') }}
           </el-button>
         </div>
       </template>

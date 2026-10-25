@@ -3,6 +3,7 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { AccountRegisterConfig, AccountSettingConfigDto, SecurityPolicyConfig } from '@/api/generated/system'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { ConfigApi } from '@/api/generated/system'
 
@@ -11,21 +12,22 @@ defineOptions({ name: 'AccountForm' })
 
 const configApi = createApi(ConfigApi)
 const formRef = ref<FormInstance | null>(null)
+const { t } = useI18n()
 
 const rules: FormRules = {
   // 与后端 AccountRegisterConfig [Required] 对齐的必填校验
-  regStatus: [{ required: true, message: '请选择注册设置', trigger: 'change' }],
-  regVerify: [{ required: true, message: '请选择注册审核', trigger: 'change' }],
-  regMsgStatus: [{ required: true, message: '请选择欢迎消息发送方式', trigger: 'change' }],
-  regKeywords: [{ required: true, message: '请填写用户名保留关键字', trigger: 'blur' }],
-  regCtrl: [{ required: true, message: '请填写注册间隔限制', trigger: 'blur' }],
-  regCodeCtrl: [{ required: true, message: '请填写验证码发送间隔', trigger: 'blur' }],
-  regCodeLength: [{ required: true, message: '请填写验证码位数', trigger: 'blur' }],
-  regSmsExpired: [{ required: true, message: '请填写短信有效期', trigger: 'blur' }],
-  regEmailExpired: [{ required: true, message: '请填写邮件有效期', trigger: 'blur' }],
-  regRules: [{ required: true, message: '请选择是否启用注册协议', trigger: 'change' }],
+  regStatus: [{ required: true, message: t('system.setting.account.validate.selectRegStatus'), trigger: 'change' }],
+  regVerify: [{ required: true, message: t('system.setting.account.validate.selectRegVerify'), trigger: 'change' }],
+  regMsgStatus: [{ required: true, message: t('system.setting.account.validate.selectMsgStatus'), trigger: 'change' }],
+  regKeywords: [{ required: true, message: t('system.setting.account.validate.enterKeywords'), trigger: 'blur' }],
+  regCtrl: [{ required: true, message: t('system.setting.account.validate.enterRegCtrl'), trigger: 'blur' }],
+  regCodeCtrl: [{ required: true, message: t('system.setting.account.validate.enterCodeCtrl'), trigger: 'blur' }],
+  regCodeLength: [{ required: true, message: t('system.setting.account.validate.enterCodeLength'), trigger: 'blur' }],
+  regSmsExpired: [{ required: true, message: t('system.setting.account.validate.enterSmsExpired'), trigger: 'blur' }],
+  regEmailExpired: [{ required: true, message: t('system.setting.account.validate.enterEmailExpired'), trigger: 'blur' }],
+  regRules: [{ required: true, message: t('system.setting.account.validate.selectRegRules'), trigger: 'change' }],
   // 安全策略必填（对应 SecurityPolicyConfig 默认值语义）
-  passwordComplexityLevel: [{ required: true, message: '请选择密码复杂度档位', trigger: 'change' }],
+  passwordComplexityLevel: [{ required: true, message: t('system.setting.account.validate.selectComplexity'), trigger: 'change' }],
 }
 
 const model = reactive<Partial<AccountRegisterConfig & SecurityPolicyConfig>>({
@@ -54,7 +56,7 @@ async function load() {
 async function save() {
   const valid = await formRef.value?.validate().catch(() => false)
   if (!valid) {
-    throw new Error('表单校验未通过')
+    throw new Error(t('system.setting.account.validate.formInvalid'))
   }
   // 按聚合 DTO 组装：注册设置 + 安全策略一次提交（后端分别落库）
   const payload: AccountSettingConfigDto = {
@@ -90,25 +92,25 @@ defineExpose({ load, save })
   <el-form ref="formRef" :model="model" :rules="rules" label-width="150px">
     <el-card shadow="never" class="setting-card">
       <template #header>
-        <span>注册设置</span>
+        <span>{{ $t('system.setting.account.regSettings') }}</span>
       </template>
       <el-row :gutter="16">
         <el-col :xs="24" :sm="12">
           <el-form-item>
             <template #label>
               <span class="label-help">
-                <span>注册设置</span>
-                <el-tooltip content="开放：访客可自助注册账号；关闭：仅由管理员后台建号" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.regSettings') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.regStatus')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>
             </template>
             <el-radio-group v-model="model.regStatus">
               <el-radio-button :value="0">
-                开放注册
+                {{ $t('system.setting.account.openRegister') }}
               </el-radio-button>
               <el-radio-button :value="1">
-                关闭注册
+                {{ $t('system.setting.account.closeRegister') }}
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
@@ -117,18 +119,18 @@ defineExpose({ load, save })
           <el-form-item>
             <template #label>
               <span class="label-help">
-                <span>注册审核</span>
-                <el-tooltip content="人工审核：新注册账号需管理员审核通过后启用" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.regVerify') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.regVerify')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>
             </template>
             <el-radio-group v-model="model.regVerify">
               <el-radio-button :value="0">
-                不需要
+                {{ $t('system.setting.account.notRequired') }}
               </el-radio-button>
               <el-radio-button :value="1">
-                人工审核
+                {{ $t('system.setting.account.manualReview') }}
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
@@ -137,28 +139,28 @@ defineExpose({ load, save })
           <el-form-item>
             <template #label>
               <span class="label-help">
-                <span>默认注册角色</span>
-                <el-tooltip content="注册成功的新账号自动加入的角色（如 Member）" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.defaultRole') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.defaultRole')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>
             </template>
-            <el-input v-model="model.defaultRole" placeholder="注册用户默认角色名（如 Member）" />
+            <el-input v-model="model.defaultRole" :placeholder="$t('system.setting.account.placeholder.defaultRole')" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="12">
           <el-form-item>
             <template #label>
               <span class="label-help">
-                <span>注册间隔限制</span>
-                <el-tooltip content="同一 IP 每小时允许注册次数，0 表示不限制" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.regInterval') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.regInterval')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>
             </template>
-            <el-input v-model="model.regCtrl" placeholder="IP注册间隔限制(小时)，0不限制">
+            <el-input v-model="model.regCtrl" :placeholder="$t('system.setting.account.placeholder.regInterval')">
               <template #append>
-                小时
+                {{ $t('system.setting.account.hourUnit') }}
               </template>
             </el-input>
           </el-form-item>
@@ -167,13 +169,13 @@ defineExpose({ load, save })
           <el-form-item>
             <template #label>
               <span class="label-help">
-                <span>保留关键字</span>
-                <el-tooltip content="不允许注册为用户名的保留词，逗号分隔" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.reservedKeywords') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.reservedKeywords')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>
             </template>
-            <el-input v-model="model.regKeywords" placeholder="用户名保留关键字，逗号分隔" />
+            <el-input v-model="model.regKeywords" :placeholder="$t('system.setting.account.placeholder.reservedKeywords')" />
           </el-form-item>
         </el-col>
         <!-- 注册协议：与注册上下文强相关，紧随注册设置展示 -->
@@ -181,8 +183,8 @@ defineExpose({ load, save })
           <el-form-item>
             <template #label>
               <span class="label-help">
-                <span>启用协议</span>
-                <el-tooltip content="开启后注册页面需勾选同意注册协议方可提交" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.enableAgreement') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.enableAgreement')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>
@@ -195,13 +197,13 @@ defineExpose({ load, save })
           <el-form-item>
             <template #label>
               <span class="label-help">
-                <span>协议内容</span>
-                <el-tooltip content="注册页展示的许可协议正文" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.agreementContent') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.agreementContent')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>
             </template>
-            <el-input v-model="model.regRulesTxt" type="textarea" :rows="5" placeholder="注册许可协议内容" />
+            <el-input v-model="model.regRulesTxt" type="textarea" :rows="5" :placeholder="$t('system.setting.account.placeholder.agreementContent')" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -209,15 +211,15 @@ defineExpose({ load, save })
 
     <el-card shadow="never" class="setting-card">
       <template #header>
-        <span>验证码设置</span>
+        <span>{{ $t('system.setting.account.codeSettings') }}</span>
       </template>
       <el-row :gutter="16">
         <el-col :xs="24" :sm="12">
           <el-form-item>
             <template #label>
               <span class="label-help">
-                <span>验证码位数</span>
-                <el-tooltip content="邮箱/短信验证码的数字位数" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.codeLength') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.codeLength')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>
@@ -229,15 +231,15 @@ defineExpose({ load, save })
           <el-form-item>
             <template #label>
               <span class="label-help">
-                <span>发送间隔</span>
-                <el-tooltip content="同一验证码的重复发送间隔，防止短信轰炸" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.sendInterval') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.sendInterval')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>
             </template>
-            <el-input v-model="model.regCodeCtrl" placeholder="验证码发送间隔(分钟)">
+            <el-input v-model="model.regCodeCtrl" :placeholder="$t('system.setting.account.placeholder.sendInterval')">
               <template #append>
-                分钟
+                {{ $t('system.setting.account.minuteUnit') }}
               </template>
             </el-input>
           </el-form-item>
@@ -246,15 +248,15 @@ defineExpose({ load, save })
           <el-form-item>
             <template #label>
               <span class="label-help">
-                <span>短信有效期</span>
-                <el-tooltip content="短信验证码在多少分钟内有效" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.smsExpired') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.smsExpired')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>
             </template>
-            <el-input v-model="model.regSmsExpired" placeholder="短信验证码有效期(分钟)">
+            <el-input v-model="model.regSmsExpired" :placeholder="$t('system.setting.account.placeholder.smsExpired')">
               <template #append>
-                分钟
+                {{ $t('system.setting.account.minuteUnit') }}
               </template>
             </el-input>
           </el-form-item>
@@ -263,15 +265,15 @@ defineExpose({ load, save })
           <el-form-item>
             <template #label>
               <span class="label-help">
-                <span>邮件有效期</span>
-                <el-tooltip content="邮件链接式验证在多少天内有效" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.emailExpired') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.emailExpired')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>
             </template>
-            <el-input v-model="model.regEmailExpired" placeholder="邮件链接有效期(天)">
+            <el-input v-model="model.regEmailExpired" :placeholder="$t('system.setting.account.placeholder.emailExpired')">
               <template #append>
-                天
+                {{ $t('system.setting.account.dayUnit') }}
               </template>
             </el-input>
           </el-form-item>
@@ -281,39 +283,39 @@ defineExpose({ load, save })
 
     <el-card shadow="never" class="setting-card">
       <template #header>
-        <span>欢迎消息</span>
+        <span>{{ $t('system.setting.account.welcomeMessage') }}</span>
       </template>
       <el-row :gutter="16">
         <el-col :xs="24" :sm="12">
           <el-form-item>
             <template #label>
               <span class="label-help">
-                <span>发送方式</span>
-                <el-tooltip content="注册成功后向新账号发送欢迎消息的渠道" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.sendMethod') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.sendMethod')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>
             </template>
             <el-radio-group v-model="model.regMsgStatus">
               <el-radio-button :value="0">
-                不发送
+                {{ $t('system.setting.account.notSend') }}
               </el-radio-button>
               <el-radio-button :value="1">
-                站内信
+                {{ $t('system.setting.account.siteMessage') }}
               </el-radio-button>
               <el-radio-button :value="2">
-                邮件
+                {{ $t('system.setting.account.email') }}
               </el-radio-button>
               <el-radio-button :value="3">
-                短信
+                {{ $t('system.setting.account.sms') }}
               </el-radio-button>
             </el-radio-group>
           </el-form-item>
         </el-col>
         <!-- 大段文本输入独占一行 -->
         <el-col v-if="(model.regMsgStatus ?? 0) > 0" :span="24">
-          <el-form-item label="消息内容">
-            <el-input v-model="model.regMsgTxt" type="textarea" :rows="3" placeholder="欢迎消息内容" />
+          <el-form-item :label="$t('system.setting.account.messageContent')">
+            <el-input v-model="model.regMsgTxt" type="textarea" :rows="3" :placeholder="$t('system.setting.account.placeholder.messageContent')" />
           </el-form-item>
         </el-col>
       </el-row>
@@ -322,16 +324,16 @@ defineExpose({ load, save })
     <!-- 安全策略：与账号强相关，合并到账号设置 Tab 内分组展示 -->
     <el-card shadow="never" class="setting-card">
       <template #header>
-        <span>安全策略</span>
+        <span>{{ $t('system.setting.account.securityPolicy') }}</span>
       </template>
       <el-row :gutter="16">
         <el-col :xs="24" :sm="12">
           <el-form-item prop="passwordComplexityLevel">
             <template #label>
               <span class="label-help">
-                <span>密码复杂度</span>
+                <span>{{ $t('system.setting.account.passwordComplexity') }}</span>
                 <el-tooltip
-                  content="NONE 不校验；LOW 长度≥6位；MEDIUM 长度≥8位且含字母数字；HIGH 长度≥10位且同时含大写、小写、数字与特殊字符"
+                  :content="$t('system.setting.account.tips.passwordComplexity')"
                   placement="top"
                   effect="dark"
                 >
@@ -340,10 +342,10 @@ defineExpose({ load, save })
               </span>
             </template>
             <el-select v-model="model.passwordComplexityLevel" style="width: 100%;">
-              <el-option label="不校验 (NONE)" value="NONE" />
-              <el-option label="低 (LOW)" value="LOW" />
-              <el-option label="中 (MEDIUM)" value="MEDIUM" />
-              <el-option label="高 (HIGH)" value="HIGH" />
+              <el-option :label="t('system.setting.account.complexity.none')" value="NONE" />
+              <el-option :label="t('system.setting.account.complexity.low')" value="LOW" />
+              <el-option :label="t('system.setting.account.complexity.medium')" value="MEDIUM" />
+              <el-option :label="t('system.setting.account.complexity.high')" value="HIGH" />
             </el-select>
           </el-form-item>
         </el-col>
@@ -351,8 +353,8 @@ defineExpose({ load, save })
           <el-form-item prop="maxFailedAttempts">
             <template #label>
               <span class="label-help">
-                <span>连续失败锁定次数</span>
-                <el-tooltip content="同一账号连续登录失败达到该次数即锁定" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.maxFailedAttempts') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.maxFailedAttempts')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>
@@ -364,15 +366,15 @@ defineExpose({ load, save })
           <el-form-item prop="lockMinutes">
             <template #label>
               <span class="label-help">
-                <span>锁定时长</span>
-                <el-tooltip content="账号锁定后需等待该时长才能再次登录" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.lockMinutes') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.lockMinutes')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>
             </template>
             <el-input-number v-model="model.lockMinutes" :min="1" :max="1440">
               <template #suffix>
-                分钟
+                {{ $t('system.setting.account.minuteUnit') }}
               </template>
             </el-input-number>
           </el-form-item>
@@ -381,8 +383,8 @@ defineExpose({ load, save })
           <el-form-item prop="maxSessions">
             <template #label>
               <span class="label-help">
-                <span>最大会话数</span>
-                <el-tooltip content="同一账号允许同时在线的会话数量，超出后最早登录的设备会被强制下线" placement="top" effect="dark">
+                <span>{{ $t('system.setting.account.maxSessions') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.maxSessions')" placement="top" effect="dark">
                   <el-icon class="qtip"><QuestionFilled /></el-icon>
                 </el-tooltip>
               </span>

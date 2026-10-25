@@ -262,7 +262,7 @@ function toggleCollapse() {
             <el-input
               v-else
               v-model="modelValue[item.prop]"
-              :placeholder="item.placeholder || '请输入'"
+              :placeholder="item.placeholder || $t('common.placeholder.input')"
               clearable
               style="width: 100%"
               @keyup.enter="handleSearch"
@@ -274,10 +274,10 @@ function toggleCollapse() {
 
       <div v-if="effectiveLayout === 'grid'" class="grid-actions">
         <el-button type="primary" icon="Search" @click="handleSearch">
-          查询
+          {{ $t('common.search') }}
         </el-button>
         <el-button icon="Refresh" @click="handleReset">
-          重置
+          {{ $t('common.reset') }}
         </el-button>
         <el-button
           v-if="showCollapseBtn"
@@ -286,7 +286,7 @@ function toggleCollapse() {
           class="expand-btn"
           @click="toggleCollapse"
         >
-          {{ isExpand ? '收起' : '展开' }}
+          {{ isExpand ? $t('common.collapseAll') : $t('common.expandAll') }}
           <el-icon class="el-icon--right">
             <component :is="isExpand ? 'ArrowUp' : 'ArrowDown'" />
           </el-icon>
@@ -346,7 +346,7 @@ function toggleCollapse() {
             <el-input
               v-else
               v-model="modelValue[item.prop]"
-              :placeholder="item.placeholder || item.label || '请输入'"
+              :placeholder="item.placeholder || item.label || $t('common.placeholder.input')"
               clearable
               style="width: 100%"
               @keyup.enter="handleSearch"
@@ -357,10 +357,10 @@ function toggleCollapse() {
 
         <div class="inline-actions">
           <el-button type="primary" icon="Search" @click="handleSearch">
-            查询
+            {{ $t('common.search') }}
           </el-button>
           <el-button icon="Refresh" @click="handleReset">
-            重置
+            {{ $t('common.reset') }}
           </el-button>
           <!-- 页面操作按钮（新增/批量删除等）：仍靠右 -->
           <div v-if="$slots.actions" class="inline-extra">

@@ -1,23 +1,30 @@
 export default {
   search: 'Search',
-  reset: 'Reset',
+  keyword: 'Keyword',
   operator: 'Operation',
+  reset: 'Reset',
   add: 'Add',
   edit: 'Edit',
   delete: 'Delete',
+  confirmDelete: 'Delete the selected items?',
   save: 'Save',
   cancel: 'Cancel',
+  back: 'Back',
   confirm: 'Confirm',
+  close: 'Close',
   copy: 'Copy',
   copied: 'Copied',
   copyFailed: 'Copy failed, please copy manually',
   loading: 'Loading...',
   success: 'Operation Success',
   error: 'Operation Failed',
-  tips: 'Tips',
-  saveSuccess: 'Save Success',
-  saveError: 'Save Failed',
   createdTime: 'Created Time',
+
+  selectAll: 'Select All',
+  unselectAll: 'Unselect All',
+  expandAll: 'Expand',
+  collapseAll: 'Collapse',
+
   placeholder: {
     input: 'Please input',
     select: 'Please select',
@@ -25,5 +32,11 @@ export default {
   status: {
     enable: 'Enable',
     disable: 'Disable',
+  },
+  tips: 'Tips',
+  saveSuccess: 'Save Success',
+  saveError: 'Save Failed',
+  tabs: {
+    info: 'Basic Information',
   },
 }

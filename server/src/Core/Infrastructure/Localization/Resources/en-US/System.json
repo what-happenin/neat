@@ -1,0 +1,5 @@
+{
+  "System.OpenApiClient.NotFound": "OpenAPI client [{0}] does not exist or has been deleted.",
+  "System.OpenApiClient.AppKeyExists": "AppKey already exists.",
+  "System.OpenApiClient.SecretLocked": "AppKey and AppSecret are signing credentials. Editing them is forbidden; please use the reset secret feature."
+}

@@ -4,6 +4,7 @@ import type { ComponentPublicInstance, PropType } from 'vue'
 import type { AreasEditDto } from '@/api/generated/system'
 import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
 import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { AreaApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
@@ -42,6 +43,7 @@ const props = defineProps({
 })
 const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 const proxy = getCurrentInstance()!.proxy as PageProxy
+const { t } = useI18n()
 const editFormRef = ref<FormInstance>()
 const areaApi = createApi(AreaApi)
 
@@ -51,7 +53,7 @@ const dialogVisible = computed({
 })
 
 const currentId = computed(() => props.id || 0)
-const dialogTitle = computed(() => (currentId.value > 0 ? '编辑地区' : '新增地区'))
+const dialogTitle = computed(() => (currentId.value > 0 ? t('system.area.dialog.edit') : t('system.area.dialog.add')))
 
 // 默认模型
 function createDefaultModel(id = 0, parentId: number | null = null): AreaFormModel {
@@ -76,9 +78,9 @@ const datas = reactive<{
   model: createDefaultModel(),
   parentPath: '',
   rules: {
-    name: [{ required: true, message: '请输入地区名称', trigger: 'blur' }],
+    name: [{ required: true, message: t('system.area.validate.nameRequired'), trigger: 'blur' }],
     code: [
-      { pattern: /^(\d{2}|\d{4}|\d{6}|\d{9}|\d{12})$/, message: '行政区划代码须为 2/4/6/9/12 位数字（可留空）', trigger: 'blur' },
+      { pattern: /^(\d{2}|\d{4}|\d{6}|\d{9}|\d{12})$/, message: t('system.area.validate.codePattern'), trigger: 'blur' },
     ],
   },
 })
@@ -179,11 +181,11 @@ async function submitForm() {
     } as unknown as AreasEditDto
     if (currentId.value > 0) {
       await areaApi.apiAdminSystemAreasAreaIdPut(currentId.value, payload)
-      proxy.$message.success('修改成功')
+      proxy.$message.success(t('system.area.updateSuccess'))
     }
     else {
       await areaApi.apiAdminSystemAreasPost(payload)
-      proxy.$message.success('新增成功')
+      proxy.$message.success(t('system.area.addSuccess'))
     }
     emits('saved')
 
@@ -224,7 +226,7 @@ async function submitForm() {
             <!-- 第一行：所属地区和地区名称 -->
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item prop="parentId" label="所属地区">
+                <el-form-item prop="parentId" :label="$t('system.area.belongsTo')">
                   <DropdownSelect
                     v-model="datas.model.parentId"
                     :props-options="{ label: 'name' }"
@@ -232,14 +234,14 @@ async function submitForm() {
                     :load="loadParentAreas"
                     :model-label="datas.parentPath"
                     :disabled-id="currentId"
-                    placeholder="无 (作为顶级地区)"
+                    :placeholder="$t('system.area.placeholder.topLevel')"
                     :clearable="true"
                   />
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item prop="name" label="地区名称">
-                  <el-input v-model="datas.model.name" placeholder="必填，100字符内" />
+                <el-form-item prop="name" :label="$t('system.area.name')">
+                  <el-input v-model="datas.model.name" :placeholder="$t('system.area.placeholder.name')" />
                 </el-form-item>
               </el-col>
             </el-row>
@@ -247,12 +249,12 @@ async function submitForm() {
             <!-- 第二行：行政区划代码和排序 -->
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item prop="code" label="行政区划代码">
-                  <el-input v-model="datas.model.code" placeholder="留空 = 自定义区划" maxlength="12" />
+                <el-form-item prop="code" :label="$t('system.area.code')">
+                  <el-input v-model="datas.model.code" :placeholder="$t('system.area.placeholder.code')" maxlength="12" />
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item prop="sortOrder" label="排序数字">
+                <el-form-item prop="sortOrder" :label="$t('system.area.sortNumber')">
                   <el-input-number
                     v-model="datas.model.sortOrder"
                     :min="0"
@@ -267,12 +269,12 @@ async function submitForm() {
             </el-row>
 
             <!-- 第三行：状态 -->
-            <el-form-item label="是否启用">
-              <el-switch v-model="datas.model.isActive" active-text="启用" inactive-text="已废止" />
+            <el-form-item :label="$t('system.area.isActive')">
+              <el-switch v-model="datas.model.isActive" :active-text="$t('common.status.enable')" :inactive-text="$t('system.area.decommissioned')" />
             </el-form-item>
 
-            <el-form-item prop="description" label="备注描述">
-              <el-input v-model="datas.model.description" type="textarea" placeholder="500个字符内" :rows="3" />
+            <el-form-item prop="description" :label="$t('system.area.description')">
+              <el-input v-model="datas.model.description" type="textarea" :placeholder="$t('system.area.placeholder.description')" :rows="3" />
             </el-form-item>
           </div>
         </el-form>
@@ -281,10 +283,10 @@ async function submitForm() {
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="closeDialog">
-            取 消
+            {{ $t('system.area.cancel') }}
           </el-button>
           <el-button type="primary" :loading="datas.loading" @click="submitForm">
-            确 认
+            {{ $t('system.area.confirmEdit') }}
           </el-button>
         </div>
       </template>

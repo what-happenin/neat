@@ -243,9 +243,9 @@ onUnmounted(() => {
 
         <!-- 列定义 -->
         <el-table-column :label="$t('jobs.id')" prop="id" width="100" sortable="custom" />
-        <el-table-column label="显示名称" prop="jobCategory">
+        <el-table-column :label="$t('jobs.displayName')" prop="jobCategory">
           <template #default="scope">
-            {{ getJobCategoryText(scope.row.jobCategory) }}
+            {{ $t(getJobCategoryText(scope.row.jobCategory)) }}
           </template>
         </el-table-column>
         <el-table-column :label="$t('jobs.category')" prop="jobCategory" />
