@@ -17,5 +17,9 @@ namespace Domain.Enums.System
         /// 上传配置
         /// </summary>
         UploadConfig,
+        /// <summary>
+        /// 第三方登录设置（登录页开关）
+        /// </summary>
+        OAuthLogin,
     }
 }

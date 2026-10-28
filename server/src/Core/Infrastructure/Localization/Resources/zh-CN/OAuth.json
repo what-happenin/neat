@@ -1,9 +1,12 @@
 {
   "OAuth.Provider.ConfigError": "授权平台设置有误，请联系客服",
   "OAuth.Provider.Unsupported": "暂无该授权登录方式",
+  "OAuth.Provider.NotConfigured": "该登录方式尚未配置完整，请联系管理员",
   "OAuth.Provider.UserInfoFailed": "获取用户信息失败，错误码：{0}，错误消息：{1}，请联系客服",
   "OAuth.Provision.ProvisionFailed": "开通账户失败，请联系客服",
   "OAuth.Provision.NotProvisioned": "当前系统未接入第三方登录开户能力，请先将第三方账号绑定到已有账号",
+  "OAuth.State.Invalid": "授权会话已失效，请重新发起登录",
+  "OAuth.Token.ExchangeFailed": "获取授权令牌失败，请联系客服",
   "System.OAuthProvider.NotFound": "开放平台[{0}]不存在或已删除",
   "System.OAuthLoginRecord.NotFound": "授权记录[{0}]不存在或已删除"
 }

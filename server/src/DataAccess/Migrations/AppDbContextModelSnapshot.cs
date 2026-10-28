@@ -1160,6 +1160,11 @@ namespace DataAccess.Migrations
 
                     b.HasIndex("UserId");
 
+                    b.HasIndex("Provider", "OpenId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_OAuthLoginRecord_Provider_OpenId")
+                        .HasFilter("[Provider] IS NOT NULL AND [OpenId] IS NOT NULL");
+
                     b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 
                     b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
@@ -1250,6 +1255,11 @@ namespace DataAccess.Migrations
                     b.HasIndex("Status");
 
                     b.HasIndex("Type");
+
+                    b.HasIndex("Provider", "Type")
+                        .IsUnique()
+                        .HasDatabaseName("IX_OAuthProvider_Provider_Type")
+                        .HasFilter("[Provider] IS NOT NULL AND [Type] IS NOT NULL");
 
                     b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 
