@@ -26,6 +26,12 @@ namespace Web.Areas.Admin.Controllers.OAuth
         private readonly IMapper _mapper = mapper;
         private readonly ITextProvider _textProvider = textProvider;
 
+        /// <summary>密钥掩码：列表/详情不返回明文，前端未修改时不回传</summary>
+        private const string SecretMask = "******";
+
+        private static string? MaskSecret(string? secret)
+            => string.IsNullOrEmpty(secret) ? secret : SecretMask;
+
         /// <summary>
         /// 按 ID 取一条配置
         /// 示例：/admin/site/oauth/1
@@ -36,7 +42,9 @@ namespace Web.Areas.Admin.Controllers.OAuth
         {
             EnsureFieldsValid(param);
             var model = await RequireProviderAsync(id);
-            return Ok(_mapper.Map<OAuthProvidersDto>(model).ShapeData(param.Fields));
+            var dto = _mapper.Map<OAuthProvidersDto>(model);
+            dto.ClientSecret = MaskSecret(dto.ClientSecret);
+            return Ok(dto.ShapeData(param.Fields));
         }
 
         /// <summary>
@@ -51,7 +59,13 @@ namespace Web.Areas.Admin.Controllers.OAuth
             EnsureFieldsValid(searchParam);
 
             var list = await _oAuthService.GetListAsync(searchParam.Keyword, top, searchParam.OrderBy ?? "SortOrder,Id");
-            return Ok(_mapper.Map<IEnumerable<OAuthProvidersDto>>(list).ShapeData(searchParam.Fields));
+            // 声明为 IEnumerable：ShapeData 靠反射取属性，传 List 会命中索引器而报参数数不匹配
+            IEnumerable<OAuthProvidersDto> dtos = _mapper.Map<List<OAuthProvidersDto>>(list);
+            foreach (var dto in dtos)
+            {
+                dto.ClientSecret = MaskSecret(dto.ClientSecret);
+            }
+            return Ok(dtos.ShapeData(searchParam.Fields));
         }
 
         /// <summary>
@@ -68,7 +82,12 @@ namespace Web.Areas.Admin.Controllers.OAuth
             var page = await _oAuthService.GetPageAsync(pageParam, searchParam.Keyword, searchParam.OrderBy ?? "SortOrder,Id");
 
             AttachPaginationHeader(page.TotalCount, page.PageSize, page.PageIndex, page.TotalPages);
-            return Ok(_mapper.Map<IEnumerable<OAuthProvidersDto>>(page.Items).ShapeData(searchParam.Fields));
+            IEnumerable<OAuthProvidersDto> dtos = _mapper.Map<List<OAuthProvidersDto>>(page.Items);
+            foreach (var dto in dtos)
+            {
+                dto.ClientSecret = MaskSecret(dto.ClientSecret);
+            }
+            return Ok(dtos.ShapeData(searchParam.Fields));
         }
 
         /// <summary>
@@ -93,7 +112,15 @@ namespace Web.Areas.Admin.Controllers.OAuth
         public async Task<IActionResult> Update([FromRoute] int id, [FromBody] OAuthProvidersEditDto modelDto)
         {
             var model = await RequireProviderAsync(id);
+            var originalSecret = model.ClientSecret;
             _mapper.Map(modelDto, model);
+
+            // 密钥脱敏/空值语义：列表/详情只返回掩码，前端不改时不回传 → 保留原值
+            if (string.IsNullOrWhiteSpace(modelDto.ClientSecret) || modelDto.ClientSecret == SecretMask)
+            {
+                model.ClientSecret = originalSecret;
+            }
+
             await _oAuthService.SaveWithCacheAsync();
             return NoContent();
         }

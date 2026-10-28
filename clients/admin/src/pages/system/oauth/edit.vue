@@ -75,7 +75,15 @@ const datas = reactive<{
       { required: true, message: '请输入开放平台提供的AppId', trigger: 'blur' },
     ],
     clientSecret: [
-      { required: true, message: '请输入开放平台提供的AppSecret', trigger: 'blur' },
+      // 编辑时留空表示不修改（后端会保留原值）；新增时必填
+      {
+        validator: (_rule: unknown, value: string | null, callback: (error?: Error) => void) => {
+          if (datas.model.id > 0 || value)
+            return callback()
+          callback(new Error('请输入开放平台提供的AppSecret'))
+        },
+        trigger: 'blur',
+      },
     ],
     sortOrder: [
       { required: true, message: '请输入排序数字', trigger: 'blur' },
@@ -93,6 +101,9 @@ async function initData() {
     // 生成客户端 returnRaw 模式返回原始 AxiosResponse，这里按响应体形状收窄（运行期不变）
     const res = await oauthApi.apiAdminOauthProvidersIdGet(Number(props.id)).then(res => res.data as unknown as OAuthFormModel)
     Object.assign(datas.model, res)
+    // 详情接口只返回掩码：不回填输入框，保持为空表示“不修改”
+    if (datas.model.clientSecret === '******')
+      datas.model.clientSecret = null
   }
   finally {
     datas.loading = false
@@ -155,6 +166,12 @@ onMounted(() => {
                 <el-radio-button value="wechat">
                   微信
                 </el-radio-button>
+                <el-radio-button value="github">
+                  GitHub
+                </el-radio-button>
+                <el-radio-button value="google">
+                  Google
+                </el-radio-button>
               </el-radio-group>
             </el-form-item>
             <el-form-item prop="type" label="应用类型">
@@ -179,7 +196,7 @@ onMounted(() => {
               <el-input v-model="datas.model.clientId" placeholder="必填，开放平台提供的AppId" />
             </el-form-item>
             <el-form-item prop="clientSecret" label="AppSecret">
-              <el-input v-model="datas.model.clientSecret" placeholder="必填，开放平台提供的AppKey" />
+              <el-input v-model="datas.model.clientSecret" :placeholder="datas.model.id > 0 ? '留空表示不修改' : '必填，开放平台提供的AppKey'" />
             </el-form-item>
             <el-form-item v-if="datas.model.id > 0" label="创建时间">
               {{ datas.model.createdBy }} {{ datas.model.createdTime }}

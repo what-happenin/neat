@@ -64,12 +64,13 @@ namespace DataAccess.Seeders.System
                 SortOrder = 30,
                 IsSystem = true
             };
-            var oauth = new MenuNode(832, "授权管理", "oauth", Permissions.OAuth.Provider.View, "/system/oauth/list", "Key", "system/oauth/list.vue", "/system/oauth/list", "OAuth", "show,view,add,edit,delete") { SortOrder = 40 };
-            oauth.AddChild(new MenuNode(8321, "授权编辑", "oauth_edit", Permissions.OAuth.Provider.Edit, "/system/oauth/edit/:id?", "Key", "system/oauth/edit.vue", "/system/oauth/edit/:id?", "OAuth", "view,edit,add") { IsHidden = true, SortOrder = 10 });
+            // 菜单改名：授权管理 → 第三方登录（与第三方登录配置页适配同批，2026-10-29）
+            var oauth = new MenuNode(832, "第三方登录", "oauth", Permissions.OAuth.Provider.View, "/system/oauth/list", "Key", "system/oauth/list.vue", "/system/oauth/list", "OAuth", "show,view,add,edit,delete") { SortOrder = 40 };
+            oauth.AddChild(new MenuNode(8321, "第三方登录编辑", "oauth_edit", Permissions.OAuth.Provider.Edit, "/system/oauth/edit/:id?", "Key", "system/oauth/edit.vue", "/system/oauth/edit/:id?", "OAuth", "view,edit,add") { IsHidden = true, SortOrder = 10 });
             features.AddChild(oauth);
 
-            // Add OAuth Login Records
-            features.AddChild(new MenuNode(834, "授权记录", "oauth_login", Permissions.OAuth.Record.View, "/system/oauth/login", "Tickets", "system/oauth/login.vue", "/system/oauth/login", "OAuth", "show,view,delete") { SortOrder = 45 });
+            // 菜单改名：授权记录 → 账号绑定（OAuthLoginRecord 记录的是“用户与第三方账号的绑定关系”）
+            features.AddChild(new MenuNode(834, "账号绑定", "oauth_login", Permissions.OAuth.Record.View, "/system/oauth/login", "Tickets", "system/oauth/login.vue", "/system/oauth/login", "OAuth", "show,view,delete") { SortOrder = 45 });
 
             root.AddChild(features);
 
