@@ -52,7 +52,7 @@ namespace Web.Hosting
 
             // Web 关注点
             services.AddControllersModule();
-            services.AddCorsModule(configuration);
+            services.AddCorsModule(configuration, environment);
             services.AddSwaggerModule();
             services.AddCustomLocalization(environment);
             services.AddCustomRateLimiter(configuration);
