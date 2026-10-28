@@ -52,6 +52,10 @@ namespace IntegrationTests.Setup
             await _connection.OpenAsync();
             _transaction = await _connection.BeginTransactionAsync();
             Factory.BeginTestScope(_connection, _transaction);
+
+            // 测试库基线可能残留上一次“授权类用例”写进去的权限（权限写库走真实提交，不受事务回滚约束），
+            // 会让 *_WithoutPermission_ShouldReturn403 这批用例集体挂掉；每个测试开始时幂等清空 Auditor 权限。
+            await ResetRolePermissionsAsync("Auditor");
         }
 
         public async Task DisposeAsync()

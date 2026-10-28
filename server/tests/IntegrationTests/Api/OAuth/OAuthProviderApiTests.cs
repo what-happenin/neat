@@ -29,7 +29,8 @@ namespace IntegrationTests.Api.OAuth
             var response = await Client.PostAsJsonAsync(PathPrefix, new
             {
                 provider = "qq",
-                type = "web",
+                // 用 mp：测试库里已有 qq/web 基线行，(Provider,Type) 唯一索引会拒绝重复
+                type = "mp",
                 title,
                 clientId = "p1clientid",
                 clientSecret = "p1secret",
@@ -75,7 +76,7 @@ namespace IntegrationTests.Api.OAuth
             var update = await Client.PutAsJsonAsync($"{PathPrefix}/{id}", new
             {
                 provider = "qq",
-                type = "web",
+                type = "mp",
                 title = "改名后的平台",
                 clientId = "p1clientid",
                 clientSecret = "p1secret",
@@ -117,7 +118,7 @@ namespace IntegrationTests.Api.OAuth
             var response = await Client.PostAsJsonAsync(PathPrefix, new
             {
                 provider = "qq",
-                type = "web",
+                type = "mp",
                 title = "P1平台" + TestId.UniqueSuffix(),
                 clientId = "p1clientid",
                 clientSecret = "p1secret",
