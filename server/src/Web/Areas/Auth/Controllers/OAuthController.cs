@@ -30,17 +30,21 @@ namespace Web.Areas.Auth.Controllers
     public class OAuthController(
         IAuthService authService,
         IOAuthProviderService providerService,
+        IOAuthLoginRecordService loginRecordService,
         IOAuthStateService stateService,
         IEnumerable<IOAuthLoginHandler> handlers,
         IConfigService configService,
+        ICurrentUserService currentUserService,
         OpenApiSecretProtector secretProtector,
         ITextProvider textProvider) : ControllerBase
     {
         private readonly IAuthService _authService = authService;
         private readonly IOAuthProviderService _providerService = providerService;
+        private readonly IOAuthLoginRecordService _loginRecordService = loginRecordService;
         private readonly IOAuthStateService _stateService = stateService;
         private readonly IEnumerable<IOAuthLoginHandler> _handlers = handlers;
         private readonly IConfigService _configService = configService;
+        private readonly ICurrentUserService _currentUserService = currentUserService;
         private readonly OpenApiSecretProtector _secretProtector = secretProtector;
         private readonly ITextProvider _textProvider = textProvider;
 
@@ -127,6 +131,72 @@ namespace Web.Areas.Auth.Controllers
                 })
                 .ToList();
             return Ok(result);
+        }
+
+        /// <summary>
+        /// 当前用户已绑定的第三方账号（需登录）
+        /// </summary>
+        [HttpGet("bindings")]
+        [Authorize]
+        public async Task<IActionResult> Bindings()
+        {
+            var userId = _currentUserService.GetUserId();
+            var list = await _loginRecordService.GetByUserIdAsync(userId);
+            return Ok(list.Select(x => new
+            {
+                provider = x.Provider,
+                openId = x.OpenId,
+                createdTime = x.CreatedTime
+            }));
+        }
+
+        /// <summary>
+        /// 绑定第三方账号到当前登录用户（需登录）
+        /// <para>与登录共用 state 会话：授权回调后带 code/state 调用本接口，只取身份、不登录不开户。</para>
+        /// </summary>
+        [HttpPost("bind")]
+        [Authorize]
+        public async Task<IActionResult> Bind([FromBody] LoginOAuthDto dto)
+        {
+            var session = await _stateService.ConsumeAsync(dto.State)
+                          ?? throw new ResponseException(_textProvider.Get("OAuth.State.Invalid"));
+
+            if (!string.Equals(session.Provider, dto.Provider, StringComparison.OrdinalIgnoreCase))
+            {
+                throw new ResponseException(_textProvider.Get("OAuth.State.Invalid"));
+            }
+
+            var redirectUri = dto.RedirectUri.IsNotNullOrEmpty() ? dto.RedirectUri! : session.RedirectUri;
+            if (!string.Equals(redirectUri, session.RedirectUri, StringComparison.Ordinal))
+            {
+                throw new ResponseException(_textProvider.Get("OAuth.State.Invalid"));
+            }
+
+            var handler = RequireHandler(dto.Provider);
+            var entity = await RequireProviderAsync(handler.Provider, dto.Type);
+            var identity = await handler.FetchIdentityAsync(entity, dto.Code ?? string.Empty, redirectUri, session.CodeVerifier);
+
+            var userId = _currentUserService.GetUserId();
+            var existing = await _loginRecordService.GetByOpenIdAsync(handler.Provider, identity.OpenId);
+            if (existing != null)
+            {
+                if (existing.UserId == userId)
+                {
+                    return Ok(new { bound = true, already = true, nickName = identity.NickName });
+                }
+
+                throw new ResponseException(_textProvider.Get("OAuth.Bind.Conflict"));
+            }
+
+            await _loginRecordService.AddAsync(new OAuthLoginRecords
+            {
+                OAuthId = entity.Id,
+                Provider = handler.Provider,
+                UserId = userId,
+                OpenId = identity.OpenId
+            });
+
+            return Ok(new { bound = true, already = false, nickName = identity.NickName });
         }
 
         /// <summary>登录页第三方登录总开关（系统设置，默认关闭）</summary>

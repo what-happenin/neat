@@ -89,6 +89,15 @@ namespace Services.Modules.OAuth.Handlers
             return userId;
         }
 
+        /// <inheritdoc />
+        public async Task<OAuthIdentity> FetchIdentityAsync(OAuthProviders entity, string code, string redirectUri, string? codeVerifier = null)
+        {
+            var accessToken = await ExchangeTokenAsync(entity, code, redirectUri, codeVerifier);
+            var user = await FetchUserAsync(accessToken);
+            var openId = user.Sub ?? throw new ResponseException(_textProvider.Get("OAuth.Provider.UserInfoFailed", ProviderName, "sub"));
+            return new OAuthIdentity(openId, user.Name, user.Picture, user.Email, user.EmailVerified);
+        }
+
         /// <summary>用 code + verifier 换 access_token</summary>
         private async Task<string> ExchangeTokenAsync(OAuthProviders entity, string code, string redirectUri, string? codeVerifier)
         {

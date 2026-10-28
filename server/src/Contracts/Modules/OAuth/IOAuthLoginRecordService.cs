@@ -19,6 +19,11 @@ namespace Contracts.Modules.OAuth
         Task<OAuthLoginRecords?> GetByOpenIdAsync(string provider, string openId);
 
         /// <summary>
+        /// 取指定用户已绑定的全部第三方账号
+        /// </summary>
+        Task<IEnumerable<OAuthLoginRecords>> GetByUserIdAsync(int userId);
+
+        /// <summary>
         /// 新增授权记录
         /// </summary>
         Task<OAuthLoginRecords> AddAsync(OAuthLoginRecords entity);

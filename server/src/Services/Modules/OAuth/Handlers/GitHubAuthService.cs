@@ -81,6 +81,15 @@ namespace Services.Modules.OAuth.Handlers
             return userId;
         }
 
+        /// <inheritdoc />
+        public async Task<OAuthIdentity> FetchIdentityAsync(OAuthProviders entity, string code, string redirectUri, string? codeVerifier = null)
+        {
+            var accessToken = await ExchangeTokenAsync(entity, code, redirectUri);
+            var user = await FetchUserAsync(accessToken);
+            var email = await ResolveVerifiedEmailAsync(accessToken);
+            return new OAuthIdentity(user.Id.ToString(), user.Name ?? user.Login, user.AvatarUrl, email, !string.IsNullOrWhiteSpace(email));
+        }
+
         /// <summary>用 code 换 access_token（form POST，Accept: application/json）</summary>
         private async Task<string> ExchangeTokenAsync(OAuthProviders entity, string code, string redirectUri)
         {

@@ -3,10 +3,12 @@ import type { FormInstance } from 'element-plus'
 import type { PaginationMeta } from '@/composables/useListHelpers'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import ImageUpload from '@/components/upload/ImageUpload.vue'
+import httpClient from '@/request/http'
 import { useUserStore } from '@/stores/user'
 import LoginLogs from './components/LoginLogs.vue'
 import PasswordForm from './components/PasswordForm.vue'
@@ -37,12 +39,17 @@ interface LoginLogRow {
 
 const identityUserApi = createApi(IdentityUserApi)
 const userStore = useUserStore()
+const route = useRoute()
+const router = useRouter()
 
 // 右侧分区导航（activeTab 真切换，替换原滚动锚点）
-const activeTab = ref<'basic' | 'security' | 'logs' | 'cancel'>('basic')
+const activeTab = ref<'basic' | 'security' | 'bindings' | 'logs' | 'cancel'>(
+  route.query.tab === 'bindings' ? 'bindings' : 'basic',
+)
 const tabNav = [
   { key: 'basic', label: '基本资料' },
   { key: 'security', label: '修改密码' },
+  { key: 'bindings', label: '第三方账号' },
   { key: 'logs', label: '登录记录' },
   { key: 'cancel', label: '账号注销' },
 ] as const
@@ -186,9 +193,88 @@ async function submitCancel() {
   }
 }
 
+// ==================== 第三方账号绑定 ====================
+/** 回调地址与非 hash 静态页保持一致（平台侧登记同一地址） */
+const oauthCallbackUrl = `${window.location.origin}/oauth-callback.html`
+const oauthBindings = ref<{ provider?: string, openId?: string, createdTime?: string }[]>([])
+const oauthProviders = ref<{ provider?: string, title?: string }[]>([])
+const oauthBinding = ref(false)
+
+/** 已绑定的平台集合（用于过滤可绑定项） */
+const boundProviders = computed(() => new Set(oauthBindings.value.map(x => x.provider || '')))
+const availableProviders = computed(() => oauthProviders.value.filter(x => x.provider && !boundProviders.value.has(x.provider)))
+
+/** 加载已绑定列表与可用平台 */
+async function loadBindings() {
+  try {
+    const list = await httpClient.get('/api/auth/v1/oauth/bindings')
+    oauthBindings.value = Array.isArray(list) ? list : []
+    const providers = await httpClient.get('/api/auth/v1/oauth/providers')
+    oauthProviders.value = Array.isArray(providers) ? providers : []
+  }
+  catch {
+    oauthBindings.value = []
+    oauthProviders.value = []
+  }
+}
+
+/** 发起绑定：拿授权地址并跳转（flow=bind 供回调页回跳到本页） */
+async function bindProvider(provider?: string) {
+  if (!provider)
+    return
+  oauthBinding.value = true
+  try {
+    sessionStorage.setItem('oauth_provider', provider)
+    sessionStorage.setItem('oauth_flow', 'bind')
+    const url = await httpClient.get('/api/auth/v1/oauth/redirect', {
+      params: { provider, type: 'web', redirectUri: oauthCallbackUrl },
+    })
+    if (typeof url === 'string' && url)
+      window.location.href = url
+    else
+      ElMessage.error('未获取到授权地址')
+  }
+  catch {
+    ElMessage.error('发起绑定失败，请稍后重试')
+  }
+  finally {
+    oauthBinding.value = false
+  }
+}
+
+/** 回调页回跳后完成绑定 */
+async function handleBindCallback() {
+  const code = route.query.code
+  const state = route.query.state
+  if (typeof code !== 'string' || typeof state !== 'string')
+    return
+  if (sessionStorage.getItem('oauth_flow') !== 'bind')
+    return
+
+  const provider = sessionStorage.getItem('oauth_provider') ?? ''
+  sessionStorage.removeItem('oauth_provider')
+  sessionStorage.removeItem('oauth_flow')
+  if (!provider)
+    return
+
+  try {
+    await httpClient.post('/api/auth/v1/oauth/bind', { provider, type: 'web', code, state, redirectUri: oauthCallbackUrl })
+    ElMessage.success('绑定成功')
+  }
+  catch {
+    // 错误提示由请求拦截器统一处理
+  }
+  finally {
+    router.replace({ path: '/account/profile', query: { tab: 'bindings' } })
+    loadBindings()
+  }
+}
+
 onMounted(() => {
   loadProfile()
   loadRecentLogs()
+  loadBindings()
+  handleBindCallback()
 })
 </script>
 
@@ -305,6 +391,41 @@ onMounted(() => {
           </el-card>
         </section>
 
+        <section v-show="activeTab === 'bindings'">
+          <el-card shadow="never" class="card">
+            <template #header>
+              <span class="card-title">第三方账号</span>
+            </template>
+            <el-alert
+              type="info"
+              :closable="false"
+              show-icon
+              title="绑定后可直接用第三方账号登录本系统；未绑定时请先用账号密码登录，再回到本页绑定。"
+              class="oauth-tip"
+            />
+            <el-table :data="oauthBindings">
+              <el-table-column prop="provider" label="平台" min-width="120" />
+              <el-table-column prop="openId" label="第三方标识" min-width="200" show-overflow-tooltip />
+              <el-table-column prop="createdTime" label="绑定时间" min-width="170" />
+              <template #empty>
+                <span class="bind-empty">暂无绑定记录</span>
+              </template>
+            </el-table>
+            <div class="bind-actions">
+              <span class="bind-actions-label">可绑定：</span>
+              <el-button
+                v-for="item in availableProviders"
+                :key="item.provider"
+                :loading="oauthBinding"
+                @click="bindProvider(item.provider)"
+              >
+                {{ item.title || item.provider }}
+              </el-button>
+              <span v-if="!availableProviders.length" class="bind-empty">已无更多可绑定平台</span>
+            </div>
+          </el-card>
+        </section>
+
         <section v-show="activeTab === 'logs'">
           <el-card shadow="never" class="card">
             <template #header>
@@ -376,6 +497,28 @@ onMounted(() => {
 <style scoped lang="scss">
 .card {
   margin-bottom: var(--app-margin);
+}
+
+.oauth-tip {
+  margin-bottom: 12px;
+}
+
+.bind-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.bind-actions-label {
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+
+.bind-empty {
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
 }
 
 .profile-layout {

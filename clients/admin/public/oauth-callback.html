@@ -30,7 +30,9 @@
         return;
       }
 
-      location.replace('/#/login?code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state));
+      location.replace('/#/' + (sessionStorage.getItem('oauth_flow') === 'bind'
+        ? 'account/profile?tab=bindings&'
+        : 'login?') + 'code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state));
     })();
   </script>
 </body>

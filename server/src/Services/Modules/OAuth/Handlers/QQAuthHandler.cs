@@ -1,4 +1,5 @@
 using Contracts.Modules.OAuth;
+using Core.Exceptions;
 using Core.Infrastructure.Externals.QQ;
 using Domain.Entities.OAuth;
 
@@ -30,5 +31,10 @@ namespace Services.Modules.OAuth.Handlers
         /// <inheritdoc />
         public Task<int> LoginAsync(OAuthProviders entity, string code, string redirectUri, string? codeVerifier = null)
             => _qqAuthService.OAuth2SignInAsync(entity.Type, code, redirectUri);
+
+        /// <inheritdoc />
+        /// <remarks>QQ 现有服务将“换 token / 取身份 / 开户”耦合在同一次调用中，暂不支持单独的账号绑定</remarks>
+        public Task<OAuthIdentity> FetchIdentityAsync(OAuthProviders entity, string code, string redirectUri, string? codeVerifier = null)
+            => throw new ResponseException("QQ 登录暂不支持账号绑定");
     }
 }

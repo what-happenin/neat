@@ -7,6 +7,7 @@
   "OAuth.Provision.NotProvisioned": "Third-party login account provisioning is not enabled. Please bind the third-party account to an existing account first.",
   "OAuth.State.Invalid": "The authorization session has expired, please start the login again.",
   "OAuth.Token.ExchangeFailed": "Failed to obtain the authorization token, please contact customer service.",
+  "OAuth.Bind.Conflict": "This third-party account is already bound to another user, please use a different one.",
   "System.OAuthProvider.NotFound": "The OpenAPI provider [{0}] does not exist or has been deleted.",
   "System.OAuthLoginRecord.NotFound": "The authorization record [{0}] does not exist or has been deleted."
 }
