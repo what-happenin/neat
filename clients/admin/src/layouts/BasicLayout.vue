@@ -14,6 +14,7 @@ const {
   themePresets,
   handleThemeChange,
   handleLogout,
+  toggleCollapse,
   loadMenu,
 } = useLayoutData()
 
@@ -51,7 +52,7 @@ function handleSizeChange(size: ThemeSize) {
         <el-header height="46px" class="main-top">
           <div class="head-nav">
             <div class="head-nav-left">
-              <a href="#" @click.prevent="datas.isCollapse = !datas.isCollapse">
+              <a href="#" @click.prevent="toggleCollapse">
                 <i v-if="!datas.isCollapse"><Fold /></i>
                 <i v-else><Expand /></i>
               </a>

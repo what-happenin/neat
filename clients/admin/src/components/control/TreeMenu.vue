@@ -52,6 +52,120 @@ const datas = reactive<{ listData: MenuNode[] }>({
   listData: [],
 })
 
+/**
+ * mini（折叠）模式浮层状态：
+ * - rootId：当前打开的根菜单 id（null = 无浮层）
+ * - x/y：浮层相对 viewport 定位（fixed 定位，读取触发图标 rect 计算）
+ * - source：打开来源（hover=悬停触发 / click=点击触发），用于区分"点击图标=固定打开"与"再点=切换收起"
+ * - hoverTimer：mouseenter 后延迟打开、mouseleave 后延迟收起的定时器（防抖，避免移动过程误收）
+ */
+const popState = reactive<{ rootId: number | null, x: number, y: number, source: 'hover' | 'click' }>({ rootId: null, x: 0, y: 0, source: 'hover' })
+let hoverTimer: ReturnType<typeof setTimeout> | null = null
+
+/** 计算并打开浮层：以触发图标 right 为左边界、top 为上边界（fnItem 坐标系） */
+function openPopup(item: MenuNode, triggerEl: HTMLElement | EventTarget | null, source: 'hover' | 'click' = 'click') {
+  if (hoverTimer) {
+    clearTimeout(hoverTimer)
+    hoverTimer = null
+  }
+  const rect = (triggerEl as HTMLElement)?.getBoundingClientRect?.()
+  popState.x = rect ? rect.right + 4 : 46
+  popState.y = rect ? rect.top : 0
+  popState.rootId = item.id
+  popState.source = source
+}
+
+/** 收起浮层（保留悬停延迟唯一性） */
+function closePopup(immediate = true) {
+  if (hoverTimer) {
+    clearTimeout(hoverTimer)
+    hoverTimer = null
+  }
+  if (immediate) {
+    popState.rootId = null
+  }
+  else {
+    // 延迟收起：给鼠标从图标移入浮层留出时间，避免一移动就误收
+    hoverTimer = setTimeout(() => {
+      popState.rootId = null
+    }, 150)
+  }
+}
+
+/** mini 模式鼠标移入图标：立即打开浮层（随图标位置刷新） */
+function onMiniHoverEnter(item: MenuNode, e: MouseEvent) {
+  if (props.mini && hasVisibleChildren(item))
+    openPopup(item, e.currentTarget, 'hover')
+}
+
+/** mini 模式鼠标移出图标：click 固定打开的浮层不自动收起；仅 hover 打开的延迟收起（给移入浮层留窗口） */
+function onMiniHoverLeave() {
+  if (!props.mini || popState.source === 'click')
+    return
+  closePopup(false)
+}
+
+/** mini 模式鼠标移入浮层内：清除收起定时器，浮层保持展开（hover 可保持的关键） */
+function onPopupHoverEnter() {
+  if (hoverTimer) {
+    clearTimeout(hoverTimer)
+    hoverTimer = null
+  }
+}
+
+/** mini 模式鼠标移出浮层：仅 hover 来源的延迟收起（click 钉住的浮层移出仍保持） */
+function onPopupHoverLeave() {
+  if (popState.source === 'hover')
+    closePopup(false)
+}
+
+/** mini 模式点击图标：click 已固定打开则切换收起；否则（hover 打开）固定打开 */
+function onMiniClick(item: MenuNode, e: MouseEvent) {
+  if (!props.mini)
+    return
+  // hover 已弹开的根项，点击视为"固定打开"（钉住，mouseleave 不收起）；click 打开的再点一次才收起
+  if (popState.rootId === item.id) {
+    if (popState.source === 'click') {
+      closePopup(true)
+      return
+    }
+    // hover 自动开的：转为 click 固定（不清定时器，keep open）
+    popState.source = 'click'
+    return
+  }
+  if (hasVisibleChildren(item))
+    openPopup(item, e.currentTarget, 'click')
+  else
+    onSelect(item, item)
+}
+
+/** 有可见子菜单？ */
+function hasVisibleChildren(item: MenuNode | null | undefined): boolean {
+  return !!item && (item.children ? item.children.filter(c => !c.isHidden) : []).length > 0
+}
+
+/** 点击浮层外部区域时收起（挂 document，pointer 目标不在 .list-group 内） */
+function onDocClick(e: MouseEvent) {
+  if (popState.rootId === null)
+    return
+  const target = e.target as HTMLElement
+  if (target && !target.closest('.list-group'))
+    closePopup(true)
+}
+// 仅在 mini 模式下挂载/卸载 document 级点击监听（避免非 mini 无谓开销）
+let docListenerAttached = false
+watch(() => props.mini, (val) => {
+  if (val && !docListenerAttached) {
+    document.addEventListener('click', onDocClick)
+    docListenerAttached = true
+  }
+  else if (!val && docListenerAttached) {
+    document.removeEventListener('click', onDocClick)
+    docListenerAttached = false
+    popState.rootId = null
+  }
+}, { immediate: true })
+
 // 菜单图标统一走 Element Plus 图标组件：Icon 字段存组件名（如 User / Setting），
 // 未配置时按“有无可见子项”给出文件夹 / 文档
 function iconFor(item: MenuNode | null | undefined): string {
@@ -194,6 +308,8 @@ function onRootClick(item: MenuNode, index: number) {
 }
 
 function onSelect(rootItem: MenuNode, item: MenuNode) {
+  // mini 浮层内子项点击跳转后自动收起浮层
+  closePopup(true)
   // 清除所有选中状态
   clearSelection(datas.listData)
 
@@ -393,6 +509,8 @@ watch(() => props.data, (val) => {
 
 // 监听路由变化，自动更新选中状态
 watch(() => route.path, () => {
+  // 路由切换时收起 mini 浮层（避免残留浮层遮挡新页面）
+  closePopup(true)
   initData()
 })
 </script>
@@ -405,18 +523,29 @@ watch(() => route.path, () => {
       class="list-group"
       :class="{ selected: item.isSelected }"
     >
-      <!-- Mini 模式图标 -->
-      <h1 :title="item.text" @click="onRootClick(item, index)">
+      <!-- Mini 模式图标：hover 弹出 + click 开合双模 -->
+      <h1
+        :title="item.text"
+        @click="onMiniClick(item, $event)"
+        @mouseenter="onMiniHoverEnter(item, $event)"
+        @mouseleave="onMiniHoverLeave"
+      >
         <component :is="iconFor(item)" class="menu-icon" />
       </h1>
 
-      <!-- 正常模式 -->
-      <div class="list-wrap">
-        <h2 @click="onRootClick(item, index)">
+      <!-- 正常模式（mini 时复用为 fixed 浮层，位置由 popState 计算） -->
+      <div
+        class="list-wrap"
+        :class="{ 'is-open': popState.rootId === item.id }"
+        :style="props.mini ? { left: `${popState.x}px`, top: `${popState.y}px` } : undefined"
+        @mouseenter="onPopupHoverEnter"
+        @mouseleave="onPopupHoverLeave"
+      >
+        <h2 v-if="!props.mini" @click="onRootClick(item, index)">
           <component :is="iconFor(item)" class="menu-icon" />
           <span>{{ item.text }}</span>
           <ElIcon
-            v-if="item.children && item.children.some(c => !c.isHidden)"
+            v-if="hasVisibleChildren(item)"
             class="menu-arrow"
             :style="{ transform: item.isExpand ? 'rotate(180deg)' : 'rotate(0deg)' }"
           >
@@ -425,7 +554,7 @@ watch(() => route.path, () => {
         </h2>
 
         <ElCollapseTransition>
-          <ul v-show="item.isExpand">
+          <ul v-show="(!props.mini && item.isExpand) || (props.mini && popState.rootId === item.id)">
             <template v-for="subItem in item.children" :key="subItem.id">
               <TreeNode v-if="!subItem.isHidden" :item="subItem" :root-item="item" :siblings="item.children" />
             </template>
@@ -654,18 +783,63 @@ watch(() => route.path, () => {
         }
 
         .list-wrap {
+            /* mini 浮层：fixed 定位脱离 overflow 裁剪上下文（.menu-container/el-scrollbar__wrap 仍是 hidden），
+               由 JS 计算图标位置并挂内联 left/top；visible 由 is-open + v-show 控制，避免纯 CSS :hover 与点击逻辑脱节 */
             display: none;
-            position: absolute;
-            left: 46px;
-            top: 0;
-            width: 200px;
+            position: fixed;
+            width: 208px; /* 略宽于侧栏折叠态 46px + 间距，容下子菜单文字与缩进 */
             background: var(--menu-bg-color);
-            box-shadow: 0 2px 12px 0 rgba(0,0,0,.1);
+            box-shadow: 0 4px 16px 0 rgba(0, 0, 0, 0.12), 0 1px 4px 0 rgba(0, 0, 0, 0.06);
             z-index: 9999;
-            border-radius: 0 4px 4px 0;
+            border-radius: 6px;
+            overflow: hidden; /* 配合内层滚动，圆角不被子项背景穿透 */
+
+            &.is-open {
+                display: block;
+            }
+
+            /* 限高滚动：子菜单多时不超出视口，超出显示纵向滚动条 */
+            max-height: min(560px, calc(100vh - 24px));
+            overflow-y: auto;
+
+            /* 自定义滚动条（视觉统一，细条不喧宾夺主） */
+            &::-webkit-scrollbar {
+                width: 6px;
+            }
+            &::-webkit-scrollbar-thumb {
+                background: var(--el-border-color);
+                border-radius: 3px;
+            }
+            &::-webkit-scrollbar-thumb:hover {
+                background: var(--el-text-color-placeholder);
+            }
 
             h2 {
+                position: relative;
                 cursor: default;
+                margin: 6px 8px 2px;
+                padding: 0 12px;
+                height: 38px;
+                line-height: 38px;
+                font-size: 14px;
+                font-weight: 500;
+                color: var(--menu-text-color);
+                display: flex;
+                align-items: center;
+
+                .menu-icon {
+                    margin-right: 10px;
+                    font-size: 16px;
+                    width: 18px;
+                    color: var(--menu-icon-color);
+                }
+
+                span {
+                    flex: 1;
+                    overflow: hidden;
+                    text-overflow: ellipsis;
+                    white-space: nowrap;
+                }
 
                 &:hover {
                     background: none;
@@ -675,12 +849,12 @@ watch(() => route.path, () => {
                 .menu-arrow { display: none; }
             }
 
-            :deep(ul) { display: block !important; }
-        }
-
-        &:hover {
-            .list-wrap {
-                display: block;
+            :deep(ul) {
+                /* 首尾留白：顶部第一个子项与浮层边缘保持间距；
+                   子项自身 margin（含 28px / 48px 多级缩进）沿用正常模式深层规则，此处不覆盖 */
+                padding: 4px 0 6px;
+                margin: 0;
+                list-style: none;
             }
         }
 

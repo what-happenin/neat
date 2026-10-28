@@ -324,5 +324,12 @@ database/backups/
 # 通用项目规则以 .trae/rules.md 为准；.qoder 与 .codebuddy 的规则由 Keel 龙骨仓库分发，本地不追踪
 .qoder/
 .codebuddy/
+.qoder-cn/
+.trae-cn/
 # .trae 为工具产物目录，规则由 Keel 龙骨仓库 distribute-rules.mjs 分发，本地不追踪、勿手改
 /.trae/
+clients/admin/tests/e2e/.artifacts/
+# Playwright 登录态（含 token），不入库
+clients/admin/tests/e2e/.auth/
+# Playwright HTML 测试报告（运行产物），不入库；如需保留用 npx playwright show-report 查看
+clients/admin/playwright-report/

@@ -32,6 +32,20 @@ interface LayoutDatas {
   adminInfo: AdminInfo
 }
 
+/** 折叠状态持久化 key（本地存储；窄屏自动折叠视为临时态，不覆盖此偏好） */
+const COLLAPSE_STORAGE_KEY = 'sidebarCollapsed'
+
+/** 读取手动折叠偏好（无记录取默认展开） */
+function readCollapsePreference(): boolean {
+  const v = localStorage.getItem(COLLAPSE_STORAGE_KEY)
+  return v === '1'
+}
+
+/** 写入手动折叠偏好 */
+function writeCollapsePreference(collapsed: boolean) {
+  localStorage.setItem(COLLAPSE_STORAGE_KEY, collapsed ? '1' : '0')
+}
+
 /**
  * 基础布局（BasicLayout）的数据与业务逻辑。
  * 从原 `pages/home/index.vue` 提取，职责：加载动态菜单、站点配置、管理员信息，
@@ -48,7 +62,8 @@ export function useLayoutData() {
   const identityUserApi = createApi(IdentityUserApi)
 
   const datas = reactive<LayoutDatas>({
-    isCollapse: false,
+    // 初始折叠状态：优先恢复用户手动偏好；正常桌面（宽屏）默认展开
+    isCollapse: readCollapsePreference(),
     menuLoading: false,
     screenWidth: width.value,
     enableAnimation: true,
@@ -77,11 +92,24 @@ export function useLayoutData() {
   // 计算属性：当前路由 path，作为 router-view 的 key 强制重渲染
   const routeKey = computed(() => router.currentRoute.value.path)
 
-  // 监听窗口大小自动折叠菜单
+  // 监听窗口大小自动折叠菜单（窄屏自动折叠视为临时态，不覆盖用户手动偏好）
   watch(width, (val) => {
     datas.screenWidth = val
-    datas.isCollapse = val < 800
+    // 窄屏(<800)自动折叠：只临时折叠，不改手动偏好
+    if (val < 800) {
+      datas.isCollapse = true
+    }
+    else {
+      // 拉宽后恢复用户手动偏好（折叠 or 展开）
+      datas.isCollapse = readCollapsePreference()
+    }
   }, { immediate: true })
+
+  // 手动切换折叠：写入手动偏好（顶栏折叠按钮调用；窄屏自动折叠不触发此方法）
+  function toggleCollapse() {
+    datas.isCollapse = !datas.isCollapse
+    writeCollapsePreference(datas.isCollapse)
+  }
 
   // 监听菜单数据变化 (解决 Token 刷新后菜单空白的问题)
   watch(() => permissionStore.menuList, (val) => {
@@ -158,6 +186,7 @@ export function useLayoutData() {
     themePresets,
     handleThemeChange,
     handleLogout,
+    toggleCollapse,
     loadMenu,
   }
 }
