@@ -10,6 +10,16 @@ export default defineConfig({
       '@': resolve(__dirname, 'src'), // @ 指向 src 目录
     },
   },
+  server: {
+    // 开发期同源代理：前端请求 /api/* 转发到后端，避免浏览器跨域拦截
+    // （.env.development 的 VITE_BASE_API 留空即同源，见 public/config.js 的前缀契约）
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5200',
+        changeOrigin: true,
+      },
+    },
+  },
   build: {
     rollupOptions: {
       output: {
