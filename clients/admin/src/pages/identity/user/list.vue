@@ -330,6 +330,34 @@ function handleUnlock(id: number) {
   }).catch(() => {})
 }
 
+// 手动锁定账号
+function handleLock(id: number) {
+  proxy.$confirm(t('identity.user.tips.confirmLock'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning',
+  }).then(() => {
+    identityUserApi.apiAdminIdentityIdentityUsersIdLockPost(id).then(() => {
+      proxy.$message.success(t('identity.user.tips.lockSuccess'))
+      initData()
+    })
+  }).catch(() => {})
+}
+
+// 重置密码为默认密码并标记强制改密
+function handleResetPassword(id: number) {
+  proxy.$confirm(t('identity.user.tips.confirmResetPassword'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
+    type: 'warning',
+  }).then(() => {
+    identityUserApi.apiAdminIdentityIdentityUsersIdResetPasswordPost(id).then(() => {
+      proxy.$message.success(t('identity.user.tips.resetPasswordSuccess'))
+      initData()
+    })
+  }).catch(() => {})
+}
+
 // 踢出用户（强制下线：写踢出时间戳，旧令牌立即失效）
 function handleKickout(id: number) {
   proxy.$confirm(t('identity.user.tips.confirmKickout'), t('common.tips'), {
@@ -590,16 +618,33 @@ function getStatusType(val: number) {
             {{ formatDateTime(scope.row.modifiedTime) || '-' }}
           </template>
         </el-table-column>
-        <el-table-column fixed="right" :label="$t('common.operator')" width="200" align="center">
+        <el-table-column fixed="right" :label="$t('common.operator')" width="260" align="center">
           <template #default="scope">
             <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="$nav.linkUrl(`/identity/user/edit/${scope.row.id}`)" />
             <el-button
-              v-if="isLocked(scope.row)"
               size="small"
               type="warning"
+              plain
+              icon="Key"
+              :title="$t('identity.user.action.resetPassword')"
+              @click="handleResetPassword(scope.row.id)"
+            />
+            <el-button
+              v-if="isLocked(scope.row)"
+              size="small"
+              type="success"
+              plain
               icon="Unlock"
               :title="$t('identity.user.action.unlock')"
               @click="handleUnlock(scope.row.id)"
+            />
+            <el-button
+              v-else
+              size="small"
+              type="warning"
+              icon="Lock"
+              :title="$t('identity.user.action.lock')"
+              @click="handleLock(scope.row.id)"
             />
             <el-button
               size="small"

@@ -114,6 +114,11 @@ namespace Domain.Dtos.Identity
         /// 修改时间
         /// </summary>
         public DateTime? ModifiedTime { get; set; }
+
+        /// <summary>
+        /// 是否被管理员手动锁定
+        /// </summary>
+        public bool IsManualLocked { get; set; }
     }
 
     /// <summary>

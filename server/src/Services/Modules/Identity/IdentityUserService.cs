@@ -154,6 +154,10 @@ namespace Services.Modules.Identity
         /// <summary>
         /// 添加用户
         /// </summary>
+        /// <remarks>
+        /// 密码策略（D-1）：新建账号统一走「全局默认密码」创建，忽略 DTO 里的 Password 字段，
+        /// 需要自定义初始密码用「重置密码」操作；是否标记强制首次改密由全局开关（EnableForcePasswordChange）控制。
+        /// </remarks>
         public async Task<IdentityUsersDto> AddAsync(IdentityUsersEditDto modelDto)
         {
             // 事务仅在无外层事务时自建，确保用户和角色信息的一致性。
@@ -164,13 +168,13 @@ namespace Services.Modules.Identity
                 //检查角色是否存在
                 var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
                     ?? throw new ResponseException(_textProvider.Get("Identity.User.RoleNotFound"));
-                if (string.IsNullOrWhiteSpace(modelDto.Password))
-                {
-                    throw new ResponseException(_textProvider.Get("Common.PasswordRequired"));
-                }
 
-                // 后端强校验密码复杂度
-                await _passwordComplexityValidator.ValidateAsync(modelDto.Password);
+                // 初始密码 = 全局默认密码（忽略 DTO.Password，防越权指定初始密码）
+                var defaultPassword = await GetAccountSettingAsync();
+                if (string.IsNullOrWhiteSpace(defaultPassword))
+                {
+                    throw new ResponseException(_textProvider.Get("Identity.User.DefaultPasswordNotConfigured"));
+                }
 
                 // 新增前唯一性检查（必须）
                 if (!string.IsNullOrWhiteSpace(modelDto.UserName)
@@ -202,12 +206,13 @@ namespace Services.Modules.Identity
                     RealName = modelDto.RealName,
                     Avatar = modelDto.Avatar,
                     IsAudit = modelDto.IsAudit,
-                    ForceChangePassword = true,
+                    // 是否强制首次改密由全局开关控制（D-4）
+                    ForceChangePassword = await IsForcePasswordChangeEnabledAsync(),
                     LockoutEnabled = true
                 };
 
                 //HASH密码，保存用户
-                var result = await _userManager.CreateAsync(user, modelDto.Password);
+                var result = await _userManager.CreateAsync(user, defaultPassword);
                 if (!result.Succeeded)
                 {
                     throw BuildCreateUserFailedException(result);
@@ -243,8 +248,29 @@ namespace Services.Modules.Identity
         }
 
         /// <summary>
+        /// 读取账号设置里的默认密码（D-3：配置三同步的消费端）。
+        /// </summary>
+        private async Task<string?> GetAccountSettingAsync()
+        {
+            var config = await _configService.GetAsync<SecurityPolicyConfig>();
+            return config.DefaultPassword;
+        }
+
+        /// <summary>
+        /// 读取强制首次改密开关（D-4：与 appsettings 兼容，账号设置全覆盖时以其为准）。
+        /// </summary>
+        private async Task<bool> IsForcePasswordChangeEnabledAsync()
+        {
+            var config = await _configService.GetAsync<SecurityPolicyConfig>();
+            return config.EnableForcePasswordChange;
+        }
+
+        /// <summary>
         /// 修改用户
         /// </summary>
+        /// <remarks>
+        /// 编辑不携带密码（D-1）：DTO.Password 一律忽略（防越权改密），改密只能走「重置密码」或用户自助改密。
+        /// </remarks>
         public async Task<bool> UpdateAsync(int id, IdentityUsersEditDto modelDto)
         {
             var user = await _userManager.FindByIdAsync(id.ToString())
@@ -255,17 +281,15 @@ namespace Services.Modules.Identity
             var ownsTransaction = await BeginTransactionIfNeededAsync();
             try
             {
-                var newPassword = modelDto.Password;
                 var userDisabled = await UpdateProfileAsync(user, modelDto);
                 var rolesChanged = await SyncUserRolesAsync(user, role);
-                var passwordChanged = await ResetPasswordAsync(user, newPassword);
 
                 if (ownsTransaction)
                 {
                     await _unitOfWork.CommitAsync();
                 }
 
-                await HandleSecuritySideEffectsAsync(user, userDisabled, rolesChanged, passwordChanged);
+                await HandleSecuritySideEffectsAsync(user, userDisabled, rolesChanged, passwordChanged: false);
                 return true;
             }
             catch
@@ -388,6 +412,8 @@ namespace Services.Modules.Identity
         /// 解锁用户
         /// </summary>
         /// <remarks>
+        /// D-3 三清：解锁需同时清 <c>IsManualLocked</c>（手动锁）、<c>LockoutEnd</c>（Identity 展示镜像）、
+        /// <c>AccessFailedCount</c>（失败计数）与业务防爆破计数，缺一就会出现"解锁了但仍被拦"。
         /// 锁定判定真值在业务缓存（AuthService 防爆破），LockoutEnd 仅作展示镜像；
         /// 因此解锁无条件清理展示镜像与 Identity 失败计数，并清空业务防爆破计数器。
         /// </remarks>
@@ -399,12 +425,66 @@ namespace Services.Modules.Identity
                 return false;
             }
 
-            // 无条件清理展示镜像与 Identity 内置失败计数（不再依赖 IsLockedOutAsync 判断）
+            // 清手动锁标志 + 展示镜像 + Identity 内置失败计数
+            user.IsManualLocked = false;
             await _userManager.SetLockoutEndDateAsync(user, null);
             await _userManager.ResetAccessFailedCountAsync(user);
 
             // 同步清空 Redis/内存 防爆破计数器，避免"解锁了但仍被计数拦下"
             await _authSessionService.ResetLoginFailuresAsync(id);
+            return true;
+        }
+
+        /// <summary>
+        /// 管理员手动锁定用户。
+        /// </summary>
+        /// <remarks>
+        /// D-3 双写：仅加自定义标志不够，需同时置远期 <c>LockoutEnd</c> 让 ASP.NET Identity 登录拦截生效，
+        /// 否则"标了锁但仍能登"。重复 lock 幂等（已锁再锁不报错）。
+        /// </remarks>
+        public async Task<bool> LockAsync(int id, string? reason = null)
+        {
+            var user = await _userManager.FindByIdAsync(id.ToString())
+                ?? throw new ResponseException(_textProvider.Get("Common.UserNotFound"));
+
+            user.IsManualLocked = true;
+            user.LockReason = string.IsNullOrWhiteSpace(reason) ? user.LockReason : reason;
+            // 远期锁定：确保 LockoutEnd 一定在未来（Identity 登录拦截依赖该值）
+            await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
+            return true;
+        }
+
+        /// <summary>
+        /// 管理员重置指定用户的密码为全局默认密码，并标记强制改密（不返回明文）。
+        /// </summary>
+        /// <remarks>
+        /// D-2：重置 = 置默认密码 + 标记强制改密（按全局开关），全程不展示明文；
+        /// 同时吊销刷新令牌、刷新安全戳并踢出，避免旧会话继续存活。
+        /// </remarks>
+        public async Task<bool> ResetPasswordToDefaultAsync(int id)
+        {
+            var user = await _userManager.FindByIdAsync(id.ToString())
+                ?? throw new ResponseException(_textProvider.Get("Common.UserNotFound"));
+
+            var defaultPassword = await GetAccountSettingAsync();
+            if (string.IsNullOrWhiteSpace(defaultPassword))
+            {
+                throw new ResponseException(_textProvider.Get("Identity.User.DefaultPasswordNotConfigured"));
+            }
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var resetResult = await _userManager.ResetPasswordAsync(user, token, defaultPassword);
+            if (!resetResult.Succeeded)
+            {
+                throw new ResponseException($"{resetResult.Errors.FirstOrDefault()?.Description}");
+            }
+
+            // 标记强制改密（按全局开关 D-4）；同时吊销旧凭证并踢出在线会话
+            user.ForceChangePassword = await IsForcePasswordChangeEnabledAsync();
+            user.RefreshToken = null;
+            user.RefreshTokenExpiredTime = null;
+            await _userManager.UpdateSecurityStampAsync(user);
+            await _authSessionService.KickoutAsync(id, "管理员重置用户密码");
             return true;
         }
 

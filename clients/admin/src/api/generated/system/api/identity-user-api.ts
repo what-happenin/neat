@@ -846,6 +846,44 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
         },
         /**
          * 
+         * @summary 管理员手动锁定账号（置手动锁标志 + 远期 LockoutEnd，登录被拦）  示例：POST /api/admin/identity/IdentityUsers/1/lock
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityIdentityUsersIdLockPost: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('apiAdminIdentityIdentityUsersIdLockPost', 'id', id)
+            const localVarPath = `/api/admin/identity/IdentityUsers/{id}/lock`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary 局部更新一条记录  示例：/admin/manager/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
          * @param {number} id 
          * @param {Array<Operation>} [operation] 
@@ -922,6 +960,44 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(identityUsersEditDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 管理员重置指定用户密码为全局默认密码，并标记强制改密（不返回明文）  示例：POST /api/admin/identity/IdentityUsers/1/reset-password
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityIdentityUsersIdResetPasswordPost: async (id: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'id' is not null or undefined
+            assertParamExists('apiAdminIdentityIdentityUsersIdResetPasswordPost', 'id', id)
+            const localVarPath = `/api/admin/identity/IdentityUsers/{id}/reset-password`
+                .replace(`{${"id"}}`, encodeURIComponent(String(id)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -1378,6 +1454,19 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 管理员手动锁定账号（置手动锁标志 + 远期 LockoutEnd，登录被拦）  示例：POST /api/admin/identity/IdentityUsers/1/lock
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminIdentityIdentityUsersIdLockPost(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityIdentityUsersIdLockPost(id, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityIdentityUsersIdLockPost']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 局部更新一条记录  示例：/admin/manager/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
          * @param {number} id 
          * @param {Array<Operation>} [operation] 
@@ -1402,6 +1491,19 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityIdentityUsersIdPut(id, identityUsersEditDto, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityIdentityUsersIdPut']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 管理员重置指定用户密码为全局默认密码，并标记强制改密（不返回明文）  示例：POST /api/admin/identity/IdentityUsers/1/reset-password
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminIdentityIdentityUsersIdResetPasswordPost(id: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityIdentityUsersIdResetPasswordPost(id, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityIdentityUsersIdResetPasswordPost']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
         /**
@@ -1675,6 +1777,16 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
         },
         /**
          * 
+         * @summary 管理员手动锁定账号（置手动锁标志 + 远期 LockoutEnd，登录被拦）  示例：POST /api/admin/identity/IdentityUsers/1/lock
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityIdentityUsersIdLockPost(id: number, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityIdentityUsersIdLockPost(id, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 局部更新一条记录  示例：/admin/manager/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
          * @param {number} id 
          * @param {Array<Operation>} [operation] 
@@ -1694,6 +1806,16 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
          */
         apiAdminIdentityIdentityUsersIdPut(id: number, identityUsersEditDto?: IdentityUsersEditDto, options?: any): AxiosPromise<void> {
             return localVarFp.apiAdminIdentityIdentityUsersIdPut(id, identityUsersEditDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 管理员重置指定用户密码为全局默认密码，并标记强制改密（不返回明文）  示例：POST /api/admin/identity/IdentityUsers/1/reset-password
+         * @param {number} id 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityIdentityUsersIdResetPasswordPost(id: number, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityIdentityUsersIdResetPasswordPost(id, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1983,6 +2105,18 @@ export class IdentityUserApi extends BaseAPI {
 
     /**
      * 
+     * @summary 管理员手动锁定账号（置手动锁标志 + 远期 LockoutEnd，登录被拦）  示例：POST /api/admin/identity/IdentityUsers/1/lock
+     * @param {number} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof IdentityUserApi
+     */
+    public apiAdminIdentityIdentityUsersIdLockPost(id: number, options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityIdentityUsersIdLockPost(id, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @summary 局部更新一条记录  示例：/admin/manager/1  Body：[{\"op\":\"replace\",\"path\":\"/title\",\"value\":\"new title\"}]
      * @param {number} id 
      * @param {Array<Operation>} [operation] 
@@ -2005,6 +2139,18 @@ export class IdentityUserApi extends BaseAPI {
      */
     public apiAdminIdentityIdentityUsersIdPut(id: number, identityUsersEditDto?: IdentityUsersEditDto, options?: AxiosRequestConfig) {
         return IdentityUserApiFp(this.configuration).apiAdminIdentityIdentityUsersIdPut(id, identityUsersEditDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 管理员重置指定用户密码为全局默认密码，并标记强制改密（不返回明文）  示例：POST /api/admin/identity/IdentityUsers/1/reset-password
+     * @param {number} id 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof IdentityUserApi
+     */
+    public apiAdminIdentityIdentityUsersIdResetPasswordPost(id: number, options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityIdentityUsersIdResetPasswordPost(id, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

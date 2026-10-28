@@ -143,6 +143,8 @@ export default {
       maxFailedAttempts: 'Failed Attempts Before Lock',
       lockMinutes: 'Lock Duration',
       maxSessions: 'Max Sessions',
+      defaultPassword: 'Default Password',
+      enableForcePasswordChange: 'Force Password Change at First Login',
       openRegister: 'Open Registration',
       closeRegister: 'Close Registration',
       notRequired: 'Not Required',
@@ -177,6 +179,8 @@ export default {
         maxFailedAttempts: 'The account will be locked after this many consecutive failed login attempts.',
         lockMinutes: 'How long to wait before the account can log in again after being locked.',
         maxSessions: 'Allowed concurrent sessions for one account. When exceeded, the earliest logged-in device is forced offline.',
+        defaultPassword: 'Initial password used when creating/resetting an account by an admin. Visible to admins only. Change the default before going live.',
+        enableForcePasswordChange: 'When enabled, newly created or reset accounts must change their initial password at first login.',
       },
       placeholder: {
         defaultRole: 'Default role name for registered users (e.g. Member)',
@@ -187,6 +191,7 @@ export default {
         smsExpired: 'SMS verification code validity (minutes)',
         emailExpired: 'Email link validity (days)',
         messageContent: 'Welcome message content',
+        defaultPassword: 'Enter the initial default password',
       },
       validate: {
         selectRegStatus: 'Please select the registration setting',

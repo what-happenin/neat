@@ -158,6 +158,30 @@ namespace Web.Areas.Admin.Controllers.Identity
         }
 
         /// <summary>
+        /// 管理员手动锁定账号（置手动锁标志 + 远期 LockoutEnd，登录被拦）
+        /// 示例：POST /api/admin/identity/IdentityUsers/1/lock
+        /// </summary>
+        [HttpPost("{id}/lock")]
+        [PermissionAuthorize(Permissions.Identity.User.Edit)]
+        public async Task<IActionResult> Lock([FromRoute] int id)
+        {
+            await _IdentityUserService.LockAsync(id);
+            return NoContent();
+        }
+
+        /// <summary>
+        /// 管理员重置指定用户密码为全局默认密码，并标记强制改密（不返回明文）
+        /// 示例：POST /api/admin/identity/IdentityUsers/1/reset-password
+        /// </summary>
+        [HttpPost("{id}/reset-password")]
+        [PermissionAuthorize(Permissions.Identity.User.Edit)]
+        public async Task<IActionResult> ResetPassword([FromRoute] int id)
+        {
+            await _IdentityUserService.ResetPasswordToDefaultAsync(id);
+            return Ok(new { message = _textProvider.Get("Identity.User.ResetToDefaultSuccess") });
+        }
+
+        /// <summary>
         /// 删除一条记录
         /// 示例：/admin/manager/1
         /// </summary>

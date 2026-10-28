@@ -6,6 +6,7 @@ using Core.Infrastructure.Security.Crypto;
 using Core.Constants;
 using DataAccess.Repositories;
 using Contracts.Modules.Auth;
+using Contracts.Foundation.Config;
 using Domain.Enums.System;
 using Domain.Dtos.OpenApi;
 using Microsoft.AspNetCore.Http;
@@ -37,7 +38,8 @@ namespace Services.Foundation.Security
         ICacheService cacheService,
         IAuthSessionService authSessionService,
         OpenApiSecretProtector openApiSecretProtector,
-        ITextProvider textProvider) : BaseService(repository, cacheService), ITokenService
+        ITextProvider textProvider,
+        IConfigService configService) : BaseService(repository, cacheService), ITokenService
     {
         private readonly IConfiguration _configuration = configuration;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
@@ -45,6 +47,7 @@ namespace Services.Foundation.Security
         private readonly IAuthSessionService _authSessionService = authSessionService;
         private readonly OpenApiSecretProtector _openApiSecretProtector = openApiSecretProtector;
         private readonly ITextProvider _textProvider = textProvider;
+        private readonly IConfigService _configService = configService;
 
         /// <summary>
         /// 刷新Token
@@ -155,9 +158,11 @@ namespace Services.Foundation.Security
             var expiredTime = await UpdateUserLoginInfoAsync(user, refreshToken);
             await RegisterSessionAsync(user, claims, expiredTime);
 
+            // D-4：是否强制改密 = 实体标记 × 账号设置全局开关（安全策略配置，可后台调整）
+            var enableForce = (await _configService.GetAsync<Domain.Dtos.Config.SecurityPolicyConfig>()).EnableForcePasswordChange;
             return new Tokens(accessToken, refreshToken)
             {
-                ForceChangePassword = _configuration.GetValue("IdentitySettings:EnableForcePasswordChange", true) && user.ForceChangePassword
+                ForceChangePassword = enableForce && user.ForceChangePassword
             };
         }
 

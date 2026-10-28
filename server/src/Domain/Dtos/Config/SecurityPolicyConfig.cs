@@ -36,5 +36,17 @@ namespace Domain.Dtos.Config
         [Display(Name = "最大会话数")]
         [Required(ErrorMessage = "{0}不可为空")]
         public int MaxSessions { get; set; } = 20;
+
+        /// <summary>
+        /// 全局默认密码（管理员新建/重置账号时的初始密码；仅管理员可见）
+        /// </summary>
+        [Display(Name = "默认密码")]
+        public string? DefaultPassword { get; set; }
+
+        /// <summary>
+        /// 是否强制首次登录修改初始密码（新建/重置的账号标记强制改密）
+        /// </summary>
+        [Display(Name = "强制首次改密")]
+        public bool EnableForcePasswordChange { get; set; } = true;
     }
 }

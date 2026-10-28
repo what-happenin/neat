@@ -143,6 +143,8 @@ export default {
       maxFailedAttempts: '连续失败锁定次数',
       lockMinutes: '锁定时长',
       maxSessions: '最大会话数',
+      defaultPassword: '默认密码',
+      enableForcePasswordChange: '强制首次改密',
       openRegister: '开放注册',
       closeRegister: '关闭注册',
       notRequired: '不需要',
@@ -177,6 +179,8 @@ export default {
         maxFailedAttempts: '同一账号连续登录失败达到该次数即锁定',
         lockMinutes: '账号锁定后需等待该时长才能再次登录',
         maxSessions: '同一账号允许同时在线的会话数量，超出后最早登录的设备会被强制下线',
+        defaultPassword: '管理员新建/重置账号时的初始密码；仅管理员可见，上线前务必修改默认值',
+        enableForcePasswordChange: '开启后，新建与被重置密码的账号首次登录必须修改初始密码',
       },
       placeholder: {
         defaultRole: '注册用户默认角色名（如 Member）',
@@ -187,6 +191,7 @@ export default {
         smsExpired: '短信验证码有效期(分钟)',
         emailExpired: '邮件链接有效期(天)',
         messageContent: '欢迎消息内容',
+        defaultPassword: '请输入初始默认密码',
       },
       validate: {
         selectRegStatus: '请选择注册设置',

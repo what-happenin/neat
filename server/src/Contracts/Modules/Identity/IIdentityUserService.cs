@@ -64,6 +64,18 @@ namespace Contracts.Modules.Identity
         /// </summary>
         Task<bool> UnlockAsync(int id);
 
+        /// <summary>
+        /// 管理员手动锁定用户（置 IsManualLocked + 远期 LockoutEnd 使 Identity 登录拦截生效）
+        /// </summary>
+        Task<bool> LockAsync(int id, string? reason = null);
+
+        /// <summary>
+        /// 管理员重置指定用户的密码为全局默认密码，并标记强制改密（不返回明文）
+        /// </summary>
+        /// <param name="id">用户 ID</param>
+        /// <returns>true 表示已置为默认密码</returns>
+        Task<bool> ResetPasswordToDefaultAsync(int id);
+
         #endregion
 
         #region 导入与导出 (Import & Export)

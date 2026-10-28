@@ -62,6 +62,7 @@ namespace Services.Modules.Auth
             }
 
             _securityPolicyEnforcer.EnsureUserStatusValid(user);
+            await EnsureNotManualLockedAsync(user);
             await VerifyPasswordAsync(user, identifier, guardKey, loginDto.Password ?? string.Empty);
 
             await _cacheService.RemoveAsync(guardKey);
@@ -143,6 +144,21 @@ namespace Services.Modules.Auth
                 .IgnoreQueryFilters()
                 .Where(x => !x.IsDeleted)
                 .FirstOrDefaultAsync(x => x.UserName == identifier || x.Email == identifier || x.PhoneNumber == identifier);
+        }
+
+        /// <summary>
+        /// 校验账号是否被管理员手动锁定（D-3：手动锁与自动锁并存，登录须各自拦截）。
+        /// </summary>
+        /// <param name="user">账号实体。</param>
+        private Task EnsureNotManualLockedAsync(ApplicationUser user)
+        {
+            if (user.IsManualLocked)
+            {
+                // 手动锁定也用 UserLocked 错误码，前端按"账号锁定"统一提示
+                throw new ResponseException(_textProvider.Get("Auth.SecurityPolicy.AccountManualLocked"), ErrorCode.UserLocked);
+            }
+
+            return Task.CompletedTask;
         }
 
         /// <summary>

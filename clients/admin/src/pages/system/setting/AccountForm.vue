@@ -43,6 +43,9 @@ const model = reactive<Partial<AccountRegisterConfig & SecurityPolicyConfig>>({
   maxFailedAttempts: 5,
   lockMinutes: 15,
   maxSessions: 20,
+  // 账号改密策略（D-3：默认密码 + 强制首次改密开关，后端三同步）
+  defaultPassword: '',
+  enableForcePasswordChange: true,
 })
 
 async function load() {
@@ -80,6 +83,9 @@ async function save() {
       maxFailedAttempts: model.maxFailedAttempts ?? 5,
       lockMinutes: model.lockMinutes ?? 15,
       maxSessions: model.maxSessions ?? 20,
+      // 账号改密策略（D-3）：默认密码 + 强制首次改密开关随安全策略一起落库
+      defaultPassword: model.defaultPassword,
+      enableForcePasswordChange: model.enableForcePasswordChange ?? true,
     },
   }
   await configApi.apiAdminSystemConfigAccountPost(payload)
@@ -390,6 +396,32 @@ defineExpose({ load, save })
               </span>
             </template>
             <el-input-number v-model="model.maxSessions" :min="1" :max="999" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="12">
+          <el-form-item prop="defaultPassword">
+            <template #label>
+              <span class="label-help">
+                <span>{{ $t('system.setting.account.defaultPassword') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.defaultPassword')" placement="top" effect="dark">
+                  <el-icon class="qtip"><QuestionFilled /></el-icon>
+                </el-tooltip>
+              </span>
+            </template>
+            <el-input v-model="model.defaultPassword" show-password :placeholder="$t('system.setting.account.placeholder.defaultPassword')" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="12">
+          <el-form-item prop="enableForcePasswordChange">
+            <template #label>
+              <span class="label-help">
+                <span>{{ $t('system.setting.account.enableForcePasswordChange') }}</span>
+                <el-tooltip :content="$t('system.setting.account.tips.enableForcePasswordChange')" placement="top" effect="dark">
+                  <el-icon class="qtip"><QuestionFilled /></el-icon>
+                </el-tooltip>
+              </span>
+            </template>
+            <el-switch v-model="model.enableForcePasswordChange" />
           </el-form-item>
         </el-col>
       </el-row>

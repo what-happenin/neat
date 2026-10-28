@@ -4,7 +4,7 @@ import type { ComponentPublicInstance } from 'vue'
 import type { IdentityUsersEditDto } from '@/api/generated/system'
 import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
-import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
+import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi, OrgApi, RoleApi } from '@/api/generated/system'
@@ -21,9 +21,6 @@ type PageProxy = ComponentPublicInstance & {
   $nav: { linkUrl: (path: string) => void }
 }
 
-/** 异步验证器回调（与 element-plus / async-validator 兼容） */
-type ValidateCallback = (error?: string | Error) => void
-
 /** 角色下拉选项 */
 interface RoleOption {
   id: number
@@ -37,7 +34,6 @@ interface UserFormModel {
   userName: string | null
   email: string | null
   phone: string | null
-  password: string | null
   roleId: number | null
   orgId: number | null
   status: number
@@ -82,7 +78,6 @@ function createDefaultModel(id = 0): UserFormModel {
     userName: null,
     email: null,
     phone: null,
-    password: null,
     roleId: null,
     orgId: null,
     status: 0,
@@ -107,36 +102,10 @@ const datas = reactive({
     ],
     email: [Validators.email],
     phone: [Validators.phone],
-    password: [
-      {
-        required: !props.id,
-        validator: (_rule: unknown, value: string | null, callback: ValidateCallback) => {
-          // 新增模式：必填
-          if (!props.id && !value) {
-            return callback(new Error(t('identity.user.validate.inputPassword')))
-          }
-          // 编辑模式：输入了密码则校验复杂度
-          if (value) {
-            if (!Validators.passwordMedium.pattern.test(value)) {
-              return callback(new Error(Validators.passwordMedium.message))
-            }
-          }
-          callback()
-        },
-        trigger: 'blur',
-      },
-    ],
     roleId: [
       { required: true, message: t('identity.user.validate.selectRole'), trigger: 'change' },
     ],
   },
-})
-
-// 监听ID变化，动态控制密码必填校验
-watch(() => props.id, (val) => {
-  if (datas.rules.password && datas.rules.password[0]) {
-    datas.rules.password[0].required = !val
-  }
 })
 
 // 初始化数据
@@ -181,7 +150,8 @@ function submitForm() {
       }
       else {
         await identityUserApi.apiAdminIdentityIdentityUsersPost(payload as unknown as IdentityUsersEditDto)
-        proxy.$message.success(t('identity.user.tips.addSuccess'))
+        // 新增走默认密码（D-1），提示用户：账号已用默认密码创建
+        proxy.$message.success(t('identity.user.tips.addedWithDefaultPassword'))
         proxy.$nav.linkUrl('/identity/user/list')
       }
     }
@@ -256,12 +226,6 @@ onMounted(() => {
                 </span>
               </template>
               <el-input v-model="datas.model.userName" :placeholder="$t('identity.user.placeholder.userName')" />
-            </el-form-item>
-            <el-form-item v-if="datas.model.id > 0" prop="password" :label="$t('identity.user.password')">
-              <el-input v-model="datas.model.password" show-password :placeholder="$t('identity.user.placeholder.passwordEdit')" autocomplete="new-password" />
-            </el-form-item>
-            <el-form-item v-else prop="password" :label="$t('identity.user.password')">
-              <el-input v-model="datas.model.password" show-password :placeholder="$t('identity.user.placeholder.passwordAdd')" autocomplete="new-password" />
             </el-form-item>
             <el-form-item prop="realName" :label="$t('identity.user.realName')">
               <el-input v-model="datas.model.realName" :placeholder="$t('identity.user.placeholder.realName')" />

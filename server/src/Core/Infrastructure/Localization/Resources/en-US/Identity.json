@@ -44,5 +44,7 @@
   "Identity.Role.SystemRoleCannotModifyPermission": "Built-in roles are not allowed to modify permissions.",
   "Identity.Role.ParameterRequired": "The request parameter cannot be empty.",
   "Identity.Role.SelectRecordsToDelete": "Please select the records to delete.",
-  "Identity.Role.IdMismatch": "The role ID does not match."
+  "Identity.Role.IdMismatch": "The role ID does not match.",
+  "Identity.User.DefaultPasswordNotConfigured": "Default password is not configured. Please configure it in Account Settings.",
+  "Identity.User.ResetToDefaultSuccess": "The password has been reset to the default password. The user will be required to change it at next login."
 }
