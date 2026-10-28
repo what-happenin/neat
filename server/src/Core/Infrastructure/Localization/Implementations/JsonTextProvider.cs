@@ -14,7 +14,31 @@ namespace Server.Core.Infrastructure.Localization.Implementations
         public JsonTextProvider(ILanguageContext languageContext, string rootPath)
         {
             _languageContext = languageContext;
-            _resourcePath = Path.Combine(rootPath, "Common", "Infrastructure", "Localization", "Resources");
+            _resourcePath = ResolveResourcePath(rootPath);
+        }
+
+        /// <summary>
+        /// 定位语言资源目录。
+        /// <para>
+        /// 历史实现写死 <c>Common/Infrastructure/Localization/Resources</c>，但项目目录已重命名为 <c>Core</c>，
+        /// 导致目录不存在 —— 所有 key 都回退为 key 本身（前端会直接显示 OAuth.State.Invalid 这类文案）。
+        /// 这里按候选目录探测，兼容新旧结构。
+        /// </para>
+        /// </summary>
+        private static string ResolveResourcePath(string rootPath)
+        {
+            var candidates = new[] { "Common", "Core" };
+            foreach (var dir in candidates)
+            {
+                var path = Path.Combine(rootPath, dir, "Infrastructure", "Localization", "Resources");
+                if (Directory.Exists(path))
+                {
+                    return path;
+                }
+            }
+
+            // 都没找到时保留旧路径，便于日志/排查时看出期望位置
+            return Path.Combine(rootPath, "Core", "Infrastructure", "Localization", "Resources");
         }
 
         public string Get(string key)
