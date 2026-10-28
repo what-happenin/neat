@@ -42,6 +42,11 @@ interface OAuthProviderItem {
 
 const oauthProviders = ref<OAuthProviderItem[]>([])
 const oauthLoading = ref(false)
+/** 回调换令牌进行中：先盖住登录表单，避免“闪现登录页再跳转”
+ *  初始值直接按 query 判断（而非 onMounted 再置 true），否则首帧仍会画一次登录表单 */
+const oauthCallbackProcessing = ref(typeof route.query.code === 'string')
+/** 内置图标的平台（无图标且无 imgUrl 的旧平台暂不展示） */
+const OAUTH_BUILTIN_PROVIDERS = ['github', 'google']
 /** 回调地址必须与非 hash 静态页一致（平台侧登记同一个地址） */
 const oauthCallbackUrl = `${window.location.origin}/oauth-callback.html`
 
@@ -118,7 +123,9 @@ async function loadOAuthProviders() {
     // 匿名 providers 接口为新增接口，暂未纳入 codegen，此处复用 axios 实例
     // 注意：http.ts 的响应拦截器已直接返回 response.data（裸数组），不能再取 .data
     const res = await httpClient.get('/api/auth/v1/oauth/providers')
-    oauthProviders.value = Array.isArray(res) ? (res as OAuthProviderItem[]) : []
+    const list = Array.isArray(res) ? (res as OAuthProviderItem[]) : []
+    // 只保留有内置图标或自定义图标的平台（如未对接图标的 qq 先隐藏）
+    oauthProviders.value = list.filter(x => x.provider && (OAUTH_BUILTIN_PROVIDERS.includes(x.provider) || !!x.imgUrl))
   }
   catch {
     oauthProviders.value = []
@@ -152,12 +159,15 @@ async function redirectToProvider(provider?: string) {
 async function handleOAuthCallback() {
   const code = route.query.code
   const state = route.query.state
-  if (typeof code !== 'string' || typeof state !== 'string')
+  if (typeof code !== 'string' || typeof state !== 'string') {
+    oauthCallbackProcessing.value = false
     return
+  }
 
   const provider = sessionStorage.getItem('oauth_provider') ?? ''
   sessionStorage.removeItem('oauth_provider')
   if (!provider) {
+    oauthCallbackProcessing.value = false
     ElMessage.error('授权上下文丢失，请重新登录')
     return
   }
@@ -176,10 +186,15 @@ async function handleOAuthCallback() {
   catch {
     ElMessage.error('第三方登录失败，请改用账号密码登录')
   }
+  finally {
+    // 失败才需要恢复表单；成功时已跳转，无需处理
+    oauthCallbackProcessing.value = false
+  }
 }
 
 onMounted(() => {
   if (typeof route.query.code === 'string') {
+    // 授权回调：遮罩已在初始化时生效，换完令牌直接进后台
     handleOAuthCallback()
     return
   }
@@ -190,6 +205,13 @@ onMounted(() => {
 <template>
   <div class="account-body">
     <div class="bg-blur" />
+    <!-- 授权回调遮罩：换令牌期间不展示登录表单，避免“闪现登录页再跳转” -->
+    <div v-if="oauthCallbackProcessing" class="oauth-mask">
+      <div class="oauth-mask-inner">
+        <span class="oauth-spinner" />
+        <span class="oauth-mask-text">正在完成登录…</span>
+      </div>
+    </div>
     <div class="box">
       <el-card class="login-card">
         <div class="lang-switch-container">
@@ -228,16 +250,19 @@ onMounted(() => {
               :content="item.title || item.provider"
               placement="top"
             >
-              <el-button
+              <button
+                type="button"
                 class="oauth-icon-btn"
-                :loading="oauthLoading"
-                circle
+                :disabled="oauthLoading"
+                :aria-label="item.title || item.provider"
                 @click="redirectToProvider(item.provider)"
               >
                 <svg
                   v-if="item.provider === 'github'"
                   class="oauth-icon"
                   viewBox="0 0 16 16"
+                  width="20"
+                  height="20"
                   aria-hidden="true"
                 >
                   <path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
@@ -246,6 +271,8 @@ onMounted(() => {
                   v-else-if="item.provider === 'google'"
                   class="oauth-icon"
                   viewBox="0 0 48 48"
+                  width="20"
+                  height="20"
                   aria-hidden="true"
                 >
                   <path fill="#4285F4" d="M45.12 24.5c0-1.56-.14-3.06-.4-4.5H24v8.51h11.84c-.51 2.75-2.06 5.08-4.39 6.64v5.52h7.11c4.16-3.83 6.56-9.47 6.56-16.17z" />
@@ -255,7 +282,7 @@ onMounted(() => {
                 </svg>
                 <img v-else-if="item.imgUrl" class="oauth-icon-img" :src="item.imgUrl" alt="">
                 <span v-else class="oauth-icon-text">{{ (item.title || item.provider || '?').slice(0, 1) }}</span>
-              </el-button>
+              </button>
             </el-tooltip>
           </div>
         </div>
@@ -303,13 +330,35 @@ onMounted(() => {
 }
 
 .oauth-icon-btn {
-  width: 42px;
-  height: 42px;
+  box-sizing: border-box;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
+  line-height: 0;
+  border: 1px solid var(--el-border-color);
+  border-radius: 50%;
   background: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+
+  &:hover:not(:disabled) {
+    border-color: var(--el-color-primary);
+    box-shadow: 0 0 0 3px var(--el-color-primary-light-9);
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
 }
 
 .oauth-icon {
+  display: block;
+  flex: none;
   width: 20px;
   height: 20px;
 }
@@ -324,5 +373,39 @@ onMounted(() => {
   font-size: 15px;
   font-weight: 600;
   line-height: 1;
+}
+
+/* 回调换令牌遮罩：避免“先看到登录页再跳转”的闪烁 */
+.oauth-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+}
+
+.oauth-mask-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #606266;
+  font-size: 14px;
+}
+
+.oauth-spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--el-color-primary-light-7);
+  border-top-color: var(--el-color-primary);
+  border-radius: 50%;
+  animation: oauth-spin 0.8s linear infinite;
+}
+
+@keyframes oauth-spin {
+  to {
+    transform: rotate(360deg);
+  }
 }
 </style>

@@ -199,6 +199,8 @@ const oauthCallbackUrl = `${window.location.origin}/oauth-callback.html`
 const oauthBindings = ref<{ provider?: string, openId?: string, createdTime?: string }[]>([])
 const oauthProviders = ref<{ provider?: string, title?: string }[]>([])
 const oauthBinding = ref(false)
+/** 内置图标的平台（无图标且无 imgUrl 的旧平台暂不展示） */
+const OAUTH_BUILTIN_PROVIDERS = ['github', 'google']
 
 /** 已绑定的平台集合（用于过滤可绑定项） */
 const boundProviders = computed(() => new Set(oauthBindings.value.map(x => x.provider || '')))
@@ -207,10 +209,12 @@ const availableProviders = computed(() => oauthProviders.value.filter(x => x.pro
 /** 加载已绑定列表与可用平台 */
 async function loadBindings() {
   try {
-    const list = await httpClient.get('/api/auth/v1/oauth/bindings')
-    oauthBindings.value = Array.isArray(list) ? list : []
+    const bindingList = await httpClient.get('/api/auth/v1/oauth/bindings')
+    oauthBindings.value = Array.isArray(bindingList) ? bindingList : []
     const providers = await httpClient.get('/api/auth/v1/oauth/providers')
-    oauthProviders.value = Array.isArray(providers) ? providers : []
+    const providerList = Array.isArray(providers) ? (providers as { provider?: string, title?: string, imgUrl?: string }[]) : []
+    // 与登录页同口径：无图标且无自定义图标的平台暂不展示
+    oauthProviders.value = providerList.filter(x => x.provider && (OAUTH_BUILTIN_PROVIDERS.includes(x.provider) || !!x.imgUrl))
   }
   catch {
     oauthBindings.value = []

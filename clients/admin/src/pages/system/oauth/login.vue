@@ -155,7 +155,7 @@ onMounted(() => {
         <el-table-column prop="id" label="ID" width="80" align="center" />
         <el-table-column prop="oAuthTitle" label="授权平台" width="150" />
         <el-table-column prop="userName" label="用户名" width="150" />
-        <el-table-column prop="openId" label="绑定值" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="openId" label="第三方标识" min-width="120" show-overflow-tooltip />
         <el-table-column prop="createdTime" label="绑定时间" width="160" />
         <el-table-column fixed="right" label="操作" width="90" align="center">
           <template #default="scope">
