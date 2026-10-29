@@ -256,9 +256,9 @@ onUnmounted(() => {
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('jobs.total')" prop="total" width="100" sortable="custom" />
-        <el-table-column :label="$t('jobs.succeeded')" prop="succeeded" width="100" sortable="custom" />
-        <el-table-column :label="$t('jobs.failed')" prop="failed" width="100" sortable="custom" />
+        <el-table-column :label="$t('jobs.total')" prop="total" width="120" sortable="custom" />
+        <el-table-column :label="$t('jobs.succeeded')" prop="succeeded" width="130" sortable="custom" />
+        <el-table-column :label="$t('jobs.failed')" prop="failed" width="120" sortable="custom" />
         <el-table-column :label="$t('jobs.progress')" prop="progress" width="100" sortable="custom">
           <template #default="scope">
             <el-progress :percentage="scope.row.progress || 0" />
@@ -267,7 +267,7 @@ onUnmounted(() => {
         <el-table-column :label="$t('jobs.startedAt')" prop="startedAt" width="180" sortable="custom" />
         <el-table-column :label="$t('jobs.finishedAt')" prop="finishedAt" width="180" sortable="custom" />
         <el-table-column :label="$t('jobs.createdTime')" prop="createdTime" width="180" sortable="custom" />
-        <el-table-column :label="$t('jobs.operation')" width="100" fixed="right">
+        <el-table-column :label="$t('jobs.operation')" width="120" fixed="right">
           <template #default="scope">
             <el-button link type="primary" @click="openDetail(scope.row.id)">
               {{ $t('jobs.detail') }}

@@ -95,7 +95,7 @@ defineExpose({ load, save })
 </script>
 
 <template>
-  <el-form ref="formRef" :model="model" :rules="rules" label-width="150px">
+  <el-form ref="formRef" :model="model" :rules="rules" label-width="180px">
     <el-card shadow="never" class="setting-card">
       <template #header>
         <span>{{ $t('system.setting.account.regSettings') }}</span>

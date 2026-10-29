@@ -503,7 +503,7 @@ initData()
               ref="importFormRef"
               :model="datas.importModel"
               :rules="datas.rules"
-              label-width="100px"
+              label-width="180px"
             >
               <el-form-item :label="$t('system.area.importDesc')">
                 <p class="grey" style="line-height:24px;">

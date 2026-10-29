@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
 import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
-import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { createApi } from '@/api/client-factory'
 import { OAuthProviderApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import { useConfirmDelete, useListHelpers, usePagination, usePatchField } from '@/composables/useListHelpers'
+import { useListPageReturn } from '@/composables/useListReturn'
 
 /** 补上 element-plus 的全局属性 $message / $confirm 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
 type ProxyWithMessage = ComponentPublicInstance & {
@@ -31,11 +34,15 @@ interface OAuthProviderRow {
   规范：PageContainer + SearchForm（Inline）+ ProTable（工具栏靠右）
 */
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const { t } = useI18n()
 const proTableRef = ref<{ clearSelection: () => void }>()
 const oauthApi = createApi(OAuthProviderApi)
 
 const { confirmDelete } = useConfirmDelete(proxy)
 const { p, setFromHeaders } = usePagination()
+// 编辑页跳转页码保持：跳转携带页、返回时恢复（见 useListReturn）
+const route = useRoute()
+const { restorePageFromQuery, editPageQuery } = useListPageReturn(route, p)
 const { fetchApiList } = useListHelpers<OAuthProviderRow>(proxy.$api)
 const datas = reactive<{
   loading: boolean
@@ -53,9 +60,9 @@ const datas = reactive<{
 const { patchField } = usePatchField((id, patch) => oauthApi.apiAdminOauthProvidersIdPatch(id as number, patch), (val) => { datas.loading = val })
 
 // 搜索栏配置（1 个条件 → Inline 单行）
-const searchColumns: SearchFormColumn[] = [
-  { prop: 'keyword', label: '关键字', placeholder: '应用标题' },
-]
+const searchColumns = computed<SearchFormColumn[]>(() => [
+  { prop: 'keyword', label: t('system.oauth.searchKeywordLabel'), placeholder: t('system.oauth.searchKeywordPlaceholder') },
+])
 
 // 初始化数据
 async function initData() {
@@ -95,7 +102,7 @@ function handleSelectionChange(val: OAuthProviderRow[]) {
 function deleteItem(id: number) {
   confirmDelete({
     apiMethod: () => oauthApi.apiAdminOauthProvidersIdDelete(id),
-    message: '确认要删除该记录吗？',
+    message: t('system.oauth.tips.deleteConfirm'),
     onSuccess: initData,
   })
 }
@@ -103,13 +110,13 @@ function deleteItem(id: number) {
 // 批量删除
 function deleteCheckAll() {
   if (!datas.multipleSelection.length) {
-    proxy.$message.warning('请选择要删除的记录')
+    proxy.$message.warning(t('system.oauth.tips.selectDelete'))
     return
   }
   const ids = datas.multipleSelection.map(item => item.id)
   confirmDelete({
     apiMethod: () => oauthApi.apiAdminOauthProvidersDelete(ids.join(',')),
-    message: '确认要删除该记录吗？',
+    message: t('system.oauth.tips.deleteConfirm'),
     onSuccess: () => {
       proTableRef.value?.clearSelection()
       initData()
@@ -118,6 +125,8 @@ function deleteCheckAll() {
 }
 
 onMounted(() => {
+  // 编辑保存返回时恢复原页码（见 useListReturn）
+  restorePageFromQuery()
   initData()
 })
 </script>
@@ -150,37 +159,37 @@ onMounted(() => {
         <!-- 工具栏（统一靠右） -->
         <template #toolbar-right>
           <el-button type="primary" icon="Plus" @click="$nav.linkUrl('/system/oauth/edit')">
-            新增
+            {{ $t('common.add') }}
           </el-button>
           <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
-            删除
+            {{ $t('common.delete') }}
           </el-button>
           <el-button icon="User" @click="$nav.linkUrl('/system/oauth/login')">
-            授权记录
+            {{ $t('system.oauth.viewRecords') }}
           </el-button>
         </template>
 
         <!-- 列定义 -->
         <el-table-column type="selection" width="50" />
-        <el-table-column prop="id" label="ID" width="80" align="center" />
-        <el-table-column prop="title" label="应用标题" min-width="120" />
-        <el-table-column label="应用类型" width="120" align="center">
+        <el-table-column prop="id" :label="$t('system.oauth.colId')" width="80" align="center" />
+        <el-table-column prop="title" :label="$t('system.oauth.colTitle')" min-width="120" />
+        <el-table-column :label="$t('system.oauth.colType')" width="120" align="center">
           <template #default="scope">
             <el-tag v-if="scope.row.type === 'web'" size="small" effect="dark">
-              网页
+              {{ $t('system.oauth.typeWeb') }}
             </el-tag>
             <el-tag v-else size="small" type="info" effect="dark">
-              未知
+              {{ $t('system.oauth.typeUnknown') }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="所属站点" width="150">
+        <el-table-column :label="$t('system.oauth.colSite')" width="150">
           <template #default="scope">
             <span>{{ scope.row.site?.title }}</span>
           </template>
         </el-table-column>
-        <el-table-column prop="createdTime" label="创建时间" width="160" />
-        <el-table-column label="排序" width="140" align="center">
+        <el-table-column prop="createdTime" :label="$t('system.oauth.colCreatedTime')" width="160" />
+        <el-table-column :label="$t('system.oauth.colSort')" width="140" align="center">
           <template #default="scope">
             <el-input-number
               v-model="scope.row.sortOrder"
@@ -193,7 +202,7 @@ onMounted(() => {
             />
           </template>
         </el-table-column>
-        <el-table-column label="启用" width="90" align="center">
+        <el-table-column :label="$t('system.oauth.colStatus')" width="90" align="center">
           <template #default="scope">
             <el-switch
               v-model="scope.row.status"
@@ -203,15 +212,15 @@ onMounted(() => {
             />
           </template>
         </el-table-column>
-        <el-table-column fixed="right" label="操作" width="120" align="center">
+        <el-table-column fixed="right" :label="$t('common.operator')" width="120" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Edit" title="编辑" @click="$nav.linkUrl(`/system/oauth/edit/${scope.row.id}`)" />
+            <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="$nav.linkUrl(`/system/oauth/edit/${scope.row.id}`, editPageQuery())" />
             <el-button
               size="small"
               type="danger"
               plain
               icon="Delete"
-              title="删除"
+              :title="$t('common.delete')"
               @click="deleteItem(scope.row.id)"
             />
           </template>

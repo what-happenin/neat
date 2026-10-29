@@ -234,7 +234,7 @@ function highlightCode(fileName: string, content: string): string {
       <!-- Left: Configuration -->
       <el-col :span="8">
         <el-card header="配置生成选项" shadow="never" class="config-card">
-          <el-form :model="config" label-width="100px">
+          <el-form :model="config" label-width="180px">
             <el-form-item label="选择实体">
               <el-select
                 v-model="config.entityName"

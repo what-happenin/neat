@@ -1,11 +1,22 @@
 /*Elment全局样式*/
+/* 表单标签宽度统一口径（需求-14 · R1）：页面统一 label-width="180px"，此变量作为引用基准 */
+:root {
+  --form-label-width: 180px;
+}
+
 /* 在表格作用域内直接注入变量，优先于 :root（避免局部主题覆盖）*/
 .el-table {
   --el-table-header-text-color: var(--el-text-color-regular);
 }
 
-/* 表单标签不换行：避免长标签（尤其带问号图标时）折行，统一在此处理 */
+/* 表单标签允许换行：长词（英文）不被截断，线高放宽避免折行贴在一起（需求-14 · R1） */
 .el-form-item__label {
+  white-space: normal;
+  line-height: 1.3;
+}
+
+/* 表格表头不换行：「文字 + 排序箭头」永不折行；列宽不足时横向滚动而非折行（需求-14 · R2） */
+.el-table th .cell {
   white-space: nowrap;
 }
 

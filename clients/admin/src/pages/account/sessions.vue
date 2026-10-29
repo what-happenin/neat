@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
@@ -19,6 +20,7 @@ interface SessionRow {
 }
 
 const identityUserApi = createApi(IdentityUserApi)
+const { t } = useI18n()
 const loading = ref(false)
 const sessions = ref<SessionRow[]>([])
 
@@ -44,16 +46,16 @@ async function loadSessions() {
 // 踢出指定设备（当前会话不可踢出）
 async function revokeSession(row: SessionRow) {
   const confirmed = await ElMessageBox.confirm(
-    `确认踢出该设备（${row.ip || '未知 IP'}）吗？踢出后该设备需重新登录。`,
-    '踢出设备',
-    { confirmButtonText: '确认踢出', cancelButtonText: '取消', type: 'warning' },
+    t('account.sessions.confirmMsg', { ip: row.ip || t('account.profile.unknownIp') }),
+    t('account.sessions.confirmTitle'),
+    { confirmButtonText: t('account.sessions.confirmOk'), cancelButtonText: t('common.cancel'), type: 'warning' },
   ).then(() => true).catch(() => false)
   if (!confirmed)
     return
 
   try {
     await identityUserApi.apiAdminIdentityAccountSessionsSessionIdDelete(row.sessionId)
-    ElMessage.success('已踢出该设备')
+    ElMessage.success(t('account.sessions.kickoutSuccess'))
     loadSessions()
   }
   catch {
@@ -64,9 +66,9 @@ async function revokeSession(row: SessionRow) {
 function parseUserAgent(userAgent?: string): Pick<SessionRow, 'browser' | 'os' | 'deviceSummary'> {
   if (!userAgent) {
     return {
-      browser: '未知浏览器',
-      os: '未知系统',
-      deviceSummary: '未知设备',
+      browser: t('account.sessions.unknownBrowser'),
+      os: t('account.sessions.unknownOs'),
+      deviceSummary: t('account.sessions.unknownDevice'),
     }
   }
 
@@ -103,7 +105,7 @@ function detectBrowser(userAgent: string): string {
     return 'Safari'
   if (RE_IE.test(userAgent))
     return 'IE'
-  return '未知浏览器'
+  return t('account.sessions.unknownBrowser')
 }
 
 function detectOs(userAgent: string): string {
@@ -119,7 +121,7 @@ function detectOs(userAgent: string): string {
     return 'Android'
   if (RE_LINUX.test(userAgent))
     return 'Linux'
-  return '未知系统'
+  return t('account.sessions.unknownOs')
 }
 
 onMounted(() => {
@@ -128,43 +130,43 @@ onMounted(() => {
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '账户管理' }, { title: '在线设备' }]">
+  <PageContainer :breadcrumbs="[{ title: $t('account.crumbAccount') }, { title: $t('account.sessions.crumbTitle') }]">
     <el-card shadow="never">
       <template #header>
         <div class="card-header">
-          <span>在线设备</span>
+          <span>{{ $t('account.sessions.crumbTitle') }}</span>
           <el-button icon="Refresh" size="small" @click="loadSessions">
-            刷新
+            {{ $t('account.sessions.refresh') }}
           </el-button>
         </div>
       </template>
-      <el-table v-loading="loading" :data="sessions" empty-text="暂无在线设备">
-        <el-table-column prop="ip" label="登录 IP" width="160" />
-        <el-table-column prop="browser" label="浏览器" width="140" />
-        <el-table-column prop="os" label="操作系统" width="150" />
-        <el-table-column label="设备信息" min-width="220" show-overflow-tooltip>
+      <el-table v-loading="loading" :data="sessions" :empty-text="$t('account.sessions.empty')">
+        <el-table-column prop="ip" :label="$t('account.sessions.colIp')" width="160" />
+        <el-table-column prop="browser" :label="$t('account.sessions.colBrowser')" width="140" />
+        <el-table-column prop="os" :label="$t('account.sessions.colOs')" width="150" />
+        <el-table-column :label="$t('account.sessions.colDevice')" min-width="220" show-overflow-tooltip>
           <template #default="{ row }">
             <div class="device-summary">
               <div>{{ row.deviceSummary }}</div>
               <div class="device-ua">
-                {{ row.userAgent || '未知 User-Agent' }}
+                {{ row.userAgent || $t('account.sessions.unknownUa') }}
               </div>
             </div>
           </template>
         </el-table-column>
-        <el-table-column prop="loginTime" label="登录时间" width="180" />
-        <el-table-column prop="expiredTime" label="过期时间" width="180" />
-        <el-table-column label="状态" width="110" align="center">
+        <el-table-column prop="loginTime" :label="$t('account.sessions.colLoginTime')" width="180" />
+        <el-table-column prop="expiredTime" :label="$t('account.sessions.colExpiredTime')" width="180" />
+        <el-table-column :label="$t('account.sessions.colStatus')" width="110" align="center">
           <template #default="scope">
             <el-tag v-if="scope.row.isCurrent" size="small" type="success" effect="dark">
-              当前设备
+              {{ $t('account.sessions.statusCurrent') }}
             </el-tag>
             <el-tag v-else size="small" type="info" effect="plain">
-              在线
+              {{ $t('account.sessions.statusOnline') }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="110" fixed="right" align="center">
+        <el-table-column :label="$t('account.sessions.colAction')" width="110" fixed="right" align="center">
           <template #default="scope">
             <el-button
               link
@@ -172,7 +174,7 @@ onMounted(() => {
               :disabled="scope.row.isCurrent"
               @click="revokeSession(scope.row)"
             >
-              踢出
+              {{ $t('account.sessions.kickout') }}
             </el-button>
           </template>
         </el-table-column>

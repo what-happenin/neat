@@ -172,7 +172,7 @@ onMounted(async () => {
       @closed="handleClosed"
     >
       <PageForm pure>
-        <el-form ref="formRef" :model="datas.model" :rules="datas.rules" label-width="120px" @submit.prevent>
+        <el-form ref="formRef" :model="datas.model" :rules="datas.rules" label-width="180px" @submit.prevent>
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item :label="$t('identity.position.name')" prop="name">

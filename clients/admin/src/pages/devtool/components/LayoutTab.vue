@@ -32,7 +32,7 @@ function handleResetForm() {
     <el-card shadow="never">
       <el-card shadow="hover" header="PageContainer / PageForm (页面容器 + 表单卡片)">
         <PageForm title="新增项目（表单骨架）">
-          <el-form :model="projectForm" label-width="90px">
+          <el-form :model="projectForm" label-width="180px">
             <el-form-item label="项目名称">
               <el-input v-model="projectForm.name" placeholder="请输入项目名称" />
             </el-form-item>

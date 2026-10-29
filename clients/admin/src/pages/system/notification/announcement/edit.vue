@@ -161,7 +161,7 @@ onMounted(async () => {
       @closed="handleClosed"
     >
       <PageForm pure>
-        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="110px" @submit.prevent>
+        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="180px" @submit.prevent>
           <div class="form-wrapper">
             <el-row :gutter="20">
               <el-col :span="12">

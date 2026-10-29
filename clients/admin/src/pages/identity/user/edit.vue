@@ -13,6 +13,7 @@ import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import ImageUpload from '@/components/upload/ImageUpload.vue'
+import { useReturnToList } from '@/composables/useListReturn'
 import { USER_ACCOUNT_STATUS_META } from '@/constants/enum-i18n'
 import { Validators } from '@/utils/validate'
 
@@ -59,11 +60,8 @@ const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
 const route = useRoute()
 
-// 保存后返回列表：从列表 ?page=N 进入时带回页码，避免重建列表后跳回第 1 页
-function backToList() {
-  const page = route.query.page
-  proxy.$nav.linkUrl('/identity/user/list', page ? { page: String(page) } : undefined)
-}
+// 保存后返回列表（带回来源页码，见 useListReturn）：重建列表默认回第 1 页，避免用户丢位置
+const { backToList } = useReturnToList(route, '/identity/user/list')
 const formRef = ref<FormInstance>()
 const identityUserApi = createApi(IdentityUserApi)
 const roleApi = createApi(RoleApi)
@@ -183,7 +181,7 @@ onMounted(() => {
         v-loading="datas.loading"
         :model="datas.model"
         :rules="datas.rules"
-        label-width="120px"
+        label-width="180px"
       >
         <el-row :gutter="24">
           <el-col :xs="24" :md="12">

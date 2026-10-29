@@ -302,7 +302,7 @@ onMounted(() => {
         <el-table-column prop="path" :label="$t('system.requestLog.requestPath')" min-width="220" show-overflow-tooltip />
         <!-- <el-table-column prop="browserInfo" label="浏览器信息" width="160" show-overflow-tooltip /> -->
         <el-table-column prop="osInfo" :label="$t('system.requestLog.os')" width="120" show-overflow-tooltip />
-        <el-table-column prop="duration" :label="$t('system.requestLog.duration')" width="90" sortable="custom">
+        <el-table-column prop="duration" :label="$t('system.requestLog.duration')" width="120" sortable="custom">
           <template #default="scope">
             <span :style="{ color: scope.row.duration > 1000 ? 'orange' : 'inherit' }">{{ scope.row.duration }}ms</span>
           </template>
@@ -324,7 +324,7 @@ onMounted(() => {
             {{ formatTime(scope.row.createdTime) }}
           </template>
         </el-table-column>
-        <el-table-column :label="$t('common.operator')" width="70" fixed="right" align="center">
+        <el-table-column :label="$t('common.operator')" width="110" fixed="right" align="center">
           <template #default="scope">
             <el-button link type="primary" icon="View" :title="$t('system.requestLog.viewDetail')" @click="openDetail(scope.row.id)" />
           </template>

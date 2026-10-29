@@ -323,7 +323,7 @@ onMounted(() => {
 <template>
   <PageContainer>
     <PageForm :title="$t('identity.role.authorizeTitle')">
-      <el-form ref="formRef" :model="datas.model" :rules="datas.rules" label-width="150px" @submit.prevent>
+      <el-form ref="formRef" :model="datas.model" :rules="datas.rules" label-width="180px" @submit.prevent>
         <el-form-item :label="$t('identity.role.displayName')">
           <el-input v-model="datas.roleName" disabled />
         </el-form-item>

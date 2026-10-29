@@ -483,7 +483,7 @@ onMounted(() => {
       destroy-on-close
     >
       <PageForm pure>
-        <el-form ref="sendFormRef" :model="datas.sendModel" :rules="sendRules" label-width="110px" @submit.prevent>
+        <el-form ref="sendFormRef" :model="datas.sendModel" :rules="sendRules" label-width="180px" @submit.prevent>
           <div class="form-wrapper">
             <el-form-item prop="userIds" :label="$t('notification.userMessage.receiver')">
               <el-select

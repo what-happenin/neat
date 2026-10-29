@@ -96,7 +96,7 @@ function submitForm() {
         ref="editFormRef"
         :model="datas.model"
         :rules="datas.rules"
-        label-width="120px"
+        label-width="180px"
         @submit.prevent
       >
         <el-form-item prop="password" label="当前密码">

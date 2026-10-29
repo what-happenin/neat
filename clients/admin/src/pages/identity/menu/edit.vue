@@ -264,7 +264,7 @@ async function submitForm() {
       @closed="handleClosed"
     >
       <PageForm pure>
-        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="110px" @submit.prevent>
+        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="180px" @submit.prevent>
           <div class="form-wrapper" style="padding:0 10px">
             <el-tabs v-model="activeTab">
               <el-tab-pane :label="$t('common.tabs.info')" name="info">

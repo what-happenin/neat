@@ -76,7 +76,7 @@ defineExpose({ validate, getData })
       ref="formRef"
       :model="state"
       :rules="rules"
-      label-width="80px"
+      label-width="180px"
       status-icon
       class="form-grid"
     >

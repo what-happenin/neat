@@ -318,7 +318,7 @@ onMounted(async () => {
       @closed="handleClosed"
     >
       <PageForm pure>
-        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="120px" @submit.prevent>
+        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="180px" @submit.prevent>
           <el-tabs v-model="activeTab" class="pure-tabs">
             <el-tab-pane :label="$t('common.tabs.info') || '基本信息'" name="info">
               <div class="tab-content">

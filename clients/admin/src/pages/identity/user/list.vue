@@ -20,6 +20,7 @@ import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import TableActionGroup from '@/components/table/TableActionGroup.vue'
 import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
+import { useListPageReturn } from '@/composables/useListReturn'
 import { findEnumI18nKey, findEnumTagType, USER_ACCOUNT_STATUS_META } from '@/constants/enum-i18n'
 import { DIALOG_WIDTH } from '@/constants/layout'
 import { useEnumStore } from '@/stores/enums'
@@ -110,6 +111,8 @@ const statusOptions = computed(() => USER_ACCOUNT_STATUS_META.map(item => ({
 
 // 分页与列表助手
 const { p, setFromHeaders } = usePagination()
+// 编辑页跳转页码保持：跳转携带页、返回时恢复（见 useListReturn）
+const { restorePageFromQuery, editPageQuery } = useListPageReturn(route, p)
 const { fetchApiList } = useListHelpers<UserRow>(proxy.$api)
 const { confirmDelete } = useConfirmDelete(proxy)
 
@@ -415,11 +418,8 @@ async function handleBatchStatus() {
 
 // 初始加载
 onMounted(() => {
-  // 编辑保存后 link 回列表会重建页面（分页回第 1 页）；从编辑页带回 ?page=N 时恢复原页码
-  const page = Number(route.query.page)
-  if (Number.isInteger(page) && page > 0) {
-    p.pageIndex = page
-  }
+  // 编辑保存后回列表会重建页面（分页回第 1 页）；从编辑页带回 ?page=N 时恢复原页码
+  restorePageFromQuery()
   Promise.all([
     loadRoles(),
     loadOrgList(),
@@ -623,7 +623,7 @@ function getStatusType(val: number) {
           <template #default="scope">
             <TableActionGroup>
               <!-- 高频操作保留行内直达：编辑（带当前页码，保存返回后回原页） -->
-              <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="$nav.linkUrl(`/identity/user/edit/${scope.row.id}`, { page: p.pageIndex })" />
+              <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="$nav.linkUrl(`/identity/user/edit/${scope.row.id}`, editPageQuery())" />
               <!-- 复合操作收纳进「更多」下拉（重置密码 / 锁定解锁 / 踢出 / 删除） -->
               <el-dropdown trigger="click" @command="(cmd: string) => onAction(scope.row, cmd)">
                 <el-button size="small" icon="MoreFilled" :title="$t('identity.user.action.more')" />
@@ -668,7 +668,7 @@ function getStatusType(val: number) {
 
     <!-- 批量状态对话框 -->
     <el-dialog v-model="datas.batchStatusDialogVisible" :title="$t('identity.user.dialog.batchStatus')" :width="DIALOG_WIDTH.sm">
-      <el-form label-width="80px">
+      <el-form label-width="180px">
         <el-form-item :label="$t('identity.user.dialog.accountStatus')">
           <el-radio-group v-model="datas.batchStatus">
             <el-radio-button v-for="opt in statusOptions" :key="opt.value" :value="opt.value">

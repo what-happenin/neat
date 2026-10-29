@@ -195,7 +195,7 @@ async function submitForm() {
           v-loading="datas.loading"
           :model="datas.model"
           :rules="datas.rules"
-          label-width="100px"
+          label-width="180px"
           @submit.prevent
         >
           <div class="form-wrapper">
