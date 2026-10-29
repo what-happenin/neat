@@ -6,33 +6,128 @@
   <title>正在完成登录…</title>
   <style>
     body { margin: 0; display: flex; align-items: center; justify-content: center; min-height: 100vh; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: #303133; background: #f5f7fa; }
-    .box { text-align: center; padding: 32px 40px; background: #fff; border-radius: 8px; box-shadow: 0 2px 12px rgba(0, 0, 0, .06); }
-    .tip { color: #909399; font-size: 13px; }
+    .box { text-align: center; padding: 32px 40px; background: #fff; border-radius: 8px; box-shadow: 0 2px 12px rgba(0, 0, 0, .06); max-width: 420px; }
+    .tip { color: #909399; font-size: 13px; margin-top: 8px; }
+    .spinner { width: 22px; height: 22px; margin: 0 auto 12px; border: 2px solid #dcdfe6; border-top-color: #409eff; border-radius: 50%; animation: spin .8s linear infinite; }
+    .error { color: #f56c6c; }
+    .back { display: none; margin-top: 12px; color: #409eff; text-decoration: none; font-size: 14px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
   <div class="box">
+    <div id="spinner" class="spinner"></div>
     <p id="msg">正在完成登录…</p>
-    <p class="tip">如长时间无响应，请返回登录页重试</p>
+    <p class="tip">请稍候，完成后会自动进入后台</p>
+    <a id="back" class="back" href="/#/account/login">返回登录页</a>
   </div>
   <script>
-    // 说明：admin 是 hash 路由，平台把 ?code=... 拼在 # 后面会被前端路由吞掉，
-    // 所以回调地址必须是这个非 hash 静态页；解析出参数后再交回 SPA 完成换令牌。
+    /**
+     * OAuth 回调页职责（关键设计）：
+     * 1. admin 是 hash 路由，平台把 ?code= 拼在 # 后面会被路由吞掉，所以回调必须落在本静态页；
+     * 2. 换令牌 / 绑定**在这里直接完成**，再把结果写进 localStorage 后跳转 SPA，
+     *    这样 SPA 首次渲染就是登录态，不会先画一次登录页再跳转（消除回调闪烁）；
+     * 3. 失败时在本页展示原因，不再跳登录页，避免二次闪烁。
+     */
     (function () {
       var query = new URLSearchParams(location.search);
       var code = query.get('code');
       var state = query.get('state') || '';
       var error = query.get('error');
+      var provider = sessionStorage.getItem('oauth_provider') || '';
+      var flow = sessionStorage.getItem('oauth_flow') || 'login';
+      var redirectUri = location.origin + location.pathname;
+      var msg = document.getElementById('msg');
+      var spinner = document.getElementById('spinner');
+      var back = document.getElementById('back');
+
+      /** 与 utils/storage.ts 的 STORAGE_KEYS.token 保持一致 */
+      var TOKEN_KEY = 'admin_token';
+      /** 与 http.ts 的 baseURL 约定一致：开发走 vite 代理 / 生产走 nginx 同源 */
+      var API_BASE = '/api/auth/v1/oauth';
 
       if (error || !code) {
-        var reason = query.get('error_description') || error || '未返回授权码';
-        document.getElementById('msg').textContent = '授权失败：' + reason;
+        fail(query.get('error_description') || error || '未返回授权码');
+        return;
+      }
+      if (!provider) {
+        fail('授权上下文丢失（未取到 provider），请返回登录页重试');
         return;
       }
 
-      location.replace('/#/' + (sessionStorage.getItem('oauth_flow') === 'bind'
-        ? 'account/profile?tab=bindings&'
-        : 'login?') + 'code=' + encodeURIComponent(code) + '&state=' + encodeURIComponent(state));
+      var payload = { provider: provider, type: 'web', code: code, state: state, redirectUri: redirectUri };
+
+      if (flow === 'bind') {
+        var token = readToken();
+        if (!token || !token.accessToken) {
+          fail('登录状态已失效，请重新登录后再绑定');
+          return;
+        }
+        request(API_BASE + '/bind', payload, token.accessToken)
+          .then(function () {
+            cleanup();
+            location.replace('/#/account/profile?tab=bindings');
+          })
+          .catch(fail);
+      }
+      else {
+        request(API_BASE + '/login', payload, null)
+          .then(function (data) {
+            writeToken(data);
+            cleanup();
+            location.replace(data && data.forceChangePassword ? '/#/identity/password' : '/#/');
+          })
+          .catch(fail);
+      }
+
+      /** 发起 JSON 请求：统一解包错误消息 */
+      function request(url, body, accessToken) {
+        var headers = { 'Content-Type': 'application/json', 'Accept-Language': 'zh-CN' };
+        if (accessToken) {
+          headers.Authorization = 'Bearer ' + accessToken;
+        }
+        return fetch(url, { method: 'POST', headers: headers, body: JSON.stringify(body) })
+          .then(function (res) {
+            return res.json().catch(function () { return null; }).then(function (data) {
+              if (!res.ok) {
+                throw new Error((data && data.message) || ('请求失败（HTTP ' + res.status + '）'));
+              }
+              return data;
+            });
+          });
+      }
+
+      function readToken() {
+        try {
+          return JSON.parse(localStorage.getItem(TOKEN_KEY) || 'null');
+        }
+        catch (e) {
+          return null;
+        }
+      }
+
+      function writeToken(data) {
+        if (!data || !data.accessToken) {
+          throw new Error('令牌为空');
+        }
+        var token = { accessToken: data.accessToken, refreshToken: data.refreshToken };
+        if (data.forceChangePassword) {
+          token.forceChangePassword = true;
+        }
+        localStorage.setItem(TOKEN_KEY, JSON.stringify(token));
+      }
+
+      function cleanup() {
+        sessionStorage.removeItem('oauth_provider');
+        sessionStorage.removeItem('oauth_flow');
+      }
+
+      function fail(err) {
+        spinner.style.display = 'none';
+        msg.className = 'error';
+        msg.textContent = '登录失败：' + (err && err.message ? err.message : err);
+        back.style.display = 'inline-block';
+      }
     })();
   </script>
 </body>
