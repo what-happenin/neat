@@ -2,6 +2,7 @@
 import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
 import { Validators } from '@/utils/validate'
@@ -19,6 +20,7 @@ interface PasswordModel {
 
 const identityUserApi = createApi(IdentityUserApi)
 const userStore = useUserStore()
+const { t } = useI18n()
 const editFormRef = ref<FormInstance>()
 
 const model = reactive<PasswordModel>({
@@ -30,10 +32,10 @@ const model = reactive<PasswordModel>({
 // 自定义表单验证，必须放在datas之前
 function validatePass(_rule: unknown, value: unknown, callback: ValidateCallback) {
   if (!value) {
-    callback(new Error('请输入确认密码'))
+    callback(new Error(t('account.auth.forceValidateConfirmRequired')))
   }
   else if (value !== model.newPassword) {
-    callback(new Error('两次输入密码不一致'))
+    callback(new Error(t('account.auth.forceValidateMismatch')))
   }
   else {
     callback()
@@ -45,11 +47,11 @@ const datas = reactive({
   model,
   rules: {
     password: [
-      { required: true, message: '请输入当前登录密码', trigger: 'blur' },
-      { min: 6, max: 128, message: '密码长度至少6位', trigger: 'blur' },
+      { required: true, message: t('account.auth.forceValidateCurrentRequired'), trigger: 'blur' },
+      { min: 6, max: 128, message: t('account.auth.forceValidateCurrentMin'), trigger: 'blur' },
     ],
     newPassword: [
-      { required: true, message: '请输入新密码', trigger: 'blur' },
+      { required: true, message: t('account.auth.forceValidateNewRequired'), trigger: 'blur' },
       Validators.passwordMedium,
     ],
     confirmPassword: [
@@ -75,7 +77,7 @@ function submitForm() {
         newPassword: datas.model.newPassword as string,
         confirmPassword: datas.model.confirmPassword as string,
       })
-      ElMessage.success('修改密码成功，请使用新密码登录')
+      ElMessage.success(t('account.auth.forceSuccess'))
       // 修改成功后后端强制下线（踢出时间戳），前端配合执行登出
       logout()
     }
@@ -95,34 +97,34 @@ function submitForm() {
     <div class="box">
       <el-card class="login-card">
         <div class="title">
-          强制修改密码
+          {{ $t('account.auth.forceTitle') }}
         </div>
         <el-alert
           :closable="false"
           type="warning"
           show-icon
           class="mb10"
-          title="为了您的账号安全，首次登录或被管理员重置后，必须修改初始密码。"
+          :title="$t('account.auth.forceTip')"
         />
         <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" @submit.prevent>
           <el-form-item prop="password">
-            <el-input v-model="datas.model.password" type="password" show-password placeholder="当前密码" prefix-icon="Lock" />
+            <el-input v-model="datas.model.password" type="password" show-password :placeholder="$t('account.auth.forceCurrentPlaceholder')" prefix-icon="Lock" />
           </el-form-item>
           <el-form-item prop="newPassword">
-            <el-input v-model="datas.model.newPassword" type="password" show-password placeholder="新密码（至少8位，含字母和数字）" prefix-icon="Lock" />
+            <el-input v-model="datas.model.newPassword" type="password" show-password :placeholder="$t('account.auth.forceNewPlaceholder')" prefix-icon="Lock" />
           </el-form-item>
           <el-form-item prop="confirmPassword">
-            <el-input v-model="datas.model.confirmPassword" type="password" show-password placeholder="确认新密码" prefix-icon="Lock" />
+            <el-input v-model="datas.model.confirmPassword" type="password" show-password :placeholder="$t('account.auth.forceConfirmPlaceholder')" prefix-icon="Lock" />
           </el-form-item>
           <el-form-item>
             <el-button :loading="datas.loading" type="primary" native-type="submit" @click="submitForm">
-              确认修改并重新登录
+              {{ $t('account.auth.forceSubmit') }}
             </el-button>
           </el-form-item>
         </el-form>
         <div class="helper-links">
           <el-button link @click="logout">
-            返回登录页
+            {{ $t('account.auth.forceBackLogin') }}
           </el-button>
         </div>
       </el-card>

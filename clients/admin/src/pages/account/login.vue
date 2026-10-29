@@ -3,6 +3,7 @@ import type { FormInstance } from 'element-plus'
 import type { LoginOAuthDto, Tokens } from '@/api/generated/auth'
 import { ElMessage } from 'element-plus'
 import { onMounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { createApi, createAuthApi } from '@/api/client-factory'
 import { AuthorizeApi, OAuthApi } from '@/api/generated/auth'
@@ -27,6 +28,7 @@ interface LoginModel {
 
 const userStore = useUserStore()
 const route = useRoute()
+const { t } = useI18n()
 const loginForm = ref<FormInstance>()
 // 认证接口走 auth 分组，验证码接口走 system 分组（均来自 codegen，禁止手写 URL）
 const authApi = createAuthApi(AuthorizeApi)
@@ -59,16 +61,16 @@ const datas = reactive({
   model,
   rules: {
     userName: [
-      { required: true, message: '请输入登录用户名', trigger: 'blur' },
-      { min: 3, max: 20, message: '长度在 3 到 20 个字符', trigger: 'blur' },
+      { required: true, message: t('account.auth.loginValidateUserNameRequired'), trigger: 'blur' },
+      { min: 3, max: 20, message: t('account.auth.loginValidateUserNameLength'), trigger: 'blur' },
     ],
     password: [
-      { required: true, message: '请输入登录密码', trigger: 'blur' },
-      { min: 6, max: 128, message: '长度在 6 到 128 个字符', trigger: 'blur' },
+      { required: true, message: t('account.auth.loginValidatePasswordRequired'), trigger: 'blur' },
+      { min: 6, max: 128, message: t('account.auth.loginValidatePasswordLength'), trigger: 'blur' },
     ],
     codeValue: [
-      { required: true, message: '请输入验证码', trigger: 'blur' },
-      { len: 4, message: '请输入 4 位的验证码', trigger: 'blur' },
+      { required: true, message: t('account.auth.loginValidateCodeRequired'), trigger: 'blur' },
+      { len: 4, message: t('account.auth.loginValidateCodeLength'), trigger: 'blur' },
     ],
   },
 })
@@ -144,11 +146,11 @@ async function redirectToProvider(provider?: string) {
     const res = await oauthApi.apiAuthV1OauthRedirectGet(provider, 'web', oauthCallbackUrl)
     const url = typeof res.data === 'string' ? res.data : ''
     if (!url)
-      throw new Error('未返回授权地址')
+      throw new Error(t('account.auth.loginErrorNoAuthUrl'))
     window.location.href = url
   }
   catch {
-    ElMessage.error('发起第三方登录失败，请稍后重试')
+    ElMessage.error(t('account.auth.loginErrorOAuthStartFail'))
   }
   finally {
     oauthLoading.value = false
@@ -168,7 +170,7 @@ async function handleOAuthCallback() {
   sessionStorage.removeItem('oauth_provider')
   if (!provider) {
     oauthCallbackProcessing.value = false
-    ElMessage.error('授权上下文丢失，请重新登录')
+    ElMessage.error(t('account.auth.loginErrorContextLost'))
     return
   }
 
@@ -184,7 +186,7 @@ async function handleOAuthCallback() {
     })
   }
   catch {
-    ElMessage.error('第三方登录失败，请改用账号密码登录')
+    ElMessage.error(t('account.auth.loginErrorOAuthLoginFail'))
   }
   finally {
     // 失败才需要恢复表单；成功时已跳转，无需处理
@@ -209,7 +211,7 @@ onMounted(() => {
     <div v-if="oauthCallbackProcessing" class="oauth-mask">
       <div class="oauth-mask-inner">
         <span class="oauth-spinner" />
-        <span class="oauth-mask-text">正在完成登录…</span>
+        <span class="oauth-mask-text">{{ $t('account.auth.loginProcessing') }}</span>
       </div>
     </div>
     <div class="box">
@@ -219,30 +221,30 @@ onMounted(() => {
         </div>
 
         <div class="title">
-          管理员登录
+          {{ $t('account.auth.loginTitle') }}
         </div>
         <el-form ref="loginForm" :model="datas.model" :rules="datas.rules" @submit.prevent>
           <el-form-item prop="userName">
-            <el-input v-model="datas.model.userName" type="text" placeholder="请输入账户名" prefix-icon="User" />
+            <el-input v-model="datas.model.userName" type="text" :placeholder="$t('account.auth.loginUserNamePlaceholder')" prefix-icon="User" />
           </el-form-item>
           <el-form-item prop="password">
-            <el-input v-model="datas.model.password" type="password" show-password placeholder="请输入密码" prefix-icon="Lock" />
+            <el-input v-model="datas.model.password" type="password" show-password :placeholder="$t('account.auth.loginPasswordPlaceholder')" prefix-icon="Lock" />
           </el-form-item>
           <el-form-item prop="codeValue">
-            <el-input v-model="datas.model.codeValue" type="text" placeholder="请输入验证码" prefix-icon="Postcard">
+            <el-input v-model="datas.model.codeValue" type="text" :placeholder="$t('account.auth.loginCodePlaceholder')" prefix-icon="Postcard">
               <template #append>
-                <el-image class="code" :src="datas.imgSrc" alt="点击切换验证码" @click="toggleCode" />
+                <el-image class="code" :src="datas.imgSrc" :alt="$t('account.auth.loginCodeAlt')" @click="toggleCode" />
               </template>
             </el-input>
           </el-form-item>
           <el-form-item>
             <el-button :loading="datas.btnLoading" type="primary" native-type="submit" @click="submitForm">
-              登 录
+              {{ $t('account.auth.loginSubmit') }}
             </el-button>
           </el-form-item>
         </el-form>
         <div v-if="oauthProviders.length" class="oauth-providers">
-          <el-divider>其他登录方式</el-divider>
+          <el-divider>{{ $t('account.auth.loginOtherWay') }}</el-divider>
           <div class="oauth-buttons">
             <el-tooltip
               v-for="item in oauthProviders"
@@ -288,10 +290,10 @@ onMounted(() => {
         </div>
         <div class="helper-links">
           <router-link to="/account/register">
-            没有账号？去注册
+            {{ $t('account.auth.loginGoRegister') }}
           </router-link>
           <router-link to="/account/forgot-password">
-            忘记密码？
+            {{ $t('account.auth.loginGoForgot') }}
           </router-link>
         </div>
       </el-card>
