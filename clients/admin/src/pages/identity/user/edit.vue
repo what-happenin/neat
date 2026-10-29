@@ -6,6 +6,7 @@ import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi, OrgApi, RoleApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
@@ -39,7 +40,6 @@ interface UserFormModel {
   status: number
   avatar: string | null
   realName: string | null
-  isAudit: number
   addTime: string | null
   lastIp: string | null
   lastTime: string | null
@@ -57,6 +57,13 @@ const props = defineProps({
 })
 const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
+const route = useRoute()
+
+// 保存后返回列表：从列表 ?page=N 进入时带回页码，避免重建列表后跳回第 1 页
+function backToList() {
+  const page = route.query.page
+  proxy.$nav.linkUrl('/identity/user/list', page ? { page: String(page) } : undefined)
+}
 const formRef = ref<FormInstance>()
 const identityUserApi = createApi(IdentityUserApi)
 const roleApi = createApi(RoleApi)
@@ -83,7 +90,6 @@ function createDefaultModel(id = 0): UserFormModel {
     status: 0,
     avatar: null,
     realName: null,
-    isAudit: 0,
     addTime: null,
     lastIp: null,
     lastTime: null,
@@ -146,13 +152,13 @@ function submitForm() {
       if (isEdit) {
         await identityUserApi.apiAdminIdentityIdentityUsersIdPut(payload.id, payload as unknown as IdentityUsersEditDto)
         proxy.$message.success(t('identity.user.tips.saveSuccess'))
-        proxy.$nav.linkUrl('/identity/user/list')
+        backToList()
       }
       else {
         await identityUserApi.apiAdminIdentityIdentityUsersPost(payload as unknown as IdentityUsersEditDto)
         // 新增走默认密码（D-1），提示用户：账号已用默认密码创建
         proxy.$message.success(t('identity.user.tips.addedWithDefaultPassword'))
-        proxy.$nav.linkUrl('/identity/user/list')
+        backToList()
       }
     }
     catch {
@@ -256,17 +262,6 @@ onMounted(() => {
                   {{ opt.label }}
                 </el-radio-button>
               </el-radio-group>
-            </el-form-item>
-            <el-form-item>
-              <template #label>
-                <span class="label-help">
-                  <span>{{ $t('identity.user.publishAudit') }}</span>
-                  <el-tooltip :content="$t('identity.user.tips.auditTip')" placement="top" effect="dark">
-                    <el-icon class="qtip"><QuestionFilled /></el-icon>
-                  </el-tooltip>
-                </span>
-              </template>
-              <el-switch v-model="datas.model.isAudit" :active-value="1" :inactive-value="0" />
             </el-form-item>
             <template v-if="datas.model.id > 0">
               <el-form-item :label="$t('identity.user.registerTime')">

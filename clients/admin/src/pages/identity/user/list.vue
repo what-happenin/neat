@@ -8,6 +8,7 @@ import type { ConfirmDeleteProxy, PaginationMeta, SortChange } from '@/composabl
 import { CircleCheck, CircleClose } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi, OrgApi, RoleApi } from '@/api/generated/system'
@@ -17,12 +18,15 @@ import ImportDialog from '@/components/import/ImportDialog.vue'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
+import TableActionGroup from '@/components/table/TableActionGroup.vue'
 import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
 import { findEnumI18nKey, findEnumTagType, USER_ACCOUNT_STATUS_META } from '@/constants/enum-i18n'
 import { DIALOG_WIDTH } from '@/constants/layout'
 import { useEnumStore } from '@/stores/enums'
 import { exportFile } from '@/utils/file'
 import { formatDateTime } from '@/utils/format'
+import UserLockDialog from './components/UserLockDialog.vue'
+import UserResetPasswordDialog from './components/UserResetPasswordDialog.vue'
 
 /** 补上 element-plus 的全局属性 $message/$confirm 类型（运行期由 ElementPlus 安装注入） */
 type PageProxy = ComponentPublicInstance & {
@@ -42,6 +46,8 @@ interface UserRow {
   avatar?: string | null
   userName: string
   isSuperAdmin?: boolean
+  /** 后端手动锁定标记（管理员手动锁，见 SecurityPolicy 手动锁双写） */
+  isManualLocked?: boolean
   lockoutEnabled?: boolean
   lockoutEnd?: string | null
   accessFailedCount?: number
@@ -88,6 +94,7 @@ interface UserQuery {
 */
 const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
+const route = useRoute()
 const tableRef = ref<{ clearSelection: () => void }>()
 const identityUserApi = createApi(IdentityUserApi)
 const roleApi = createApi(RoleApi)
@@ -141,6 +148,10 @@ const datas = reactive<{
   multipleSelection: [],
   orderBy: '',
 })
+
+// 搜索表单绑定模型：UserSearchParam 为结构化 interface，与 SearchFormModel（Record 索引签名）不直接兼容；
+// 此处一次性收窄，模板层不再写 as 断言（避免 Trae 对模板内类型断言的语法高亮异常）
+const searchModel = computed<SearchFormModel>(() => datas.searchParam as unknown as SearchFormModel)
 
 // 搜索栏配置：6 个条件 → 自动走 grid + 折叠
 const searchColumns = computed<SearchFormColumn[]>(() => [
@@ -316,46 +327,16 @@ function handleImportSuccess(result: ImportResult) {
   }
 }
 
-// 解锁账号
-function handleUnlock(id: number) {
-  proxy.$confirm(t('identity.user.tips.confirmUnlock'), t('common.tips'), {
-    confirmButtonText: t('common.confirm'),
-    cancelButtonText: t('common.cancel'),
-    type: 'warning',
-  }).then(() => {
-    identityUserApi.apiAdminIdentityIdentityUsersIdUnlockPost(id).then(() => {
-      proxy.$message.success(t('identity.user.tips.unlockSuccess'))
-      initData()
-    })
-  }).catch(() => {})
-}
+// 锁定/重置密码弹框组件引用（确认交互封装在 components/ 下，见 UserLockDialog/UserResetPasswordDialog）
+const lockDialogRef = ref<InstanceType<typeof UserLockDialog>>()
+const resetDialogRef = ref<InstanceType<typeof UserResetPasswordDialog>>()
 
-// 手动锁定账号
-function handleLock(id: number) {
-  proxy.$confirm(t('identity.user.tips.confirmLock'), t('common.tips'), {
-    confirmButtonText: t('common.confirm'),
-    cancelButtonText: t('common.cancel'),
-    type: 'warning',
-  }).then(() => {
-    identityUserApi.apiAdminIdentityIdentityUsersIdLockPost(id).then(() => {
-      proxy.$message.success(t('identity.user.tips.lockSuccess'))
-      initData()
-    })
-  }).catch(() => {})
-}
-
-// 重置密码为默认密码并标记强制改密
-function handleResetPassword(id: number) {
-  proxy.$confirm(t('identity.user.tips.confirmResetPassword'), t('common.tips'), {
-    confirmButtonText: t('common.confirm'),
-    cancelButtonText: t('common.cancel'),
-    type: 'warning',
-  }).then(() => {
-    identityUserApi.apiAdminIdentityIdentityUsersIdResetPasswordPost(id).then(() => {
-      proxy.$message.success(t('identity.user.tips.resetPasswordSuccess'))
-      initData()
-    })
-  }).catch(() => {})
+/**
+ * 锁定状态总判定：手动锁（isManualLocked）或自动锁（lockoutEnd 在未来）任一命中即视为「锁定」。
+ * 列表展示不区分来源（见需求-14 · 锁定状态列），统一按此判定。
+ */
+function isManualOrAutoLocked(row: UserRow) {
+  return row.isManualLocked === true || isLocked(row)
 }
 
 // 踢出用户（强制下线：写踢出时间戳，旧令牌立即失效）
@@ -389,6 +370,24 @@ async function deleteByIds(ids: number[]) {
 }
 
 const deleteItem = (id: number) => deleteByIds([id])
+
+// 「更多」下拉动作分发：复合操作走弹框组件，踢出/删除沿用现有确认逻辑
+// （定义在 deleteItem 之后：onAction 为事件回调，运行期引用均可；此处仅避免 use-before-define）
+function onAction(row: UserRow, command: string) {
+  if (command === 'reset-password') {
+    resetDialogRef.value?.open(row.id)
+  }
+  else if (command === 'lock' || command === 'unlock') {
+    lockDialogRef.value?.open(row.id, command)
+  }
+  else if (command === 'kickout') {
+    handleKickout(row.id)
+  }
+  else if (command === 'delete') {
+    deleteItem(row.id)
+  }
+}
+
 function deleteCheckAll() {
   const ids = (datas.multipleSelection || []).map(x => x.id)
   deleteByIds(ids)
@@ -416,6 +415,11 @@ async function handleBatchStatus() {
 
 // 初始加载
 onMounted(() => {
+  // 编辑保存后 link 回列表会重建页面（分页回第 1 页）；从编辑页带回 ?page=N 时恢复原页码
+  const page = Number(route.query.page)
+  if (Number.isInteger(page) && page > 0) {
+    p.pageIndex = page
+  }
   Promise.all([
     loadRoles(),
     loadOrgList(),
@@ -439,7 +443,7 @@ function getStatusType(val: number) {
   <PageContainer>
     <el-card shadow="never" class="search-card">
       <SearchForm
-        :model-value="datas.searchParam as unknown as SearchFormModel"
+        :model-value="searchModel"
         :columns="searchColumns"
         @search="initData"
         @reset="resetSearch"
@@ -514,7 +518,7 @@ function getStatusType(val: number) {
             </el-icon>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('identity.user.accountInfo')" min-width="160">
+        <el-table-column :label="$t('identity.user.accountInfo')" min-width="240">
           <template #default="scope">
             <div class="user-info-row">
               <span style="font-weight: bold;">{{ scope.row.userName }}</span>
@@ -529,11 +533,13 @@ function getStatusType(val: number) {
                 {{ $t('identity.user.status.super') }}
               </el-tag>
 
-              <span v-if="scope.row.lockoutEnabled" effect="plain" class="lock-icon">
-                <el-tooltip v-if="isLocked(scope.row)" placement="top">
+              <span v-if="scope.row.lockoutEnabled || scope.row.isManualLocked" effect="plain" class="lock-icon">
+                <el-tooltip v-if="isManualOrAutoLocked(scope.row)" placement="top">
                   <template #content>
                     <div>{{ $t('identity.user.status.locked') }}</div>
-                    <div>{{ $t('identity.user.tips.unlockTime', { time: formatDateTime(scope.row.lockoutEnd) || '-' }) }}</div>
+                    <div v-if="isLocked(scope.row)">
+                      {{ $t('identity.user.tips.unlockTime', { time: formatDateTime(scope.row.lockoutEnd) || '-' }) }}
+                    </div>
                     <div>{{ $t('identity.user.tips.failCount', { count: scope.row.accessFailedCount }) }}</div>
                   </template>
                   <el-icon color="red"><Lock /></el-icon>
@@ -586,13 +592,11 @@ function getStatusType(val: number) {
             </div>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('identity.user.field.status')" width="120" align="center">
+        <el-table-column :label="$t('identity.user.accountStatusLabel')" width="110" align="center">
           <template #default="scope">
-            <div style="display: flex; align-items: center; justify-content: center; gap: 5px;">
-              <el-tag size="small" :type="getStatusType(scope.row.status)" effect="dark">
-                {{ getStatusLabel(scope.row.status) }}
-              </el-tag>
-            </div>
+            <el-tag size="small" :type="getStatusType(scope.row.status)" effect="dark">
+              {{ getStatusLabel(scope.row.status) }}
+            </el-tag>
           </template>
         </el-table-column>
         <el-table-column :label="$t('identity.user.lastLogin')" width="180" sortable="custom" prop="lastLoginTime">
@@ -602,9 +606,6 @@ function getStatusType(val: number) {
             </div>
             <div v-if="scope.row.lastLoginIp" style="font-size: 12px; color: #999;">
               IP: {{ scope.row.lastLoginIp }}
-            </div>
-            <div v-if="scope.row.loginCount" style="font-size: 12px; color: #999;">
-              {{ $t('identity.user.tips.loginCount', { count: scope.row.loginCount }) }}
             </div>
           </template>
         </el-table-column>
@@ -618,53 +619,42 @@ function getStatusType(val: number) {
             {{ formatDateTime(scope.row.modifiedTime) || '-' }}
           </template>
         </el-table-column>
-        <el-table-column fixed="right" :label="$t('common.operator')" width="260" align="center">
+        <el-table-column fixed="right" :label="$t('common.operator')" width="130" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="$nav.linkUrl(`/identity/user/edit/${scope.row.id}`)" />
-            <el-button
-              size="small"
-              type="warning"
-              plain
-              icon="Key"
-              :title="$t('identity.user.action.resetPassword')"
-              @click="handleResetPassword(scope.row.id)"
-            />
-            <el-button
-              v-if="isLocked(scope.row)"
-              size="small"
-              type="success"
-              plain
-              icon="Unlock"
-              :title="$t('identity.user.action.unlock')"
-              @click="handleUnlock(scope.row.id)"
-            />
-            <el-button
-              v-else
-              size="small"
-              type="warning"
-              icon="Lock"
-              :title="$t('identity.user.action.lock')"
-              @click="handleLock(scope.row.id)"
-            />
-            <el-button
-              size="small"
-              type="info"
-              plain
-              icon="SwitchButton"
-              :title="$t('identity.user.action.kickout')"
-              @click="handleKickout(scope.row.id)"
-            />
-            <el-button
-              size="small"
-              type="danger"
-              plain
-              icon="Delete"
-              :title="$t('common.delete')"
-              @click="deleteItem(scope.row.id)"
-            />
+            <TableActionGroup>
+              <!-- 高频操作保留行内直达：编辑（带当前页码，保存返回后回原页） -->
+              <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="$nav.linkUrl(`/identity/user/edit/${scope.row.id}`, { page: p.pageIndex })" />
+              <!-- 复合操作收纳进「更多」下拉（重置密码 / 锁定解锁 / 踢出 / 删除） -->
+              <el-dropdown trigger="click" @command="(cmd: string) => onAction(scope.row, cmd)">
+                <el-button size="small" icon="MoreFilled" :title="$t('identity.user.action.more')" />
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item command="reset-password" icon="Key">
+                      {{ $t('identity.user.action.resetPassword') }}
+                    </el-dropdown-item>
+                    <el-dropdown-item v-if="isManualOrAutoLocked(scope.row)" command="unlock" icon="Unlock">
+                      {{ $t('identity.user.action.unlock') }}
+                    </el-dropdown-item>
+                    <el-dropdown-item v-else command="lock" icon="Lock">
+                      {{ $t('identity.user.action.lock') }}
+                    </el-dropdown-item>
+                    <el-dropdown-item command="kickout" icon="SwitchButton">
+                      {{ $t('identity.user.action.kickout') }}
+                    </el-dropdown-item>
+                    <el-dropdown-item command="delete" divided icon="Delete" style="color: var(--el-color-danger);">
+                      {{ $t('common.delete') }}
+                    </el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </TableActionGroup>
           </template>
         </el-table-column>
       </ProTable>
+
+      <!-- 锁定 / 重置密码确认弹框（组件化，避免在列表页堆 $confirm） -->
+      <UserLockDialog ref="lockDialogRef" @success="initData" />
+      <UserResetPasswordDialog ref="resetDialogRef" @success="initData" />
     </el-card>
 
     <!-- 导入对话框 -->

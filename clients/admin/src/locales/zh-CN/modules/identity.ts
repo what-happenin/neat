@@ -80,6 +80,7 @@ export default {
     },
     status: {
       locked: '已锁定',
+      lockFlag: '锁定',
       unlocked: '未锁定',
       unknown: '未知',
       super: '超级',
@@ -93,6 +94,7 @@ export default {
       disable: '禁用',
     },
     action: {
+      more: '更多',
       unlock: '解锁',
       lock: '锁定',
       resetPassword: '重置密码',

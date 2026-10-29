@@ -69,7 +69,12 @@ namespace Services.Modules.Auth
 
             if (user != null)
             {
-                await _userManager.SetLockoutEndDateAsync(user, _timeProvider.GetUtcNow().AddMinutes(lockMinutes));
+                // 自动锁需把 LockoutEnd 落库供列表呈现「自动锁定」状态；
+                // UserManager.SetLockoutEndDateAsync 在 LockoutEnabled=false 时不会写入，
+                // 故先显式置位并 UpdateAsync，避免「登录被拦但列表看不出已锁」。
+                user.LockoutEnabled = true;
+                user.LockoutEnd = _timeProvider.GetUtcNow().AddMinutes(lockMinutes);
+                await _userManager.UpdateAsync(user);
             }
 
             throw new ResponseException(_textProvider.Get("Auth.SecurityPolicy.LockedMinutes", lockMinutes), ErrorCode.UserLocked);

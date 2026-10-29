@@ -80,6 +80,7 @@ export default {
     },
     status: {
       locked: 'Locked',
+      lockFlag: 'Locked',
       unlocked: 'Not Locked',
       unknown: 'Unknown',
       super: 'Super',
@@ -93,6 +94,7 @@ export default {
       disable: 'Disabled',
     },
     action: {
+      more: 'More',
       unlock: 'Unlock',
       lock: 'Lock',
       resetPassword: 'Reset Password',
