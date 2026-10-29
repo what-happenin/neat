@@ -25,6 +25,16 @@ function useChineseUi(page: import('@playwright/test').Page) {
   }, LANG_KEY)
 }
 
+/**
+ * SPA 内 hash 路由跳转：直接改 location.hash 触发 Vue Router（hash 模式）导航。
+ * 不要用 page.goto——首屏路由守卫异步 loadRoutes 期间，同会话内第二次 page.goto
+ * 的纯 hash 导航会被吞掉（URL 不变化、页面停在原路由），已实测复现并规避。
+ */
+async function spaNavigate(page: import('@playwright/test').Page, route: string) {
+  await page.evaluate((r) => { window.location.hash = r }, route)
+  await page.waitForURL(new RegExp(route), { timeout: 15_000 })
+}
+
 test.beforeEach(async ({ page }) => {
   await useChineseUi(page)
 })
@@ -38,7 +48,7 @@ async function ensureDefaultPassword(page: import('@playwright/test').Page) {
   await page.goto('/#/')
   const token = await page.evaluate(() => {
     const raw = localStorage.getItem('admin_token')
-    if (!raw) 
+    if (!raw)
 return null
     try { return JSON.parse(raw).accessToken ?? null }
  catch { return null }
@@ -48,7 +58,7 @@ return null
   if (current.ok) {
     const body = await current.json()
     const sp = body?.securityPolicy ?? {}
-    if (sp.defaultPassword) 
+    if (sp.defaultPassword)
 return
   }
   const save = await page.request.post(`${API_BASE}/api/admin/system/config/account`, {
@@ -66,15 +76,18 @@ return
 test.describe('账号管理改密锁定与强制改密', () => {
   test('E2E-ACC-01 账号新增/编辑弹框无密码字段', async ({ page }) => {
     await page.goto('/#/identity/user/edit')
+    // 首导航必须先等页面真实渲染（正断言），否则后面的 hash 跳转可能被首屏守卫吞掉
+    await expect(page.locator('form')).toBeVisible({ timeout: 15_000 })
     // 新增页：不应有登录密码输入框
     await expect(page.getByLabel('登录密码', { exact: false })).toHaveCount(0)
     await expect(page.getByPlaceholder('请输入登录密码')).toHaveCount(0)
     // 编辑页同样无密码字段（导航到列表点第一个编辑）
-    await page.goto('/#/identity/user/list')
+    await spaNavigate(page, '/identity/user/list')
     await expect(page.locator('.el-table__row').first()).toBeVisible({ timeout: 15_000 })
     const editBtn = page.locator('.el-table__row').first().locator('button:has(.el-icon-edit)')
     if (await editBtn.count() > 0) {
       await editBtn.first().click()
+      await expect(page.locator('form')).toBeVisible({ timeout: 15_000 })
       await expect(page.getByLabel('登录密码', { exact: false })).toHaveCount(0)
     }
   })
@@ -82,7 +95,10 @@ test.describe('账号管理改密锁定与强制改密', () => {
   test('E2E-ACC-02 新建用户成功提示默认密码创建', async ({ page }) => {
     // 前置：确保安全策略已配置默认密码（新增用户依赖，未配置会被后端拒）
     await ensureDefaultPassword(page)
-    await page.goto('/#/identity/user/edit')
+    // ensureDefaultPassword 里 goto('/#/') 后可能还没等 SPA 首屏就绪就返回，此时 hash 跳转仍可能被吞；
+    // 先断言仪表盘渲染，确保路由守卫（异步 loadRoutes）已安定再导航
+    await expect(page.getByText('今日活跃')).toBeVisible({ timeout: 15_000 })
+    await spaNavigate(page, '/identity/user/edit')
     await expect(page.locator('form')).toBeVisible({ timeout: 15_000 })
     const userName = `e2e_acc_${Date.now().toString(36)}`
     // 填写必填字段（角色选择第一个、用户名——placeholder 来自 i18n「唯一名称，不可重复」）
