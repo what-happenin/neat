@@ -55,7 +55,7 @@ namespace IntegrationTests.Setup
             // 中间件按名查策略会抛 "no such policy exists"。此处仅在测试宿主放大额度，策略仍注册、中间件仍走通。
             builder.UseSetting("RateLimitSettings:GlobalPermitLimit", "1000000");
             builder.UseSetting("RateLimitSettings:GlobalWindowSeconds", "60");
-            foreach (var policy in new[] { "StrictPolicy", "SmsPolicy", "GeneralPolicy", "ExternalCallbackPolicy", "OpenApiPerClient" })
+            foreach (var policy in new[] { "StrictPolicy", "SmsPolicy", "GeneralPolicy", "UploadPolicy", "ExternalCallbackPolicy", "OpenApiPerClient" })
             {
                 builder.UseSetting($"RateLimitSettings:Policies:{policy}:PermitLimit", "1000000");
             }

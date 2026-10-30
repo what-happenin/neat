@@ -8,6 +8,7 @@
   "Foundation.File.FetchedNotImage": "抓取的不是图片文件",
   "Foundation.File.ExceedsSizeLimit": "文件超过限制的大小",
   "Foundation.File.ExtNotAllowed": "不允许上传{0}类型的文件",
+  "Foundation.File.ContentMismatch": "文件内容与扩展名.{0}不符，疑似伪造，已拒绝上传",
   "Foundation.Password.Required": "密码不能为空",
   "Foundation.Password.MinLength": "密码长度不能少于 {0} 位",
   "Foundation.Password.RequireLetterAndDigit": "密码必须同时包含字母和数字",

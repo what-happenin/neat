@@ -50,6 +50,10 @@ namespace Web.Hosting
             // 其他基础设施能力：事件总线（读 EventBusSettings:Provider，默认 InMemory；扫描 Services 层处理器）
             services.AddEventBus(configuration, Assembly.Load("Services"));
 
+            // 安全响应头选项（Security:Headers 配置节，缺省用默认值）
+            services.AddOptions<SecurityHeaderOptions>()
+                .Bind(configuration.GetSection(SecurityHeaderOptions.SectionName));
+
             // Web 关注点
             services.AddControllersModule();
             services.AddCorsModule(configuration, environment);
@@ -70,6 +74,9 @@ namespace Web.Hosting
         {
             // 1) 反向代理头必须最前，确保后续拿到真实 IP
             app.UseForwardedHeaders();
+
+            // 1.5) 安全响应头（在代理头之后、任何业务端点之前，保证 200/401/404/健康检查全链路都有头）
+            app.UseMiddleware<SecurityHeadersMiddleware>();
 
             // 2) RequestId 链路追踪
             app.Use(static async (context, next) =>

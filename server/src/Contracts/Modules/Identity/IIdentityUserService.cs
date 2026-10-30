@@ -37,7 +37,12 @@ namespace Contracts.Modules.Identity
         /// <summary>
         /// 添加用户
         /// </summary>
-        Task<IdentityUsersDto> AddAsync(IdentityUsersEditDto modelDto);
+        /// <param name="modelDto">用户入参。</param>
+        /// <param name="useSubmittedPassword">
+        /// 是否采用调用方提交的密码（默认 false）：
+        /// 管理端建号保留 D-1，统一走全局默认密码、忽略提交密码；公开注册传 true，尊重用户自选密码。
+        /// </param>
+        Task<IdentityUsersDto> AddAsync(IdentityUsersEditDto modelDto, bool useSubmittedPassword = false);
 
         /// <summary>
         /// 修改用户

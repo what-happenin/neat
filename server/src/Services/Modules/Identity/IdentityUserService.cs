@@ -84,6 +84,7 @@ namespace Services.Modules.Identity
             // 分页
             var page = await PaginationList<ApplicationUser>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
             var dtos = _mapper.Map<List<IdentityUsersDto>>(page.Items);
+            MaskContactFields(dtos);
             return PaginationList<IdentityUsersDto>.Create(page.PageIndex, page.PageSize, page.TotalCount, dtos);
         }
 
@@ -120,7 +121,23 @@ namespace Services.Modules.Identity
             }
 
             // ProjectTo 优化导出性能 (直接投影，减少内存占用)
-            return await query.ProjectTo<IdentityUsersDto>(_mapper.ConfigurationProvider).ToListAsync();
+            var result = await query.ProjectTo<IdentityUsersDto>(_mapper.ConfigurationProvider).ToListAsync();
+            // FR-8 导出链路与接口输出同口径脱敏：手机/邮箱导出文件为掩码形态
+            MaskContactFields(result);
+            return result;
+        }
+
+        /// <summary>
+        /// 对列表/导出 DTO 的手机、邮箱字段应用统一脱敏（FR-8）。
+        /// <para>仅"展示/导出"路径调用；编辑回填（GetUserAsync）保持明文方便回显。</para>
+        /// </summary>
+        private static void MaskContactFields(List<IdentityUsersDto> dtos)
+        {
+            foreach (var dto in dtos)
+            {
+                dto.Phone = SensitiveDataMasker.MaskPhone(dto.Phone);
+                dto.Email = SensitiveDataMasker.MaskEmail(dto.Email);
+            }
         }
 
         /// <summary>
@@ -155,10 +172,13 @@ namespace Services.Modules.Identity
         /// 添加用户
         /// </summary>
         /// <remarks>
-        /// 密码策略（D-1）：新建账号统一走「全局默认密码」创建，忽略 DTO 里的 Password 字段，
-        /// 需要自定义初始密码用「重置密码」操作；是否标记强制首次改密由全局开关（EnableForcePasswordChange）控制。
+        /// 初始密码策略：
+        /// 1. 管理端建号（useSubmittedPassword=false，D-1）：统一走「全局默认密码」创建，忽略 DTO 里的 Password 字段，
+        ///    需要自定义初始密码用「重置密码」操作；是否标记强制首次改密由全局开关（EnableForcePasswordChange）控制。
+        /// 2. 公开注册（useSubmittedPassword=true）：尊重用户提交的密码，并按动态安全策略档位校验复杂度
+        ///    （IdentityUserService.AddAsync 是注册/建号密码校验的统一收口，见 UserRegisterDto 备注）。
         /// </remarks>
-        public async Task<IdentityUsersDto> AddAsync(IdentityUsersEditDto modelDto)
+        public async Task<IdentityUsersDto> AddAsync(IdentityUsersEditDto modelDto, bool useSubmittedPassword = false)
         {
             // 事务仅在无外层事务时自建，确保用户和角色信息的一致性。
             // SQL Server 不允许同一连接嵌套事务，无条件开启会让本方法无法被组合调用（批量导入 / 集成测试的外层事务）。
@@ -169,11 +189,24 @@ namespace Services.Modules.Identity
                 var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
                     ?? throw new ResponseException(_textProvider.Get("Identity.User.RoleNotFound"));
 
-                // 初始密码 = 全局默认密码（忽略 DTO.Password，防越权指定初始密码）
-                var defaultPassword = await GetAccountSettingAsync();
-                if (string.IsNullOrWhiteSpace(defaultPassword))
+                // 初始密码解析：公开注册用提交密码（空白直接拒绝，防回落默认密码造成弱口令接管），管理端建号回退默认密码（D-1）
+                var initialPassword = modelDto.Password;
+                if (useSubmittedPassword)
                 {
-                    throw new ResponseException(_textProvider.Get("Identity.User.DefaultPasswordNotConfigured"));
+                    if (string.IsNullOrWhiteSpace(initialPassword))
+                    {
+                        throw new ResponseException(_textProvider.Get("Foundation.Password.Required"));
+                    }
+
+                    await _passwordComplexityValidator.ValidateAsync(initialPassword);
+                }
+                else
+                {
+                    initialPassword = await GetAccountSettingAsync();
+                    if (string.IsNullOrWhiteSpace(initialPassword))
+                    {
+                        throw new ResponseException(_textProvider.Get("Identity.User.DefaultPasswordNotConfigured"));
+                    }
                 }
 
                 // 新增前唯一性检查（必须）
@@ -212,7 +245,7 @@ namespace Services.Modules.Identity
                 };
 
                 //HASH密码，保存用户
-                var result = await _userManager.CreateAsync(user, defaultPassword);
+                var result = await _userManager.CreateAsync(user, initialPassword);
                 if (!result.Succeeded)
                 {
                     throw BuildCreateUserFailedException(result);

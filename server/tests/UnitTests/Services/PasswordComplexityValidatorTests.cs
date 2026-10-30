@@ -44,9 +44,9 @@ namespace UnitTests.Services
         {
             var validator = CreateValidator("HIGH");
 
-            // 该口令满足接口上的正则（大小写+数字+符号、≥8），但达不到 HIGH 档的长度要求
-            await FluentActions.Invoking(async () => await validator.ValidateAsync("Test@123")).Should().ThrowAsync<ResponseException>()
-                .WithMessage("*10*");
+            // 该口令满足接口上的正则（大小写+数字+符号、≥8），但达不到 HIGH 档的长度要求；
+            // 只校验拒绝边界，不校验消息内容（见 CreateValidator 的 FakeTextProvider 注释）。
+            await FluentActions.Invoking(async () => await validator.ValidateAsync("Test@123")).Should().ThrowAsync<ResponseException>();
         }
 
         [Fact]

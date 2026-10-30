@@ -8,6 +8,7 @@
   "Foundation.File.FetchedNotImage": "The fetched file is not an image.",
   "Foundation.File.ExceedsSizeLimit": "The file exceeds the size limit.",
   "Foundation.File.ExtNotAllowed": "The file type {0} is not allowed.",
+  "Foundation.File.ContentMismatch": "File content does not match extension .{0}, suspected spoofed file, upload rejected.",
   "Foundation.Password.Required": "Password cannot be empty.",
   "Foundation.Password.MinLength": "The password must be at least {0} characters long.",
   "Foundation.Password.RequireLetterAndDigit": "Password must contain both letters and digits.",

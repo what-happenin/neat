@@ -5,6 +5,8 @@ using System.Net;
 using Core.Infrastructure.Storage;
 using Core.Infrastructure.Urls;
 using Core.Infrastructure.Media;
+using Core.Infrastructure.Security;
+using Core.Constants.Security;
 using System.Diagnostics.CodeAnalysis;
 using System.Net.Sockets;
 using System.Security.Cryptography;
@@ -32,9 +34,8 @@ namespace Services.Foundation.Storage
         private static readonly HashSet<string> ImageExtensions =
             new(StringComparer.OrdinalIgnoreCase) { "bmp", "jpeg", "jpg", "gif", "png", "webp" };
 
-        /// <summary>禁止上传的可执行/脚本类扩展名</summary>
-        private static readonly HashSet<string> BlockedExtensions =
-            new(StringComparer.OrdinalIgnoreCase) { "asp", "aspx", "ashx", "asa", "asmx", "asax", "php", "jsp", "htm", "html" };
+        /// <summary>禁止上传的可执行/脚本类扩展名（单一来源：UploadPolicy.BlockedExtensions，含 svg/html/php/exe 等高危类型）</summary>
+        private static readonly HashSet<string> BlockedExtensions = UploadPolicy.BlockedExtensions;
 
         private readonly SemaphoreSlim _semaphore = new(1, 10);
         private readonly IConfigService _configService;
@@ -65,6 +66,18 @@ namespace Services.Foundation.Storage
             fileExt = fileExt.Trim('.');
             var config = await GetConfigAsync();
             EnsureUploadAllowed(config, fileExt, file.Length);
+
+            // FR-4 内容级魔数校验（控制器之外的第二道防线，杜绝其它调用方绕过名称校验直接落盘）
+            using (var verifyStream = file.OpenReadStream())
+            {
+                var header = new byte[16];
+                var read = await verifyStream.ReadAsync(header.AsMemory(0, 16));
+                var headerError = UploadSecurityValidator.ValidateFileHeader(fileExt, header.AsSpan(0, read));
+                if (headerError != null)
+                {
+                    throw new ResponseException(_textProvider.Get("Foundation.File.ContentMismatch", fileExt));
+                }
+            }
 
             var newGuidName = Guid.NewGuid().ToString();
             var mainObjectKey = BuildObjectKey(config, $"{newGuidName}.{fileExt}");

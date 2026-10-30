@@ -5,10 +5,12 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Core.Infrastructure.Urls;
 using Core.Infrastructure.Http;
+using Core.Infrastructure.Security;
 using HttpRequest = Core.Infrastructure.Http.HttpRequest;
 using Core.Infrastructure.Storage;
 using Newtonsoft.Json;
 using Core.Constants;
+using Core.Constants.Security;
 using Web.Filters;
 using Server.Core.Infrastructure.Localization.Abstractions;
 
@@ -28,6 +30,7 @@ namespace Web.Areas.Admin.Controllers.System
         IFileUrlProvider urlProvider,
         HttpClientWrapper httpClient,
         IFileStorage fileStorage,
+        SafeRemoteFetchService safeRemoteFetch,
         ITextProvider textProvider) : ControllerBase
     {
         private readonly IFileService _fileService = fileService;
@@ -36,6 +39,7 @@ namespace Web.Areas.Admin.Controllers.System
         private readonly IFileUrlProvider _urlProvider = urlProvider;
         private readonly HttpClientWrapper _httpClient = httpClient;
         private readonly IFileStorage _fileStorage = fileStorage;
+        private readonly SafeRemoteFetchService _safeRemoteFetch = safeRemoteFetch;
         private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
@@ -44,6 +48,7 @@ namespace Web.Areas.Admin.Controllers.System
         [HttpPost]
         [Authorize]
         [PermissionAuthorize(Permissions.System.FileAsset.View)]
+        [EnableRateLimiting("UploadPolicy")]
         public async Task<IActionResult> UpLoadFile([FromForm] IFormCollection formCollection, [FromQuery] UploadParameter param)
         {
             //检查是否有文件上传
@@ -55,20 +60,27 @@ namespace Web.Areas.Admin.Controllers.System
             //if (userId <= 0) { throw new ResponseException("尚未登录或已超时，请登录后操作", Core.Enums.ErrorCode.TokenExpired); }
 
             List<FileDto> listFileDto = [];
-            //创建MIME类型映射的提供程序
-            var provider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
             //循环遍历要上传的文件
             foreach (IFormFile file in formCollection.Files)
             {
+                // FR-4 名称级安全校验（白名单 + 双扩展名归一 + 路径穿越 + 超长名）；内容级魔数校验在 FileService.SaveAsync 兜底
+                var nameError = UploadSecurityValidator.ValidateFileName(file.FileName);
+                if (nameError != null)
+                {
+                    // 区分「拒绝列表 / 白名单外 / 名称非法（穿越、超长）」三类提示，避免把穿越/超长误报为扩展名问题
+                    var ext = UploadSecurityValidator.GetLastExtension(file.FileName);
+                    var msg = UploadPolicy.IsBlocked(ext)
+                        ? _textProvider.Get("System.Upload.ExtBlocked", ext)
+                        : UploadPolicy.IsAllowed(ext)
+                            ? _textProvider.Get("System.Upload.NameIllegal")
+                            : _textProvider.Get("System.Upload.ExtNotAllowed", ext);
+                    throw new ResponseException(msg);
+                }
+
                 string? fileExt = null;
                 if (file.FileName.Contains('.'))
                 {
                     fileExt = PathKeyHelper.GetFileExt(file.FileName);
-                }
-                else
-                {
-                    var dic = provider.Mappings.FirstOrDefault(x => x.Value.Equals(file.ContentType, StringComparison.OrdinalIgnoreCase));
-                    fileExt = dic.Key?.Trim('.');
                 }
 
                 // 1) 保存文件并获取文件信息（含 contentType/sha256/storageProvider 等）
@@ -115,44 +127,36 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
-        /// 加载远程图片返回Base64
+        /// 加载远程图片返回Base64（FR-5 走 SSRF 防护：仅公网 http/https，解析后固定已验证 IP 建连、禁重定向）
         /// </summary>
         [HttpGet("remote")]
         [Authorize]
         [PermissionAuthorize(Permissions.System.FileAsset.View)]
+        [EnableRateLimiting("UploadPolicy")]
         public async Task<IActionResult> RemoteFile([FromQuery] string uri)
         {
-            if (string.IsNullOrWhiteSpace(uri) || !uri.StartsWith("http"))
+            if (string.IsNullOrWhiteSpace(uri) || !uri.StartsWith("http", StringComparison.OrdinalIgnoreCase))
             {
                 throw new ResponseException(_textProvider.Get("System.Upload.InvalidUrl"));
             }
-            var request = new HttpRequest
-            {
-                Url = uri,
-                Method = HttpMethod.Get,
-                ResponseMode = HttpResponseMode.Stream
-            };
-            var response = await _httpClient.SendAsync(request);
 
-            if (response.ContentHeaders?.ContentType?.MediaType?.IndexOf("image") == -1)
+            // SSRF 防护统一入口：内网/回环/域名解析到私网段/重定向跳板全部在 SafeRemoteFetchService 内拦截
+            try
             {
-                throw new ResponseException(_textProvider.Get("System.Upload.NotImage"));
-            }
-            byte[] byteData;
-            using (var stream = response.Stream)
-            {
-                if (stream == null)
+                var (_, byteData, contentType) = await _safeRemoteFetch.FetchAsync(uri, HttpContext.RequestAborted);
+                if (contentType is null || contentType.IndexOf("image", StringComparison.OrdinalIgnoreCase) == -1)
                 {
-                    throw new ResponseException(_textProvider.Get("System.Upload.FileStreamUnavailable"));
+                    throw new ResponseException(_textProvider.Get("System.Upload.NotImage"));
                 }
 
-                using var ms = new MemoryStream();
-                await stream.CopyToAsync(ms);
-                byteData = ms.ToArray();
+                string result = Convert.ToBase64String(byteData);
+                return Ok($"data:{contentType};base64,{result}");
             }
-            string result = Convert.ToBase64String(byteData);
-
-            return Ok($"data:{response.ContentHeaders?.ContentType?.MediaType};base64,{result}");
+            catch (HttpRequestException)
+            {
+                // 内网/回环/拦截/超时/大小超限统一按 SSRF 拒绝提示；Serilog 已记录详情
+                throw new ResponseException(_textProvider.Get("System.Upload.RemoteUrlBlocked"));
+            }
         }
 
         #region OSS Direct Upload
@@ -166,11 +170,30 @@ namespace Web.Areas.Admin.Controllers.System
         [HttpGet("oss/policy")]
         [Authorize]
         [PermissionAuthorize(Permissions.System.FileAsset.View)]
+        [EnableRateLimiting("UploadPolicy")]
         public IActionResult GetPolicy([FromQuery] string fileName, [FromQuery] string dirType = "upload")
         {
             if (string.IsNullOrWhiteSpace(fileName))
             {
                 throw new ResponseException(_textProvider.Get("System.Upload.FileNameRequired"));
+            }
+
+            // FR-4 名称级安全校验（白名单 + 双扩展名归一 + 路径穿越 + 超长名），直传签名阶段即拒绝高危后缀
+            var nameError = UploadSecurityValidator.ValidateFileName(fileName);
+            if (nameError != null)
+            {
+                var ext = UploadSecurityValidator.GetLastExtension(fileName);
+                var msg = UploadPolicy.IsBlocked(ext)
+                    ? _textProvider.Get("System.Upload.ExtBlocked", ext)
+                    : UploadPolicy.IsAllowed(ext)
+                        ? _textProvider.Get("System.Upload.NameIllegal")
+                        : _textProvider.Get("System.Upload.ExtNotAllowed", ext);
+                throw new ResponseException(msg);
+            }
+            // dirType 不经 ValidateFileName（非文件名），此处独立防路径穿越
+            if (UploadSecurityValidator.ContainsTraversal(dirType))
+            {
+                throw new ResponseException(_textProvider.Get("System.Upload.NameIllegal"));
             }
 
             // 规范化目录类型，防止路径穿越
@@ -211,6 +234,22 @@ namespace Web.Areas.Admin.Controllers.System
             if (string.IsNullOrWhiteSpace(input.ObjectKey))
             {
                 throw new ResponseException(_textProvider.Get("System.Upload.ObjectKeyRequired"));
+            }
+
+            // FR-4 直传登记链路安全校验：扩展名白名单 + 双扩展名归一 + 路径穿越（直传只有登记这一道防线，必须在此收口）
+            var fileName = input.OriginalName ?? input.ObjectKey;
+            var nameError = UploadSecurityValidator.ValidateFileName(fileName);
+            if (nameError != null)
+            {
+                var ext = UploadSecurityValidator.GetLastExtension(fileName);
+                var msg = UploadPolicy.IsBlocked(ext)
+                    ? _textProvider.Get("System.Upload.ExtBlocked", ext)
+                    : _textProvider.Get("System.Upload.ExtNotAllowed", ext);
+                throw new ResponseException(msg);
+            }
+            if (UploadSecurityValidator.ContainsTraversal(input.ObjectKey))
+            {
+                throw new ResponseException(_textProvider.Get("System.Upload.NameIllegal"));
             }
 
             // 登记文件资产 (使用 AddOrGetAsync 实现幂等)

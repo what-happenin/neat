@@ -1,3 +1,4 @@
+using Core.Infrastructure.Security;
 using Core.Infrastructure.Security.Crypto;
 using Core.Infrastructure.Security.Hash;
 using Web.Hosting.OpenApi;
@@ -14,6 +15,9 @@ namespace Web.Hosting.Composition
             services.AddSingleton<ISignatureService, Sha256WithRsaSignatureService>();
             services.AddSingleton<IEncryptionService, AesGcmEncryptionService>();
             services.AddSingleton<IMd5HashingService, Md5HashingService>();
+
+            // 安全远程抓取（FR-5 SSRF 防护：解析后固定已验证 IP 建连 + 禁重定向）
+            services.AddSingleton<SafeRemoteFetchService>();
 
             // 开放平台 AppSecret 加密保护器（密钥来自环境变量 Security:OpenApiSecretEncryptionKey）
             services.AddSingleton<OpenApiSecretProtector>();

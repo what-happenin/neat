@@ -60,13 +60,14 @@ namespace Services.Modules.Auth
             await EnsureRegisterIntervalAsync(registerConfig);
 
             var role = await ResolveRegisterRoleAsync(registerConfig);
+            // 公开注册尊重用户自选密码（useSubmittedPassword=true），复杂度由 AddAsync 按动态安全策略档位校验
             var created = await _identityUserService.AddAsync(new IdentityUsersEditDto
             {
                 UserName = dto.UserName,
                 Password = dto.Password,
                 RoleId = role.Id,
                 Status = registerConfig?.RegVerify == 1 ? UserAccountStatus.PendingReview : UserAccountStatus.Normal
-            });
+            }, useSubmittedPassword: true);
 
             await MarkRegisterIntervalAsync(registerConfig);
 

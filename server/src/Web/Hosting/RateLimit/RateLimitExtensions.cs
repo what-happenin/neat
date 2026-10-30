@@ -170,7 +170,27 @@ namespace Web.Hosting.RateLimit
                         });
                 });
 
-                // 5. 外部回调策略：外部回调类端点（含未来的 Payment 回调；Payment 域当前被模板剪裁，恢复时复用本策略）
+                // 5. 上传策略：图片抓取与上传类端点（30 次/分/用户，按用户分段，配合文件体积限制防批量投毒）
+                options.AddPolicy("UploadPolicy", context =>
+                {
+                    var c = current();
+                    var (limit, window) = Resolve(c, "UploadPolicy", 30, 60);
+                    var userKey = context.User.Identity?.IsAuthenticated == true
+                        ? context.User.FindFirst("sub")?.Value
+                        : context.Connection.RemoteIpAddress?.ToString();
+                    var partitionKey = userKey ?? "unknown";
+                    return RateLimitPartition.GetFixedWindowLimiter(
+                        partitionKey,
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = limit,
+                            Window = TimeSpan.FromSeconds(window),
+                            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                            QueueLimit = 0
+                        });
+                });
+
+                // 6. 外部回调策略：外部回调类端点（含未来的 Payment 回调；Payment 域当前被模板剪裁，恢复时复用本策略）
                 options.AddPolicy("ExternalCallbackPolicy", context =>
                 {
                     var c = current();
