@@ -1,7 +1,6 @@
 using AutoMapper;
 using Web.Filters;
 using Core.Extensions;
-using Core.Infrastructure.Serialization;
 using Core.Exceptions;
 using Contracts;
 using Contracts.Modules.Auth;
@@ -13,6 +12,7 @@ using Core.Infrastructure.IO.Factories;
 using Core.Infrastructure.IO.Models;
 using Core.Constants;
 using Server.Core.Infrastructure.Localization.Abstractions;
+using Web.Hosting.Controllers;
 
 namespace Web.Areas.Admin.Controllers.Identity
 {
@@ -28,7 +28,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         , DataExporterFactory exporterFactory
         , IAuthSessionService authSessionService
         , ILoginLogService loginLogService
-        , ITextProvider textProvider) : ControllerBase
+        , ITextProvider textProvider) : AdminControllerBase(textProvider)
     {
         private readonly IIdentityUserService _IdentityUserService = IdentityUserService;
         private readonly ICurrentUserService _currentUserService = currentUserService;
@@ -37,9 +37,8 @@ namespace Web.Areas.Admin.Controllers.Identity
         private readonly DataExporterFactory _exporterFactory = exporterFactory;
         private readonly IAuthSessionService _authSessionService = authSessionService;
         private readonly ILoginLogService _loginLogService = loginLogService;
-        private readonly ITextProvider _textProvider = textProvider;
 
-        #region CRUD接口==========================
+        #region CRUD接口
         /// <summary>
         /// 根据ID获取数据
         /// 示例：/admin/manager/1
@@ -49,10 +48,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
             //检测参数是否合法
-            if (!param.Fields.IsPropertyExists<IdentityUsersDto>())
-            {
-                throw new ResponseException(_textProvider.Get("Identity.InvalidFieldParameter"));
-            }
+            EnsureFieldsValid<IdentityUsersDto>(param);
             //查询数据库获取实体
             var model = await _IdentityUserService.GetEntityAsync(id, includeRoles: true)
                 ?? throw new ResponseException(_textProvider.Get("Identity.User.NotFound", id));
@@ -70,29 +66,12 @@ namespace Web.Areas.Admin.Controllers.Identity
         [PermissionAuthorize(Permissions.Identity.User.View)]
         public async Task<IActionResult> GetList([FromQuery] UserParameter searchParam, [FromQuery] PageParameter pageParam)
         {
-            //检测参数是否合法
-            // OrderBy 校验改为针对 Entity (ApplicationUser) 而非 DTO，以支持嵌套属性排序 (e.g. LastLoginTime)
-            if (searchParam.OrderBy != null
-                && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<ApplicationUser>())
-            {
-                throw new ResponseException(_textProvider.Get("Common.InvalidSortParameter"));
-            }
-            if (!searchParam.Fields.IsPropertyExists<IdentityUsersDto>())
-            {
-                throw new ResponseException(_textProvider.Get("Identity.InvalidFieldParameter"));
-            }
+            // OrderBy 校验针对 Entity (ApplicationUser) 而非 DTO，以支持嵌套属性排序 (e.g. LastLoginTime)；Fields 校验针对 DTO
+            EnsureSearchParamValid<ApplicationUser, IdentityUsersDto>(searchParam);
 
             var list = await _IdentityUserService.GetPageAsync(pageParam, searchParam);
 
-            //x-pagination
-            var paginationMetadata = new
-            {
-                totalCount = list.TotalCount,
-                pageSize = list.PageSize,
-                pageIndex = list.PageIndex,
-                totalPages = list.TotalPages
-            };
-            Response.Headers.Append("x-pagination", paginationMetadata.SerializeJson());
+            AttachPaginationHeader(list.TotalCount, list.PageSize, list.PageIndex, list.TotalPages);
 
             return Ok(list.Items);
         }
@@ -247,7 +226,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         #endregion
 
 
-        #region 导入导出接口 ==========================
+        #region 导入导出接口
 
         /// <summary>
         /// 导出管理员列表
@@ -313,7 +292,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         #endregion
 
 
-        #region 公开接口：找回密码 ========================
+        #region 公开接口：找回密码
 
         /// <summary>
         /// 通过邮箱发起找回密码（直接提示邮箱是否存在，使用模板发送）
@@ -351,7 +330,7 @@ namespace Web.Areas.Admin.Controllers.Identity
 
         #endregion
 
-        #region 当前账户调用接口========================
+        #region 当前账户调用接口
         /// <summary>
         /// 获取当前管理员信息
         /// 示例：/api/admin/identity/account/info
@@ -361,10 +340,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         public async Task<IActionResult> GetInfo([FromQuery] BaseParameter param)
         {
             //检测参数是否合法
-            if (!param.Fields.IsPropertyExists<IdentityUsersDto>())
-            {
-                throw new ResponseException(_textProvider.Get("Identity.InvalidFieldParameter"));
-            }
+            EnsureFieldsValid<IdentityUsersDto>(param);
             //查询数据库获取实体
             int userId = _currentUserService.GetUserId();
             var model = await _IdentityUserService.GetEntityAsync(userId, includeRoles: true)
@@ -473,14 +449,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         {
             var page = await _loginLogService.GetUserPageAsync(pageParam, _currentUserService.GetUserId());
 
-            var paginationMetadata = new
-            {
-                totalCount = page.TotalCount,
-                pageSize = page.PageSize,
-                pageIndex = page.PageIndex,
-                totalPages = page.TotalPages
-            };
-            Response.Headers.Append("x-pagination", paginationMetadata.SerializeJson());
+            AttachPaginationHeader(page.TotalCount, page.PageSize, page.PageIndex, page.TotalPages);
 
             return Ok(page.Items);
         }

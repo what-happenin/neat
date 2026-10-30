@@ -24,9 +24,6 @@ namespace Web.Areas.Admin.Controllers.Identity
         private readonly IMenuService _MenuService = MenuService;
         private readonly ITextProvider _textProvider = textProvider;
 
-        #region 管理员调用接口==========================
-
-
         /// <summary>
         /// 根据ID获取数据
         /// 示例：/admin/manager/role/1
@@ -210,6 +207,5 @@ namespace Web.Areas.Admin.Controllers.Identity
             await _RoleService.SaveAuthorizeAsync(dto);
             return NoContent();
         }
-        #endregion
     }
 }

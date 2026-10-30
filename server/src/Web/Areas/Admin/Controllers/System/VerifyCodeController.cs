@@ -13,6 +13,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using System.Text.RegularExpressions;
 using Contracts.Modules.Notification;
 using Domain.Entities.Notification;
+using Core.Constants.System;
 using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Web.Areas.Admin.Controllers.System
@@ -33,21 +34,6 @@ namespace Web.Areas.Admin.Controllers.System
         IConfiguration configuration,
         ITextProvider textProvider) : ControllerBase
     {
-        /// <summary>
-        /// 短信模板类型
-        /// </summary>
-        private const int SmsTemplateType = 2;
-
-        /// <summary>
-        /// 邮件模板类型
-        /// </summary>
-        private const int EmailTemplateType = 1;
-
-        /// <summary>
-        /// 验证码模板的调用标识
-        /// </summary>
-        private const string UserCodeTemplate = "usercode";
-
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly IConfigService _configService = configService;
         private readonly ICacheService _cacheService = cacheService;
@@ -109,7 +95,7 @@ namespace Web.Areas.Admin.Controllers.System
                 throw new ResponseException(_textProvider.Get("System.VerifyCode.MobileAccountNotFound"));
             }
 
-            var template = await RequireTemplateAsync(SmsTemplateType, _textProvider.Get("System.VerifyCode.SmsTemplateInvalid"));
+            var template = await RequireTemplateAsync(VerifyCodeConstants.SmsTemplateType, _textProvider.Get("System.VerifyCode.SmsTemplateInvalid"));
             var siteConfig = await _configService.GetAsync<SiteBaseConfig>();
             var registerConfig = await LoadAccountRegisterConfigAsync();
 
@@ -158,7 +144,7 @@ namespace Web.Areas.Admin.Controllers.System
                 throw new ResponseException(_textProvider.Get("System.VerifyCode.EmailAccountNotFound"));
             }
 
-            var template = await RequireTemplateAsync(EmailTemplateType, _textProvider.Get("System.VerifyCode.EmailTemplateInvalid"));
+            var template = await RequireTemplateAsync(VerifyCodeConstants.EmailTemplateType, _textProvider.Get("System.VerifyCode.EmailTemplateInvalid"));
             var siteConfig = await _configService.GetAsync<SiteBaseConfig>();
             var emailConfig = await _configService.GetAsync<EmailConfig>();
             var emailPassword = _configuration["Email:Password"];
@@ -229,7 +215,7 @@ namespace Web.Areas.Admin.Controllers.System
         /// </summary>
         private async Task<NotifyTemplate> RequireTemplateAsync(int templateType, string failureMessage)
         {
-            var template = await _notifyTemplateService.GetByCallIndexAsync(templateType, UserCodeTemplate);
+            var template = await _notifyTemplateService.GetByCallIndexAsync(templateType, VerifyCodeConstants.UserCodeTemplate);
             if (template == null || template.Content == null)
             {
                 throw new ResponseException(failureMessage);

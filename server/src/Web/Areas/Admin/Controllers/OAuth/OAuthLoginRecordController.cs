@@ -7,6 +7,7 @@ using Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
 using Server.Core.Infrastructure.Localization.Abstractions;
+using Web.Hosting.Controllers;
 
 namespace Web.Areas.Admin.Controllers.OAuth
 {
@@ -17,11 +18,10 @@ namespace Web.Areas.Admin.Controllers.OAuth
     [Route("api/admin/oauth/login-records")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class OAuthLoginRecordController(IOAuthLoginRecordService loginRecordService, IMapper mapper, ITextProvider textProvider) : ControllerBase
+    public class OAuthLoginRecordController(IOAuthLoginRecordService loginRecordService, IMapper mapper, ITextProvider textProvider) : AdminControllerBase(textProvider)
     {
         private readonly IOAuthLoginRecordService _loginRecordService = loginRecordService;
         private readonly IMapper _mapper = mapper;
-        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 分页查询授权记录
@@ -70,29 +70,5 @@ namespace Web.Areas.Admin.Controllers.OAuth
             await _loginRecordService.DeleteByIdsAsync(listIds);
             return NoContent();
         }
-
-        /// <summary>
-        /// 查询参数校验：排序字段与字段筛选必须落在 DTO 属性上
-        /// </summary>
-        private void EnsureSearchParamValid<TDto>(BaseParameter searchParam)
-        {
-            if (searchParam.OrderBy != null && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<TDto>())
-            {
-                throw new ResponseException(_textProvider.Get("Common.InvalidSortParameter"));
-            }
-            if (!searchParam.Fields.IsPropertyExists<TDto>())
-            {
-                throw new ResponseException(_textProvider.Get("Identity.InvalidFieldParameter"));
-            }
-        }
-
-        private void AttachPaginationHeader(int totalCount, int pageSize, int pageIndex, int totalPages)
-            => Response.Headers.Append("x-pagination", (new
-            {
-                totalCount,
-                pageSize,
-                pageIndex,
-                totalPages
-            }).SerializeJson());
     }
 }

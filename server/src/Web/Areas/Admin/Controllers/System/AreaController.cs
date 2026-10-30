@@ -7,6 +7,7 @@ using Core.Constants;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Server.Core.Infrastructure.Localization.Abstractions;
+using Web.Hosting.Controllers;
 // 业务实体 Areas（地区）与 ASP.NET Core 的 Areas 命名空间重名，用别名消除歧义
 using AreaEntity = Domain.Entities.System.Areas;
 
@@ -19,12 +20,11 @@ namespace Web.Areas.Admin.Controllers.System
     [Route("api/admin/system/areas")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class AreaController(IAreaService areaService, IMapper mapper, IAreaImportService areaImportService, ITextProvider textProvider) : ControllerBase
+    public class AreaController(IAreaService areaService, IMapper mapper, IAreaImportService areaImportService, ITextProvider textProvider) : AdminControllerBase(textProvider)
     {
         private readonly IAreaService _areaService = areaService;
         private readonly IMapper _mapper = mapper;
         private readonly IAreaImportService _areaImportService = areaImportService;
-        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 按 ID 取单个地区
@@ -34,7 +34,7 @@ namespace Web.Areas.Admin.Controllers.System
         [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetById([FromRoute] int areaId, [FromQuery] BaseParameter param)
         {
-            EnsureFieldsValid(param);
+            EnsureFieldsValid<AreasDto>(param);
             var model = await RequireAreaAsync(areaId);
             var dto = _mapper.Map<AreasDto>(model);
             // 补祖先链：编辑页需要回显完整"省 / 市 / 区"路径，lazy 下拉也无法自行推导上级名称
@@ -52,8 +52,7 @@ namespace Web.Areas.Admin.Controllers.System
         [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            EnsureOrderValid(searchParam);
-            EnsureFieldsValid(searchParam);
+            EnsureSearchParamValid<AreasDto>(searchParam, trimLeadingDashOnly: false);
 
             // top 即父级地区 ID（0 = 顶级），与路由含义一致；keyword 仅作兼容（按名称解析父级）
             var parentId = await ResolveExactParentIdAsync(searchParam.Keyword);
@@ -75,7 +74,7 @@ namespace Web.Areas.Admin.Controllers.System
         [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter param)
         {
-            EnsureFieldsValid(param);
+            EnsureFieldsValid<AreasDto>(param);
             var parentId = await RequireParentIdByKeywordAsync(param.Keyword);
             var tree = await _areaService.QueryListAsync(parentId);
             return Ok(tree.AsEnumerable().ShapeData(param.Fields));
@@ -89,7 +88,7 @@ namespace Web.Areas.Admin.Controllers.System
         [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> Search([FromQuery] BaseParameter param, [FromQuery] int? level, [FromQuery] bool? isActive, [FromQuery] int? parentId)
         {
-            EnsureFieldsValid(param);
+            EnsureFieldsValid<AreasDto>(param);
             var list = await _areaService.SearchAsync(param.Keyword, level, isActive, parentId);
             return Ok(list.ShapeData(param.Fields));
         }
@@ -102,7 +101,7 @@ namespace Web.Areas.Admin.Controllers.System
         [AllowAnonymous]
         public async Task<IActionResult> GetClientOptions([FromQuery] BaseParameter param)
         {
-            EnsureFieldsValid(param);
+            EnsureFieldsValid<AreasDto>(param);
             var parentCode = string.IsNullOrWhiteSpace(param.Keyword) ? null : param.Keyword!.Trim();
             var list = await _areaService.GetOptionsByParentCodeAsync(parentCode);
             return Ok(list.ShapeData(param.Fields));
@@ -247,8 +246,7 @@ namespace Web.Areas.Admin.Controllers.System
         [AllowAnonymous]
         public async Task<IActionResult> ClientGetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            EnsureOrderValid(searchParam);
-            EnsureFieldsValid(searchParam);
+            EnsureSearchParamValid<AreasDto>(searchParam, trimLeadingDashOnly: false);
 
             // top 即父级地区 ID（0 = 顶级），与路由含义一致；keyword 仅作兼容（按名称解析父级）
             var parentId = await ResolveExactParentIdAsync(searchParam.Keyword);
@@ -269,7 +267,7 @@ namespace Web.Areas.Admin.Controllers.System
         [AllowAnonymous]
         public async Task<IActionResult> ClientGetList([FromQuery] BaseParameter param)
         {
-            EnsureFieldsValid(param);
+            EnsureFieldsValid<AreasDto>(param);
             var parentId = await RequireParentIdByKeywordAsync(param.Keyword);
             var tree = await _areaService.QueryListAsync(BuildCacheKey(), parentId);
             return Ok(tree.AsEnumerable().ShapeData(param.Fields));
@@ -323,21 +321,5 @@ namespace Web.Areas.Admin.Controllers.System
 
         private string BuildCacheKey()
             => $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-
-        private void EnsureFieldsValid(BaseParameter param)
-        {
-            if (!param.Fields.IsPropertyExists<AreasDto>())
-            {
-                throw new ResponseException(_textProvider.Get("Identity.InvalidFieldParameter"));
-            }
-        }
-
-        private void EnsureOrderValid(BaseParameter searchParam)
-        {
-            if (searchParam.OrderBy != null && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<AreasDto>())
-            {
-                throw new ResponseException(_textProvider.Get("Common.InvalidSortParameter"));
-            }
-        }
     }
 }

@@ -8,8 +8,10 @@ using Contracts;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
+using Core.Constants.Security;
 using Domain.Enums.System;
 using Server.Core.Infrastructure.Localization.Abstractions;
+using Web.Hosting.Controllers;
 
 namespace Web.Areas.Admin.Controllers.OAuth
 {
@@ -20,19 +22,13 @@ namespace Web.Areas.Admin.Controllers.OAuth
     [Route("api/admin/oauth/providers")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class OAuthProviderController(IOAuthProviderService oAuthService, IMapper mapper, ITextProvider textProvider) : ControllerBase
+    public class OAuthProviderController(IOAuthProviderService oAuthService, IMapper mapper, ITextProvider textProvider) : AdminControllerBase(textProvider)
     {
         private readonly IOAuthProviderService _oAuthService = oAuthService;
         private readonly IMapper _mapper = mapper;
-        private readonly ITextProvider _textProvider = textProvider;
-
-        /// <summary>
-        /// 密钥掩码：列表/详情不返回明文，前端未修改时不回传
-        /// </summary>
-        private const string SecretMask = "******";
 
         private static string? MaskSecret(string? secret)
-            => string.IsNullOrEmpty(secret) ? secret : SecretMask;
+            => string.IsNullOrEmpty(secret) ? secret : OAuthProviderConstants.SecretMask;
 
         /// <summary>
         /// 按 ID 取一条配置
@@ -42,7 +38,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         [PermissionAuthorize(Permissions.OAuth.Provider.View)]
         public async Task<IActionResult> GetById([FromRoute] int id, [FromQuery] BaseParameter param)
         {
-            EnsureFieldsValid(param);
+            EnsureFieldsValid<OAuthProvidersDto>(param);
             var model = await RequireProviderAsync(id);
             var dto = _mapper.Map<OAuthProvidersDto>(model);
             dto.ClientSecret = MaskSecret(dto.ClientSecret);
@@ -57,8 +53,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         [PermissionAuthorize(Permissions.OAuth.Provider.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            EnsureOrderValid(searchParam, trimLeadingDashOnly: false);
-            EnsureFieldsValid(searchParam);
+            EnsureSearchParamValid<OAuthProvidersDto>(searchParam, trimLeadingDashOnly: false);
 
             var list = await _oAuthService.GetListAsync(searchParam.Keyword, top, searchParam.OrderBy ?? "SortOrder,Id");
             // 声明为 IEnumerable：ShapeData 靠反射取属性，传 List 会命中索引器而报参数数不匹配
@@ -78,8 +73,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         [PermissionAuthorize(Permissions.OAuth.Provider.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter searchParam, [FromQuery] PageParameter pageParam)
         {
-            EnsureOrderValid(searchParam, trimLeadingDashOnly: true);
-            EnsureFieldsValid(searchParam);
+            EnsureSearchParamValid<OAuthProvidersDto>(searchParam);
 
             var page = await _oAuthService.GetPageAsync(pageParam, searchParam.Keyword, searchParam.OrderBy ?? "SortOrder,Id");
 
@@ -118,7 +112,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
             _mapper.Map(modelDto, model);
 
             // 密钥脱敏/空值语义：列表/详情只返回掩码，前端不改时不回传 → 保留原值
-            if (string.IsNullOrWhiteSpace(modelDto.ClientSecret) || modelDto.ClientSecret == SecretMask)
+            if (string.IsNullOrWhiteSpace(modelDto.ClientSecret) || modelDto.ClientSecret == OAuthProviderConstants.SecretMask)
             {
                 model.ClientSecret = originalSecret;
             }
@@ -187,8 +181,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         [AllowAnonymous]
         public async Task<IActionResult> GetClientList([FromRoute] int top, [FromQuery] OAuthParameter searchParam)
         {
-            EnsureOrderValid(searchParam, trimLeadingDashOnly: false);
-            EnsureFieldsValid(searchParam);
+            EnsureSearchParamValid<OAuthProvidersDto>(searchParam, trimLeadingDashOnly: false);
 
             // 接口类型以逗号分隔传入，需先拆成集合再参与过滤
             var listTypes = searchParam.Types.ToIEnumerable<string>();
@@ -200,40 +193,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
             => await _oAuthService.GetEntityAsync(id)
                ?? throw new ResponseException(_textProvider.Get("System.OAuthProvider.NotFound", id));
 
-        private void AttachPaginationHeader(int totalCount, int pageSize, int pageIndex, int totalPages)
-            => Response.Headers.Append("x-pagination", (new
-            {
-                totalCount,
-                pageSize,
-                pageIndex,
-                totalPages
-            }).SerializeJson());
-
         private string BuildCacheKey()
             => $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-
-        private void EnsureFieldsValid(BaseParameter param)
-        {
-            if (!param.Fields.IsPropertyExists<OAuthProvidersDto>())
-            {
-                throw new ResponseException(_textProvider.Get("Identity.InvalidFieldParameter"));
-            }
-        }
-
-        /// <summary>
-        /// 校验排序字段；两种列表接口沿用各自原有的横线前缀处理方式
-        /// </summary>
-        private void EnsureOrderValid(BaseParameter searchParam, bool trimLeadingDashOnly)
-        {
-            if (searchParam.OrderBy == null)
-            {
-                return;
-            }
-            var field = trimLeadingDashOnly ? searchParam.OrderBy.TrimStart('-') : searchParam.OrderBy.Replace("-", "");
-            if (!field.IsPropertyExists<OAuthProvidersDto>())
-            {
-                throw new ResponseException(_textProvider.Get("Common.InvalidSortParameter"));
-            }
-        }
     }
 }

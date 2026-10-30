@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
 using Server.Core.Infrastructure.Localization.Abstractions;
+using Web.Hosting.Controllers;
 
 namespace Web.Areas.Admin.Controllers.Identity
 {
@@ -20,13 +21,12 @@ namespace Web.Areas.Admin.Controllers.Identity
     [Route("api/admin/identity/menus")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class MenuController(IMenuService MenuService, ICurrentUserService currentUserService, IMapper mapper, IPermissionService permissionService, ITextProvider textProvider) : ControllerBase
+    public class MenuController(IMenuService MenuService, ICurrentUserService currentUserService, IMapper mapper, IPermissionService permissionService, ITextProvider textProvider) : AdminControllerBase(textProvider)
     {
         private readonly IMenuService _MenuService = MenuService;
         private readonly ICurrentUserService _currentUserService = currentUserService;
         private readonly IMapper _mapper = mapper;
         private readonly IPermissionService _permissionService = permissionService;
-        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 获取导航树目录列表
@@ -36,7 +36,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         [PermissionAuthorize(Permissions.Identity.Menu.View)]
         public async Task<IActionResult> GetList([FromQuery] MenuParameter param)
         {
-            EnsureFieldsValid(param);
+            EnsureFieldsValid<MenusDto>(param);
             var tree = await _MenuService.QueryListAsync(param);
             return Ok(tree.AsEnumerable().ShapeData(param.Fields));
         }
@@ -49,7 +49,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         [PermissionAuthorize(Permissions.Identity.Menu.View)]
         public async Task<IActionResult> GetById([FromRoute] int navId, [FromQuery] BaseParameter param)
         {
-            EnsureFieldsValid(param);
+            EnsureFieldsValid<MenusDto>(param);
             var model = await RequireMenuAsync(navId, _textProvider.Get("Identity.Menu.NotFound", navId));
             return Ok(_mapper.Map<MenusDto>(model).ShapeData(param.Fields));
         }
@@ -146,7 +146,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         [Authorize]
         public async Task<IActionResult> GetNavList([FromQuery] BaseParameter param)
         {
-            EnsureFieldsValid(param);
+            EnsureFieldsValid<MenusDto>(param);
             var tree = await _MenuService.QueryListAsync();
             return Ok(tree.AsEnumerable().ShapeData(param.Fields));
         }
@@ -179,14 +179,6 @@ namespace Web.Areas.Admin.Controllers.Identity
             if (await _MenuService.ExistsByCodeAsync(identifier))
             {
                 throw new ResponseException(_textProvider.Get("Identity.Menu.NameExists", name), ErrorCode.RepeatField);
-            }
-        }
-
-        private void EnsureFieldsValid(BaseParameter param)
-        {
-            if (!param.Fields.IsPropertyExists<MenusDto>())
-            {
-                throw new ResponseException(_textProvider.Get("Identity.InvalidFieldParameter"));
             }
         }
     }
