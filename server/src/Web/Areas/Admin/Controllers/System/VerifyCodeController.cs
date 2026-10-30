@@ -33,13 +33,19 @@ namespace Web.Areas.Admin.Controllers.System
         IConfiguration configuration,
         ITextProvider textProvider) : ControllerBase
     {
-        /// <summary>短信模板类型</summary>
+        /// <summary>
+        /// 短信模板类型
+        /// </summary>
         private const int SmsTemplateType = 2;
 
-        /// <summary>邮件模板类型</summary>
+        /// <summary>
+        /// 邮件模板类型
+        /// </summary>
         private const int EmailTemplateType = 1;
 
-        /// <summary>验证码模板的调用标识</summary>
+        /// <summary>
+        /// 验证码模板的调用标识
+        /// </summary>
         private const string UserCodeTemplate = "usercode";
 
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
@@ -218,7 +224,9 @@ namespace Web.Areas.Admin.Controllers.System
             return NoContent();
         }
 
-        /// <summary>按模板类型取出验证码通知模板</summary>
+        /// <summary>
+        /// 按模板类型取出验证码通知模板
+        /// </summary>
         private async Task<NotifyTemplate> RequireTemplateAsync(int templateType, string failureMessage)
         {
             var template = await _notifyTemplateService.GetByCallIndexAsync(templateType, UserCodeTemplate);
@@ -229,7 +237,9 @@ namespace Web.Areas.Admin.Controllers.System
             return template;
         }
 
-        /// <summary>读出账户注册设置（注册码长度、有效期、请求间隔等）</summary>
+        /// <summary>
+        /// 读出账户注册设置（注册码长度、有效期、请求间隔等）
+        /// </summary>
         private async Task<AccountRegisterConfig> LoadAccountRegisterConfigAsync()
         {
             var jsonData = await _configService.QueryByTypeAsync(ConfigType.AccountRegister)
@@ -238,7 +248,9 @@ namespace Web.Areas.Admin.Controllers.System
                 ?? throw new ResponseException(_textProvider.Get("System.VerifyCode.MemberConfigFormatInvalid"));
         }
 
-        /// <summary>把站点信息与注册设置填入通知模板占位符</summary>
+        /// <summary>
+        /// 把站点信息与注册设置填入通知模板占位符
+        /// </summary>
         private static string FillTemplate(string template, SiteBaseConfig site, AccountRegisterConfig register, string code, bool includeMinutes)
         {
             var content = template
@@ -250,7 +262,9 @@ namespace Web.Areas.Admin.Controllers.System
             return includeMinutes ? content.Replace("{min}", register.RegSmsExpired.ToString()) : content;
         }
 
-        /// <summary>把验证码摘要写入缓存并返回调用方使用的缓存键</summary>
+        /// <summary>
+        /// 把验证码摘要写入缓存并返回调用方使用的缓存键
+        /// </summary>
         private async Task<string> IssueCodeAsync(string subject, string code, int expireMinutes)
         {
             var key = Guid.NewGuid().ToString();

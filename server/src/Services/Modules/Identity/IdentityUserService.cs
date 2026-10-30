@@ -1166,7 +1166,9 @@ namespace Services.Modules.Identity
             await _authSessionService.KickoutAsync(user.Id, reason);
         }
 
-        /// <summary>取当前登录用户，未登录/超时直接抛令牌过期</summary>
+        /// <summary>
+        /// 取当前登录用户，未登录/超时直接抛令牌过期
+        /// </summary>
         private async Task<ApplicationUser> RequireCurrentUserAsync()
         {
             var userId = _userContext.UserId;
@@ -1179,7 +1181,9 @@ namespace Services.Modules.Identity
                 ?? throw new ResponseException(_textProvider.Get("Common.UserNotFound"));
         }
 
-        /// <summary>用户实体 → 个人资料 DTO（联系方式的输出做脱敏处理）</summary>
+        /// <summary>
+        /// 用户实体 → 个人资料 DTO（联系方式的输出做脱敏处理）
+        /// </summary>
         private static AccountProfileDto MapProfile(ApplicationUser user) => new()
         {
             Id = user.Id,
@@ -1191,11 +1195,15 @@ namespace Services.Modules.Identity
             Phone = SensitiveDataMasker.MaskPhone(user.PhoneNumber)
         };
 
-        /// <summary>追加注销后缀，用于释放唯一字段占用</summary>
+        /// <summary>
+        /// 追加注销后缀，用于释放唯一字段占用
+        /// </summary>
         private static string? AppendSuffix(string? value, string suffix)
             => string.IsNullOrWhiteSpace(value) ? value : $"{value}{suffix}";
 
-        /// <summary>生成注销账号的占位邮箱，避免把非法邮箱格式写入库</summary>
+        /// <summary>
+        /// 生成注销账号的占位邮箱，避免把非法邮箱格式写入库
+        /// </summary>
         private static string BuildDeletedEmail(int userId, string suffix)
             => $"deleted_{userId}{suffix}@deleted.local";
 

@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
@@ -19,10 +19,14 @@ namespace IntegrationTests.Api.Identity
     {
         private const string BaseEndpoint = "/api/admin/identity/org";
 
-        /// <summary>OrgSeeder 播种的「简序科技」（Company 根节点）。</summary>
+        /// <summary>
+        /// OrgSeeder 播种的「简序科技」（Company 根节点）。
+        /// </summary>
         private const long RootCompanyId = 1000;
 
-        /// <summary>OrgType.Department</summary>
+        /// <summary>
+        /// OrgType.Department
+        /// </summary>
         private const int Department = 200;
 
         public OrgApiTests(NeatTestFactory factory) : base(factory)
@@ -180,7 +184,9 @@ namespace IntegrationTests.Api.Identity
             detail.GetRequiredInt32("sortOrder").Should().Be(42);
         }
 
-        /// <summary>创建组织并返回响应实体 JSON（断言 200）。</summary>
+        /// <summary>
+        /// 创建组织并返回响应实体 JSON（断言 200）。
+        /// </summary>
         private async Task<JsonElement> CreateOrgAsync(string name, string code, long parentId)
         {
             var response = await Client.PostAsJsonAsync("/api/admin/identity/org", new
@@ -197,7 +203,9 @@ namespace IntegrationTests.Api.Identity
             return await response.ReadAsJsonAsync();
         }
 
-        /// <summary>在组织树中递归查找指定 Code 的节点。</summary>
+        /// <summary>
+        /// 在组织树中递归查找指定 Code 的节点。
+        /// </summary>
         private static JsonElement? FindNode(JsonElement nodes, string code)
         {
             foreach (var node in nodes.EnumerateArray())
@@ -220,7 +228,9 @@ namespace IntegrationTests.Api.Identity
             return null;
         }
 
-        /// <summary>判断节点的 children 中是否存在指定 Code。</summary>
+        /// <summary>
+        /// 判断节点的 children 中是否存在指定 Code。
+        /// </summary>
         private static bool ChildrenContainCode(JsonElement? node, string code)
         {
             if (node is not { } value

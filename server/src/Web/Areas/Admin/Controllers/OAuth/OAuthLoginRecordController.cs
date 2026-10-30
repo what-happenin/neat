@@ -71,7 +71,9 @@ namespace Web.Areas.Admin.Controllers.OAuth
             return NoContent();
         }
 
-        /// <summary>查询参数校验：排序字段与字段筛选必须落在 DTO 属性上</summary>
+        /// <summary>
+        /// 查询参数校验：排序字段与字段筛选必须落在 DTO 属性上
+        /// </summary>
         private void EnsureSearchParamValid<TDto>(BaseParameter searchParam)
         {
             if (searchParam.OrderBy != null && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<TDto>())

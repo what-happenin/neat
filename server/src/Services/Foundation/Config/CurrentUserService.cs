@@ -31,7 +31,9 @@ namespace Services.Foundation.Config
         IAuthSessionService authSessionService,
         ITextProvider textProvider) : BaseService(repository, cacheService), ICurrentUserService
     {
-        /// <summary>超级管理员角色标识</summary>
+        /// <summary>
+        /// 超级管理员角色标识
+        /// </summary>
         private const string SuperAdminRole = "SuperAdmin";
 
         private readonly UserManager<ApplicationUser> _userManager = userManager;
@@ -128,21 +130,27 @@ namespace Services.Foundation.Config
             return await _repository.ExistsAsync<ApplicationUser>(x => x.Email != null && x.Email.ToLower() == normalized);
         }
 
-        /// <summary>读取当前请求令牌里的角色名（未回查角色表）</summary>
+        /// <summary>
+        /// 读取当前请求令牌里的角色名（未回查角色表）
+        /// </summary>
         private List<string> ReadRoleNames()
             => _userContext.GetClaims()
                 .Where(static c => c.Type == ClaimTypes.Role)
                 .Select(static c => c.Value)
                 .ToList();
 
-        /// <summary>回查角色表判断该角色是否为超级管理员</summary>
+        /// <summary>
+        /// 回查角色表判断该角色是否为超级管理员
+        /// </summary>
         private async Task<bool> IsSuperAdminRoleAsync(string roleName)
         {
             var role = await _roleManager.FindByNameAsync(roleName);
             return string.Equals(role?.Name, SuperAdminRole, StringComparison.OrdinalIgnoreCase);
         }
 
-        /// <summary>新建声明集合，同一 Type + Value 只保留一条</summary>
+        /// <summary>
+        /// 新建声明集合，同一 Type + Value 只保留一条
+        /// </summary>
         private static List<Claim> NewClaimBag() => [];
 
         private static void MergeClaims(List<Claim> bag, IEnumerable<Claim>? claims)
@@ -160,7 +168,9 @@ namespace Services.Foundation.Config
             }
         }
 
-        /// <summary>取当前登录用户，未登录或已超时直接抛令牌过期</summary>
+        /// <summary>
+        /// 取当前登录用户，未登录或已超时直接抛令牌过期
+        /// </summary>
         private async Task<ApplicationUser> RequireCurrentUserAsync()
         {
             var userId = _userContext.UserId;
@@ -172,7 +182,9 @@ namespace Services.Foundation.Config
                 ?? throw new ResponseException(_textProvider.Get("Foundation.Auth.NotLoggedIn"), ErrorCode.TokenExpired);
         }
 
-        /// <summary>校验改密入参，返回已确认非空的旧密码与新密码</summary>
+        /// <summary>
+        /// 校验改密入参，返回已确认非空的旧密码与新密码
+        /// </summary>
         private (string OldPassword, string NewPassword) ValidatePasswordChange(PasswordDto modelDto)
         {
             if (modelDto.Password == null)

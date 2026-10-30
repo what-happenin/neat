@@ -211,13 +211,17 @@ namespace IntegrationTests.Api.Identity
             detail.GetStringOrNull("resource").Should().Be("view,edit");
         }
 
-        /// <summary>生成唯一菜单标识（Code 与 Name 均需唯一且 ≤50/100 字符）。</summary>
+        /// <summary>
+        /// 生成唯一菜单标识（Code 与 Name 均需唯一且 ≤50/100 字符）。
+        /// </summary>
         private static string NewCode(string prefix)
         {
             return prefix + TestId.UniqueSuffix();
         }
 
-        /// <summary>新增菜单并返回响应 JSON（断言 200）。</summary>
+        /// <summary>
+        /// 新增菜单并返回响应 JSON（断言 200）。
+        /// </summary>
         private async Task<JsonElement> CreateMenuAsync(string code, string name, int parentId)
         {
             var response = await Client.PostAsJsonAsync("/api/admin/identity/menus", new
@@ -234,7 +238,9 @@ namespace IntegrationTests.Api.Identity
             return await response.ReadAsJsonAsync();
         }
 
-        /// <summary>在菜单树中递归查找指定 Code 的节点。</summary>
+        /// <summary>
+        /// 在菜单树中递归查找指定 Code 的节点。
+        /// </summary>
         private static JsonElement? FindNode(JsonElement nodes, string code)
         {
             foreach (var node in nodes.EnumerateArray())
@@ -257,7 +263,9 @@ namespace IntegrationTests.Api.Identity
             return null;
         }
 
-        /// <summary>判断节点的 children 中是否存在指定 Code。</summary>
+        /// <summary>
+        /// 判断节点的 children 中是否存在指定 Code。
+        /// </summary>
         private static bool ChildrenContainCode(JsonElement? node, string code)
         {
             if (node is not { } value

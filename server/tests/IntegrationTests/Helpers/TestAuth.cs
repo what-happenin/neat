@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Headers;
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using Core.Infrastructure.Cache;
 using Domain.Dtos.Login;
@@ -13,19 +13,29 @@ namespace IntegrationTests.Helpers
     /// </summary>
     public sealed class TestAuth
     {
-        /// <summary>基线账号统一密码（来自 SysUserSeeder）。</summary>
+        /// <summary>
+        /// 基线账号统一密码（来自 SysUserSeeder）。
+        /// </summary>
         public const string DefaultPassword = "Qwe!23";
 
-        /// <summary>超级管理员（DataScope.All、IsSuperAdmin）。</summary>
+        /// <summary>
+        /// 超级管理员（DataScope.All、IsSuperAdmin）。
+        /// </summary>
         public const string SuperAdminUser = "superadmin";
 
-        /// <summary>系统管理员（DataScope.All，Org 1000）。</summary>
+        /// <summary>
+        /// 系统管理员（DataScope.All，Org 1000）。
+        /// </summary>
         public const string SystemAdminUser = "admin";
 
-        /// <summary>审计人员（Auditor 角色，无任何权限 Claim）——用于授权生效与越权 403 断言。</summary>
+        /// <summary>
+        /// 审计人员（Auditor 角色，无任何权限 Claim）——用于授权生效与越权 403 断言。
+        /// </summary>
         public const string AuditorUser = "auditor";
 
-        /// <summary>运维人员（Operator 角色，无任何权限 Claim）——用于越权 403 断言（与授权用例的账号隔离）。</summary>
+        /// <summary>
+        /// 运维人员（Operator 角色，无任何权限 Claim）——用于越权 403 断言（与授权用例的账号隔离）。
+        /// </summary>
         public const string OperatorUser = "operator";
 
         /// <summary>
@@ -34,16 +44,24 @@ namespace IntegrationTests.Helpers
         /// </summary>
         public const string AuthRoutePrefix = "/api/auth/v1/auth";
 
-        /// <summary>登录路由。</summary>
+        /// <summary>
+        /// 登录路由。
+        /// </summary>
         public const string LoginPath = AuthRoutePrefix + "/login";
 
-        /// <summary>刷新令牌路由。</summary>
+        /// <summary>
+        /// 刷新令牌路由。
+        /// </summary>
         public const string RefreshTokenPath = AuthRoutePrefix + "/retoken";
 
-        /// <summary>公开注册路由。</summary>
+        /// <summary>
+        /// 公开注册路由。
+        /// </summary>
         public const string RegisterPath = AuthRoutePrefix + "/register";
 
-        /// <summary>登出路由。</summary>
+        /// <summary>
+        /// 登出路由。
+        /// </summary>
         public const string LogoutPath = AuthRoutePrefix + "/logout";
 
         private readonly NeatTestFactory _factory;
@@ -55,19 +73,25 @@ namespace IntegrationTests.Helpers
             _client = client;
         }
 
-        /// <summary>以超级管理员登录并设置 Client 的 Bearer 头，返回 AccessToken。</summary>
+        /// <summary>
+        /// 以超级管理员登录并设置 Client 的 Bearer 头，返回 AccessToken。
+        /// </summary>
         public Task<string> LoginAsSuperAdminAsync()
         {
             return LoginAsync(SuperAdminUser, DefaultPassword);
         }
 
-        /// <summary>以指定基线账号登录（用于数据权限边界测试），返回 AccessToken。</summary>
+        /// <summary>
+        /// 以指定基线账号登录（用于数据权限边界测试），返回 AccessToken。
+        /// </summary>
         public Task<string> LoginAsAsync(string userName, string password = DefaultPassword)
         {
             return LoginAsync(userName, password);
         }
 
-        /// <summary>执行登录：注入验证码 → POST 认证登录取令牌 → 设置 Bearer 头。</summary>
+        /// <summary>
+        /// 执行登录：注入验证码 → POST 认证登录取令牌 → 设置 Bearer 头。
+        /// </summary>
         public async Task<string> LoginAsync(string userName, string password)
         {
             var response = await PostLoginAsync(userName, password);
@@ -113,19 +137,25 @@ namespace IntegrationTests.Helpers
             return await _client.PostAsJsonAsync(LoginPath, loginDto);
         }
 
-        /// <summary>用 RefreshToken 换新令牌（返回原始响应，便于断言失败链路）。</summary>
+        /// <summary>
+        /// 用 RefreshToken 换新令牌（返回原始响应，便于断言失败链路）。
+        /// </summary>
         public Task<HttpResponseMessage> PostRefreshTokenAsync(string? refreshToken)
         {
             return _client.PostAsJsonAsync(RefreshTokenPath, new { refreshToken });
         }
 
-        /// <summary>公开注册（返回原始响应，便于断言各分支状态码）。</summary>
+        /// <summary>
+        /// 公开注册（返回原始响应，便于断言各分支状态码）。
+        /// </summary>
         public Task<HttpResponseMessage> PostRegisterAsync(object registerDto)
         {
             return _client.PostAsJsonAsync(RegisterPath, registerDto);
         }
 
-        /// <summary>登出（需已登录并设置 Bearer 头）。</summary>
+        /// <summary>
+        /// 登出（需已登录并设置 Bearer 头）。
+        /// </summary>
         public Task<HttpResponseMessage> PostLogoutAsync()
         {
             return _client.PostAsync(LogoutPath, null);

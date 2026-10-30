@@ -22,13 +22,17 @@ namespace Services.Foundation.Security
         UserManager<ApplicationUser> userManager,
         RoleManager<ApplicationRole> roleManager) : BaseService(repository, cacheService), IPermissionService
     {
-        /// <summary>权限缓存时长（12 小时；角色/权限变更会主动清缓存，此处只做兜底）</summary>
+        /// <summary>
+        /// 权限缓存时长（12 小时；角色/权限变更会主动清缓存，此处只做兜底）
+        /// </summary>
         private static readonly TimeSpan CacheExpiry = TimeSpan.FromHours(12);
 
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
 
-        /// <summary>获取用户权限码列表（缓存优先，未命中回源角色声明）</summary>
+        /// <summary>
+        /// 获取用户权限码列表（缓存优先，未命中回源角色声明）
+        /// </summary>
         public async Task<List<string>> GetPermissionsAsync(int userId)
         {
             if (userId <= 0)
@@ -47,7 +51,9 @@ namespace Services.Foundation.Security
             return permissions;
         }
 
-        /// <summary>清除指定用户的权限缓存</summary>
+        /// <summary>
+        /// 清除指定用户的权限缓存
+        /// </summary>
         public async Task ClearAsync(int userId)
         {
             if (userId <= 0)
@@ -58,7 +64,9 @@ namespace Services.Foundation.Security
             await _cacheService.RemoveAsync(AuthCacheKeys.Permissions(userId));
         }
 
-        /// <summary>清除该角色下所有用户的权限缓存</summary>
+        /// <summary>
+        /// 清除该角色下所有用户的权限缓存
+        /// </summary>
         public async Task ClearByRoleAsync(int roleId)
         {
             if (roleId <= 0)
@@ -77,7 +85,9 @@ namespace Services.Foundation.Security
             }
         }
 
-        /// <summary>回源：用户角色 → 角色声明的取值集合（去重、忽略大小写）</summary>
+        /// <summary>
+        /// 回源：用户角色 → 角色声明的取值集合（去重、忽略大小写）
+        /// </summary>
         private async Task<List<string>> LoadPermissionsAsync(int userId)
         {
             var user = await _userManager.FindByIdAsync(userId.ToString());

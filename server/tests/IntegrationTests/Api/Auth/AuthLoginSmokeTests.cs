@@ -16,13 +16,19 @@ namespace IntegrationTests.Api.Auth
     [Trait("Category", "Smoke")]
     public class AuthLoginSmokeTests : NeatApiTestBase
     {
-        /// <summary>仅要求"已认证"的探针端点（用于判定令牌有效/失效，避免权限差异干扰断言）。</summary>
+        /// <summary>
+        /// 仅要求"已认证"的探针端点（用于判定令牌有效/失效，避免权限差异干扰断言）。
+        /// </summary>
         private const string AuthProbeEndpoint = "/api/admin/identity/account/profile";
 
-        /// <summary>SysUserSeeder 播种的「系统管理员」角色 Id（用于造"可锁定"账号）。</summary>
+        /// <summary>
+        /// SysUserSeeder 播种的「系统管理员」角色 Id（用于造"可锁定"账号）。
+        /// </summary>
         private const int SystemAdminRoleId = 2;
 
-        /// <summary>满足后端强密码正则的测试密码。</summary>
+        /// <summary>
+        /// 满足后端强密码正则的测试密码。
+        /// </summary>
         private const string TestPassword = "P0Smoke!2345";
 
         public AuthLoginSmokeTests(NeatTestFactory factory) : base(factory)

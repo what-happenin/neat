@@ -199,7 +199,9 @@ namespace Web.Areas.Auth.Controllers
             return Ok(new { bound = true, already = false, nickName = identity.NickName });
         }
 
-        /// <summary>登录页第三方登录总开关（系统设置，默认关闭）</summary>
+        /// <summary>
+        /// 登录页第三方登录总开关（系统设置，默认关闭）
+        /// </summary>
         private async Task<bool> IsLoginPageEnabledAsync()
         {
             var config = await _configService.QueryByTypeAsync(ConfigType.OAuthLogin);
@@ -212,7 +214,9 @@ namespace Web.Areas.Auth.Controllers
             return data?.LoginPageEnabled ?? false;
         }
 
-        /// <summary>按 provider 取启用且已配置凭据的平台配置，并把 secret 解密为明文</summary>
+        /// <summary>
+        /// 按 provider 取启用且已配置凭据的平台配置，并把 secret 解密为明文
+        /// </summary>
         private async Task<OAuthProviders> RequireProviderAsync(string provider, string? type)
         {
             var entity = await _providerService.GetEnabledAsync(provider, type)
@@ -232,7 +236,9 @@ namespace Web.Areas.Auth.Controllers
             => _handlers.FirstOrDefault(h => string.Equals(h.Provider, provider, StringComparison.OrdinalIgnoreCase))
                ?? throw new ResponseException(_textProvider.Get("OAuth.Provider.Unsupported"));
 
-        /// <summary>系统设置 OAuthLogin 的 JSON 结构</summary>
+        /// <summary>
+        /// 系统设置 OAuthLogin 的 JSON 结构
+        /// </summary>
         private sealed class OAuthLoginPageConfig
         {
             public bool LoginPageEnabled { get; set; }

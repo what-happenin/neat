@@ -117,7 +117,9 @@ namespace IntegrationTests.Api.OAuth
             (await response.ReadAsJsonAsync()).GetStringOrNull("message").Should().BeOneOf("OAuth.State.Invalid", "授权会话已失效，请重新发起登录");
         }
 
-        /// <summary>准备：登录页开关 + github 平台启停与凭据，并清理相关缓存</summary>
+        /// <summary>
+        /// 准备：登录页开关 + github 平台启停与凭据，并清理相关缓存
+        /// </summary>
         private async Task ArrangeAsync(bool switchOn, bool enableGithub, bool withCredential)
         {
             await WithScope(async sp =>

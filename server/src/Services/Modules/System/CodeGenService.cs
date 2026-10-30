@@ -33,7 +33,9 @@ namespace Services.Modules.System
         private readonly IWebHostEnvironment _env;
         private readonly ITextProvider _textProvider;
 
-        /// <summary>审计/系统字段：不进 ReqDto（新增/编辑），不参与表单</summary>
+        /// <summary>
+        /// 审计/系统字段：不进 ReqDto（新增/编辑），不参与表单
+        /// </summary>
         private static readonly HashSet<string> AuditFieldNames =
         [
             "CreatedTime", "CreatedBy", "CreateId",
@@ -41,7 +43,9 @@ namespace Services.Modules.System
             "OrgId", "IsDeleted", "DeletedTime", "DeletedBy"
         ];
 
-        /// <summary>输出路径白名单（相对仓库根）</summary>
+        /// <summary>
+        /// 输出路径白名单（相对仓库根）
+        /// </summary>
         private static readonly string[] WriteAllowedPrefixes =
         [
             "server/src/", "clients/admin/src/", "database/scripts/"
@@ -122,7 +126,9 @@ namespace Services.Modules.System
         // 元数据构建
         // ====================================================================================
 
-        /// <summary>按类名解析实体类型</summary>
+        /// <summary>
+        /// 按类名解析实体类型
+        /// </summary>
         private static Type? ResolveEntityType(string entityName)
         {
             if (string.IsNullOrWhiteSpace(entityName))
@@ -131,7 +137,9 @@ namespace Services.Modules.System
                 .FirstOrDefault(t => !t.IsAbstract && string.Equals(t.Name, entityName, StringComparison.Ordinal));
         }
 
-        /// <summary>构建表级元数据（命名 + 字段）</summary>
+        /// <summary>
+        /// 构建表级元数据（命名 + 字段）
+        /// </summary>
         private static GenTableMeta BuildTableMeta(Type entityType, CodeGenConfigDto config)
         {
             var entityName = entityType.Name;
@@ -175,7 +183,9 @@ namespace Services.Modules.System
             return table;
         }
 
-        /// <summary>构建单个字段元数据</summary>
+        /// <summary>
+        /// 构建单个字段元数据
+        /// </summary>
         private static GenFieldMeta BuildField(PropertyInfo prop)
         {
             var name = prop.Name;
@@ -263,7 +273,9 @@ namespace Services.Modules.System
                 _ => raw, // DateTime / Guid / 其它引用类型保持原名
             };
 
-        /// <summary>格式化实体基类（泛型展开真实参数，如 FullAuditableEntity&lt;long&gt;，避免反射反引号名）</summary>
+        /// <summary>
+        /// 格式化实体基类（泛型展开真实参数，如 FullAuditableEntity&lt;long&gt;，避免反射反引号名）
+        /// </summary>
         private static string FormatBaseType(Type? baseType)
         {
             if (baseType == null)
@@ -275,7 +287,9 @@ namespace Services.Modules.System
             return $"{generic}<{args}>";
         }
 
-        /// <summary>反射类型名 → C# 代码类型名（值类型映射关键字）</summary>
+        /// <summary>
+        /// 反射类型名 → C# 代码类型名（值类型映射关键字）
+        /// </summary>
         private static string FormatTypeName(Type type)
         {
             if (type.IsGenericType)
@@ -283,7 +297,9 @@ namespace Services.Modules.System
             return NormalizeClrType(type.Name);
         }
 
-        /// <summary>构建 C# 的属性声明类型（含可空）</summary>
+        /// <summary>
+        /// 构建 C# 的属性声明类型（含可空）
+        /// </summary>
         private static string BuildCsNullableType(Type propType, string clrType, bool isNullable, string name)
         {
             var nullableMarker = isNullable ? "?" : "";
@@ -328,7 +344,9 @@ namespace Services.Modules.System
             return f;
         }
 
-        /// <summary>从实体命名空间推断模块名（Domain.Entities.System.X → System）</summary>
+        /// <summary>
+        /// 从实体命名空间推断模块名（Domain.Entities.System.X → System）
+        /// </summary>
         private static string InferModuleName(Type type)
         {
             var ns = type.Namespace ?? "";
@@ -339,7 +357,9 @@ namespace Services.Modules.System
             return parts.Length > 0 ? parts[^1] : "System";
         }
 
-        /// <summary>获取实体描述：优先 [Comment]，其次 [Description]，兜底类名</summary>
+        /// <summary>
+        /// 获取实体描述：优先 [Comment]，其次 [Description]，兜底类名
+        /// </summary>
         private static string GetEntityDescription(Type t)
             => t.GetCustomAttribute<CommentAttribute>()?.Comment
                ?? t.GetCustomAttribute<DescriptionAttribute>()?.Description
@@ -349,7 +369,9 @@ namespace Services.Modules.System
         // 类型映射
         // ====================================================================================
 
-        /// <summary>CLR 类型 → TypeScript 类型</summary>
+        /// <summary>
+        /// CLR 类型 → TypeScript 类型
+        /// </summary>
         private static string MapToTsType(string clrType)
             => clrType switch
             {
@@ -359,7 +381,9 @@ namespace Services.Modules.System
                 _ => "number", // int/long/decimal/double/float/DateTime
             };
 
-        /// <summary>CLR 类型 + 属性名 → 前端控件类型</summary>
+        /// <summary>
+        /// CLR 类型 + 属性名 → 前端控件类型
+        /// </summary>
         private static string MapToControlType(string clrType, string name)
             => clrType switch
             {
@@ -369,7 +393,9 @@ namespace Services.Modules.System
                 _ => IsLongText(name) ? "textarea" : "input", // string
             };
 
-        /// <summary>长文本字段判定：名称命中备注/描述/正文类约定，或 [StringLength] 超长</summary>
+        /// <summary>
+        /// 长文本字段判定：名称命中备注/描述/正文类约定，或 [StringLength] 超长
+        /// </summary>
         private static bool IsLongText(string name)
             => name.StartsWith("Remark", StringComparison.Ordinal)
             || name.StartsWith("Description", StringComparison.Ordinal)
@@ -406,7 +432,9 @@ namespace Services.Modules.System
             return Regex.Replace(source, "([a-z0-9])([A-Z])", "$1_$2").ToLower();
         }
 
-        /// <summary>简易复数化（服务请求路由用）</summary>
+        /// <summary>
+        /// 简易复数化（服务请求路由用）
+        /// </summary>
         private static string Pluralize(string word)
         {
             if (string.IsNullOrEmpty(word))
@@ -424,7 +452,9 @@ namespace Services.Modules.System
         // 模板渲染
         // ====================================================================================
 
-        /// <summary>构建 Scriban 上下文，注入表数据与内置辅助函数</summary>
+        /// <summary>
+        /// 构建 Scriban 上下文，注入表数据与内置辅助函数
+        /// </summary>
         /// <remarks>
         /// 关键约定：Scriban 对 ScriptObject 中的 .NET POCO 成员反射不可靠（实测 7.5.0 无法访问
         /// <c>Table.Fields</c> 等对象属性，会静默输出空），因此字段类数据必须扁平化为
@@ -464,7 +494,9 @@ namespace Services.Modules.System
             return context;
         }
 
-        /// <summary>把字段元数据转换为 Scriban 字典数组（Keys 与 GenFieldMeta 属性一一对应，模板直接字段名访问）</summary>
+        /// <summary>
+        /// 把字段元数据转换为 Scriban 字典数组（Keys 与 GenFieldMeta 属性一一对应，模板直接字段名访问）
+        /// </summary>
         private static ScriptArray ToFieldScriptArray(IEnumerable<GenFieldMeta> fields)
         {
             var array = new ScriptArray();
@@ -489,7 +521,9 @@ namespace Services.Modules.System
             return array;
         }
 
-        /// <summary>渲染并（可选）写入所有文件；按生成开关过滤（Service/Controller/Vue 可通过配置开关控制）</summary>
+        /// <summary>
+        /// 渲染并（可选）写入所有文件；按生成开关过滤（Service/Controller/Vue 可通过配置开关控制）
+        /// </summary>
         private List<GenPreviewDto> RenderFiles(GenTableMeta table, CodeGenConfigDto config, TemplateContext context, bool write)
         {
             var files = new List<GenPreviewDto>();
@@ -629,7 +663,9 @@ namespace Services.Modules.System
             return existing.Insert(moduleClose, "\n" + fragment.TrimEnd());
         }
 
-        /// <summary>从指定起始位置返回第一个平衡闭合大括号的索引（括号必须在同一字符串内平衡）</summary>
+        /// <summary>
+        /// 从指定起始位置返回第一个平衡闭合大括号的索引（括号必须在同一字符串内平衡）
+        /// </summary>
         private static int FindClosingBrace(string text, int start)
         {
             var open = text.IndexOf('{', start);
@@ -649,7 +685,9 @@ namespace Services.Modules.System
             return text.Length;
         }
 
-        /// <summary>渲染单文件；write=true 时物理写入（前置路径白名单 + 防穿越）</summary>
+        /// <summary>
+        /// 渲染单文件；write=true 时物理写入（前置路径白名单 + 防穿越）
+        /// </summary>
         private void AddFile(List<GenPreviewDto> files, GenTableMeta table, CodeGenConfigDto config, TemplateContext context,
             bool write, bool overwrite, string tag, string templateName, string relPath)
         {
@@ -668,7 +706,9 @@ namespace Services.Modules.System
             }
         }
 
-        /// <summary>渲染模板内容</summary>
+        /// <summary>
+        /// 渲染模板内容
+        /// </summary>
         private static string Render(string fileName, string templateContent, TemplateContext context)
         {
             if (string.IsNullOrEmpty(templateContent) || templateContent.StartsWith("// Template not found"))
@@ -700,7 +740,9 @@ namespace Services.Modules.System
             return $"// Template not found: {templateName}";
         }
 
-        /// <summary>获取解决方案仓库根目录（复用 RepositoryRoot，统一向上查找）</summary>
+        /// <summary>
+        /// 获取解决方案仓库根目录（复用 RepositoryRoot，统一向上查找）
+        /// </summary>
         private string GetSolutionRoot()
         {
             var root = RepositoryRoot();
@@ -755,7 +797,9 @@ namespace Services.Modules.System
             File.WriteAllText(target, content, Encoding.UTF8);
         }
 
-        /// <summary>定位仓库根（含 server/ 子目录的多层向上查找）</summary>
+        /// <summary>
+        /// 定位仓库根（含 server/ 子目录的多层向上查找）
+        /// </summary>
         private static string RepositoryRoot()
         {
             var cwd = Directory.GetCurrentDirectory();

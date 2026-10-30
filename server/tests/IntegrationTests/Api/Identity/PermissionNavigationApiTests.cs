@@ -18,16 +18,24 @@ namespace IntegrationTests.Api.Identity
     [Trait("Category", "Smoke")]
     public class PermissionNavigationApiTests : NeatApiTestBase
     {
-        /// <summary>当前账号菜单树接口。</summary>
+        /// <summary>
+        /// 当前账号菜单树接口。
+        /// </summary>
         private const string MyMenuPath = "/api/admin/identity/account/menu";
 
-        /// <summary>当前账号按钮级权限码接口。</summary>
+        /// <summary>
+        /// 当前账号按钮级权限码接口。
+        /// </summary>
         private const string MyPermissionsPath = "/api/admin/identity/account/permissions";
 
-        /// <summary>用户列表接口（需要 identity:user:view 权限，行级数据权限按用户 DataScope 过滤）。</summary>
+        /// <summary>
+        /// 用户列表接口（需要 identity:user:view 权限，行级数据权限按用户 DataScope 过滤）。
+        /// </summary>
         private const string IdentityUsersPath = "/api/admin/identity/IdentityUsers?pageIndex=1&pageSize=100";
 
-        /// <summary>账号管理菜单标识（Permission=identity:user:view 的叶子节点）。</summary>
+        /// <summary>
+        /// 账号管理菜单标识（Permission=identity:user:view 的叶子节点）。
+        /// </summary>
         private const string SystemManagerMenuCode = "sys_manager";
 
         public PermissionNavigationApiTests(NeatTestFactory factory) : base(factory)
@@ -165,7 +173,9 @@ namespace IntegrationTests.Api.Identity
             orgOnlyCount.Should().BeGreaterThan(0, "OrgOnly 至少能看到自己所在组织");
         }
 
-        /// <summary>在菜单树 JSON 中递归查找指定 code（含 children）。</summary>
+        /// <summary>
+        /// 在菜单树 JSON 中递归查找指定 code（含 children）。
+        /// </summary>
         private static bool FindNodeCode(JsonElement nodes, string code)
         {
             foreach (var node in nodes.EnumerateArray())

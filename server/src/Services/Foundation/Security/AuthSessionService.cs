@@ -36,14 +36,18 @@ namespace Services.Foundation.Security
         private readonly TimeProvider _timeProvider = timeProvider;
         private readonly ILogger<AuthSessionService> _logger = logger;
 
-        /// <summary>最大会话数（动态安全策略配置，保存后立即生效；兜底 20，避免配置为 0 时清空所有会话）</summary>
+        /// <summary>
+        /// 最大会话数（动态安全策略配置，保存后立即生效；兜底 20，避免配置为 0 时清空所有会话）
+        /// </summary>
         private async Task<int> GetMaxSessionsAsync()
         {
             var config = await _configService.GetAsync<SecurityPolicyConfig>();
             return config.MaxSessions > 0 ? config.MaxSessions : 20;
         }
 
-        /// <summary>强制用户下线：写踢出时间戳、吊销全部会话并清除权限缓存</summary>
+        /// <summary>
+        /// 强制用户下线：写踢出时间戳、吊销全部会话并清除权限缓存
+        /// </summary>
         public async Task KickoutAsync(int userId, string? reason = null)
         {
             if (userId <= 0)
@@ -59,7 +63,9 @@ namespace Services.Foundation.Security
             _logger.LogInformation("[Auth] 用户 {UserId} 强制下线，原因：{Reason}", userId, reason ?? "未指定");
         }
 
-        /// <summary>判断令牌是否已被踢出（比对踢出时间戳与会话吊销标记）</summary>
+        /// <summary>
+        /// 判断令牌是否已被踢出（比对踢出时间戳与会话吊销标记）
+        /// </summary>
         public async Task<bool> IsTokenRevokedAsync(int userId, string? sessionId, long issuedAt)
         {
             if (userId <= 0)
@@ -88,7 +94,9 @@ namespace Services.Foundation.Security
             return false;
         }
 
-        /// <summary>登记在线会话（超出上限时淘汰最早登录的会话）</summary>
+        /// <summary>
+        /// 登记在线会话（超出上限时淘汰最早登录的会话）
+        /// </summary>
         public async Task RegisterSessionAsync(AuthSessionDto session, DateTime expiredTime)
         {
             if (session.UserId <= 0 || string.IsNullOrWhiteSpace(session.SessionId))
@@ -108,7 +116,9 @@ namespace Services.Foundation.Security
             await SaveSessionsAsync(session.UserId, alive);
         }
 
-        /// <summary>查询用户在线会话列表（顺带清理过期会话）</summary>
+        /// <summary>
+        /// 查询用户在线会话列表（顺带清理过期会话）
+        /// </summary>
         public async Task<List<AuthSessionDto>> GetSessionsAsync(int userId)
         {
             if (userId <= 0)
@@ -130,7 +140,9 @@ namespace Services.Foundation.Security
             return alive;
         }
 
-        /// <summary>踢出指定会话：移除列表并写会话级吊销标记</summary>
+        /// <summary>
+        /// 踢出指定会话：移除列表并写会话级吊销标记
+        /// </summary>
         public async Task<bool> RevokeSessionAsync(int userId, string sessionId)
         {
             if (userId <= 0 || string.IsNullOrWhiteSpace(sessionId))
@@ -155,7 +167,9 @@ namespace Services.Foundation.Security
             return removed;
         }
 
-        /// <summary>吊销用户当前刷新令牌，阻止被踢设备续命（access token 过期后无法自动刷新）</summary>
+        /// <summary>
+        /// 吊销用户当前刷新令牌，阻止被踢设备续命（access token 过期后无法自动刷新）
+        /// </summary>
         /// <remarks>与 JwtTokenService.RevokeRefreshTokenAsync 行为一致：清空刷新令牌与过期时间。</remarks>
         private async Task RevokeRefreshTokenAsync(int userId)
         {
@@ -171,7 +185,9 @@ namespace Services.Foundation.Security
             await SaveAsync();
         }
 
-        /// <summary>吊销用户全部会话（逐一打吊销标记，避免"只清列表、令牌仍可用"）</summary>
+        /// <summary>
+        /// 吊销用户全部会话（逐一打吊销标记，避免"只清列表、令牌仍可用"）
+        /// </summary>
         public async Task RemoveSessionsAsync(int userId)
         {
             if (userId <= 0)
@@ -189,7 +205,9 @@ namespace Services.Foundation.Security
             await _cacheService.RemoveAsync(AuthCacheKeys.Sessions(userId));
         }
 
-        /// <summary>清空用户登录失败计数（解锁账号后调用）</summary>
+        /// <summary>
+        /// 清空用户登录失败计数（解锁账号后调用）
+        /// </summary>
         public async Task ResetLoginFailuresAsync(int userId)
         {
             if (userId <= 0)
@@ -200,7 +218,9 @@ namespace Services.Foundation.Security
             await _cacheService.RemoveAsync(AuthCacheKeys.LoginFailByUser(userId));
         }
 
-        /// <summary>读取当前请求的客户端信息（IP / User-Agent）</summary>
+        /// <summary>
+        /// 读取当前请求的客户端信息（IP / User-Agent）
+        /// </summary>
         public ClientInfo GetClientInfo()
         {
             var httpContext = _httpContextAccessor.HttpContext;
@@ -216,14 +236,18 @@ namespace Services.Foundation.Security
             };
         }
 
-        /// <summary>读取会话集合（缓存未命中或反序列化失败时返回空字典）</summary>
+        /// <summary>
+        /// 读取会话集合（缓存未命中或反序列化失败时返回空字典）
+        /// </summary>
         private async Task<Dictionary<string, AuthSessionDto>> LoadSessionsAsync(int userId)
         {
             var cached = await _cacheService.GetAsync<Dictionary<string, AuthSessionDto>>(AuthCacheKeys.Sessions(userId));
             return cached ?? [];
         }
 
-        /// <summary>整体覆盖写入会话集合（集合为空时直接删键）</summary>
+        /// <summary>
+        /// 整体覆盖写入会话集合（集合为空时直接删键）
+        /// </summary>
         private async Task SaveSessionsAsync(int userId, List<AuthSessionDto> sessions)
         {
             var dict = sessions
@@ -239,20 +263,28 @@ namespace Services.Foundation.Security
             await _cacheService.SetAsync(AuthCacheKeys.Sessions(userId), dict, GetKickoutTtl());
         }
 
-        /// <summary>踢出时间戳存活时长：覆盖刷新令牌周期，避免"时间戳先过期、旧令牌仍可用"</summary>
+        /// <summary>
+        /// 踢出时间戳存活时长：覆盖刷新令牌周期，避免"时间戳先过期、旧令牌仍可用"
+        /// </summary>
         private TimeSpan GetKickoutTtl() => TimeSpan.FromDays(GetRefreshTokenExpiredDays() + 1);
 
-        /// <summary>访问令牌有效期 + 5 分钟缓冲（会话吊销标记只需覆盖 access token 剩余寿命）</summary>
+        /// <summary>
+        /// 访问令牌有效期 + 5 分钟缓冲（会话吊销标记只需覆盖 access token 剩余寿命）
+        /// </summary>
         private TimeSpan GetAccessTokenTtl() => TimeSpan.FromMinutes(GetAccessTokenExpiredMinutes() + 5);
 
-        /// <summary>读取访问令牌有效期（分钟）</summary>
+        /// <summary>
+        /// 读取访问令牌有效期（分钟）
+        /// </summary>
         private double GetAccessTokenExpiredMinutes()
         {
             var value = _configuration[AuthKeys.AuthenticationExpiredKey];
             return double.TryParse(value, out var minutes) && minutes > 0 ? minutes : 120;
         }
 
-        /// <summary>读取刷新令牌有效期（天）</summary>
+        /// <summary>
+        /// 读取刷新令牌有效期（天）
+        /// </summary>
         private double GetRefreshTokenExpiredDays()
         {
             var value = _configuration[AuthKeys.RefreshTokenExpiredKey];

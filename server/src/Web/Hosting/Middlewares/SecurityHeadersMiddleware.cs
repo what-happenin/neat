@@ -41,15 +41,21 @@ namespace Web.Hosting.Middlewares
         }
     }
 
-    /// <summary>安全响应头选项（引用 <c>Security:Headers</c> 配置节）。</summary>
+    /// <summary>
+    /// 安全响应头选项（引用 <c>Security:Headers</c> 配置节）。
+    /// </summary>
     public class SecurityHeaderOptions
     {
         public const string SectionName = "Security:Headers";
 
-        /// <summary>Referrer-Policy 值，默认 strict-origin-when-cross-origin（跨域仅带来源）。</summary>
+        /// <summary>
+        /// Referrer-Policy 值，默认 strict-origin-when-cross-origin（跨域仅带来源）。
+        /// </summary>
         public string ReferrerPolicy { get; set; } = "strict-origin-when-cross-origin";
 
-        /// <summary>HSTS max-age，默认 1 年含子域。</summary>
+        /// <summary>
+        /// HSTS max-age，默认 1 年含子域。
+        /// </summary>
         public string HstsMaxAge { get; set; } = "max-age=31536000; includeSubDomains";
     }
 }

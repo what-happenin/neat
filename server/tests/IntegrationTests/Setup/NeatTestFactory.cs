@@ -127,7 +127,9 @@ namespace IntegrationTests.Setup
             }
         }
 
-        /// <summary>结束测试作用域（回滚后调用）。</summary>
+        /// <summary>
+        /// 结束测试作用域（回滚后调用）。
+        /// </summary>
         public void EndTestScope()
         {
             lock (_testScopeLock)

@@ -10,10 +10,14 @@ namespace Core.Constants
     {
         public const string SuperAdmin = "SuperAdmin";
 
-        /// <summary>系统管理员（种子角色名，M9：对齐种子实际命名，删除无引用的 Admin 常量）</summary>
+        /// <summary>
+        /// 系统管理员（种子角色名，M9：对齐种子实际命名，删除无引用的 Admin 常量）
+        /// </summary>
         public const string SystemAdmin = "SystemAdmin";
 
-        /// <summary>普通用户（公开注册的默认角色）</summary>
+        /// <summary>
+        /// 普通用户（公开注册的默认角色）
+        /// </summary>
         public const string Member = "Member";
     }
 }

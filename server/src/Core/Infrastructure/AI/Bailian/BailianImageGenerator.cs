@@ -25,28 +25,44 @@ namespace Core.Infrastructure.AI.Bailian
 #pragma warning disable MEAI001 // IImageGenerator 为官方实验性契约（评估中），本项目已确认使用并将其作为文生图统一抽象
     public class BailianImageGenerator : IImageGenerator
     {
-        /// <summary>提交文生图任务端点路径（旧接口：wanx-v1 等早期绘图模型）</summary>
+        /// <summary>
+        /// 提交文生图任务端点路径（旧接口：wanx-v1 等早期绘图模型）
+        /// </summary>
         private const string SubmitPath = "/api/v1/services/aigc/text2image/image-synthesis";
 
-        /// <summary>新一代文生图任务端点（qwen-image / wan2+/wan3+/wanx2+/flux 系列模型）</summary>
+        /// <summary>
+        /// 新一代文生图任务端点（qwen-image / wan2+/wan3+/wanx2+/flux 系列模型）
+        /// </summary>
         private const string SubmitMultimodalPath = "/api/v1/services/aigc/multimodal-generation/generation";
 
-        /// <summary>任务状态查询端点路径前缀（后接 task_id）</summary>
+        /// <summary>
+        /// 任务状态查询端点路径前缀（后接 task_id）
+        /// </summary>
         private const string TaskQueryPath = "/api/v1/tasks/";
 
-        /// <summary>默认模型（通义万相早期绘图模型，走 text2image）</summary>
+        /// <summary>
+        /// 默认模型（通义万相早期绘图模型，走 text2image）
+        /// </summary>
         private const string DefaultModel = "wanx-v1";
 
-        /// <summary>默认图片尺寸（百炼使用 * 分隔）</summary>
+        /// <summary>
+        /// 默认图片尺寸（百炼使用 * 分隔）
+        /// </summary>
         private const string DefaultSize = "1024*1024";
 
-        /// <summary>轮询间隔</summary>
+        /// <summary>
+        /// 轮询间隔
+        /// </summary>
         private static readonly TimeSpan PollInterval = TimeSpan.FromSeconds(2);
 
-        /// <summary>轮询超时（超时抛异常，避免长期占线）</summary>
+        /// <summary>
+        /// 轮询超时（超时抛异常，避免长期占线）
+        /// </summary>
         private static readonly TimeSpan PollTimeout = TimeSpan.FromSeconds(60);
 
-        /// <summary>异常信息中携带的响应体最大长度（避免刷屏）</summary>
+        /// <summary>
+        /// 异常信息中携带的响应体最大长度（避免刷屏）
+        /// </summary>
         private const int BodyPreviewLimit = 500;
 
         private readonly HttpClient _httpClient;

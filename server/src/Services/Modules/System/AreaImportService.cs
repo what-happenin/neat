@@ -23,7 +23,9 @@ namespace Services.Modules.System
         ILogger<AreaImportService> logger,
         ITextProvider textProvider) : IAreaImportService
     {
-        /// <summary>单文件大小上限（与前端上传组件一并限制，超出引导使用服务端脚本）</summary>
+        /// <summary>
+        /// 单文件大小上限（与前端上传组件一并限制，超出引导使用服务端脚本）
+        /// </summary>
         private const long MaxFileSize = 20L * 1024 * 1024;
 
         /// <inheritdoc />

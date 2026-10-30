@@ -16,7 +16,9 @@ namespace IntegrationTests.Api.Auth
     [Trait("Category", "Smoke")]
     public class AuthOAuthContractSmokeTests : NeatApiTestBase
     {
-        /// <summary>第三方授权路由前缀。</summary>
+        /// <summary>
+        /// 第三方授权路由前缀。
+        /// </summary>
         private const string OAuthPath = "/api/auth/v1/oauth";
 
         public AuthOAuthContractSmokeTests(NeatTestFactory factory) : base(factory)

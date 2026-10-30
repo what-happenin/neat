@@ -17,7 +17,9 @@ namespace IntegrationTests.Api.Auth
     [Trait("Category", "Smoke")]
     public class AuthSessionSmokeTests : NeatApiTestBase
     {
-        /// <summary>仅要求"已认证"的探针端点（用于判定令牌有效/失效）。</summary>
+        /// <summary>
+        /// 仅要求"已认证"的探针端点（用于判定令牌有效/失效）。
+        /// </summary>
         private const string AuthProbeEndpoint = "/api/admin/identity/account/profile";
 
         private const string SessionsPath = "/api/admin/identity/account/sessions";
@@ -104,7 +106,9 @@ namespace IntegrationTests.Api.Auth
             response.GetPaginationTotalCount().Should().BeGreaterThan(0);
         }
 
-        /// <summary>按登录名查询用户 Id（走真实 DbContext，与 HTTP 链路共用同一测试事务）。</summary>
+        /// <summary>
+        /// 按登录名查询用户 Id（走真实 DbContext，与 HTTP 链路共用同一测试事务）。
+        /// </summary>
         private async Task<int> QueryUserIdAsync(string userName)
         {
             var userId = 0;

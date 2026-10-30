@@ -15,12 +15,16 @@ namespace IntegrationTests.Api.Auth
     [Trait("Category", "Smoke")]
     public class AuthAccountCancelSmokeTests : NeatApiTestBase
     {
-        /// <summary>仅要求"已认证"的探针端点。</summary>
+        /// <summary>
+        /// 仅要求"已认证"的探针端点。
+        /// </summary>
         private const string AuthProbeEndpoint = "/api/admin/identity/account/profile";
 
         private const string CancelPath = "/api/admin/identity/account/cancel";
 
-        /// <summary>满足后端强密码正则的测试密码。</summary>
+        /// <summary>
+        /// 满足后端强密码正则的测试密码。
+        /// </summary>
         private const string TestPassword = "P0Smoke!2345";
 
         public AuthAccountCancelSmokeTests(NeatTestFactory factory) : base(factory)

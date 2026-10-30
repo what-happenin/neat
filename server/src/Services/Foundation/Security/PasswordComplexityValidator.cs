@@ -25,7 +25,9 @@ namespace Services.Foundation.Security
         private readonly IConfigService _configService = configService;
         private readonly ITextProvider _textProvider = textProvider;
 
-        /// <summary>当前生效的复杂度档位（运行时读取，随配置变化）</summary>
+        /// <summary>
+        /// 当前生效的复杂度档位（运行时读取，随配置变化）
+        /// </summary>
         public async Task<string> GetCurrentLevelAsync()
         {
             var config = await _configService.GetAsync<SecurityPolicyConfig>();
@@ -35,7 +37,9 @@ namespace Services.Foundation.Security
             return raw;
         }
 
-        /// <summary>校验密码复杂度，不满足时抛出业务异常</summary>
+        /// <summary>
+        /// 校验密码复杂度，不满足时抛出业务异常
+        /// </summary>
         /// <param name="password">待校验的明文密码</param>
         public async Task ValidateAsync(string? password)
         {
@@ -70,7 +74,9 @@ namespace Services.Foundation.Security
             }
         }
 
-        /// <summary>校验最小长度</summary>
+        /// <summary>
+        /// 校验最小长度
+        /// </summary>
         private void RequireMinLength(string password, int minLength)
         {
             if (password.Length < minLength)
@@ -79,7 +85,9 @@ namespace Services.Foundation.Security
             }
         }
 
-        /// <summary>校验必须同时包含字母与数字</summary>
+        /// <summary>
+        /// 校验必须同时包含字母与数字
+        /// </summary>
         private void RequireLetterAndDigit(string password)
         {
             var hasLetter = password.Any(char.IsLetter);
@@ -90,7 +98,9 @@ namespace Services.Foundation.Security
             }
         }
 
-        /// <summary>校验必须包含大写、小写、数字与特殊字符</summary>
+        /// <summary>
+        /// 校验必须包含大写、小写、数字与特殊字符
+        /// </summary>
         private void RequireAllClasses(string password)
         {
             var hasUpper = password.Any(char.IsUpper);

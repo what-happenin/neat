@@ -112,7 +112,9 @@ namespace IntegrationTests.Api.OAuth
             response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         }
 
-        /// <summary>新增开放平台配置并返回响应 JSON（断言 200）。</summary>
+        /// <summary>
+        /// 新增开放平台配置并返回响应 JSON（断言 200）。
+        /// </summary>
         private async Task<JsonElement> CreateProviderAsync()
         {
             var response = await Client.PostAsJsonAsync(PathPrefix, new

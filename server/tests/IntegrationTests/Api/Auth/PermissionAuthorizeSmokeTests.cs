@@ -34,10 +34,14 @@ namespace IntegrationTests.Api.Auth
     [Trait("Category", "Smoke")]
     public class PermissionAuthorizeSmokeTests : NeatApiTestBase
     {
-        /// <summary>非超管角色：避免命中 <c>IsInRole("SuperAdmin")</c> 直通分支。</summary>
+        /// <summary>
+        /// 非超管角色：避免命中 <c>IsInRole("SuperAdmin")</c> 直通分支。
+        /// </summary>
         private const string NonPrivilegedRole = "Auditor";
 
-        /// <summary>用户列表查询路由（要求 system:user:view 权限）。</summary>
+        /// <summary>
+        /// 用户列表查询路由（要求 system:user:view 权限）。
+        /// </summary>
         private const string IdentityUsersPath = "/api/admin/identity/IdentityUsers?pageSize=2&pageIndex=1";
 
         public PermissionAuthorizeSmokeTests(NeatTestFactory factory) : base(factory)
@@ -189,7 +193,9 @@ namespace IntegrationTests.Api.Auth
                 MenuIds = menuIds
             });
 
-        /// <summary>查询基线账号所绑定的角色 Id。</summary>
+        /// <summary>
+        /// 查询基线账号所绑定的角色 Id。
+        /// </summary>
         private async Task<int> QueryRoleIdAsync(string userName)
         {
             var roleId = 0;

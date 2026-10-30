@@ -21,10 +21,14 @@ namespace Services.Modules.System
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
         private readonly ITextProvider _textProvider = textProvider;
 
-        /// <summary>地区树的合法最大层级（省 1 / 市 2 / 区 3 / 乡镇 4）</summary>
+        /// <summary>
+        /// 地区树的合法最大层级（省 1 / 市 2 / 区 3 / 乡镇 4）
+        /// </summary>
         private const int MaxLevel = 4;
 
-        /// <summary>改父级与删除等重操作的单次影响上限（超过拒绝，防误操作/大事务）</summary>
+        /// <summary>
+        /// 改父级与删除等重操作的单次影响上限（超过拒绝，防误操作/大事务）
+        /// </summary>
         private const int MaxSubtreeSize = 1000;
         /// <inheritdoc />
         public async Task<IEnumerable<AreasDto>> QueryListAsync(string cacheKey, int parentId)
@@ -196,7 +200,9 @@ namespace Services.Modules.System
             return ids.Where(map.ContainsKey).Select(id => map[id]).ToList();
         }
 
-        /// <summary>解析 Path（形如 /1/2/3/）为 ID 列表，非法片段跳过并去重</summary>
+        /// <summary>
+        /// 解析 Path（形如 /1/2/3/）为 ID 列表，非法片段跳过并去重
+        /// </summary>
         private static List<int> ParsePathIds(string? path)
         {
             if (string.IsNullOrWhiteSpace(path))
@@ -211,7 +217,9 @@ namespace Services.Modules.System
                 .ToList();
         }
 
-        /// <summary>Path 不可用时的兜底：按 ParentId 向上回溯（限 10 层，防脏数据死循环）</summary>
+        /// <summary>
+        /// Path 不可用时的兜底：按 ParentId 向上回溯（限 10 层，防脏数据死循环）
+        /// </summary>
         private async Task<List<int>> WalkUpByParentIdAsync(int parentId)
         {
             var ids = new List<int>();
@@ -465,7 +473,9 @@ namespace Services.Modules.System
             return new AreaImportResultDto { Inserted = insertedCount, Updated = updatedCount };
         }
 
-        /// <summary>扁平化导入数据（兼容树形 children / 扁平 parent(_code)+level 两种形态），层级从数据源或计算所得</summary>
+        /// <summary>
+        /// 扁平化导入数据（兼容树形 children / 扁平 parent(_code)+level 两种形态），层级从数据源或计算所得
+        /// </summary>
         private static List<PlattenedAreaNode> FlattenImport(List<AreasImportDto> listDto)
         {
             var result = new List<PlattenedAreaNode>();
@@ -500,7 +510,9 @@ namespace Services.Modules.System
             }
         }
 
-        /// <summary>导入扁平节点中间形态</summary>
+        /// <summary>
+        /// 导入扁平节点中间形态
+        /// </summary>
         private sealed class PlattenedAreaNode
         {
             public string? Code { get; set; }
@@ -509,27 +521,20 @@ namespace Services.Modules.System
             public int Level { get; set; } = 1;
         }
 
-        /// <inheritdoc />
-        public Task SetImportStatusAsync(string jobId, AreaImportStatusDto status)
-            => _cacheService.SetAsync(ImportStatusCacheKey(jobId), status, TimeSpan.FromHours(24));
-
-        /// <inheritdoc />
-        public Task<AreaImportStatusDto?> GetImportStatusAsync(string jobId)
-            => _cacheService.GetAsync<AreaImportStatusDto>(ImportStatusCacheKey(jobId));
-
-        private static string ImportStatusCacheKey(string jobId)
-            => $"Area:Import:{jobId}";
-
         private static string ListCacheKey(string scope) => $"{nameof(Areas)}:List:{scope}";
 
         private async Task<List<Areas>> LoadAllAsync()
             => await _repository.Query<Areas>().ToListAsync();
 
-        /// <summary>按父级建立索引；ParentId 为空的历史数据不参与树形组织</summary>
+        /// <summary>
+        /// 按父级建立索引；ParentId 为空的历史数据不参与树形组织
+        /// </summary>
         private static ILookup<int, Areas> IndexByParent(IEnumerable<Areas> all)
             => all.Where(static a => a.ParentId.HasValue).ToLookup(static a => a.ParentId!.Value);
 
-        /// <summary>自根节点向下拼装目录树（子节点按排序值升序）</summary>
+        /// <summary>
+        /// 自根节点向下拼装目录树（子节点按排序值升序）
+        /// </summary>
         private static List<AreasDto> BuildTree(ILookup<int, Areas> byParent, int parentId)
         {
             var nodes = new List<AreasDto>();
@@ -555,7 +560,9 @@ namespace Services.Modules.System
             return nodes;
         }
 
-        /// <summary>广度优先收集某节点及其全部后代（visited 去重，防御环数据导致的无限循环）</summary>
+        /// <summary>
+        /// 广度优先收集某节点及其全部后代（visited 去重，防御环数据导致的无限循环）
+        /// </summary>
         private static List<Areas> CollectSubtree(ILookup<int, Areas> byParent, Areas root)
         {
             var collected = new List<Areas> { root };

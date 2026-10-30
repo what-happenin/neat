@@ -19,7 +19,9 @@ namespace Web.Areas.Admin.Controllers.System
     [ApiExplorerSettings(GroupName = "admin")]
     public class AuditLogController(IAuditLogService auditLogService, IMapper mapper, ITextProvider textProvider) : ControllerBase
     {
-        /// <summary>日志默认保留天数</summary>
+        /// <summary>
+        /// 日志默认保留天数
+        /// </summary>
         private const int RetainDays = 30;
 
         private readonly IAuditLogService _auditLogService = auditLogService;

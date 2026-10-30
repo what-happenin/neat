@@ -77,7 +77,9 @@ namespace UnitTests.Architecture
                 + "会落入'不写特性 = 匿名可访问'的裸奔状态：\n" + string.Join("\n", offenders));
         }
 
-        /// <summary>找 "public class" 所在行（取其前方连续特性作为类级特性）。</summary>
+        /// <summary>
+        /// 找 "public class" 所在行（取其前方连续特性作为类级特性）。
+        /// </summary>
         private static int ClassDeclarationLine(string[] lines)
         {
             for (var i = 0; i < lines.Length; i++)
@@ -90,7 +92,9 @@ namespace UnitTests.Architecture
             return 0;
         }
 
-        /// <summary>从 HTTP 特性行向上下两侧收集相邻的连续特性行（授权特性可能写在 HTTP 特性上方或下方）。</summary>
+        /// <summary>
+        /// 从 HTTP 特性行向上下两侧收集相邻的连续特性行（授权特性可能写在 HTTP 特性上方或下方）。
+        /// </summary>
         private static int[] CollectAttributeBlock(string[] lines, int httpLine)
         {
             var block = new List<int>();
@@ -110,7 +114,9 @@ namespace UnitTests.Architecture
             return block.ToArray();
         }
 
-        /// <summary>从特性行文本里提取授权特性名（去掉命名空间限定，取最后一段标识符）。</summary>
+        /// <summary>
+        /// 从特性行文本里提取授权特性名（去掉命名空间限定，取最后一段标识符）。
+        /// </summary>
         private static List<string> ExtractAuthTokens(string[] attrLines)
         {
             var tokens = new List<string>();
@@ -127,7 +133,9 @@ namespace UnitTests.Architecture
             return tokens;
         }
 
-        /// <summary>取 Action 方法名（HTTP 特性后第一个 "public ... Method(" 中的方法名）。</summary>
+        /// <summary>
+        /// 取 Action 方法名（HTTP 特性后第一个 "public ... Method(" 中的方法名）。
+        /// </summary>
         private static string ExtractMethodName(string[] lines, int from)
         {
             for (var i = from; i < lines.Length; i++)

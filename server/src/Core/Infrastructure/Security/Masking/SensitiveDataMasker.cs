@@ -11,7 +11,9 @@ namespace Core.Infrastructure.Security.Masking
     /// </remarks>
     public static class SensitiveDataMasker
     {
-        /// <summary>邮箱脱敏：ab***@domain.com（本地名 ≤2 位时保留首字符）</summary>
+        /// <summary>
+        /// 邮箱脱敏：ab***@domain.com（本地名 ≤2 位时保留首字符）
+        /// </summary>
         public static string? MaskEmail(string? email)
         {
             if (string.IsNullOrWhiteSpace(email))
@@ -31,7 +33,9 @@ namespace Core.Infrastructure.Security.Masking
             return $"{head}***{domain}";
         }
 
-        /// <summary>手机号脱敏：138****1234（长度 &lt; 7 时整体打码）</summary>
+        /// <summary>
+        /// 手机号脱敏：138****1234（长度 &lt; 7 时整体打码）
+        /// </summary>
         public static string? MaskPhone(string? phone)
         {
             if (string.IsNullOrWhiteSpace(phone))
@@ -42,7 +46,9 @@ namespace Core.Infrastructure.Security.Masking
             return phone.Length >= 7 ? $"{phone[..3]}****{phone[^4..]}" : "****";
         }
 
-        /// <summary>身份证号脱敏：110101********001X（保留前 4 后 4，长度 &lt; 8 时整体打码）</summary>
+        /// <summary>
+        /// 身份证号脱敏：110101********001X（保留前 4 后 4，长度 &lt; 8 时整体打码）
+        /// </summary>
         public static string? MaskIdCard(string? idCard)
         {
             if (string.IsNullOrWhiteSpace(idCard))

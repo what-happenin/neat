@@ -25,7 +25,9 @@ namespace DataAccess.Seeders.System
         public int Order => 12;
         public string Environment => "All";
 
-        /// <summary>权限声明统一类型（与 RoleClaimSeeder / RoleService.SaveAuthorizeAsync 保持一致）</summary>
+        /// <summary>
+        /// 权限声明统一类型（与 RoleClaimSeeder / RoleService.SaveAuthorizeAsync 保持一致）
+        /// </summary>
         private const string PermissionClaimType = "Permission";
 
         public async Task SeedAsync()

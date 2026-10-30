@@ -13,10 +13,14 @@ namespace Web.Hosting.Cors
     /// </summary>
     public static class CorsExtensions
     {
-        /// <summary>CORS 白名单配置节键。</summary>
+        /// <summary>
+        /// CORS 白名单配置节键。
+        /// </summary>
         public const string AllowedOriginsKey = "Cors:AllowedOrigins";
 
-        /// <summary>开发环境兜底来源（配置节为空且为 Development 时使用，方便本地联调）。</summary>
+        /// <summary>
+        /// 开发环境兜底来源（配置节为空且为 Development 时使用，方便本地联调）。
+        /// </summary>
         private static readonly string[] DevFallbackOrigins =
         [
             "http://localhost:5173",

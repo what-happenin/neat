@@ -12,7 +12,9 @@ namespace Core.Constants
     /// </remarks>
     public static class AuthCacheKeys
     {
-        /// <summary>缓存键版本标识：升版本时旧键整体失配，配合模式清理（见类注释）</summary>
+        /// <summary>
+        /// 缓存键版本标识：升版本时旧键整体失配，配合模式清理（见类注释）
+        /// </summary>
         private const string Version = "v1";
 
         /// <summary>

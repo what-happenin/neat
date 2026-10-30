@@ -16,7 +16,9 @@ namespace Core.Infrastructure.Security;
 /// </summary>
 public class SafeRemoteFetchService
 {
-    /// <summary>最大响应字节（图片抓取按 10MB 兜底，防恶意大响应耗尽内存）。</summary>
+    /// <summary>
+    /// 最大响应字节（图片抓取按 10MB 兜底，防恶意大响应耗尽内存）。
+    /// </summary>
     private const int MaxResponseBytes = 10 * 1024 * 1024;
 
     /// <summary>

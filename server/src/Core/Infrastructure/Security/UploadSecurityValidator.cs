@@ -16,12 +16,16 @@ namespace Core.Infrastructure.Security;
 /// </summary>
 public static class UploadSecurityValidator
 {
-    /// <summary>路径穿越/非法字符检测（文件名与对象键共用）。</summary>
+    /// <summary>
+    /// 路径穿越/非法字符检测（文件名与对象键共用）。
+    /// </summary>
     private static readonly Regex TraversalRegex = new(
         @"(\.\.?[\\/])|(^[\\/])|[\\<>:""|?*]|[\x00-\x1F]",
         RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-    /// <summary>取末位扩展名（不含点，小写归一；无扩展名返回空串）。</summary>
+    /// <summary>
+    /// 取末位扩展名（不含点，小写归一；无扩展名返回空串）。
+    /// </summary>
     public static string GetLastExtension(string? fileName)
     {
         if (string.IsNullOrWhiteSpace(fileName))
@@ -33,7 +37,9 @@ public static class UploadSecurityValidator
         return idx < 0 ? string.Empty : name[(idx + 1)..].ToLowerInvariant();
     }
 
-    /// <summary>文件名/对象键是否含路径穿越或非法字符。</summary>
+    /// <summary>
+    /// 文件名/对象键是否含路径穿越或非法字符。
+    /// </summary>
     public static bool ContainsTraversal(string? fileName)
     {
         return !string.IsNullOrWhiteSpace(fileName) && TraversalRegex.IsMatch(fileName);
@@ -94,7 +100,9 @@ public static class UploadSecurityValidator
         return null;
     }
 
-    /// <summary>扩展名是否在魔数签名表内（决定是否做强校验）。</summary>
+    /// <summary>
+    /// 扩展名是否在魔数签名表内（决定是否做强校验）。
+    /// </summary>
     public static bool IsInSignatureTable(string? extension)
     {
         if (string.IsNullOrWhiteSpace(extension))

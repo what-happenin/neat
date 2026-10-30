@@ -166,7 +166,9 @@ namespace Services.Foundation.Security
             };
         }
 
-        /// <summary>按用户 ID 加载用户实体，不存在则抛异常（认证链路：绕过数据权限行级过滤）</summary>
+        /// <summary>
+        /// 按用户 ID 加载用户实体，不存在则抛异常（认证链路：绕过数据权限行级过滤）
+        /// </summary>
         private async Task<ApplicationUser> LoadUserForTokenAsync(int userId)
         {
             // 登录成功/刷新令牌后签发令牌的场景等价"认证定位"，不能套用业务行级过滤；
@@ -206,7 +208,9 @@ namespace Services.Foundation.Security
             return claims;
         }
 
-        /// <summary>登记在线会话（用于"在线设备列表"与"踢出指定设备"）</summary>
+        /// <summary>
+        /// 登记在线会话（用于"在线设备列表"与"踢出指定设备"）
+        /// </summary>
         private async Task RegisterSessionAsync(ApplicationUser user, IList<Claim> claims, DateTime expiredTime)
         {
             var sessionId = claims.FirstOrDefault(static c => c.Type == JwtRegisteredClaimNames.Jti)?.Value;
@@ -229,7 +233,9 @@ namespace Services.Foundation.Security
             }, expiredTime);
         }
 
-        /// <summary>按配置的密钥/签发方/受众构建 JWT 安全令牌对象</summary>
+        /// <summary>
+        /// 按配置的密钥/签发方/受众构建 JWT 安全令牌对象
+        /// </summary>
         private JwtSecurityToken BuildJwtToken(IList<Claim> claims)
         {
             var secret = _configuration[AuthKeys.AuthenticationSecretKey]
@@ -245,7 +251,9 @@ namespace Services.Foundation.Security
             );
         }
 
-        /// <summary>持久化刷新令牌、记录登录次数与最近登录 IP/时间，返回刷新令牌过期时间</summary>
+        /// <summary>
+        /// 持久化刷新令牌、记录登录次数与最近登录 IP/时间，返回刷新令牌过期时间
+        /// </summary>
         private async Task<DateTime> UpdateUserLoginInfoAsync(ApplicationUser user, string refreshToken)
         {
             // 业务落库时间沿用服务器本地时间，避免手写东八区偏移导致容器/跨时区部署出现双重换算。
@@ -274,19 +282,25 @@ namespace Services.Foundation.Security
             return user.RefreshTokenExpiredTime.Value;
         }
 
-        /// <summary>读取访问令牌有效期（分钟），取自配置 AuthenticationExpiredKey</summary>
+        /// <summary>
+        /// 读取访问令牌有效期（分钟），取自配置 AuthenticationExpiredKey
+        /// </summary>
         private double GetTokenExpiredMinutes()
         {
             return Convert.ToDouble(_configuration[AuthKeys.AuthenticationExpiredKey]);
         }
 
-        /// <summary>读取刷新令牌有效期（天），取自配置 RefreshTokenExpiredKey</summary>
+        /// <summary>
+        /// 读取刷新令牌有效期（天），取自配置 RefreshTokenExpiredKey
+        /// </summary>
         private double GetRefreshTokenExpiredDays()
         {
             return Convert.ToDouble(_configuration[AuthKeys.RefreshTokenExpiredKey]);
         }
 
-        /// <summary>使用密码学安全随机数生成器生成 base64 串（用于刷新令牌）</summary>
+        /// <summary>
+        /// 使用密码学安全随机数生成器生成 base64 串（用于刷新令牌）
+        /// </summary>
         private static string GenerateToken(int size = 32)
         {
             var randomNumber = new byte[size];

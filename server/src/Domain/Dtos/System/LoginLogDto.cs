@@ -1,18 +1,28 @@
 namespace Domain.Dtos.System
 {
-    /// <summary>登录方式枚举值</summary>
+    /// <summary>
+    /// 登录方式枚举值
+    /// </summary>
     public static class LoginTypes
     {
-        /// <summary>用户名/邮箱/手机号 + 密码</summary>
+        /// <summary>
+        /// 用户名/邮箱/手机号 + 密码
+        /// </summary>
         public const int Password = 1;
 
-        /// <summary>短信验证码</summary>
+        /// <summary>
+        /// 短信验证码
+        /// </summary>
         public const int Sms = 2;
 
-        /// <summary>三方授权换令牌</summary>
+        /// <summary>
+        /// 三方授权换令牌
+        /// </summary>
         public const int OAuth = 3;
 
-        /// <summary>刷新令牌</summary>
+        /// <summary>
+        /// 刷新令牌
+        /// </summary>
         public const int Refresh = 4;
     }
 

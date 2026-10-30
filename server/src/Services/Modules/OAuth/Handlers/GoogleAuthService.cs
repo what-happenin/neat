@@ -20,7 +20,9 @@ namespace Services.Modules.OAuth.Handlers
         HttpClientWrapper httpClient,
         ITextProvider textProvider) : IOAuthLoginHandler
     {
-        /// <summary>平台标识</summary>
+        /// <summary>
+        /// 平台标识
+        /// </summary>
         public const string ProviderName = "google";
 
         private const string AuthorizeEndpoint = "https://accounts.google.com/o/oauth2/v2/auth";
@@ -98,7 +100,9 @@ namespace Services.Modules.OAuth.Handlers
             return new OAuthIdentity(openId, user.Name, user.Picture, user.Email, user.EmailVerified);
         }
 
-        /// <summary>用 code + verifier 换 access_token</summary>
+        /// <summary>
+        /// 用 code + verifier 换 access_token
+        /// </summary>
         private async Task<string> ExchangeTokenAsync(OAuthProviders entity, string code, string redirectUri, string? codeVerifier)
         {
             var fields = new Dictionary<string, string>
@@ -132,7 +136,9 @@ namespace Services.Modules.OAuth.Handlers
             return token.AccessToken;
         }
 
-        /// <summary>拉取 OIDC userinfo</summary>
+        /// <summary>
+        /// 拉取 OIDC userinfo
+        /// </summary>
         private async Task<GoogleUser> FetchUserAsync(string accessToken)
         {
             var response = await _http.SendAsync(new HttpRequest

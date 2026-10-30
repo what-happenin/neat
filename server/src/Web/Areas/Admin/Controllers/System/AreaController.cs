@@ -240,23 +240,6 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
-        /// 查询文件导入作业进度（兼容旧入口，新版前端已改实时事件订阅，不再轮询）
-        /// 示例：/admin/area/import/status?taskId=xxx
-        /// </summary>
-        [HttpGet("import/status")]
-        [PermissionAuthorize(Permissions.System.Area.View)]
-        [Obsolete("兼容旧入口：新版前端按 jobId 订阅 job.* 实时事件，待统一任务域稳定后下线")]
-        public async Task<IActionResult> ImportStatus([FromQuery] string taskId)
-        {
-            if (string.IsNullOrWhiteSpace(taskId))
-            {
-                throw new ResponseException(_textProvider.Get("System.Area.TaskIdRequired"));
-            }
-            var status = await _areaService.GetImportStatusAsync(taskId);
-            return Ok(status ?? new AreaImportStatusDto { Status = "pending", Message = "作业已入队，等待执行" });
-        }
-
-        /// <summary>
         /// 前台：取某父节点下的一级列表（带缓存）
         /// 示例：/client/area/view/0（0 = 顶级；其余传父级地区 ID）
         /// </summary>
@@ -295,7 +278,9 @@ namespace Web.Areas.Admin.Controllers.System
         private async Task<AreaEntity> RequireAreaAsync(int areaId)
             => await _areaService.GetEntityAsync(areaId) ?? throw new ResponseException(_textProvider.Get("System.Area.NotFound", areaId));
 
-        /// <summary>校验行政区划代码唯一性（Code 为空跳过；编辑时排除自身）</summary>
+        /// <summary>
+        /// 校验行政区划代码唯一性（Code 为空跳过；编辑时排除自身）
+        /// </summary>
         private async Task EnsureCodeUniqueAsync(string? code, int excludeId)
         {
             if (string.IsNullOrWhiteSpace(code))
@@ -309,7 +294,9 @@ namespace Web.Areas.Admin.Controllers.System
             }
         }
 
-        /// <summary>关键字精确匹配地区；未命中返回 -1，表示查不出任何下级</summary>
+        /// <summary>
+        /// 关键字精确匹配地区；未命中返回 -1，表示查不出任何下级
+        /// </summary>
         private async Task<int> ResolveExactParentIdAsync(string? keyword)
         {
             if (!keyword.IsNotNullOrEmpty())
@@ -320,7 +307,9 @@ namespace Web.Areas.Admin.Controllers.System
             return matched?.Id ?? -1;
         }
 
-        /// <summary>关键字模糊匹配地区；未命中直接提示无记录</summary>
+        /// <summary>
+        /// 关键字模糊匹配地区；未命中直接提示无记录
+        /// </summary>
         private async Task<int> RequireParentIdByKeywordAsync(string? keyword)
         {
             if (string.IsNullOrWhiteSpace(keyword))

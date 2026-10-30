@@ -20,7 +20,9 @@ namespace Services.Modules.OAuth.Handlers
         HttpClientWrapper httpClient,
         ITextProvider textProvider) : IOAuthLoginHandler
     {
-        /// <summary>平台标识</summary>
+        /// <summary>
+        /// 平台标识
+        /// </summary>
         public const string ProviderName = "github";
 
         private const string AuthorizeEndpoint = "https://github.com/login/oauth/authorize";
@@ -90,7 +92,9 @@ namespace Services.Modules.OAuth.Handlers
             return new OAuthIdentity(user.Id.ToString(), user.Name ?? user.Login, user.AvatarUrl, email, !string.IsNullOrWhiteSpace(email));
         }
 
-        /// <summary>用 code 换 access_token（form POST，Accept: application/json）</summary>
+        /// <summary>
+        /// 用 code 换 access_token（form POST，Accept: application/json）
+        /// </summary>
         private async Task<string> ExchangeTokenAsync(OAuthProviders entity, string code, string redirectUri)
         {
             using var form = new FormUrlEncodedContent(new Dictionary<string, string>
@@ -118,7 +122,9 @@ namespace Services.Modules.OAuth.Handlers
             return token.AccessToken;
         }
 
-        /// <summary>拉取 GitHub 用户资料</summary>
+        /// <summary>
+        /// 拉取 GitHub 用户资料
+        /// </summary>
         private async Task<GitHubUser> FetchUserAsync(string accessToken)
         {
             var response = await _http.SendAsync(new HttpRequest
@@ -141,7 +147,9 @@ namespace Services.Modules.OAuth.Handlers
             return user;
         }
 
-        /// <summary>取 primary 且 verified 的邮箱（私有邮箱需单独调用 /user/emails）</summary>
+        /// <summary>
+        /// 取 primary 且 verified 的邮箱（私有邮箱需单独调用 /user/emails）
+        /// </summary>
         private async Task<string?> ResolveVerifiedEmailAsync(string accessToken)
         {
             try

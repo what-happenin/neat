@@ -12,10 +12,14 @@ namespace Core.Options
     {
         public const string SectionName = "Localization";
 
-        /// <summary>是否启用多语言（关闭时锁定默认语言并忽略客户端语言偏好）</summary>
+        /// <summary>
+        /// 是否启用多语言（关闭时锁定默认语言并忽略客户端语言偏好）
+        /// </summary>
         public bool Enabled { get; set; } = true;
 
-        /// <summary>默认语言（关闭多语言或未指定偏好时使用）</summary>
+        /// <summary>
+        /// 默认语言（关闭多语言或未指定偏好时使用）
+        /// </summary>
         public string DefaultLanguage { get; set; } = "zh-CN";
     }
 }

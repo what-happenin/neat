@@ -11,7 +11,9 @@ namespace Core.Infrastructure.Security;
 /// </summary>
 public static class UploadMagicBytes
 {
-    /// <summary>文件头签名表：扩展名（小写）→ 可接受的头签名序列（多选以满足 JPEG 的 FFD8 等变体）。</summary>
+    /// <summary>
+    /// 文件头签名表：扩展名（小写）→ 可接受的头签名序列（多选以满足 JPEG 的 FFD8 等变体）。
+    /// </summary>
     private static readonly Dictionary<string, byte[][]> Signatures = new(StringComparer.OrdinalIgnoreCase)
     {
         ["jpg"] = [[0xFF, 0xD8, 0xFF]],
@@ -29,7 +31,9 @@ public static class UploadMagicBytes
         ["webm"] = [[0x1A, 0x45, 0xDF, 0xA3]],
     };
 
-    /// <summary>校验文件头（前 12 字节）是否匹配声明扩展名的签名。</summary>
+    /// <summary>
+    /// 校验文件头（前 12 字节）是否匹配声明扩展名的签名。
+    /// </summary>
     /// <param name="extension">声明扩展名（不含点，大小写不敏感）。</param>
     /// <param name="header">文件内容头部字节（至少含末尾 4 字节用于 mp4 组合判定）。</param>
     /// <returns>匹配返回 true；扩展名不在签名表内返回 false（表示"无签名约束，需上层走白名单放行"）。</returns>

@@ -14,22 +14,34 @@ namespace Core.Options
     {
         public const string SectionName = "EventBusSettings";
 
-        /// <summary>事件总线提供者（InMemory 默认 / RabbitMQ 预留未实现）</summary>
+        /// <summary>
+        /// 事件总线提供者（InMemory 默认 / RabbitMQ 预留未实现）
+        /// </summary>
         public string Provider { get; set; } = "InMemory";
 
-        /// <summary>RabbitMQ 连接主机（Provider=RabbitMQ 时使用；当前预留）</summary>
+        /// <summary>
+        /// RabbitMQ 连接主机（Provider=RabbitMQ 时使用；当前预留）
+        /// </summary>
         public string Host { get; set; } = "localhost";
 
-        /// <summary>RabbitMQ 端口（Provider=RabbitMQ 时使用；当前预留）</summary>
+        /// <summary>
+        /// RabbitMQ 端口（Provider=RabbitMQ 时使用；当前预留）
+        /// </summary>
         public int Port { get; set; } = 5672;
 
-        /// <summary>RabbitMQ 用户名（Provider=RabbitMQ 时使用；当前预留）</summary>
+        /// <summary>
+        /// RabbitMQ 用户名（Provider=RabbitMQ 时使用；当前预留）
+        /// </summary>
         public string Username { get; set; } = "guest";
 
-        /// <summary>RabbitMQ 密码（Provider=RabbitMQ 时使用；当前预留）</summary>
+        /// <summary>
+        /// RabbitMQ 密码（Provider=RabbitMQ 时使用；当前预留）
+        /// </summary>
         public string Password { get; set; } = "guest";
 
-        /// <summary>RabbitMQ 交换机名（Provider=RabbitMQ 时使用；当前预留）</summary>
+        /// <summary>
+        /// RabbitMQ 交换机名（Provider=RabbitMQ 时使用；当前预留）
+        /// </summary>
         public string ExchangeName { get; set; } = "neat.events";
     }
 }

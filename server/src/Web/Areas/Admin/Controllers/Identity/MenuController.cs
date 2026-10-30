@@ -164,11 +164,15 @@ namespace Web.Areas.Admin.Controllers.Identity
             return Ok(permissions);
         }
 
-        /// <summary>按 ID 取菜单，缺失时给出调用方指定的提示</summary>
+        /// <summary>
+        /// 按 ID 取菜单，缺失时给出调用方指定的提示
+        /// </summary>
         private async Task<Menus> RequireMenuAsync(int navId, string message)
             => await _MenuService.GetAsync(navId) ?? throw new ResponseException(message);
 
-        /// <summary>菜单标识（Code）不允许重复</summary>
+        /// <summary>
+        /// 菜单标识（Code）不允许重复
+        /// </summary>
         private async Task EnsureIdentifierAvailableAsync(string? name)
         {
             var identifier = (name ?? string.Empty).ToLower();

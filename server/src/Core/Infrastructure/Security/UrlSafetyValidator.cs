@@ -15,7 +15,9 @@ namespace Core.Infrastructure.Security;
 /// </summary>
 public static class UrlSafetyValidator
 {
-    /// <summary>校验一组 IP 是否全部为公网可达（任一命中私网/回环/链路本地等即返回 false）。</summary>
+    /// <summary>
+    /// 校验一组 IP 是否全部为公网可达（任一命中私网/回环/链路本地等即返回 false）。
+    /// </summary>
     public static bool IsPublic(IEnumerable<IPAddress> addresses)
     {
         var list = addresses?.ToList() ?? [];
@@ -26,7 +28,9 @@ public static class UrlSafetyValidator
         return list.All(IsPublicIp);
     }
 
-    /// <summary>解析域名得到的所有 IP 是否都公网可达。解析失败返回 false（拒绝）。</summary>
+    /// <summary>
+    /// 解析域名得到的所有 IP 是否都公网可达。解析失败返回 false（拒绝）。
+    /// </summary>
     public static bool IsPublicHost(string? host)
     {
         if (string.IsNullOrWhiteSpace(host))
@@ -44,7 +48,9 @@ public static class UrlSafetyValidator
         }
     }
 
-    /// <summary>对给定 URL 做 scheme + 主机判定（不触发网络请求）。</summary>
+    /// <summary>
+    /// 对给定 URL 做 scheme + 主机判定（不触发网络请求）。
+    /// </summary>
     public static bool IsPublicUrl(string? url)
     {
         if (string.IsNullOrWhiteSpace(url)
@@ -68,7 +74,9 @@ public static class UrlSafetyValidator
         };
     }
 
-    /// <summary>IP 是否为公网可达（非回环/私网/链路本地/组播/未指定）。</summary>
+    /// <summary>
+    /// IP 是否为公网可达（非回环/私网/链路本地/组播/未指定）。
+    /// </summary>
     private static bool IsPublicIp(IPAddress address)
     {
         if (IPAddress.IsLoopback(address) || address.IsIPv6Multicast || address.IsIPv6LinkLocal)
@@ -134,7 +142,9 @@ public static class UrlSafetyValidator
         return false;
     }
 
-    /// <summary>IPv6 的链路本地前缀判定（fe80::/10）。</summary>
+    /// <summary>
+    /// IPv6 的链路本地前缀判定（fe80::/10）。
+    /// </summary>
     private static bool IsIPv6LinkLocal(IPAddress address)
     {
         if (address.AddressFamily != AddressFamily.InterNetworkV6)

@@ -22,10 +22,14 @@ namespace IntegrationTests.Setup
         private static readonly Lazy<string> ConnectionStringLazy = new(BuildConnectionString);
         private static int _migrated;
 
-        /// <summary>测试库连接串（已确保开启 MARS）。</summary>
+        /// <summary>
+        /// 测试库连接串（已确保开启 MARS）。
+        /// </summary>
         public static string ConnectionString => ConnectionStringLazy.Value;
 
-        /// <summary>对测试库执行一次 EF 迁移（幂等，进程内仅首次生效）。</summary>
+        /// <summary>
+        /// 对测试库执行一次 EF 迁移（幂等，进程内仅首次生效）。
+        /// </summary>
         public static void EnsureMigrated()
         {
             if (Interlocked.Exchange(ref _migrated, 1) == 1)

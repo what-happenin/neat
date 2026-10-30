@@ -8,7 +8,9 @@ namespace Contracts.Modules.OAuth
     /// </summary>
     public static class PkceHelper
     {
-        /// <summary>生成 verifier 与对应的 S256 challenge</summary>
+        /// <summary>
+        /// 生成 verifier 与对应的 S256 challenge
+        /// </summary>
         public static (string Verifier, string Challenge) CreatePair()
         {
             var verifier = Base64UrlEncode(RandomNumberGenerator.GetBytes(32));

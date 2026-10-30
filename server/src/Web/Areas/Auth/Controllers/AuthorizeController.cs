@@ -94,7 +94,9 @@ namespace Web.Areas.Auth.Controllers
             return NoContent();
         }
 
-        /// <summary>吊销当前登录用户的刷新令牌并返回用户ID；未登录或标识非法时返回 0</summary>
+        /// <summary>
+        /// 吊销当前登录用户的刷新令牌并返回用户ID；未登录或标识非法时返回 0
+        /// </summary>
         private async Task<int> RevokeCurrentTokenAsync()
         {
             var claim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value;

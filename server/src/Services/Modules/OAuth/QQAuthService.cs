@@ -46,12 +46,16 @@ namespace Services.Modules.OAuth
             return await ProvisionAndBindAsync(provider, openId, accessToken);
         }
 
-        /// <summary>取当前启用的 QQ 开放平台配置</summary>
+        /// <summary>
+        /// 取当前启用的 QQ 开放平台配置
+        /// </summary>
         private async Task<OAuthProviders> RequireProviderAsync(string? type)
             => await _oAuthService.GetEnabledAsync(QQConfig.Provider, type)
                ?? throw new ResponseException(_textProvider.Get("OAuth.Provider.ConfigError"));
 
-        /// <summary>第一步：用授权 code 换取 AccessToken</summary>
+        /// <summary>
+        /// 第一步：用授权 code 换取 AccessToken
+        /// </summary>
         private async Task<string> ExchangeTokenAsync(OAuthProviders provider, string? code, string? redirectUri)
         {
             var url = $"{QQConfig.TokenEndpoint}?grant_type=authorization_code&client_id={provider.ClientId}&client_secret={provider.ClientSecret}&code={code}&redirect_uri={redirectUri}&fmt=json";
@@ -63,7 +67,9 @@ namespace Services.Modules.OAuth
             return token.AccessToken;
         }
 
-        /// <summary>第二步：用 AccessToken 换取用户 OpenId</summary>
+        /// <summary>
+        /// 第二步：用 AccessToken 换取用户 OpenId
+        /// </summary>
         private async Task<string> ResolveOpenIdAsync(string accessToken)
         {
             var url = $"{QQConfig.UserIdentityEndpoint}?access_token={accessToken}&fmt=json";
@@ -75,7 +81,9 @@ namespace Services.Modules.OAuth
             return identity.OpenId;
         }
 
-        /// <summary>第三步：拉取用户资料、交由业务侧开户并登记授权关系</summary>
+        /// <summary>
+        /// 第三步：拉取用户资料、交由业务侧开户并登记授权关系
+        /// </summary>
         private async Task<int> ProvisionAndBindAsync(OAuthProviders provider, string openId, string accessToken)
         {
             var url = $"{QQConfig.UserInfoEndpoint}?access_token={accessToken}&oauth_consumer_key={provider.ClientId}&openid={openId}";
@@ -99,7 +107,9 @@ namespace Services.Modules.OAuth
             return userId;
         }
 
-        /// <summary>发起 GET 请求并反序列化响应体（同时回传原文用于提取错误码）</summary>
+        /// <summary>
+        /// 发起 GET 请求并反序列化响应体（同时回传原文用于提取错误码）
+        /// </summary>
         private async Task<(T? Data, string? Body)> GetJsonAsync<T>(string url)
         {
             var response = await _http.SendAsync(new HttpRequest { Url = url });

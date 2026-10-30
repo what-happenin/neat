@@ -19,10 +19,14 @@ namespace IntegrationTests.Api.Auth
     [Trait("Category", "Smoke")]
     public class AuthPasswordComplexityApiTests : NeatApiTestBase
     {
-        /// <summary>账号设置聚合接口（Register + SecurityPolicy）。</summary>
+        /// <summary>
+        /// 账号设置聚合接口（Register + SecurityPolicy）。
+        /// </summary>
         private const string AccountConfigPath = "/api/admin/system/config/account";
 
-        /// <summary>当前账号改密接口。</summary>
+        /// <summary>
+        /// 当前账号改密接口。
+        /// </summary>
         private const string PasswordPath = "/api/admin/identity/account/password";
 
         public AuthPasswordComplexityApiTests(NeatTestFactory factory) : base(factory)

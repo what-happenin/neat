@@ -139,6 +139,15 @@ else {
 Complete-Gate '后端测试' $sw $testExit
 
 # ---------------------------------------------------------------------------
+# 闸门 2.5：代码整洁（单行 XML 注释 / 冗余 #region 标注）
+# 目的：对齐需求-01/02 的机器可检查部分——单行 <summary> 须为多行、
+#       冗余 #region 管理员 标注须清零；违规即拦截推送（git/CI 双通道）。
+# ---------------------------------------------------------------------------
+$sw = Start-Gate '代码整洁' '单行 XML 注释与冗余 #region 标注门禁（scripts/ci/check-code-style.ps1）'
+& (Join-Path $repoRoot 'scripts/ci/check-code-style.ps1')
+Complete-Gate '代码整洁' $sw $LASTEXITCODE
+
+# ---------------------------------------------------------------------------
 # 闸门 3：前端校验（ESLint + vue-tsc 类型检查 + vitest 单测）
 # 与提交钩子（clients/admin/.husky/pre-commit）互补：
 # 钩子只检查暂存文件、只跑能自动修的规则；这里是全量 + 类型检查 + 单测，作为合并前的阻塞项。

@@ -25,13 +25,19 @@ namespace IntegrationTests.Api.Identity
     [Trait("Category", "Smoke")]
     public class AccountLockAndPasswordApiTests : NeatApiTestBase
     {
-        /// <summary>SysUserSeeder 播种的「系统管理员」角色 Id。</summary>
+        /// <summary>
+        /// SysUserSeeder 播种的「系统管理员」角色 Id。
+        /// </summary>
         private const int SystemAdminRoleId = 2;
 
-        /// <summary>测试环境默认密码（与验证码 TestAuth.DefaultPassword 对齐）。</summary>
+        /// <summary>
+        /// 测试环境默认密码（与验证码 TestAuth.DefaultPassword 对齐）。
+        /// </summary>
         private const string DefaultPassword = "Qwe!23";
 
-        /// <summary>满足强密码正则的新值密码。</summary>
+        /// <summary>
+        /// 满足强密码正则的新值密码。
+        /// </summary>
         private const string NewPassword = "New@456abc!";
 
         public AccountLockAndPasswordApiTests(NeatTestFactory factory) : base(factory)
@@ -307,7 +313,9 @@ namespace IntegrationTests.Api.Identity
 
         // ==================== 工具方法 ====================
 
-        /// <summary>生成唯一用户名（避免撞唯一索引）。</summary>
+        /// <summary>
+        /// 生成唯一用户名（避免撞唯一索引）。
+        /// </summary>
         private static string NewUserName(string prefix) => prefix + TestId.UniqueSuffix();
 
         /// <summary>
@@ -354,7 +362,9 @@ namespace IntegrationTests.Api.Identity
             save.StatusCode.Should().Be(HttpStatusCode.OK, await save.Content.ReadAsStringAsync());
         }
 
-        /// <summary>以超管创建用户（可选带 password），返回响应 JSON。</summary>
+        /// <summary>
+        /// 以超管创建用户（可选带 password），返回响应 JSON。
+        /// </summary>
         private async Task<JsonElement> CreateUserAsync(string userName, bool includePassword, string? realName = null)
         {
             // 先确保默认密码配置存在（业务前提：未配置默认密码时新建会被拒）
@@ -369,7 +379,9 @@ namespace IntegrationTests.Api.Identity
             return await response.ReadAsJsonAsync();
         }
 
-        /// <summary>先以超管建用户，再切换登录到指定账号（模拟该账号操作），返回用户 id。</summary>
+        /// <summary>
+        /// 先以超管建用户，再切换登录到指定账号（模拟该账号操作），返回用户 id。
+        /// </summary>
         private async Task<int> CreateUserBySuperAdminAndSwitchUserAsync(string switchTo)
         {
             await Auth.LoginAsSuperAdminAsync();

@@ -214,7 +214,9 @@ namespace IntegrationTests.Api.Identity
             response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
         }
 
-        /// <summary>创建一个岗位，返回其 Id。</summary>
+        /// <summary>
+        /// 创建一个岗位，返回其 Id。
+        /// </summary>
         private async Task<int> CreatePositionAsync(string name, string? code = null)
         {
             var response = await Client.PostAsJsonAsync("/api/admin/identity/positions", new

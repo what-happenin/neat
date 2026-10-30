@@ -12,16 +12,24 @@ namespace IntegrationTests.Api.Identity
     /// </summary>
     public class RoleApiTests : NeatApiTestBase
     {
-        /// <summary>SysUserSeeder 播种的「超级管理员」角色（IsSystem=1，不可删除）。</summary>
+        /// <summary>
+        /// SysUserSeeder 播种的「超级管理员」角色（IsSystem=1，不可删除）。
+        /// </summary>
         private const int SuperAdminRoleId = 1;
 
-        /// <summary>SysUserSeeder 播种的「运维人员」角色（IsSystem=0，已分配用户）。</summary>
+        /// <summary>
+        /// SysUserSeeder 播种的「运维人员」角色（IsSystem=0，已分配用户）。
+        /// </summary>
         private const int SchoolAdminRoleId = 3;
 
-        /// <summary>SysUserSeeder 播种的「审计人员」角色（IsSystem=0，用于权限分配生效验证）。</summary>
+        /// <summary>
+        /// SysUserSeeder 播种的「审计人员」角色（IsSystem=0，用于权限分配生效验证）。
+        /// </summary>
         private const int TeacherRoleId = 4;
 
-        /// <summary>DataScopeMode.Self</summary>
+        /// <summary>
+        /// DataScopeMode.Self
+        /// </summary>
         private const int DataScopeSelf = 4;
 
         public RoleApiTests(NeatTestFactory factory) : base(factory)
@@ -251,7 +259,9 @@ namespace IntegrationTests.Api.Identity
             menuTree.StatusCode.Should().Be(HttpStatusCode.OK);
         }
 
-        /// <summary>创建一个非系统角色，返回其 Id。</summary>
+        /// <summary>
+        /// 创建一个非系统角色，返回其 Id。
+        /// </summary>
         private async Task<int> CreateRoleAsync(string name)
         {
             var response = await Client.PostAsJsonAsync("/api/admin/identity/roles", new

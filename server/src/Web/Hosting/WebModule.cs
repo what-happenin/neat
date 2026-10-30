@@ -20,7 +20,9 @@ namespace Web.Hosting
     /// </remarks>
     public static class WebModule
     {
-        /// <summary>注册 Web 相关服务（基础设施能力 + Web 关注点）。</summary>
+        /// <summary>
+        /// 注册 Web 相关服务（基础设施能力 + Web 关注点）。
+        /// </summary>
         public static WebApplicationBuilder AddWebModule(this WebApplicationBuilder builder)
         {
             // 日志与本地配置需最先加载（后续绑定/读取依赖它们）
@@ -69,7 +71,9 @@ namespace Web.Hosting
             return builder;
         }
 
-        /// <summary>装配中间件管线（顺序即语义，勿随意调整）。</summary>
+        /// <summary>
+        /// 装配中间件管线（顺序即语义，勿随意调整）。
+        /// </summary>
         public static WebApplication UseWebModule(this WebApplication app)
         {
             // 1) 反向代理头必须最前，确保后续拿到真实 IP

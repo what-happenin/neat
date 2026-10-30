@@ -14,28 +14,44 @@ namespace Core.Options
     {
         public const string SectionName = "RateLimitSettings";
 
-        /// <summary>总开关（false = 强制内存实现；不等于关闭限流）</summary>
+        /// <summary>
+        /// 总开关（false = 强制内存实现；不等于关闭限流）
+        /// </summary>
         public bool Enabled { get; set; } = true;
 
-        /// <summary>限流提供者（InMemory / Disabled / Redis——Redis 为未来多实例预留，当前不实现）</summary>
+        /// <summary>
+        /// 限流提供者（InMemory / Disabled / Redis——Redis 为未来多实例预留，当前不实现）
+        /// </summary>
         public string Provider { get; set; } = "InMemory";
 
-        /// <summary>全局兜底额度（次/窗口）</summary>
+        /// <summary>
+        /// 全局兜底额度（次/窗口）
+        /// </summary>
         public int GlobalPermitLimit { get; set; } = 600;
 
-        /// <summary>全局兜底窗口（秒）</summary>
+        /// <summary>
+        /// 全局兜底窗口（秒）
+        /// </summary>
         public int GlobalWindowSeconds { get; set; } = 60;
 
-        /// <summary>Redis 服务器（多实例计数器预留；当前仅作骨架不接入）</summary>
+        /// <summary>
+        /// Redis 服务器（多实例计数器预留；当前仅作骨架不接入）
+        /// </summary>
         public string RedisServer { get; set; } = string.Empty;
 
-        /// <summary>Redis Key 前缀（多实例计数器预留）</summary>
+        /// <summary>
+        /// Redis Key 前缀（多实例计数器预留）
+        /// </summary>
         public string InstanceName { get; set; } = "Neat:";
 
-        /// <summary>Redis 不可达时是否回退内存（多实例时回退会导致限额放大 N 倍，应保持 false 以快速失败）</summary>
+        /// <summary>
+        /// Redis 不可达时是否回退内存（多实例时回退会导致限额放大 N 倍，应保持 false 以快速失败）
+        /// </summary>
         public bool FallbackToInMemory { get; set; } = true;
 
-        /// <summary>各具名策略的额度配置（键 = 策略名，见 <see cref="Web.Hosting.RateLimit.RateLimitExtensions"/>）</summary>
+        /// <summary>
+        /// 各具名策略的额度配置（键 = 策略名，见 <see cref="Web.Hosting.RateLimit.RateLimitExtensions"/>）
+        /// </summary>
         public Dictionary<string, PolicyRateLimitOptions> Policies { get; set; } = new();
     }
 
@@ -44,10 +60,14 @@ namespace Core.Options
     /// </summary>
     public class PolicyRateLimitOptions
     {
-        /// <summary>窗口内允许的请求数</summary>
+        /// <summary>
+        /// 窗口内允许的请求数
+        /// </summary>
         public int PermitLimit { get; set; } = 10;
 
-        /// <summary>窗口长度（秒）</summary>
+        /// <summary>
+        /// 窗口长度（秒）
+        /// </summary>
         public int WindowSeconds { get; set; } = 60;
     }
 }

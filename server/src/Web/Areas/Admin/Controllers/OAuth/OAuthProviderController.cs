@@ -26,7 +26,9 @@ namespace Web.Areas.Admin.Controllers.OAuth
         private readonly IMapper _mapper = mapper;
         private readonly ITextProvider _textProvider = textProvider;
 
-        /// <summary>密钥掩码：列表/详情不返回明文，前端未修改时不回传</summary>
+        /// <summary>
+        /// 密钥掩码：列表/详情不返回明文，前端未修改时不回传
+        /// </summary>
         private const string SecretMask = "******";
 
         private static string? MaskSecret(string? secret)
@@ -218,7 +220,9 @@ namespace Web.Areas.Admin.Controllers.OAuth
             }
         }
 
-        /// <summary>校验排序字段；两种列表接口沿用各自原有的横线前缀处理方式</summary>
+        /// <summary>
+        /// 校验排序字段；两种列表接口沿用各自原有的横线前缀处理方式
+        /// </summary>
         private void EnsureOrderValid(BaseParameter searchParam, bool trimLeadingDashOnly)
         {
             if (searchParam.OrderBy == null)

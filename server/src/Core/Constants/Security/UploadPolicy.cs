@@ -12,29 +12,41 @@ namespace Core.Constants.Security;
 /// </summary>
 public static class UploadPolicy
 {
-    /// <summary>图片组。</summary>
+    /// <summary>
+    /// 图片组。
+    /// </summary>
     public static readonly IReadOnlyList<string> Images =
         ["jpg", "jpeg", "png", "gif", "webp", "bmp"];
 
-    /// <summary>文档组（office / pdf / 文本 / csv）。</summary>
+    /// <summary>
+    /// 文档组（office / pdf / 文本 / csv）。
+    /// </summary>
     public static readonly IReadOnlyList<string> Docs =
         ["pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx", "txt", "csv"];
 
-    /// <summary>音视频组（mp4/webm，与《需求-09 视频》白名单合并；rar 签名复杂后置）。</summary>
+    /// <summary>
+    /// 音视频组（mp4/webm，与《需求-09 视频》白名单合并；rar 签名复杂后置）。
+    /// </summary>
     public static readonly IReadOnlyList<string> Media =
         ["mp4", "webm", "mp3", "wav"];
 
-    /// <summary>压缩包组。</summary>
+    /// <summary>
+    /// 压缩包组。
+    /// </summary>
     public static readonly IReadOnlyList<string> Archives =
         ["zip", "7z", "gz"];
 
-    /// <summary>全量放行扩展名（合并各分组，统一小写比较）。</summary>
+    /// <summary>
+    /// 全量放行扩展名（合并各分组，统一小写比较）。
+    /// </summary>
     public static readonly HashSet<string> AllowedExtensions =
         new(
             Images.Concat(Docs).Concat(Media).Concat(Archives),
             StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>硬性拒绝扩展名（存型 XSS / 脚本 / 可执行文件等）。</summary>
+    /// <summary>
+    /// 硬性拒绝扩展名（存型 XSS / 脚本 / 可执行文件等）。
+    /// </summary>
     public static readonly HashSet<string> BlockedExtensions =
         new(
             [
@@ -47,7 +59,9 @@ public static class UploadPolicy
             ],
             StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>是否属于放行集合。</summary>
+    /// <summary>
+    /// 是否属于放行集合。
+    /// </summary>
     public static bool IsAllowed(string? extension)
     {
         if (string.IsNullOrWhiteSpace(extension))
@@ -58,7 +72,9 @@ public static class UploadPolicy
         return AllowedExtensions.Contains(ext);
     }
 
-    /// <summary>是否命中硬性拒绝集合。</summary>
+    /// <summary>
+    /// 是否命中硬性拒绝集合。
+    /// </summary>
     public static bool IsBlocked(string? extension)
     {
         if (string.IsNullOrWhiteSpace(extension))
@@ -69,7 +85,9 @@ public static class UploadPolicy
         return BlockedExtensions.Contains(ext);
     }
 
-    /// <summary>判定结果：磁盘扫描/控制台/前端提示共用。</summary>
+    /// <summary>
+    /// 判定结果：磁盘扫描/控制台/前端提示共用。
+    /// </summary>
     public static string Describe(string? extension)
     {
         var ext = string.IsNullOrWhiteSpace(extension) ? "(无扩展名)" : extension.Trim().TrimStart('.');
