@@ -6,8 +6,8 @@ namespace IntegrationTests.Api
 {
     /// <summary>
     /// 测试底座自检：验证"宿主启动 + 真实库迁移/种子 + 登录鉴权 + 每测试事务回滚"最小闭环可用。
-    /// <para>运行需要可连通的测试库：设置环境变量 <c>NEAT_TEST_DB</c>（如 docker-compose 的 neat-sqlserver），
-    /// 或本地 LocalDB 的 <c>Neat_Test</c> 库。编译不依赖数据库。</para>
+    /// <para>运行需要可连通的测试库：默认用本机实例的 <c>Neat_Test</c>（Windows 认证，免密码）；
+    /// 也可用环境变量 <c>NEAT_TEST_DB</c> 指向 LocalDB/远端库。编译不依赖数据库。</para>
     /// </summary>
     [Trait("Category", "Smoke")]
     public class HarnessSmokeTests : NeatApiTestBase

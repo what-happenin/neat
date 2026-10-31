@@ -26,7 +26,7 @@ namespace IntegrationTests.Setup
         public int Order => 4;
 
         /// <summary>
-        /// 只在测试宿主环境（Local）执行。
+        /// 只在测试宿主环境（Local）执行（NeatTestFactory 用 UseEnvironment("Local")）。
         /// </summary>
         public string Environment => "Local";
 

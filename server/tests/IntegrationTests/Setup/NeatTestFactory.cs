@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Options;
@@ -43,13 +44,28 @@ namespace IntegrationTests.Setup
 
         protected override void ConfigureWebHost(IWebHostBuilder builder)
         {
-            // 集成测试宿主固定运行在 Local 环境：与开发环境一样豁免验证码，但不启用 Swagger / 代码生成等开发专属中间件。
+            // 集成测试宿主固定运行在 Local 环境（本机开发同款）：验证码豁免、SysUserSeeder/TestBaselineSeeder 环境匹配。
+            // 重要：**不要用 Test** —— Test 是 129 测试站点（docker-compose.test.yml）的部署环境，
+            // 两者语义不同；测试宿主的配置由下面的 appsettings.IntegrationTest.json 补充，不占业务环境名。
             builder.UseEnvironment("Local");
+            // 追加测试专属配置（缓存前缀、存储介质、日志级别）：不依赖 appsettings.Local.json，也不污染 Test 站点。
+            builder.ConfigureAppConfiguration((_, config) =>
+            {
+                config.AddJsonFile("appsettings.IntegrationTest.json", optional: true, reloadOnChange: false);
+            });
             builder.UseSetting(AuthKeys.AuthenticationSecretKey, TestJwtSecretKey);
             builder.UseSetting("RequestLimits:MaxRequestBodySizeBytes", "104857600");
             // 文件存储固定本地实现：避免读取到外部队列配置（Aliyun-Oss 未配置会抛 "OSS参数不完整"，
             // 导致 Upload/FileAsset 相关用例整体 500 而非契约状态码）。
             builder.UseSetting("FileServer", "localhost");
+            // 外部服务凭据显式置空：集成测试不得因本机密钥而真实调用百炼/OSS（会真实计费）。
+            // 需要真实外部服务的用例，应显式用 Testcontainers/模拟，而不是隐身依赖开发密钥。
+            builder.UseSetting("Aliyun:Bailian:ApiKey", string.Empty);
+            builder.UseSetting("Aliyun:AccessKeyId", string.Empty);
+            builder.UseSetting("Aliyun:AccessKeySecret", string.Empty);
+            // 缓存：实现与前缀都固定（不依赖配置加载顺序），确保测试绝不写脏开发 Redis
+            builder.UseSetting("CacheSettings:Provider", "InMemory");
+            builder.UseSetting("CacheSettings:InstanceName", "Neat:Test:");
             // 关闭限流（额度拉满而非 Provider=Disabled）：
             // Disabled 会跳过策略注册，但 Controller 上 [EnableRateLimiting("StrictPolicy")] 为硬编码，
             // 中间件按名查策略会抛 "no such policy exists"。此处仅在测试宿主放大额度，策略仍注册、中间件仍走通。
