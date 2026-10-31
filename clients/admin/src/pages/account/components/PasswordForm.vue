@@ -5,6 +5,7 @@ import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { useUserStore } from '@/stores/user'
 import { Validators } from '@/utils/validate'
 
@@ -27,6 +28,7 @@ const pwdModel = reactive<PasswordModel>({
   confirmPassword: null,
 })
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 
 /**
  * 确认密码校验器（async-validator 兼容签名）
@@ -89,7 +91,7 @@ async function submitPassword() {
 </script>
 
 <template>
-  <el-form ref="pwdFormRef" :model="pwdModel" :rules="pwdRules" label-width="120px" class="pwd-form">
+  <el-form ref="pwdFormRef" :model="pwdModel" :rules="pwdRules" :label-width="formLabelWidth" class="pwd-form">
     <el-row :gutter="24">
       <el-col :xs="24">
         <el-form-item :label="t('account.profile.password.currentPwd')" prop="password">

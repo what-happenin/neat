@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { PositionApi } from '@/api/generated/system'
 import PageForm from '@/components/layout/PageForm.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 
 /** 补上 element-plus 全局属性类型（项目未引入 element-plus/global） */
 type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
@@ -47,6 +48,7 @@ const positionApi = createApi(PositionApi)
 
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 const formRef = ref<FormInstance | null>(null)
 const dialogVisible = computed({
   get: () => props.modelValue,
@@ -172,7 +174,7 @@ onMounted(async () => {
       @closed="handleClosed"
     >
       <PageForm pure>
-        <el-form ref="formRef" :model="datas.model" :rules="datas.rules" label-width="180px" @submit.prevent>
+        <el-form ref="formRef" :model="datas.model" :rules="datas.rules" :label-width="formLabelWidth" @submit.prevent>
           <el-row :gutter="20">
             <el-col :span="12">
               <el-form-item :label="$t('identity.position.name')" prop="name">

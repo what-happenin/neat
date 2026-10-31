@@ -6,6 +6,7 @@ import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { ConfigApi } from '@/api/generated/system'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 
 /** 账号设置配置子表单：注册/验证码/欢迎消息/注册协议 + 安全策略（保存时并行提交两组配置） */
 defineOptions({ name: 'AccountForm' })
@@ -13,6 +14,7 @@ defineOptions({ name: 'AccountForm' })
 const configApi = createApi(ConfigApi)
 const formRef = ref<FormInstance | null>(null)
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 
 const rules: FormRules = {
   // 与后端 AccountRegisterConfig [Required] 对齐的必填校验
@@ -95,7 +97,7 @@ defineExpose({ load, save })
 </script>
 
 <template>
-  <el-form ref="formRef" :model="model" :rules="rules" label-width="180px">
+  <el-form ref="formRef" :model="model" :rules="rules" :label-width="formLabelWidth">
     <el-card shadow="never" class="setting-card">
       <template #header>
         <span>{{ $t('system.setting.account.regSettings') }}</span>

@@ -11,6 +11,7 @@ import { onMounted, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { CodeGenApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import service from '@/request/http'
 import 'highlight.js/styles/atom-one-dark.css'
 
@@ -57,6 +58,7 @@ const generating = ref(false)
 const entities = ref<CodeGenEntity[]>([])
 const previewResults = ref<CodeGenPreviewFile[]>([])
 const activeTab = ref('')
+const { formLabelWidth } = useFormLabelWidth()
 
 const config = reactive<CodeGenForm>({
   entityName: '',
@@ -234,7 +236,7 @@ function highlightCode(fileName: string, content: string): string {
       <!-- Left: Configuration -->
       <el-col :span="8">
         <el-card header="配置生成选项" shadow="never" class="config-card">
-          <el-form :model="config" label-width="180px">
+          <el-form :model="config" :label-width="formLabelWidth">
             <el-form-item label="选择实体">
               <el-select
                 v-model="config.entityName"

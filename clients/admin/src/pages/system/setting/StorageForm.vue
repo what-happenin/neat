@@ -6,6 +6,7 @@ import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { ConfigApi } from '@/api/generated/system'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 
 /** 上传设置配置子表单：文件类型/大小/尺寸/缩略图/水印（存储介质由服务器静态配置决定，不在此设置） */
 defineOptions({ name: 'StorageForm' })
@@ -13,6 +14,7 @@ defineOptions({ name: 'StorageForm' })
 const configApi = createApi(ConfigApi)
 const formRef = ref<FormInstance | null>(null)
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 
 const rules: FormRules = {
   filePath: [{ required: true, message: t('system.setting.storage.validate.enterFilePath'), trigger: 'blur' }],
@@ -89,7 +91,7 @@ defineExpose({ load, save })
 </script>
 
 <template>
-  <el-form ref="formRef" :model="model" :rules="rules" label-width="180px">
+  <el-form ref="formRef" :model="model" :rules="rules" :label-width="formLabelWidth">
     <el-card shadow="never" class="setting-card">
       <template #header>
         <span>{{ $t('system.setting.storage.title') }}</span>

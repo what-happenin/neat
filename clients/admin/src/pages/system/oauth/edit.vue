@@ -10,6 +10,7 @@ import { OAuthProviderApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import ImageUpload from '@/components/upload/ImageUpload.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { useReturnToList } from '@/composables/useListReturn'
 
 /** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
@@ -41,6 +42,7 @@ const oauthApi = createApi(OAuthProviderApi)
 const route = useRoute()
 // 保存后返回列表（带回来源页码，见 useListReturn）
 const { backToList } = useReturnToList(route, '/system/oauth/list')
+const { formLabelWidth } = useFormLabelWidth()
 
 const pageTitle = computed(() => (Number(props.id) > 0 ? t('system.oauth.editTitle') : t('system.oauth.addTitle')))
 
@@ -157,7 +159,7 @@ onMounted(() => {
         v-loading="datas.loading"
         :model="datas.model"
         :rules="datas.rules"
-        label-width="180px"
+        :label-width="formLabelWidth"
         @submit.prevent
       >
         <el-row :gutter="24">

@@ -1,6 +1,7 @@
 using Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
+using Core.Exceptions;
 using Web.Filters;
 
 namespace Web.Areas.Admin.Controllers.System
@@ -114,6 +115,28 @@ namespace Web.Areas.Admin.Controllers.System
         {
             await _configService.SaveConfigAsync(config.Register ?? new AccountRegisterConfig());
             await _configService.SaveConfigAsync(config.SecurityPolicy ?? new SecurityPolicyConfig());
+            return Ok();
+        }
+
+        /// <summary>
+        /// 获取 AI 配置（默认模型 + 可选模型白名单；密钥仍在服务器静态配置）
+        /// </summary>
+        [HttpGet("ai")]
+        [PermissionAuthorize(Permissions.System.Setting.View)]
+        public async Task<IActionResult> GetAi()
+        {
+            var config = await _configService.GetAsync<AiConfig>();
+            return Ok(config);
+        }
+
+        /// <summary>
+        /// 保存 AI 配置
+        /// </summary>
+        [HttpPost("ai")]
+        [PermissionAuthorize(Permissions.System.Setting.Edit)]
+        public async Task<IActionResult> SaveAi([FromBody] AiConfig config)
+        {
+            await _configService.SaveConfigAsync(config);
             return Ok();
         }
     }

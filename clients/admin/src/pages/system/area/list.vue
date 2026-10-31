@@ -15,6 +15,7 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTreeTable from '@/components/table/ProTreeTable.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { useConfirmDelete, usePatchField } from '@/composables/useListHelpers'
 import { DIALOG_WIDTH } from '@/constants/layout'
 import { formatDateTime } from '@/utils/format'
@@ -57,6 +58,7 @@ interface ProTreeTableExposed {
 */
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 const tableRef = ref<ProTreeTableExposed>()
 const importFormRef = ref<FormInstance | null>(null)
 const areaApi = createApi(AreaApi)
@@ -503,7 +505,7 @@ initData()
               ref="importFormRef"
               :model="datas.importModel"
               :rules="datas.rules"
-              label-width="180px"
+              :label-width="formLabelWidth"
             >
               <el-form-item :label="$t('system.area.importDesc')">
                 <p class="grey" style="line-height:24px;">

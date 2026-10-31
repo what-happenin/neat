@@ -11,6 +11,7 @@ import { createApi } from '@/api/client-factory'
 import { RoleApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { DATA_SCOPE_META } from '@/constants/enum-i18n'
 import * as TreeUtils from '@/utils/tree'
 
@@ -51,6 +52,7 @@ interface ElNode {
 // 获取全局属性
 const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 const route = useRoute()
 const roleApi = createApi(RoleApi)
 const menuTreeRef = ref<MenuTreeInstance>()
@@ -323,7 +325,7 @@ onMounted(() => {
 <template>
   <PageContainer>
     <PageForm :title="$t('identity.role.authorizeTitle')">
-      <el-form ref="formRef" :model="datas.model" :rules="datas.rules" label-width="180px" @submit.prevent>
+      <el-form ref="formRef" :model="datas.model" :rules="datas.rules" :label-width="formLabelWidth" @submit.prevent>
         <el-form-item :label="$t('identity.role.displayName')">
           <el-input v-model="datas.roleName" disabled />
         </el-form-item>

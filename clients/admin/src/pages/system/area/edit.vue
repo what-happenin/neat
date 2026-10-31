@@ -9,6 +9,7 @@ import { createApi } from '@/api/client-factory'
 import { AreaApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import PageForm from '@/components/layout/PageForm.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { DIALOG_WIDTH } from '@/constants/layout'
 
 /** 补上 element-plus 的全局属性 $message 类型（运行期由 ElementPlus 安装注入） */
@@ -44,6 +45,7 @@ const props = defineProps({
 const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 const editFormRef = ref<FormInstance>()
 const areaApi = createApi(AreaApi)
 
@@ -219,7 +221,7 @@ async function submitForm() {
           v-loading="datas.loading"
           :model="datas.model"
           :rules="datas.rules"
-          label-width="180px"
+          :label-width="formLabelWidth"
           @submit.prevent
         >
           <div class="form-wrapper">

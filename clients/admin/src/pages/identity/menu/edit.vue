@@ -10,6 +10,7 @@ import { createApi } from '@/api/client-factory'
 import { MenuApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import PageForm from '@/components/layout/PageForm.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { DIALOG_WIDTH } from '@/constants/layout'
 
 /** 补上 element-plus 的全局属性 $message 类型（运行期由 ElementPlus 安装注入） */
@@ -52,6 +53,7 @@ const props = defineProps({
 const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 
 // 内置可选动作（开放模型：允许在编辑器内自由新增任意动作标识，如 print/export/import）
 const actionOptions: { label: string, value: string }[] = [
@@ -264,7 +266,7 @@ async function submitForm() {
       @closed="handleClosed"
     >
       <PageForm pure>
-        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="180px" @submit.prevent>
+        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" :label-width="formLabelWidth" @submit.prevent>
           <div class="form-wrapper" style="padding:0 10px">
             <el-tabs v-model="activeTab">
               <el-tab-pane :label="$t('common.tabs.info')" name="info">

@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import AccountForm from './setting/AccountForm.vue'
+import AiForm from './setting/AiForm.vue'
 import EmailForm from './setting/EmailForm.vue'
 import SiteBaseForm from './setting/SiteBaseForm.vue'
 import StorageForm from './setting/StorageForm.vue'
@@ -28,6 +29,7 @@ const siteFormRef = ref<InstanceType<typeof SiteBaseForm> | null>(null)
 const accountFormRef = ref<InstanceType<typeof AccountForm> | null>(null)
 const emailFormRef = ref<InstanceType<typeof EmailForm> | null>(null)
 const storageFormRef = ref<InstanceType<typeof StorageForm> | null>(null)
+const aiFormRef = ref<InstanceType<typeof AiForm> | null>(null)
 
 /** 从子表单加载数据：保存前重新拉取，保证"保存的即当前页面值"且多端修改不冲突 */
 async function reloadAll() {
@@ -36,6 +38,7 @@ async function reloadAll() {
     accountFormRef.value?.load(),
     emailFormRef.value?.load(),
     storageFormRef.value?.load(),
+    aiFormRef.value?.load(),
   ].filter(Boolean)
   await Promise.all(loads)
 }
@@ -47,6 +50,7 @@ async function saveCurrentTab() {
     account: accountFormRef.value,
     email: emailFormRef.value,
     upload: storageFormRef.value,
+    ai: aiFormRef.value,
   }[activeTab.value]
 
   if (!form?.save) {
@@ -90,6 +94,11 @@ onMounted(() => {
         <!-- 上传设置 -->
         <el-tab-pane :label="$t('system.config.tab.upload')" name="upload">
           <StorageForm ref="storageFormRef" />
+        </el-tab-pane>
+
+        <!-- AI 设置（默认模型 + 白名单） -->
+        <el-tab-pane :label="$t('system.config.tab.ai')" name="ai">
+          <AiForm ref="aiFormRef" />
         </el-tab-pane>
       </el-tabs>
 

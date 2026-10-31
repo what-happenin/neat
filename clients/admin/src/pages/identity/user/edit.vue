@@ -13,6 +13,7 @@ import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import ImageUpload from '@/components/upload/ImageUpload.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { useReturnToList } from '@/composables/useListReturn'
 import { USER_ACCOUNT_STATUS_META } from '@/constants/enum-i18n'
 import { Validators } from '@/utils/validate'
@@ -62,6 +63,7 @@ const route = useRoute()
 
 // 保存后返回列表（带回来源页码，见 useListReturn）：重建列表默认回第 1 页，避免用户丢位置
 const { backToList } = useReturnToList(route, '/identity/user/list')
+const { formLabelWidth } = useFormLabelWidth()
 const formRef = ref<FormInstance>()
 const identityUserApi = createApi(IdentityUserApi)
 const roleApi = createApi(RoleApi)
@@ -181,7 +183,7 @@ onMounted(() => {
         v-loading="datas.loading"
         :model="datas.model"
         :rules="datas.rules"
-        label-width="180px"
+        :label-width="formLabelWidth"
       >
         <el-row :gutter="24">
           <el-col :xs="24" :md="12">

@@ -6,6 +6,7 @@ import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { useUserStore } from '@/stores/user'
 import { Validators } from '@/utils/validate'
 
@@ -20,6 +21,7 @@ interface PasswordModel {
 }
 
 const identityUserApi = createApi(IdentityUserApi)
+const { formLabelWidth } = useFormLabelWidth()
 const userStore = useUserStore()
 // Ref对象
 const editFormRef = ref<FormInstance>()
@@ -96,7 +98,7 @@ function submitForm() {
         ref="editFormRef"
         :model="datas.model"
         :rules="datas.rules"
-        label-width="180px"
+        :label-width="formLabelWidth"
         @submit.prevent
       >
         <el-form-item prop="password" label="当前密码">

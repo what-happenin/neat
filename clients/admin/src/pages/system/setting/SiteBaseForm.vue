@@ -7,6 +7,7 @@ import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { ConfigApi } from '@/api/generated/system'
 import ImageUpload from '@/components/upload/ImageUpload.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 
 /** 基本信息配置子表单：自包含 model/rules/load/save，由父容器统一编排加载与保存 */
 defineOptions({ name: 'SiteBaseForm' })
@@ -14,6 +15,7 @@ defineOptions({ name: 'SiteBaseForm' })
 const configApi = createApi(ConfigApi)
 const formRef = ref<FormInstance | null>(null)
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 
 // 定义校验规则
 const rules: FormRules = {
@@ -60,7 +62,7 @@ defineExpose({ load, save })
 </script>
 
 <template>
-  <el-form ref="formRef" :model="model" :rules="rules" label-width="180px">
+  <el-form ref="formRef" :model="model" :rules="rules" :label-width="formLabelWidth">
     <el-card shadow="never" class="setting-card">
       <template #header>
         <span>{{ $t('system.setting.site.basicInfo') }}</span>

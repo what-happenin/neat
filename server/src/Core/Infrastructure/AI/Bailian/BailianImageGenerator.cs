@@ -20,7 +20,7 @@ namespace Core.Infrastructure.AI.Bailian
     /// 3. 早期模型（wanx-v1）：POST .../text2image/image-synthesis，任务式（提交 task_id → 轮询 results[].url）
     /// 域名：官方推荐 {WorkspaceId}.{region}.maas.aliyuncs.com（北京/新加坡密钥分区，不可混用）；
     /// 兼容地 dashscope.aliyuncs.com 亦可路由（本项目当前用其兜底）。
-    /// 密钥与对话能力共用 Aliyun:Bailian 配置（ApiKey/BaseUrl/ImageModel）。
+    /// 密钥与对话能力共用 Aliyun:Bailian 配置（ApiKey/BaseUrl）；生图模型不走静态配置，由 AiService 从数据库动态配置传入。
     /// </remarks>
 #pragma warning disable MEAI001 // IImageGenerator 为官方实验性契约（评估中），本项目已确认使用并将其作为文生图统一抽象
     public class BailianImageGenerator : IImageGenerator
@@ -39,11 +39,6 @@ namespace Core.Infrastructure.AI.Bailian
         /// 任务状态查询端点路径前缀（后接 task_id）
         /// </summary>
         private const string TaskQueryPath = "/api/v1/tasks/";
-
-        /// <summary>
-        /// 默认模型（通义万相早期绘图模型，走 text2image）
-        /// </summary>
-        private const string DefaultModel = "wanx-v1";
 
         /// <summary>
         /// 默认图片尺寸（百炼使用 * 分隔）
@@ -69,7 +64,6 @@ namespace Core.Infrastructure.AI.Bailian
         private readonly ILogger<BailianImageGenerator> _logger;
         private readonly string _baseUrl;
         private readonly string _apiKey;
-        private readonly string _model;
 
         public BailianImageGenerator(
             HttpClient httpClient,
@@ -82,9 +76,6 @@ namespace Core.Infrastructure.AI.Bailian
             var opt = options?.Value ?? new BailianOptions();
             _baseUrl = string.IsNullOrWhiteSpace(opt.BaseUrl) ? "https://dashscope.aliyuncs.com" : opt.BaseUrl.TrimEnd('/');
             _apiKey = opt.ApiKey ?? string.Empty;
-            // 文生图模型：优先 ImageModel（独立配置键），兜底默认绘图模型 wanx-v1；
-            // 不复用 DefaultModel——该键是对话模型（如 qwen3.8-flash），不支持文生图
-            _model = string.IsNullOrWhiteSpace(opt.ImageModel) ? DefaultModel : opt.ImageModel;
             _httpClient.Timeout = TimeSpan.FromMinutes(5);
         }
 
@@ -99,8 +90,12 @@ namespace Core.Infrastructure.AI.Bailian
         {
             ArgumentNullException.ThrowIfNull(request);
 
+            // 模型来源唯一：由 AiService 从数据库动态配置（AiConfig.ImageSettings.DefaultModel）经 ModelId 传入，无静态兜底
+            var model = options?.ModelId
+                ?? throw new InvalidOperationException("未指定文生图模型（系统设置- AI 设置中未配置生图模型）");
+
             // qwen-image 用多模态消息；wan 系列与旧 wanx-v1 用 prompt
-            var inputObj = IsQwenImage(_model)
+            var inputObj = IsQwenImage(model)
                 ? (object)new
                 {
                     messages = new[]
@@ -115,9 +110,9 @@ namespace Core.Infrastructure.AI.Bailian
                 : new { prompt = request.Prompt };
 
             var crossSize = ConvertSize(options?.ImageSize?.ToString());
-            var submit = await SendAsync(HttpMethod.Post, ResolveSubmitPath(_model), new
+            var submit = await SendAsync(HttpMethod.Post, ResolveSubmitPath(model), new
             {
-                model = _model,
+                model = model,
                 input = inputObj,
                 parameters = new
                 {

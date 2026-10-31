@@ -9,6 +9,7 @@ import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import ImageUpload from '@/components/upload/ImageUpload.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import httpClient from '@/request/http'
 import { useUserStore } from '@/stores/user'
 import LoginLogs from './components/LoginLogs.vue'
@@ -43,6 +44,7 @@ const userStore = useUserStore()
 const route = useRoute()
 const router = useRouter()
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 
 // 右侧分区导航（activeTab 真切换，替换原滚动锚点）
 const activeTab = ref<'basic' | 'security' | 'bindings' | 'logs' | 'cancel'>(
@@ -361,7 +363,7 @@ onMounted(() => {
               <span class="card-title">{{ $t('account.profile.tabs.basic') }}</span>
             </template>
 
-            <el-form ref="formRef" :model="profile" :rules="rules" label-width="120px" class="profile-form">
+            <el-form ref="formRef" :model="profile" :rules="rules" :label-width="formLabelWidth" class="profile-form">
               <el-row :gutter="24">
                 <el-col :xs="24">
                   <el-form-item :label="$t('account.profile.realName')" prop="realName">
@@ -480,7 +482,7 @@ onMounted(() => {
         class="mb10"
         :title="$t('account.profile.cancelDialogTip')"
       />
-      <el-form label-width="120px">
+      <el-form :label-width="formLabelWidth">
         <el-form-item :label="$t('account.profile.loginPassword')">
           <el-input v-model="cancelForm.password" type="password" show-password :placeholder="$t('account.profile.placeholderPassword')" />
         </el-form-item>

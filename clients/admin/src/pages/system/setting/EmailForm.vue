@@ -6,6 +6,7 @@ import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { ConfigApi } from '@/api/generated/system'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 
 /** 邮箱设置配置子表单：自包含 model/rules/load/save，由父容器统一编排加载与保存 */
 defineOptions({ name: 'EmailForm' })
@@ -13,6 +14,7 @@ defineOptions({ name: 'EmailForm' })
 const configApi = createApi(ConfigApi)
 const formRef = ref<FormInstance | null>(null)
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 
 const rules: FormRules = {
   emailSmtp: [{ required: true, message: t('system.setting.email.validate.enterSmtp'), trigger: 'blur' }],
@@ -53,7 +55,7 @@ defineExpose({ load, save })
 </script>
 
 <template>
-  <el-form ref="formRef" :model="model" :rules="rules" label-width="180px">
+  <el-form ref="formRef" :model="model" :rules="rules" :label-width="formLabelWidth">
     <el-card shadow="never" class="setting-card">
       <template #header>
         <span>{{ $t('system.setting.email.service') }}</span>

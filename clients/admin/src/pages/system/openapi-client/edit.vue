@@ -9,6 +9,7 @@ import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { OpenApiClientApi } from '@/api/generated/system'
 import PageForm from '@/components/layout/PageForm.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 
 /** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
 type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
@@ -51,6 +52,7 @@ const openApiClientApi = createApi(OpenApiClientApi)
 */
 
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
 const editFormRef = ref<FormInstance | null>(null) // 表单引用
 const activeTab = ref('info')// 弹窗可见性控制 (双向绑定)
@@ -318,7 +320,7 @@ onMounted(async () => {
       @closed="handleClosed"
     >
       <PageForm pure>
-        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="180px" @submit.prevent>
+        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" :label-width="formLabelWidth" @submit.prevent>
           <el-tabs v-model="activeTab" class="pure-tabs">
             <el-tab-pane :label="$t('common.tabs.info') || '基本信息'" name="info">
               <div class="tab-content">

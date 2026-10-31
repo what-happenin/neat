@@ -13,6 +13,7 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
 import { DIALOG_WIDTH } from '@/constants/layout'
 
@@ -56,6 +57,7 @@ interface SendMessageModel {
 
 const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 const userMessageApi = createApi(UserMessageApi)
 const identityUserApi = createApi(IdentityUserApi)
 const proTableRef = ref<{ clearSelection: () => void }>()
@@ -483,7 +485,7 @@ onMounted(() => {
       destroy-on-close
     >
       <PageForm pure>
-        <el-form ref="sendFormRef" :model="datas.sendModel" :rules="sendRules" label-width="180px" @submit.prevent>
+        <el-form ref="sendFormRef" :model="datas.sendModel" :rules="sendRules" :label-width="formLabelWidth" @submit.prevent>
           <div class="form-wrapper">
             <el-form-item prop="userIds" :label="$t('notification.userMessage.receiver')">
               <el-select

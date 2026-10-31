@@ -19,6 +19,7 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import TableActionGroup from '@/components/table/TableActionGroup.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
 import { useListPageReturn } from '@/composables/useListReturn'
 import { findEnumI18nKey, findEnumTagType, USER_ACCOUNT_STATUS_META } from '@/constants/enum-i18n'
@@ -95,6 +96,7 @@ interface UserQuery {
 */
 const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 const route = useRoute()
 const tableRef = ref<{ clearSelection: () => void }>()
 const identityUserApi = createApi(IdentityUserApi)
@@ -668,7 +670,7 @@ function getStatusType(val: number) {
 
     <!-- 批量状态对话框 -->
     <el-dialog v-model="datas.batchStatusDialogVisible" :title="$t('identity.user.dialog.batchStatus')" :width="DIALOG_WIDTH.sm">
-      <el-form label-width="180px">
+      <el-form :label-width="formLabelWidth">
         <el-form-item :label="$t('identity.user.dialog.accountStatus')">
           <el-radio-group v-model="datas.batchStatus">
             <el-radio-button v-for="opt in statusOptions" :key="opt.value" :value="opt.value">
