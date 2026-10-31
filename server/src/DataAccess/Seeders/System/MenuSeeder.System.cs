@@ -22,7 +22,8 @@ namespace DataAccess.Seeders.System
         /// </summary>
         private static List<MenuNode> GetAiMenus()
         {
-            var root = new MenuNode(900, "AI 助手", "ai_root", "", "", "Aim", "ParentView", "", "Ai", "show")
+            // 图标用 CPU：AI 助手强调"算力/模型"语义，比准星（Aim）更贴切
+            var root = new MenuNode(900, "AI 助手", "ai_root", "", "", "Cpu", "ParentView", "", "Ai", "show")
             {
                 SortOrder = 70,
                 IsSystem = false

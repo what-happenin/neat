@@ -2,6 +2,7 @@
 import { watch } from 'vue'
 import { useRoute } from 'vue-router'
 import PageContainer from '@/components/layout/PageContainer.vue'
+import { CHAT_ATTACHMENT_ENABLED } from '@/constants/ai'
 import ChatHeader from './components/ChatHeader.vue'
 import ChatInput from './components/ChatInput.vue'
 import ChatMessageList from './components/ChatMessageList.vue'
@@ -9,9 +10,8 @@ import ChatSidebar from './components/ChatSidebar.vue'
 import { useAiChat } from './composables/useAiChat'
 
 /**
- * AI 对话页（高保真原型）。
- * 布局：左侧会话侧栏 + 右侧（头部 / 消息流 / 输入区）。
- * 业务逻辑收敛在 useAiChat：会话本地持久化、多轮提交、打字机、附件上传。
+ * AI 对话页：左侧会话侧栏 + 右侧（头部 / 消息流 / 输入区）。
+ * 业务逻辑收敛在 useAiChat：会话本地持久化、多轮流式对话（SSE）、附件上传（受开关控制）。
  */
 const route = useRoute()
 const {
@@ -26,6 +26,7 @@ const {
   removeSession,
   clearSession,
   sendMessage,
+  stopGenerating,
   uploadAttachment,
 } = useAiChat()
 
@@ -62,9 +63,10 @@ watch(
         <ChatInput
           v-model="input"
           :sending="sending"
-          :upload="uploadAttachment"
+          :upload="CHAT_ATTACHMENT_ENABLED ? uploadAttachment : undefined"
           class="chat-footer"
           @send="sendMessage"
+          @stop="stopGenerating"
         />
       </div>
     </div>

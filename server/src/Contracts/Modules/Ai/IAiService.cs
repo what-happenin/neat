@@ -16,7 +16,15 @@ namespace Contracts.Modules.Ai
         Task<AiChatResponseDto> ChatAsync(AiChatRequestDto request, CancellationToken ct = default);
 
         /// <summary>
-        /// 文生图：按描述生成图片
+        /// 对话（流式）：按消息历史逐段产出思考（reasoning）与正文（content）增量，最后 done / error 收尾
+        /// </summary>
+        /// <param name="request">对话请求（含消息历史）</param>
+        /// <param name="ct">取消令牌</param>
+        /// <returns>流式事件序列</returns>
+        IAsyncEnumerable<AiChatStreamEventDto> ChatStreamAsync(AiChatRequestDto request, CancellationToken ct = default);
+
+        /// <summary>
+        /// 文生图：按描述生成图片（返回前会转存到站内存储，避免依赖供应商临时地址）
         /// </summary>
         /// <param name="request">文生图请求（描述/尺寸）</param>
         /// <param name="ct">取消令牌</param>
