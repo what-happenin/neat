@@ -81,9 +81,10 @@ const rules: FormRules = {
 
 async function load() {
   // 端点 /api/admin/system/config/ai 为本版本新增，尚未重新执行 openapi 生成（pnpm gen:system）；
-  // 此处经 http 层直调，重新生成后可切换为 ConfigApi 的 generated 方法。
+  // 此处经 http 层直调。注意：service 实例的响应拦截器已 return response.data 解包，
+  // 直接拿 res 即业务数据，不能再取 res.data（generated API 返回的是 AxiosResponse 才需要 .data）。
   const res = await service.get('/api/admin/system/config/ai')
-  const data = (res.data as Record<string, any>) || {}
+  const data = (res as unknown as Record<string, any>) || {}
   model.chatSettings = data.chatSettings ?? emptyGroup()
   model.visionSettings = data.visionSettings ?? emptyGroup()
   model.imageSettings = data.imageSettings ?? emptyGroup()
