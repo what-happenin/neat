@@ -273,10 +273,10 @@ async function deleteItem(row: JobItemRow) {
   ElMessage.success(proxy.$t('jobs.item.messages.deletedMock'))
 }
 
-// 实时更新逻辑
+// 实时更新逻辑：jobId 可能是 number 或 string（实时通道），统一转数字后严格比较
 function handleJobProgress(data: unknown) {
   const d = (data || {}) as JobRealtimePayload
-  if (d.jobId && d.jobId == currentId.value) {
+  if (d.jobId && Number(d.jobId) === currentId.value) {
     if (typeof d.progress === 'number')
       job.progress = d.progress
     // ... 更新其他字段
@@ -285,7 +285,7 @@ function handleJobProgress(data: unknown) {
 
 function handleJobCompleted(data: unknown) {
   const d = (data || {}) as JobRealtimePayload
-  if (d.jobId && d.jobId == currentId.value) {
+  if (d.jobId && Number(d.jobId) === currentId.value) {
     handleJobProgress(data)
     initItems() // 刷新列表
     initJob() // 刷新状态

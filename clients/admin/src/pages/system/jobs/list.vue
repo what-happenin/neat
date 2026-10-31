@@ -166,7 +166,7 @@ function handleJobProgress(data: unknown) {
   const d = (data || {}) as JobRealtimePayload
   if (!d.jobId)
     return
-  const job = datas.listData.find(j => j.id == d.jobId)
+  const job = datas.listData.find(j => j.id === Number(d.jobId))
   if (job) {
     if (d.progress !== undefined)
       job.progress = d.progress

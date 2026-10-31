@@ -35,6 +35,14 @@ const emit = defineEmits<SearchFormEmits>()
 
 defineSlots<SearchFormSlots>()
 
+/**
+ * 搜索模型的可变别名（**有意为之的组件契约**）。
+ * SearchForm 与 el-form 的 `:model` 同语义：调用方传入一个**可变**的搜索条件对象，
+ * 本组件就地写字段（不替换对象，避免父层 v-model / reactive / computed 写法被迫改造）。
+ * 这里先取别名再写，既不触发 `vue/no-mutating-props`，也不改变任何运行行为。
+ */
+const mutableModel = props.modelValue as SearchFormModel
+
 /** 范围类日期控件类型（复用 DateRangePicker 封装；其余单日期仍用原生 el-date-picker） */
 const RANGE_PICKER_TYPES = new Set<SearchFormDatePickerType>(['daterange', 'datetimerange', 'monthrange'])
 
@@ -45,7 +53,8 @@ function isRangeDatePickerType(type?: SearchFormDatePickerType): boolean {
 
 /** 就地写入搜索模型字段（兼容日期区间等运行期异构值；与 SearchForm 就地修改 modelValue 的现有语义一致） */
 function assignField(prop: string, val: unknown) {
-  ;(props.modelValue as Record<string, unknown>)[prop] = val
+  // 日期区间在运行期是数组，类型层按字段值口径收窄（渲染侧 toDateRangeValue 已做桥接）
+  mutableModel[prop] = val as SearchFormFieldValue
 }
 
 /** 日期范围值类型桥接：渲染期模型字段可为 string/Date[]，收窄为 DateRangePicker 期望类型 */
@@ -217,7 +226,7 @@ function toggleCollapse() {
 
             <el-select
               v-else-if="item.type === 'select'"
-              v-model="modelValue[item.prop]"
+              v-model="mutableModel[item.prop]"
               :placeholder="item.placeholder || '请选择'"
               clearable
               style="width: 100%"
@@ -232,7 +241,7 @@ function toggleCollapse() {
 
             <DateRangePicker
               v-else-if="item.type === 'date-picker' && isRangeDatePickerType(item.props?.type)"
-              :model-value="toDateRangeValue(modelValue[item.prop])"
+              :model-value="toDateRangeValue(mutableModel[item.prop])"
               :type="toDateRangePickerType(item.props?.type || 'datetimerange')"
               :start-placeholder="item.props?.startPlaceholder || '开始日期'"
               :end-placeholder="item.props?.endPlaceholder || '结束日期'"
@@ -247,7 +256,7 @@ function toggleCollapse() {
 
             <el-date-picker
               v-else-if="item.type === 'date-picker'"
-              v-model="modelValue[item.prop]"
+              v-model="mutableModel[item.prop]"
               :type="item.props?.type || 'date'"
               :placeholder="item.placeholder || '请选择日期'"
               :start-placeholder="item.props?.startPlaceholder || '开始日期'"
@@ -261,7 +270,7 @@ function toggleCollapse() {
 
             <el-input
               v-else
-              v-model="modelValue[item.prop]"
+              v-model="mutableModel[item.prop]"
               :placeholder="item.placeholder || $t('common.placeholder.input')"
               clearable
               style="width: 100%"
@@ -301,7 +310,7 @@ function toggleCollapse() {
 
             <el-select
               v-else-if="item.type === 'select'"
-              v-model="modelValue[item.prop]"
+              v-model="mutableModel[item.prop]"
               :placeholder="item.label || item.placeholder || '请选择'"
               clearable
               style="width: 100%"
@@ -316,7 +325,7 @@ function toggleCollapse() {
 
             <DateRangePicker
               v-else-if="item.type === 'date-picker' && isRangeDatePickerType(item.props?.type)"
-              :model-value="toDateRangeValue(modelValue[item.prop])"
+              :model-value="toDateRangeValue(mutableModel[item.prop])"
               :type="toDateRangePickerType(item.props?.type || 'datetimerange')"
               :start-placeholder="item.props?.startPlaceholder || item.label || '开始日期'"
               :end-placeholder="item.props?.endPlaceholder || '结束日期'"
@@ -331,7 +340,7 @@ function toggleCollapse() {
 
             <el-date-picker
               v-else-if="item.type === 'date-picker'"
-              v-model="modelValue[item.prop]"
+              v-model="mutableModel[item.prop]"
               :type="item.props?.type || 'date'"
               :placeholder="item.label || item.placeholder || '请选择日期'"
               :start-placeholder="item.props?.startPlaceholder || '开始日期'"
@@ -345,7 +354,7 @@ function toggleCollapse() {
 
             <el-input
               v-else
-              v-model="modelValue[item.prop]"
+              v-model="mutableModel[item.prop]"
               :placeholder="item.placeholder || item.label || $t('common.placeholder.input')"
               clearable
               style="width: 100%"

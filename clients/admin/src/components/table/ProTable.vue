@@ -89,8 +89,8 @@ export interface ProTableEmits<T = ProTableRow> {
   'update:page': [val: number]
   'update:pageSize': [val: number]
   'refresh': []
-  'selection-change': [val: T[]]
-  'sort-change': [val: SortChange]
+  'selectionChange': [val: T[]]
+  'sortChange': [val: SortChange]
 }
 
 /** ProTable 插槽 */
@@ -157,12 +157,12 @@ function handleCurrentChange(val: number) {
 
 // 处理多选框变化 (Selection Change)
 function handleSelectionChange(val: T[]) {
-  emit('selection-change', val)
+  emit('selectionChange', val)
 }
 
 // 处理排序变化 (Sort Change)
 function handleSortChange(val: SortChange) {
-  emit('sort-change', val)
+  emit('sortChange', val)
 }
 
 // 暴露 Table 实例方法 (Expose Table Methods)

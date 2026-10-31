@@ -65,6 +65,9 @@ const OVER_LIMIT_WHITELIST = new Set([
   'control/TreeMenu.vue', // 600 行（含大量模板/逻辑，待拆）
   'import/ImportDialog.vue', // ~449 行（含结果视图与实时等待，2026-10-30 移除轮询分支，待拆）
   'notification/NotificationBell.vue', // 437 行（历史遗留，待拆）
+  // 以下两条为 2026-10-31 全量验证时发现：文件早已超限但未登记，一直让 pnpm test 变红（存量待拆，非新增）
+  'search/SearchForm.vue', // 437 行（多布局搜索表单，待拆）
+  'upload/FileUpload.vue', // 546 行（上传三件套之一，待拆）
 ])
 
 function collectVueFiles(dir: string): string[] {

@@ -14,8 +14,8 @@ import { loadFile } from '@/utils/url/file-url'
  * showActions 为预留占位 prop（默认 false），后续扩展（如"下载 / 复制链接"）时再渲染操作区。
  */
 export interface ImageGalleryProps {
-  /** 原始图片路径集合（相对 / 绝对，内部 loadFile 拼接） */
-  urls: string[]
+  /** 原始图片路径集合（相对 / 绝对，内部 loadFile 拼接）；不传等同空集合 */
+  urls?: string[]
   /** 网格列数；0 表示按容器宽度自适应（auto-fill 最小 160px） */
   columns?: number
   /** 网格间距（px） */
