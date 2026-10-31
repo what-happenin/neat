@@ -14,6 +14,7 @@ using System.ComponentModel.DataAnnotations;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Core.Models;
 using Core.Enums;
+using Core.Constants;
 
 namespace Services.Modules.Identity
 {
@@ -134,11 +135,10 @@ namespace Services.Modules.Identity
                 throw new ResponseException(_textProvider.Get("System.ManagerRole.DuplicateName"));
             }
 
-            // M8：内置角色禁止改名与改数据范围（其余无害字段如 Title/排序/描述 允许修改）
+            // 内置角色只锁「名称/标识」（程序引用锚点，改了会断鉴权）；标题/排序/描述与数据范围允许调整
             if (model.IsSystem == 1)
             {
                 modelDto.Name = model.Name;
-                modelDto.DataScope = model.DataScope;
             }
 
             //将DTO映射到源数据
@@ -175,11 +175,10 @@ namespace Services.Modules.Identity
                 throw new ResponseException(errors);
             }
 
-            // M8：内置角色禁止改名与改数据范围（其余无害字段允许局部更新）
+            // 内置角色只锁「名称/标识」；数据范围与权限允许调整
             if (model.IsSystem == 1)
             {
                 dtoToPatch.Name = model.Name;
-                dtoToPatch.DataScope = model.DataScope;
             }
 
             _mapper.Map(dtoToPatch, model);
@@ -265,10 +264,19 @@ namespace Services.Modules.Identity
             var role = await _roleManager.FindByIdAsync(dto.RoleId.ToString())
                 ?? throw new ResponseException(_textProvider.Get("System.ManagerRole.NotFound"));
 
-            // M8：内置角色禁止修改权限与数据范围
-            if (role.IsSystem == 1)
+            // 只有超级管理员保持只读：它在 PermissionAuthorizationHandler 里按角色名直通，
+            // 允许配置只会制造“改了不生效”的假象。Member / SystemAdmin 允许调整（含数据范围与菜单权限）。
+            if (string.Equals(role.Name, RoleNames.SuperAdmin, StringComparison.OrdinalIgnoreCase))
             {
                 throw new ResponseException(_textProvider.Get("Identity.Role.SystemRoleCannotModifyPermission"));
+            }
+
+            // 防自锁：SystemAdmin 必须保留「角色授权」权限，否则去掉后再也进不了授权页（只能靠超管救）
+            if (string.Equals(role.Name, RoleNames.SystemAdmin, StringComparison.OrdinalIgnoreCase)
+                && dto.MenuIds != null
+                && !dto.MenuIds.Contains(Permissions.Identity.Role.Auth, StringComparer.OrdinalIgnoreCase))
+            {
+                throw new ResponseException(_textProvider.Get("Identity.Role.SystemAdminMustKeepAuth"));
             }
 
             // M7：用事务包住 DataScope 更新与 Claim 覆盖写入，中途失败可整体回滚（对齐 IdentityUserService 范式）

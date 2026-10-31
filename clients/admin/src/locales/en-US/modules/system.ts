@@ -183,7 +183,7 @@ export default {
       tips: {
         regStatus: 'Open: visitors can self-register accounts; Closed: only administrators can create accounts through the backend.',
         regVerify: 'Manual review: new accounts must be approved by an administrator before activation.',
-        defaultRole: 'The role automatically assigned to newly registered accounts (e.g. Member).',
+        defaultRole: 'The role automatically assigned to newly registered accounts (choose from the list; empty falls back to Member).',
         regInterval: 'Allowed registrations per hour from the same IP address. 0 means unlimited.',
         reservedKeywords: 'Reserved words that cannot be used as usernames, comma separated.',
         enableAgreement: 'When enabled, users must check the registration agreement on the registration page before submitting.',
@@ -201,7 +201,7 @@ export default {
         enableForcePasswordChange: 'When enabled, newly created or reset accounts must change their initial password at first login.',
       },
       placeholder: {
-        defaultRole: 'Default role name for registered users (e.g. Member)',
+        defaultRole: 'Select a role; empty falls back to Member',
         regInterval: 'IP registration interval limit (hours), 0 = unlimited',
         reservedKeywords: 'Reserved username keywords, comma separated',
         agreementContent: 'Registration license agreement content',

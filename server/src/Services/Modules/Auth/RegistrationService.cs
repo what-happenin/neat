@@ -1,4 +1,5 @@
 using Contracts;
+using Contracts.Foundation.Security;
 using Contracts.Modules.Auth;
 using Core.Constants;
 using Core.Exceptions;
@@ -21,6 +22,7 @@ namespace Services.Modules.Auth
         IIdentityUserService identityUserService,
         ICacheService cacheService,
         IAuthSessionService authSessionService,
+        ITokenService tokenService,
         ITextProvider textProvider) : IRegistrationService
     {
         private readonly UserManager<ApplicationUser> _userManager = userManager;
@@ -29,6 +31,7 @@ namespace Services.Modules.Auth
         private readonly IIdentityUserService _identityUserService = identityUserService;
         private readonly ICacheService _cacheService = cacheService;
         private readonly IAuthSessionService _authSessionService = authSessionService;
+        private readonly ITokenService _tokenService = tokenService;
         private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
@@ -68,11 +71,22 @@ namespace Services.Modules.Auth
 
             await MarkRegisterIntervalAsync(registerConfig);
 
-            return new UserRegisterResultDto
+            // 注册审核开启时账号为待审核，不能登录；关闭时注册即登录（令牌必须由后端签发：
+            // 登录接口要图形验证码，前端无法代填，也就无法"注册后自动调登录"）
+            var pendingReview = registerConfig?.RegVerify == 1;
+            var result = new UserRegisterResultDto
             {
                 Id = created.Id,
-                UserName = created.UserName
+                UserName = created.UserName,
+                PendingReview = pendingReview
             };
+
+            if (!pendingReview)
+            {
+                result.Tokens = await _tokenService.CreateTokenAsync(created.Id);
+            }
+
+            return result;
         }
 
         /// <summary>

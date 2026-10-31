@@ -176,7 +176,8 @@ namespace Services.Modules.Identity
         /// 1. 管理端建号（useSubmittedPassword=false，D-1）：统一走「全局默认密码」创建，忽略 DTO 里的 Password 字段，
         ///    需要自定义初始密码用「重置密码」操作；是否标记强制首次改密由全局开关（EnableForcePasswordChange）控制。
         /// 2. 公开注册（useSubmittedPassword=true）：尊重用户提交的密码，并按动态安全策略档位校验复杂度
-        ///    （IdentityUserService.AddAsync 是注册/建号密码校验的统一收口，见 UserRegisterDto 备注）。
+        ///    （IdentityUserService.AddAsync 是注册/建号密码校验的统一收口，见 UserRegisterDto 备注）；
+        ///    密码是用户自己定的，**不打强制改密标**。
         /// </remarks>
         public async Task<IdentityUsersDto> AddAsync(IdentityUsersEditDto modelDto, bool useSubmittedPassword = false)
         {
@@ -239,8 +240,9 @@ namespace Services.Modules.Identity
                     RealName = modelDto.RealName,
                     Avatar = modelDto.Avatar,
                     IsAudit = modelDto.IsAudit,
-                    // 是否强制首次改密由全局开关控制（D-4）
-                    ForceChangePassword = await IsForcePasswordChangeEnabledAsync(),
+                    // 是否强制首次改密：仅「管理员建号/导入」等非用户自设密码场景生效（D-4）；
+                    // 公开注册（useSubmittedPassword=true）用自己的密码且已过复杂度校验，强制改密无意义
+                    ForceChangePassword = !useSubmittedPassword && await IsForcePasswordChangeEnabledAsync(),
                     LockoutEnabled = true
                 };
 
@@ -775,7 +777,8 @@ namespace Services.Modules.Identity
         public async Task<AccountProfileDto> GetProfileAsync()
         {
             var user = await RequireCurrentUserAsync();
-            return MapProfile(user);
+            var roles = await GetRoleDisplayNamesAsync(user);
+            return MapProfile(user, roles);
         }
 
         /// <summary>
@@ -801,7 +804,8 @@ namespace Services.Modules.Identity
                 throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
             }
 
-            return MapProfile(user);
+            var roles = await GetRoleDisplayNamesAsync(user);
+            return MapProfile(user, roles);
         }
 
         /// <summary>
@@ -1184,7 +1188,7 @@ namespace Services.Modules.Identity
         /// <summary>
         /// 用户实体 → 个人资料 DTO（联系方式的输出做脱敏处理）
         /// </summary>
-        private static AccountProfileDto MapProfile(ApplicationUser user) => new()
+        private static AccountProfileDto MapProfile(ApplicationUser user, IReadOnlyList<string> roles) => new()
         {
             Id = user.Id,
             UserCode = user.UserCode,
@@ -1192,8 +1196,27 @@ namespace Services.Modules.Identity
             RealName = user.RealName,
             Avatar = user.Avatar,
             Email = SensitiveDataMasker.MaskEmail(user.Email),
-            Phone = SensitiveDataMasker.MaskPhone(user.PhoneNumber)
+            Phone = SensitiveDataMasker.MaskPhone(user.PhoneNumber),
+            Roles = [.. roles]
         };
+
+        /// <summary>
+        /// 取用户角色的显示名（Title 优先，回退 Name）。
+        /// </summary>
+        /// <remarks>只读查询，用于个人资料页展示"我是什么角色"；不参与鉴权。</remarks>
+        private async Task<IReadOnlyList<string>> GetRoleDisplayNamesAsync(ApplicationUser user)
+        {
+            var roleNames = await _userManager.GetRolesAsync(user);
+            if (roleNames.Count == 0)
+            {
+                return [];
+            }
+
+            return await _roleManager.Roles
+                .Where(r => r.Name != null && roleNames.Contains(r.Name))
+                .Select(r => r.Title ?? r.Name!)
+                .ToListAsync();
+        }
 
         /// <summary>
         /// 追加注销后缀，用于释放唯一字段占用

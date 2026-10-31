@@ -183,7 +183,7 @@ export default {
       tips: {
         regStatus: '开放：访客可自助注册账号；关闭：仅由管理员后台建号',
         regVerify: '人工审核：新注册账号需管理员审核通过后启用',
-        defaultRole: '注册成功的新账号自动加入的角色（如 Member）',
+        defaultRole: '注册成功的新账号自动加入的角色（下拉选；留空则按普通用户 Member 处理）',
         regInterval: '同一 IP 每小时允许注册次数，0 表示不限制',
         reservedKeywords: '不允许注册为用户名的保留词，逗号分隔',
         enableAgreement: '开启后注册页面需勾选同意注册协议方可提交',
@@ -201,7 +201,7 @@ export default {
         enableForcePasswordChange: '开启后，新建与被重置密码的账号首次登录必须修改初始密码',
       },
       placeholder: {
-        defaultRole: '注册用户默认角色名（如 Member）',
+        defaultRole: '请选择角色；留空则按普通用户（Member）注册',
         regInterval: 'IP注册间隔限制(小时)，0不限制',
         reservedKeywords: '用户名保留关键字，逗号分隔',
         agreementContent: '注册许可协议内容',

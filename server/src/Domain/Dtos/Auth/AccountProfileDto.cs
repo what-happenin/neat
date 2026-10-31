@@ -41,6 +41,11 @@ namespace Domain.Dtos.Auth
         /// 手机号（脱敏）
         /// </summary>
         public string? Phone { get; set; }
+
+        /// <summary>
+        /// 角色显示名集合（Title 优先，回退 Name；多角色为多项）
+        /// </summary>
+        public List<string> Roles { get; set; } = [];
     }
 
     /// <summary>

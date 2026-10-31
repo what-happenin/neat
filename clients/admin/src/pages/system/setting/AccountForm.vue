@@ -2,19 +2,55 @@
 import type { FormInstance, FormRules } from 'element-plus'
 import type { AccountRegisterConfig, AccountSettingConfigDto, SecurityPolicyConfig } from '@/api/generated/system'
 import { QuestionFilled } from '@element-plus/icons-vue'
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
-import { ConfigApi } from '@/api/generated/system'
+import { ConfigApi, RoleApi } from '@/api/generated/system'
 import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 
 /** 账号设置配置子表单：注册/验证码/欢迎消息/注册协议 + 安全策略（保存时并行提交两组配置） */
 defineOptions({ name: 'AccountForm' })
 
 const configApi = createApi(ConfigApi)
+const roleApi = createApi(RoleApi)
 const formRef = ref<FormInstance | null>(null)
 const { t } = useI18n()
 const { formLabelWidth } = useFormLabelWidth()
+
+/** 角色下拉项（label 用 Title，value 用 Name —— 后端存角色标识 Name） */
+interface RoleOption {
+  name?: string
+  title?: string
+}
+
+const roleOptions = ref<RoleOption[]>([])
+
+/**
+ * 加载角色下拉选项（一次性取前 200 条，足够选择；失败不阻塞页面，留空即由注册逻辑回退 Member）。
+ */
+async function loadRoleOptions() {
+  try {
+    const res = await roleApi.apiAdminIdentityRolesGet(
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      1,
+      200,
+    )
+    const list = (res.data as unknown as RoleOption[] | undefined) || []
+    roleOptions.value = list.filter(r => !!r.name)
+  }
+  catch {
+    // 角色列表加载失败：保持空下拉，留空即回退默认角色（Member）
+    roleOptions.value = []
+  }
+}
+
+onMounted(loadRoleOptions)
 
 const rules: FormRules = {
   // 与后端 AccountRegisterConfig [Required] 对齐的必填校验
@@ -153,7 +189,20 @@ defineExpose({ load, save })
                 </el-tooltip>
               </span>
             </template>
-            <el-input v-model="model.defaultRole" :placeholder="$t('system.setting.account.placeholder.defaultRole')" />
+            <el-select
+              v-model="model.defaultRole"
+              :placeholder="$t('system.setting.account.placeholder.defaultRole')"
+              clearable
+              filterable
+              style="width: 100%"
+            >
+              <el-option
+                v-for="role in roleOptions"
+                :key="role.name"
+                :label="role.title || role.name"
+                :value="role.name"
+              />
+            </el-select>
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="12">

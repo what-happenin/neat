@@ -11,6 +11,8 @@ export default {
       cancel: 'Delete Account',
     },
     unnamed: 'Unnamed',
+    /** 用户编码前缀 */
+    userCodeLabel: 'ID: ',
     phoneUnbound: 'Phone not bound',
     emailUnbound: 'Email not bound',
     recentLogin: 'Recent Login',
@@ -128,6 +130,8 @@ export default {
     registerPasswordPlaceholder: 'Set a password (at least 8 characters with letters and digits)',
     registerSubmit: 'Register',
     registerSuccess: 'Registration successful, please log in (if review is enabled, you can log in only after approval)',
+    registerSuccessAutoLogin: 'Registration successful, signing you in…',
+    registerPending: 'Registration successful. You can log in once an administrator approves it.',
     registerGoLogin: 'Already have an account? Log in',
     registerValidateUserNameRequired: 'Please input the username',
     registerValidateUserNameLength: 'Length must be between 3 and 20 characters',

@@ -30,6 +30,17 @@ namespace DataAccess.Seeders.System
         /// </summary>
         private const string PermissionClaimType = "Permission";
 
+        /// <summary>
+        /// 额外授予的「只读页面」权限码：这些菜单的 Permission 不以 :view 结尾（动作名即页面本身），
+        /// 会被 <see cref="IsValidViewPermission"/> 过滤掉，但对审计角色属于安全的只读能力。
+        /// 注意：不包含 <c>system:devtool:codegen:execute</c>（执行生成会写文件，属写操作）。
+        /// </summary>
+        private static readonly string[] ReadOnlyPagePermissions =
+        [
+            Permissions.System.DevTool.CodeGen,
+            Permissions.System.DevTool.Components
+        ];
+
         public async Task SeedAsync()
         {
             // 1. 定位 Auditor 角色（按名称，避免依赖主键）
@@ -53,9 +64,11 @@ namespace DataAccess.Seeders.System
                 .Distinct()
                 .ToListAsync();
 
-            // 仅保留规范权限码（如 identity:user:view），剔除含占位符/非权限串的杂质行
+            // 仅保留规范权限码（如 identity:user:view），剔除含占位符/非权限串的杂质行；
+            // 再合并“动作名不是 view 但语义只读”的页码（代码生成 / 组件库）。
             var viewPermissions = menuPermissions
                 .Where(IsValidViewPermission)
+                .Concat(ReadOnlyPagePermissions)
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList();
 

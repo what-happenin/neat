@@ -53,7 +53,13 @@ const OAUTH_BUILTIN_PROVIDERS = ['github', 'google']
 const oauthCallbackUrl = `${window.location.origin}/oauth-callback.html`
 
 // 模型显式声明类型，允许 codeKey/codeValue 由 null 被验证码接口赋值
-const model = reactive<LoginModel>({ userName: 'admin', password: 'admin888', codeKey: null, codeValue: null })
+// 注册待审核跳回登录页时会带 ?userName=xxx，这里预填用户名（密码不回填）
+const model = reactive<LoginModel>({
+  userName: typeof route.query.userName === 'string' && route.query.userName ? route.query.userName : 'admin',
+  password: 'admin888',
+  codeKey: null,
+  codeValue: null,
+})
 
 const datas = reactive({
   btnLoading: false,

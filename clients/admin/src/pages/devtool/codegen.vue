@@ -320,7 +320,13 @@ function highlightCode(fileName: string, content: string): string {
               <el-button type="primary" :loading="loading" @click="handlePreview">
                 预览代码
               </el-button>
-              <el-button type="success" :loading="generating" @click="handleGenerate">
+              <!-- 执行会写文件：单独权限码控制，只读角色（如审计/演示）看不到此按钮 -->
+              <el-button
+                v-permission="'system:devtool:codegen:execute'"
+                type="success"
+                :loading="generating"
+                @click="handleGenerate"
+              >
                 执行生成
               </el-button>
             </el-form-item>

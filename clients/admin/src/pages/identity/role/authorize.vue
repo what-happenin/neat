@@ -93,7 +93,9 @@ const datas = reactive({
   })),
 })
 
-const isBuiltInRole = computed(() => datas.isSystem === 1)
+// 只有超级管理员保持只读：它在后端按角色名直通（RoleNames.SuperAdmin = "SuperAdmin"），配置了也不生效；
+// 其他角色（含内置 Member / SystemAdmin）允许调整数据范围与菜单权限。
+const isSuperAdminRole = computed(() => datas.roleName === 'SuperAdmin')
 const builtInRoleTip = t('identity.role.tips.builtInRoleTip')
 
 // 初始化
@@ -175,7 +177,7 @@ function updateParentState(node: ElNode) {
 
 // 菜单 Checkbox 变更
 function handleMenuCheck(val: boolean, node: ElNode, data: MenuTreeNode) {
-  if (isBuiltInRole.value)
+  if (isSuperAdminRole.value)
     return
 
   // 级联设置所有子孙和资源
@@ -186,7 +188,7 @@ function handleMenuCheck(val: boolean, node: ElNode, data: MenuTreeNode) {
 
 // 资源 Checkbox 变更
 function handleResourceCheck(val: boolean, node: ElNode, data: MenuTreeNode) {
-  if (isBuiltInRole.value)
+  if (isSuperAdminRole.value)
     return
 
   // 当勾选任意资源时，自动勾选本菜单及父级菜单的 Show 资源，保证导航可见
@@ -217,13 +219,13 @@ function handleResourceCheck(val: boolean, node: ElNode, data: MenuTreeNode) {
 
 // 全选/全不选
 function handleSelectAll() {
-  if (isBuiltInRole.value)
+  if (isSuperAdminRole.value)
     return
 
   datas.menuTree.forEach(node => TreeUtils.setNodeAndDescendants(node, true))
 }
 function handleUnselectAll() {
-  if (isBuiltInRole.value)
+  if (isSuperAdminRole.value)
     return
 
   datas.menuTree.forEach(node => TreeUtils.setNodeAndDescendants(node, false))
@@ -246,7 +248,7 @@ function handleCollapseAll() {
 
 // 提交
 async function submitForm() {
-  if (isBuiltInRole.value) {
+  if (isSuperAdminRole.value) {
     proxy.$message.warning(builtInRoleTip)
     return
   }
@@ -331,7 +333,7 @@ onMounted(() => {
         </el-form-item>
 
         <el-alert
-          v-if="isBuiltInRole"
+          v-if="isSuperAdminRole"
           type="warning"
           :closable="false"
           show-icon
@@ -351,7 +353,7 @@ onMounted(() => {
           <el-select
             v-model="datas.model.dataScope"
             :placeholder="$t('identity.role.tips.selectDataScope')"
-            :disabled="isBuiltInRole"
+            :disabled="isSuperAdminRole"
           >
             <el-option v-for="item in datas.dataScopeOptions" :key="item.value" :label="item.label" :value="item.value" />
           </el-select>
@@ -360,10 +362,10 @@ onMounted(() => {
         <el-form-item :label="$t('identity.role.menuPermission')">
           <div class="tree-toolbar">
             <el-button-group size="small">
-              <el-button plain :disabled="isBuiltInRole" @click="handleSelectAll">
+              <el-button plain :disabled="isSuperAdminRole" @click="handleSelectAll">
                 {{ $t('common.selectAll') }}
               </el-button>
-              <el-button plain :disabled="isBuiltInRole" @click="handleUnselectAll">
+              <el-button plain :disabled="isSuperAdminRole" @click="handleUnselectAll">
                 {{ $t('common.unselectAll') }}
               </el-button>
             </el-button-group>
@@ -392,7 +394,7 @@ onMounted(() => {
                   <div class="node-label">
                     <el-checkbox
                       v-model="data.isSelected"
-                      :disabled="isBuiltInRole"
+                      :disabled="isSuperAdminRole"
                       :indeterminate="data._indeterminate"
                       @change="(val: boolean) => handleMenuCheck(val, node, data)"
                       @click.stop
@@ -407,7 +409,7 @@ onMounted(() => {
                       v-for="res in data.resource"
                       :key="res.name"
                       v-model="res.isSelected"
-                      :disabled="isBuiltInRole"
+                      :disabled="isSuperAdminRole"
                       :label="res.title"
                       @change="(val: boolean) => handleResourceCheck(val, node, data)"
                       @click.stop
@@ -421,7 +423,7 @@ onMounted(() => {
       </el-form>
 
       <template #footer>
-        <el-button type="primary" :loading="datas.loading" :disabled="isBuiltInRole" @click="submitForm">
+        <el-button type="primary" :loading="datas.loading" :disabled="isSuperAdminRole" @click="submitForm">
           {{ $t('common.save') }}
         </el-button>
         <el-button plain @click="$nav.back()">

@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using Domain.Dtos.Login;
 
 namespace Domain.Dtos.Auth
 {
@@ -42,5 +43,15 @@ namespace Domain.Dtos.Auth
         /// 用户名
         /// </summary>
         public string? UserName { get; set; }
+
+        /// <summary>
+        /// 是否待审核（注册审核开启时为 true，此时不签发令牌）
+        /// </summary>
+        public bool PendingReview { get; set; }
+
+        /// <summary>
+        /// 注册即登录令牌（仅审核关闭时返回；与登录接口同构，前端可直接存入 userStore）
+        /// </summary>
+        public Tokens? Tokens { get; set; }
     }
 }

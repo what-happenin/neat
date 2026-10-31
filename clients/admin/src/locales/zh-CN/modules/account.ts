@@ -11,6 +11,8 @@ export default {
       cancel: '账号注销',
     },
     unnamed: '未命名',
+    /** 用户编码前缀（原先是裸值，如 U6，用户看不出含义） */
+    userCodeLabel: '编号：',
     phoneUnbound: '手机未绑定',
     emailUnbound: '邮箱未绑定',
     recentLogin: '最近登录',
@@ -128,6 +130,10 @@ export default {
     registerPasswordPlaceholder: '请设置密码（至少8位，含字母和数字）',
     registerSubmit: '注 册',
     registerSuccess: '注册成功，请登录（若开启注册审核，需审核通过后方可登录）',
+    /** 审核关闭：注册即登录，直接进系统 */
+    registerSuccessAutoLogin: '注册成功，正在进入系统…',
+    /** 审核开启：账号待审核，跳登录页预填用户名 */
+    registerPending: '注册成功，管理员审核通过后即可登录',
     registerGoLogin: '已有账号？去登录',
     registerValidateUserNameRequired: '请输入用户名',
     registerValidateUserNameLength: '长度在 3 到 20 个字符',

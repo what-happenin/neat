@@ -24,6 +24,8 @@ interface ProfileModel {
   avatar: string
   email: string
   phone: string
+  /** 角色显示名（服务端 Title 优先，多角色为多项） */
+  roles: string[]
 }
 
 /** 最近登录记录行 */
@@ -67,6 +69,7 @@ const profile = reactive<ProfileModel>({
   avatar: '',
   email: '',
   phone: '',
+  roles: [],
 })
 
 const rules = {
@@ -308,7 +311,17 @@ onMounted(() => {
             <el-tag size="small" effect="plain">
               {{ profile.userName }}
             </el-tag>
-            <span v-if="profile.userCode" class="profile-aside__code">{{ profile.userCode }}</span>
+            <!-- 角色信息：来自 /account/profile 的 roles（Title 优先） -->
+            <el-tag
+              v-for="role in profile.roles"
+              :key="role"
+              size="small"
+              type="info"
+              effect="plain"
+            >
+              {{ role }}
+            </el-tag>
+            <span v-if="profile.userCode" class="profile-aside__code">{{ $t('account.profile.userCodeLabel') }}{{ profile.userCode }}</span>
           </div>
         </div>
 
