@@ -282,7 +282,7 @@ onMounted(() => {
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column :label="$t('identity.menu.sortOrder')" width="100" align="center">
+        <el-table-column :label="$t('identity.menu.sortOrder')" width="120" align="center">
           <template #default="scope">
             <el-input-number
               v-model="scope.row.sortOrder"

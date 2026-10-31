@@ -9,6 +9,7 @@ import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { MenuApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
+import IconPicker from '@/components/control/IconPicker.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { DIALOG_WIDTH } from '@/constants/layout'
@@ -360,13 +361,8 @@ async function submitForm() {
                       </el-col>
                       <el-col :span="12">
                         <el-form-item :label="$t('identity.menu.iconLabel')">
-                          <el-input v-model="datas.model.icon" placeholder="Element Plus Icon (e.g. User)">
-                            <template #prefix>
-                              <el-icon v-if="datas.model.icon">
-                                <component :is="datas.model.icon" />
-                              </el-icon>
-                            </template>
-                          </el-input>
+                          <!-- 图标选择器：支持网格点选，也保留手输兜底（未知图标名可手动输入） -->
+                          <IconPicker v-model="datas.model.icon" />
                         </el-form-item>
                       </el-col>
                     </el-row>
@@ -403,7 +399,8 @@ async function submitForm() {
                           <el-tag v-else type="info">
                             {{ $t('identity.menu.no') }}
                           </el-tag>
-                          <span class="text-xs grey ml-2">{{ $t('identity.menu.tips.systemMenuLocked') }}</span>
+                          <!-- 间距用内联样式：项目未引入 Tailwind，ml-2 等工具类不存在 -->
+                          <span class="menu-system-note">{{ $t('identity.menu.tips.systemMenuLocked') }}</span>
                         </el-form-item>
                       </el-col>
                     </el-row>
@@ -459,12 +456,12 @@ async function submitForm() {
                     <el-row :gutter="20">
                       <el-col :span="12">
                         <el-form-item :label="$t('identity.menu.cacheLabel')">
-                          <el-switch v-model="datas.model.isKeepAlive" inline-prompt :active-text="$t('identity.menu.cache')" :inactive-text="$t('identity.menu.noCache')" :disabled="!!datas.model.isSystem" />
+                          <el-switch v-model="datas.model.isKeepAlive" :disabled="!!datas.model.isSystem" />
                         </el-form-item>
                       </el-col>
                       <el-col :span="12">
                         <el-form-item :label="$t('identity.menu.affixLabel')">
-                          <el-switch v-model="datas.model.isAffix" inline-prompt :active-text="$t('identity.menu.affix')" :inactive-text="$t('identity.menu.noAffix')" :disabled="!!datas.model.isSystem" />
+                          <el-switch v-model="datas.model.isAffix" :disabled="!!datas.model.isSystem" />
                         </el-form-item>
                       </el-col>
                     </el-row>
@@ -472,7 +469,7 @@ async function submitForm() {
                     <el-row :gutter="20">
                       <el-col :span="12">
                         <el-form-item :label="$t('identity.menu.hiddenLabel')">
-                          <el-switch v-model="datas.model.isHidden" inline-prompt :active-text="$t('identity.menu.hidden')" :inactive-text="$t('identity.menu.show')" />
+                          <el-switch v-model="datas.model.isHidden" />
                         </el-form-item>
                       </el-col>
                     </el-row>
@@ -531,6 +528,12 @@ async function submitForm() {
 </template>
 
 <style scoped>
+/* 系统菜单提示文字：与左侧 tag 保持间距；项目未引入 Tailwind，故用 scoped 类控制 */
+.menu-system-note {
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
 /* .label-help {
   display: inline-flex;
   align-items: center;

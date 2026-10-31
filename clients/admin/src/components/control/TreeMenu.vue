@@ -5,6 +5,7 @@ import { ArrowDown } from '@element-plus/icons-vue'
 import { ElCollapseTransition, ElIcon } from 'element-plus'
 import { h, reactive, resolveComponent, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { isKnownIcon } from '@/components/control/icon-picker'
 import { getItem, getJson, setItem, setJson, STORAGE_KEYS } from '../../utils/storage'
 
 /** 菜单节点：在通用树节点基础上补充菜单字段（复用 utils/tree 的 TreeNode） */
@@ -167,9 +168,10 @@ watch(() => props.mini, (val) => {
 }, { immediate: true })
 
 // 菜单图标统一走 Element Plus 图标组件：Icon 字段存组件名（如 User / Setting），
-// 未配置时按“有无可见子项”给出文件夹 / 文档
+// 未知/空图标名回退默认：有可见子项 = 文件夹，叶子 = 文档。
 function iconFor(item: MenuNode | null | undefined): string {
-  if (item && item.icon)
+  // 先过滤掉非法图标名（含存量脏数据），避免 resolveComponent 渲染空白并产生 Vue 告警
+  if (item && item.icon && isKnownIcon(item.icon))
     return item.icon
   const visibleChildren = item && item.children ? item.children.filter(c => !c.isHidden) : []
   return visibleChildren.length > 0 ? 'Folder' : 'Document'
@@ -571,11 +573,6 @@ watch(() => route.path, () => {
     background-color: transparent;
     margin-bottom: 2px;
     transition: all 0.3s ease;
-
-    &.selected {
-        /* background-color: var(--menu-active-bg); 移除父级背景高亮 */
-        /* color: var(--menu-active-text); */
-    }
 
     /* 一级菜单标题 */
     h1 {

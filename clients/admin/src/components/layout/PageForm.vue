@@ -90,10 +90,6 @@ defineSlots<PageFormSlots>()
     }
   }
 
-  .form-body {
-    /* 表单内容区 */
-  }
-
   .card-header {
     display: flex;
     align-items: center;
