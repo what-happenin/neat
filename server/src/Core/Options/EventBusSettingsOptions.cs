@@ -4,11 +4,9 @@ namespace Core.Options
     /// 事件总线设置选项
     /// </summary>
     /// <remarks>
-    /// 对齐 RateLimitSettings / CacheSettings 的形态与语义：
-    /// - <c>Provider = InMemory</c>（默认）：单机单体内部解耦，无需额外中间件容器。
-    /// - <c>Provider = RabbitMQ</c>：为集群 / 多实例部署预留。当前尚未实现 RabbitMqEventBus 实现，
-    ///   配置为 RabbitMQ 时会快速失败（抛 <see cref="global::System.NotSupportedException"/>），
-    ///   绝不静默回退到内存——否则多实例下事件会因跨进程不可达而静默丢失（与"缓存回退内存"相反，事件不可降级）。
+    /// - <c>Provider = InMemory</c>（默认）：进程内队列（<see cref="InMemoryEventBus"/>），单机单体内部解耦，无需额外中间件容器。
+    /// - <c>Provider = RabbitMQ</c>：集群 / 多实例部署用（<see cref="RabbitMqEventBus"/>，已实现：Topic 交换机 + 每事件队列 + 竞争消费 + ACK）。
+    /// - 事件不可降级：连接失败/中间件缺失时快速失败，绝不静默回退内存——否则多实例下事件跨进程不可达会无声丢失（与缓存"回退内存"相反）。
     /// </remarks>
     public class EventBusSettingsOptions
     {

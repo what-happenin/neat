@@ -4,10 +4,9 @@ namespace Core.Options
     /// 限流设置选项
     /// </summary>
     /// <remarks>
-    /// 对齐 CacheSettings 的形态与语义：
-    /// - <c>Enabled = false</c> 表示"限流仍生效、但强制使用内存实现"（与 CacheSettings 一致，不是关闭限流）。
-    /// - 若要在开发环境显式关闭限流，用 <c>Provider = Disabled</c>，不要复用 Enabled。
-    /// - <c>Provider = Redis</c> 是给多实例预留的配置骨架，当前单实例尚未实现 Redis 计数器（后续如需多实例再与缓存解析器同批接入）。
+    /// - <c>Enabled = false</c>：**整体关闭限流**（WebModule 不挂任何限流中间件、此处不注册策略），不是降级。
+    /// - 后端（内存 / Redis）**不再由本配置决定**：统一跟随 <c>CacheSettings:Provider</c>（全站唯一后端开关，
+    ///   限流计数 Redis 化时复用缓存同一连接，见 RedisRateLimitMiddleware）。
     /// - 各策略额度/窗口支持热更新（IOptionsMonitor 监听配置变化）。
     /// </remarks>
     public class RateLimitSettingsOptions
@@ -15,39 +14,19 @@ namespace Core.Options
         public const string SectionName = "RateLimitSettings";
 
         /// <summary>
-        /// 总开关（false = 强制内存实现；不等于关闭限流）
+        /// 限流总开关（true=启用；false=整体关闭）
         /// </summary>
         public bool Enabled { get; set; } = true;
 
         /// <summary>
-        /// 限流提供者（InMemory / Disabled / Redis——Redis 为未来多实例预留，当前不实现）
-        /// </summary>
-        public string Provider { get; set; } = "InMemory";
-
-        /// <summary>
         /// 全局兜底额度（次/窗口）
         /// </summary>
-        public int GlobalPermitLimit { get; set; } = 600;
+        public int GlobalPermitLimit { get; set; } = 5000;
 
         /// <summary>
         /// 全局兜底窗口（秒）
         /// </summary>
         public int GlobalWindowSeconds { get; set; } = 60;
-
-        /// <summary>
-        /// Redis 服务器（多实例计数器预留；当前仅作骨架不接入）
-        /// </summary>
-        public string RedisServer { get; set; } = string.Empty;
-
-        /// <summary>
-        /// Redis Key 前缀（多实例计数器预留）
-        /// </summary>
-        public string InstanceName { get; set; } = "Neat:";
-
-        /// <summary>
-        /// Redis 不可达时是否回退内存（多实例时回退会导致限额放大 N 倍，应保持 false 以快速失败）
-        /// </summary>
-        public bool FallbackToInMemory { get; set; } = true;
 
         /// <summary>
         /// 各具名策略的额度配置（键 = 策略名，见 <see cref="Web.Hosting.RateLimit.RateLimitExtensions"/>）

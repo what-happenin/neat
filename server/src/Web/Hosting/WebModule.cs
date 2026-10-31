@@ -122,7 +122,7 @@ namespace Web.Hosting
             //    限流必须排在认证之后：OpenApiPerClient / GeneralPolicy 等策略要读 context.User 中的
             //    client_id / sub 声明，认证在前才能拿到；登录防爆破类（StrictPolicy 按 IP）不受影响。
             app.UseAuthentication();
-            app.UseRateLimiter();
+            UseRateLimit(app);
             app.UseDataScopeMiddleware();
             app.UseRealtime();
             app.UseAuthorization();
@@ -135,6 +135,34 @@ namespace Web.Hosting
             app.MapHealthModule();
 
             return app;
+        }
+
+        /// <summary>
+        /// 挂载限流中间件：RateLimitSettings:Enabled=false 整体关闭；后端跟随 CacheSettings:Provider
+        /// （Redis → RedisRateLimitMiddleware；其余 → 内置内存 UseRateLimiter）
+        /// </summary>
+        /// <param name="app">应用宿主</param>
+        private static void UseRateLimit(WebApplication app)
+        {
+            // 限流总开关：false = 整体关闭（不挂任何限流中间件）
+            if (!(bool.TryParse(app.Configuration["RateLimitSettings:Enabled"], out var rateEnabled) ? rateEnabled : true))
+            {
+                return;
+            }
+
+            // 后端一律跟随缓存统一开关 CacheSettings:Provider（限流不再有独立 Provider/Disabled）
+            var cacheEnabled = bool.TryParse(app.Configuration["CacheSettings:Enabled"], out var enabled) && enabled;
+            var cacheProvider = app.Configuration["CacheSettings:Provider"]?.Trim() ?? string.Empty;
+
+            if (cacheProvider.Equals("Redis", StringComparison.OrdinalIgnoreCase) && cacheEnabled)
+            {
+                // Redis 承载限流计数（依赖缓存注册的共享 IConnectionMultiplexer）
+                app.UseMiddleware<RedisRateLimitMiddleware>();
+                return;
+            }
+
+            // 内存后端：内置 FixedWindowRateLimiter（本机/测试默认路径）
+            app.UseRateLimiter();
         }
     }
 }

@@ -8,7 +8,6 @@ using Domain.Dtos.Config;
 using Domain.Enums.System;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 
 namespace Services.Modules.Auth
 {
@@ -18,7 +17,6 @@ namespace Services.Modules.Auth
     public class RegistrationService(
         UserManager<ApplicationUser> userManager,
         RoleManager<ApplicationRole> roleManager,
-        IConfiguration configuration,
         IConfigService configService,
         IIdentityUserService identityUserService,
         ICacheService cacheService,
@@ -27,7 +25,6 @@ namespace Services.Modules.Auth
     {
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
-        private readonly IConfiguration _configuration = configuration;
         private readonly IConfigService _configService = configService;
         private readonly IIdentityUserService _identityUserService = identityUserService;
         private readonly ICacheService _cacheService = cacheService;
@@ -175,11 +172,7 @@ namespace Services.Modules.Auth
             var roleName = registerConfig?.DefaultRole;
             if (string.IsNullOrWhiteSpace(roleName))
             {
-                roleName = _configuration["IdentitySettings:Register:DefaultRole"];
-            }
-
-            if (string.IsNullOrWhiteSpace(roleName))
-            {
+                // 动态配置未设默认角色时回退内置 Member（原 appsettings IdentitySettings:Register:DefaultRole 回退已移除，统一走数据库配置）
                 roleName = RoleNames.Member;
             }
 

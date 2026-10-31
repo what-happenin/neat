@@ -290,7 +290,7 @@ namespace Services.Modules.Identity
         }
 
         /// <summary>
-        /// 读取强制首次改密开关（D-4：与 appsettings 兼容，账号设置全覆盖时以其为准）。
+        /// 读取强制首次改密开关（走数据库动态配置 SecurityPolicyConfig；原 appsettings 键已移除）
         /// </summary>
         private async Task<bool> IsForcePasswordChangeEnabledAsync()
         {
