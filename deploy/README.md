@@ -119,7 +119,7 @@ docker-compose up -d
 tar -czf backup-$(date +%Y%m%d).tar.gz deploy/data/mssql/
 
 # 或使用 SQL Server 备份命令
-docker compose exec sqlserver /opt/mssql-tools/bin/sqlcmd \
+docker compose exec neat-sqlserver /opt/mssql-tools18/bin/sqlcmd -C \
   -S localhost -U sa -P 'YourPassword' \
   -Q "BACKUP DATABASE [YourDatabase] TO DISK = '/var/opt/mssql/YourDatabase.bak'"
 ```
@@ -170,6 +170,68 @@ openssl rand -base64 24          # 生成 DB_PASSWORD / JWT_SECRET_KEY，每次�
 
 用 `git log -S "<密钥片段>" --all --oneline` 可以确认是否发生过提交。一旦发生，**必须按已泄露处理**：立即在对应平台轮换该密钥，再用 `git filter-repo`（或 `bfg --replace-text`）重写历史并强制推送。重写会改变所有提交 SHA、需要团队统一协调，且具有破坏性，操作前务必备份仓库。
 
+## 更新发布流程（一次更新的完整步骤）
+
+```powershell
+# 1. 版本号：升 appsettings.json 的 App:Version，并与 git tag 对齐（SSOT，勿硬编码）
+#    server/src/Web/appsettings.json -> "Version": "vX.Y.Z"
+
+# 2. 代码：提交 → 合并 main → 打 tag
+git add -A; git commit -m "feat(xxx): 本次改动"
+git push origin dev
+git checkout main
+git merge dev --no-ff -m "chore(release): merge dev into main for vX.Y.Z"
+git tag -a vX.Y.Z -m "Release vX.Y.Z"
+git push origin main; git push origin vX.Y.Z
+
+# 3. 数据库：本版本有新迁移（server/src/DataAccess/Migrations/ 出现新文件）→ 按下一节手动补库
+
+# 4. 部署：一键脚本（发布 origin/main；工作区必须干净）
+.\deploy\scripts\deploy-neat.ps1
+```
+
+> 有迁移时**必须先补库、再部署**（详见下节），否则新程序启动即缺表/列。
+
+## 发布后验证
+
+```powershell
+# 公网三端状态：首页 301（跳 docs）、/docs/ 与 admin 应为 200
+curl.exe -s -o NUL -w "site= %{http_code}`n" https://neatu.cn
+curl.exe -s -o NUL -w "docs= %{http_code}`n" https://neatu.cn/docs/
+curl.exe -s -o NUL -w "admin= %{http_code}`n" https://admin.neatu.cn/
+
+# 容器健康
+ssh hongjy@<服务器IP> "docker ps --format '{{.Names}} {{.Status}}' | grep neat"
+```
+
+## 数据库迁移（手动执行，必读）
+
+> **部署脚本只更新程序（代码 + 容器重建），不会自动执行 EF 迁移**。本仓库刻意不做启动时自动迁移（Program.cs 无 Migrate/EnsureCreated），数据库变更必须手动执行脚本——这样更安全可控、可审计，发版顺序是「先补库，再启程序」。
+
+有新增迁移时（`server/src/DataAccess/Migrations/` 下出现新文件）：
+
+```powershell
+# 1. 本地生成增量 SQL（from 上次已应用 -> 最新 MigrationId）
+dotnet ef migrations script <上次已应用Id> <最新Id> `
+  --project server/src/DataAccess --startup-project server/src/Web `
+  --context AppDbContext --no-build --output "$env:TEMP\migrate.sql"
+
+# 2. 上传并容器内执行（服务器上，密码取自 .env，勿明文）
+scp "$env:TEMP\migrate.sql" hongjy@<服务器IP>:/tmp/
+ssh hongjy@<服务器IP> "docker cp /tmp/migrate.sql neat-sqlserver:/tmp/ && docker exec neat-sqlserver /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P '$DB_PASSWORD' -d <库名> -b -i /tmp/migrate.sql"
+```
+
+> 迁移涉及 **filtered index**（如唯一索引带 WHERE 子句）时，脚本开头必须补 `SET QUOTED_IDENTIFIER ON; SET ANSI_NULLS ON; GO`，否则报 `Msg 1934`。失败撤销后重跑即可（`__EFMigrationsHistory` 已按迁移粒度记录，不会重复执行成功的部分）。
+
+## 部署注意事项（踩坑清单）
+
+1. **发布顺序**：提交合并 main 打 tag →（有迁移先补库）→ 跑 `deploy-neat.ps1` → 公网三端验证。
+2. **服务器端 sqlcmd 路径**：`/opt/mssql-tools18/bin/sqlcmd`（2019 CU32 镜像将工具装在 `tools18` 目录），需带 `-C` 信任证书。
+3. **Windows 本机直连验证**：PowerShell 的 `curl` 实为 `Invoke-WebRequest` 别名，用 `curl.exe`；SSH 执行含 `$变量`/引号的复杂命令会被 PowerShell 二次解析，**用 base64 管道最稳**（`echo <b64> | base64 -d | bash`）。
+4. **健康检查轮询超时 ≠ 部署失败**：compose 因 `container_name` 改名冲突可能返回非 0，但容器实际已就绪（脚本会按成功处理并回显容器状态确认）。
+5. **测试机 overlay 端口冲突**：数据库端口 `14333->1433` 在主编排已映射，`docker-compose.test.yml` 中不要再重复映射 sqlserver 端口，否则两文件叠加时报错；改完本地 `docker compose config` 验证。
+6. **遗留容器**：`neat-seq` 是旧编排 orphan，不在当前 compose 管理内，`docker compose up -d --remove-orphans` 可清理。
+
 ## 发布入口 (Release Entries)
 
 仓库提供两个发布入口，职责不同，不要混用：
@@ -199,7 +261,7 @@ openssl rand -base64 24          # 生成 DB_PASSWORD / JWT_SECRET_KEY，每次�
 
 > **提示**：用 Windows 自带的 Windows PowerShell 5.1 即可（脚本已兼容），无需另装 PowerShell 7（`pwsh`）。若提示脚本「未数字签名」，执行一次 `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`。
 
-测试机与生产机有 3 处环境差异，已全部固化在 `deploy/compose/docker-compose.test.yml`：环境变量切 `Test`、外部网络由 `service_mesh` 改指向测试机已有的 `hub_network`、直连暴露 `18080`/`18081`。因为差异进了仓库，测试机上的手工改动可以丢弃，部署不再需要事后打补丁。
+测试机与生产机的环境差异已全部固化在 `deploy/compose/docker-compose.test.yml`：环境变量切 `Test`、外部网络由 `service_mesh` 改指向测试机已有的 `hub_network`、网关直连暴露 `18080`/`18081`。数据库端口 `14333` 由主编排提供，overlay 不再重复映射。因为差异进了仓库，测试机上的手工改动可以丢弃，部署不再需要事后打补丁。
 
 ## 端口暴露 (Ports)
 
