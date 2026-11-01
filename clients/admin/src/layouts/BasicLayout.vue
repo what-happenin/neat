@@ -60,7 +60,9 @@ function handleSizeChange(size: ThemeSize) {
             </div>
             <div class="head-nav-center">
               <div v-if="!datas.isCollapse || datas.screenWidth > 800" class="logo">
-                <!-- <img src="@/assets/images/logo.png" alt="Logo" /> -->
+                <!-- 站点 LOGO：系统设置里配置了用配置的（走文件服务），否则回退本地品牌标 -->
+                <img v-if="datas.config.webLogo" :src="$api.loadFile(datas.config.webLogo)" alt="Logo">
+                <img v-else src="@/assets/images/logo.png" alt="Logo">
                 <span>{{ datas.config.webName || '简序 · Neat' }}</span>
               </div>
             </div>

@@ -127,6 +127,13 @@ export default defineConfig({
   description: '简洁、轻量、灵活的 .NET 10 + Vue 3 全栈开发框架文档中心',
   lang: 'zh-CN',
 
+  // 站点 favicon 与主屏图标（资源落在 public/，base=/docs/ 需带前缀）
+  head: [
+    ['link', { rel: 'icon', href: '/docs/favicon.ico', sizes: '32x32' }],
+    ['link', { rel: 'icon', type: 'image/svg+xml', href: '/docs/favicon.svg' }],
+    ['link', { rel: 'apple-touch-icon', href: '/docs/apple-touch-icon.png' }],
+  ],
+
   // 暂存区：inbox/ 承载「待整理」文档（待外迁/待重写/待删除），不参与站点构建与发布。
   srcExclude: ['inbox/**'],
 
@@ -151,6 +158,45 @@ export default defineConfig({
       { text: '架构与规范', link: '/architecture/' },
       { text: '业务模块', link: '/modules/' },
       { text: '运维手册', link: '/ops/' },
+      {
+        // 生态导航：站外链接均指向官方文档，VitePress 对 http 外链自动 target="_blank"
+        text: '生态导航',
+        items: [
+          {
+            // 在线演示优先：项目对用户最有价值的入口放最前
+            text: '在线演示',
+            items: [
+              { text: '后台演示地址', link: 'https://admin.neatu.cn/#/account/login' },
+              { text: '文档站（VitePress）', link: 'https://vitepress.dev/zh/' },
+            ],
+          },
+          {
+            text: '后端 · .NET',
+            items: [
+              { text: '.NET 官网', link: 'https://dotnet.microsoft.com/zh-cn/' },
+              { text: 'ASP.NET Core', link: 'https://learn.microsoft.com/zh-cn/aspnet/core/overview?view=aspnetcore-10.0' },
+              { text: 'SQL Server', link: 'https://learn.microsoft.com/zh-cn/sql/sql-server/?view=sql-server-ver17' },
+              { text: 'Redis', link: 'https://redis.io/docs/' },
+            ],
+          },
+          {
+            text: '前端 · Vue',
+            items: [
+              { text: 'Vue 3', link: 'https://cn.vuejs.org/' },
+              { text: 'Element Plus', link: 'https://cn.element-plus.org/zh-CN/' },
+              { text: 'Vite', link: 'https://cn.vite.dev/' },
+            ],
+          },
+          {
+            text: 'AI 编程 · Vibe Coding',
+            items: [
+              { text: 'Trae（AI IDE，国内版）', link: 'https://www.trae.cn/' },
+              { text: 'ECC（Everything Claude Code）', link: 'https://ecc.tools/' },
+              { text: 'SkillMD（AI Agent Skills 库）', link: 'https://skillmd.com/' },
+            ],
+          },
+        ],
+      },
       { text: '更新日志', link: '/changes/' },
     ],
 
