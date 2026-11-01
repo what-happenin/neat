@@ -18,6 +18,17 @@ export default defineConfig({
         target: 'http://localhost:5200',
         changeOrigin: true,
       },
+      // devtool（接口文档 / 任务调度）的后端页面地址也走同源代理：
+      // VITE_BASE_API 为空串时 getBaseApi() 返回空，页面用 window.open 直接拼 /swagger、/admin/hangfire，
+      // 不加这两条会被前端 SPA 路由吞掉跳到登录页（后端 Swagger/Hangfire 本身只在开发环境使用，生产不涉及）。
+      '/swagger': {
+        target: 'http://localhost:5200',
+        changeOrigin: true,
+      },
+      '/admin/hangfire': {
+        target: 'http://localhost:5200',
+        changeOrigin: true,
+      },
     },
   },
   build: {

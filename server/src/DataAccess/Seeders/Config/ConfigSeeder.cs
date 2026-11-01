@@ -29,7 +29,7 @@ namespace DataAccess.Seeders.Config
 
             var data = new List<SystemConfig>
             {
-                new() { Id = 1, Type = "SiteBase", JsonData = "{\"WebName\":\"简序 · Neat\",\"WebUrl\":\"https://neatu.cn\",\"WebVersion\":\"NEAT 1.0.0\",\"WebCompany\":\"NEAT\",\"WebAddress\":\"\",\"WebTel\":\"\",\"WebFax\":\"\",\"WebMail\":\"\",\"WebIcpRecord\":\"\",\"WebStatus\":0,\"WebCloseReason\":\"\",\"SeoTitle\":\"简序 · Neat\",\"SeoKeywords\":\"Neat,管理平台\",\"SeoDescription\":\"简序 Neat 一体化管理平台\"}" },
+                new() { Id = 1, Type = "SiteBase", JsonData = "{\"WebName\":\"简序 · Neat\",\"WebUrl\":\"https://neatu.cn\",\"WebVersion\":\"NEAT 1.0.0\",\"WebCompany\":\"NEAT\",\"WebAddress\":\"\",\"WebTel\":\"\",\"WebFax\":\"\",\"WebMail\":\"\",\"WebIcpRecord\":\"浙ICP备18047156号-3\",\"WebGonganRecord\":\"浙公网安备33070202666860号\",\"WebStatus\":0,\"WebCloseReason\":\"\",\"SeoTitle\":\"简序 · Neat\",\"SeoKeywords\":\"Neat,管理平台\",\"SeoDescription\":\"简序 Neat 一体化管理平台\"}" },
                 new() { Id = 3, Type = "AccountRegister", JsonData = "{\"RegStatus\":0,\"RegVerify\":0,\"RegMsgStatus\":1,\"defaultRole\":\"Member\"}" },
                 // 安全策略（含全局默认密码与强制首次改密开关）：与 SysUserSeeder 基线账号密码保持一致，避免"种子只种账号、忘种配置"
                 new() { Id = 4, Type = "SecurityPolicy", JsonData = "{\"PasswordComplexityLevel\":\"MEDIUM\",\"MaxFailedAttempts\":5,\"LockMinutes\":15,\"MaxSessions\":20,\"DefaultPassword\":\"Qwe!23\",\"EnableForcePasswordChange\":true}" },
@@ -57,6 +57,70 @@ namespace DataAccess.Seeders.Config
 
             // 存量库：Type 已存在时上面的"缺失才插"不会补新字段，这里单独做字段级补丁
             await PatchAccountRegisterDefaultRoleAsync();
+            await PatchSiteBaseBeianAsync();
+        }
+
+        /// <summary>
+        /// 公安备案默认值（与 SiteBase 种子一致；仅写入已预留的 ICP/公安备案号）
+        /// </summary>
+        private const string DefaultIcpRecord = "浙ICP备18047156号-3";
+        private const string DefaultGonganRecord = "浙公网安备33070202666860号";
+
+        /// <summary>
+        /// 字段级补丁：给已有的 SiteBase 配置补 ICP / 公安备案号（**仅在缺失或为空时写**）。
+        /// </summary>
+        /// <remarks>
+        /// 存量库升级时种子行不会重建（存在即跳过），这里仿照 <see cref="PatchAccountRegisterDefaultRoleAsync"/>
+        /// 用 JsonNode 局部修改，不覆盖管理员已保存的其他字段；已配置过的备案号也不覆盖。
+        /// </remarks>
+        private async Task PatchSiteBaseBeianAsync()
+        {
+            var row = await _context.Set<SystemConfig>()
+                .FirstOrDefaultAsync(x => x.Type == "SiteBase");
+            if (row == null || string.IsNullOrWhiteSpace(row.JsonData))
+            {
+                return;
+            }
+
+            JsonNode? node;
+            try
+            {
+                node = JsonNode.Parse(row.JsonData);
+            }
+            catch (JsonException)
+            {
+                // 脏 JSON 不碰：交由管理员修复，种子不覆盖
+                return;
+            }
+
+            if (node is not JsonObject obj)
+            {
+                return;
+            }
+
+            // 键名大小写不敏感：前端序列化用 camelCase，历史种子用 PascalCase；
+            // 找到既有键名则复用（避免双键），不存在时按 camelCase 建新键。
+            static string? FindKey(JsonObject o, string name) =>
+                o.Select(kv => kv.Key)
+                    .FirstOrDefault(k => string.Equals(k, name, StringComparison.OrdinalIgnoreCase));
+
+            static void PatchIfEmpty(JsonObject obj, string keyName, string defaultValue)
+            {
+                var existingKey = FindKey(obj, keyName);
+                // 复用既有键（无论 camelCase/PascalCase）；不存在则按 camelCase 写入
+                var targetKey = existingKey ?? keyName[..1].ToLowerInvariant() + keyName[1..];
+                var current = existingKey != null ? obj[existingKey]?.ToString() : null;
+                if (string.IsNullOrWhiteSpace(current))
+                {
+                    obj[targetKey] = defaultValue;
+                }
+            }
+
+            PatchIfEmpty(obj, "WebIcpRecord", DefaultIcpRecord);
+            PatchIfEmpty(obj, "WebGonganRecord", DefaultGonganRecord);
+
+            row.JsonData = obj.ToJsonString();
+            await _context.SaveChangesAsync();
         }
 
         /// <summary>

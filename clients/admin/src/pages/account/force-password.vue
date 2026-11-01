@@ -5,6 +5,7 @@ import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
+import Footer from '@/components/common/Footer.vue'
 import { Validators } from '@/utils/validate'
 import { useUserStore } from '../../stores/user'
 
@@ -128,6 +129,10 @@ function submitForm() {
           </el-button>
         </div>
       </el-card>
+    </div>
+    <!-- 页面底部备案信息（共享组件：公安部 logo + ICP 文字；位于 .box 外，锚定 .account-body 底部铺底） -->
+    <div class="account-footer">
+      <Footer />
     </div>
   </div>
 </template>

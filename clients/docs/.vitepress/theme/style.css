@@ -203,6 +203,37 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* 备案信息全站展示：VitePress 默认在有侧边栏的页面隐藏 footer（备案号仅在首页可见），
+   此处放开限制，保证各内容页底部同样能看到备案信息（合规要求首页即可，全站更稳妥）。
+   注意：VPFooter 自带 scoped 样式优先级更高，必须用 !important 才能覆盖。 */
+.VPFooter.has-sidebar {
+  display: block !important;
+}
+
+/* 页脚瘦身：默认 padding 32px + 14px 字号过大，压缩为小字号单行，避免挤压首页产生多余滚动条 */
+.VPFooter {
+  padding: 10px 16px !important;
+}
+.VPFooter .container :is(.message, .copyright) {
+  display: inline-block !important;
+  margin: 0 !important;
+  line-height: 20px !important;
+  font-size: 12px !important;
+  font-weight: 400 !important;
+}
+.VPFooter .vp-footer-sep {
+  margin: 0 8px;
+  opacity: 0.6;
+}
+/* 公安备案图标：与文字基线对齐 */
+.VPFooter .vp-footer-mps {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-right: 4px;
+  vertical-align: -2px;
+}
+
 .VPHomeHero .container {
   animation: vp-fade-up 0.8s ease-out forwards;
 }

@@ -1,4 +1,5 @@
 using Contracts;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
 using Core.Exceptions;
@@ -17,6 +18,26 @@ namespace Web.Areas.Admin.Controllers.System
     {
         private readonly IConfigService _configService = configService;
         private readonly IConfiguration _configuration = configuration;
+
+        /// <summary>
+        /// 备案信息公开接口（免鉴权）：供登录页等未登录页面展示 ICP / 公安备案号。
+        /// </summary>
+        /// <remarks>
+        /// [公开接口] 只返回备案展示必需字段，避免把可编辑的整份 SiteBase 配置暴露给匿名访问；
+        /// 链接目标（工信部 / 公安平台）由前端固定拼接，不随配置下发。
+        /// </remarks>
+        [HttpGet("footprint")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetFootprint()
+        {
+            var config = await _configService.GetAsync<SiteBaseConfig>();
+            return Ok(new
+            {
+                icpRecord = config.WebIcpRecord,
+                gonganRecord = config.WebGonganRecord,
+                company = config.WebCompany,
+            });
+        }
 
         /// <summary>
         /// 获取基础站点配置

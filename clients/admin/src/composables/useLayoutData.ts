@@ -13,6 +13,15 @@ import { useUserStore } from '../stores/user'
 /** 生成客户端把响应体标注为 void，运行时 http 拦截器返回完整 AxiosResponse；此处按实际形状收窄 */
 interface ApiResponse<T> { data: T }
 
+/**
+ * 站点基础配置（生成类型扩展）：补充生成代码里暂无的公安备案号字段。
+ * generated 目录禁止手改（红线），生成产物的新字段在此用扩展类型承接。
+ */
+export interface SiteBaseConfigExt extends SiteBaseConfig {
+  /** 公安备案号（格式：浙公网安备XXXXXXXXXXXX号） */
+  webGonganRecord?: string
+}
+
 /** 当前管理员信息（接口返回字段，允许缺失） */
 export interface AdminInfo {
   lastLoginTime?: string
@@ -28,7 +37,7 @@ interface LayoutDatas {
   screenWidth: number
   enableAnimation: boolean
   listData: MenuNode[]
-  config: SiteBaseConfig
+  config: SiteBaseConfigExt
   adminInfo: AdminInfo
 }
 
@@ -73,6 +82,10 @@ export function useLayoutData() {
       webUrl: '',
       webCompany: '',
       webVersion: '',
+      webTel: '',
+      webLogo: '',
+      webIcpRecord: '',
+      webGonganRecord: '',
     },
     adminInfo: {
       lastLoginTime: '',

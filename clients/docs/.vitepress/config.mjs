@@ -169,8 +169,8 @@ export default defineConfig({
     ],
 
     footer: {
-      message: 'Released under the MIT License.',
-      copyright: 'Copyright © 2026-present Neat Team',
+      message: '<a href="https://beian.miit.gov.cn" target="_blank" rel="noopener noreferrer">浙ICP备18047156号-3</a><span class="vp-footer-sep">｜</span><a href="https://beian.mps.gov.cn" target="_blank" rel="noopener noreferrer"><img class="vp-footer-mps" src="/docs/beian-mps-logo.png" alt="公安备案" />浙公网安备33070202666860号</a>',
+      copyright: 'MIT 开源 · © 2026-present 简序 · Neat',
     },
 
     outline: {

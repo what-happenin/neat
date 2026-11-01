@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
+import Footer from '@/components/common/Footer.vue'
 import { Validators } from '@/utils/validate'
 
 /** 异步验证器回调（与 element-plus / async-validator 兼容） */
@@ -203,6 +204,10 @@ watch(() => route.query, () => {
           </el-form-item>
         </el-form>
       </el-card>
+    </div>
+    <!-- 页面底部备案信息（共享组件：公安部 logo + ICP 文字；位于 .box 外，锚定 .account-body 底部铺底） -->
+    <div class="account-footer">
+      <Footer />
     </div>
   </div>
 </template>

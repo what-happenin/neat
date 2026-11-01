@@ -6,6 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { createAuthApi } from '@/api/client-factory'
 import { AuthorizeApi } from '@/api/generated/auth'
+import Footer from '@/components/common/Footer.vue'
 import { useUserStore } from '@/stores/user'
 import { Validators } from '@/utils/validate'
 
@@ -110,6 +111,10 @@ async function onSubmit() {
           </router-link>
         </div>
       </el-card>
+    </div>
+    <!-- 页面底部备案信息（共享组件：公安部 logo + ICP 文字；位于 .box 外，锚定 .account-body 底部铺底） -->
+    <div class="account-footer">
+      <Footer />
     </div>
   </div>
 </template>

@@ -8,6 +8,7 @@ import { useRoute } from 'vue-router'
 import { createApi, createAuthApi } from '@/api/client-factory'
 import { AuthorizeApi, OAuthApi } from '@/api/generated/auth'
 import { VerifyCodeApi } from '@/api/generated/system'
+import Footer from '@/components/common/Footer.vue'
 import httpClient from '@/request/http'
 import LangSwitch from '../../components/common/LangSwitch.vue'
 import { useUserStore } from '../../stores/user'
@@ -303,6 +304,10 @@ onMounted(() => {
           </router-link>
         </div>
       </el-card>
+    </div>
+    <!-- 页面底部备案信息（共享组件：公安部 logo + ICP 文字；位于 .box 外，锚定 .account-body 底部铺底） -->
+    <div class="account-footer">
+      <Footer />
     </div>
   </div>
 </template>

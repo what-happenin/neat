@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FormInstance, FormRules } from 'element-plus'
 import type { SiteBaseConfig } from '@/api/generated/system'
+import type { SiteBaseConfigExt } from '@/composables/useLayoutData'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -24,13 +25,13 @@ const rules: FormRules = {
   webVersion: [{ required: true, message: t('system.setting.site.validate.enterWebVersion'), trigger: 'blur' }],
 }
 
-const model = reactive<Partial<SiteBaseConfig>>({
+const model = reactive<Partial<SiteBaseConfigExt>>({
   webStatus: 0,
 })
 
 async function load() {
   const res = await configApi.apiAdminSystemConfigSiteBaseGet()
-  Object.assign(model, (res.data as unknown as SiteBaseConfig) || {})
+  Object.assign(model, (res.data as unknown as SiteBaseConfigExt) || {})
 }
 
 async function save() {
@@ -49,6 +50,7 @@ async function save() {
     webFax: model.webFax,
     webMail: model.webMail,
     webIcpRecord: model.webIcpRecord,
+    webGonganRecord: model.webGonganRecord,
     webStatus: model.webStatus,
     webCloseReason: model.webCloseReason,
     seoTitle: model.seoTitle,
@@ -153,6 +155,11 @@ defineExpose({ load, save })
         <el-col :xs="24" :sm="12">
           <el-form-item :label="$t('system.setting.site.webIcpRecord')">
             <el-input v-model="model.webIcpRecord" :placeholder="$t('system.setting.site.placeholder.optional128')" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="12">
+          <el-form-item :label="$t('system.setting.site.webGonganRecord')">
+            <el-input v-model="model.webGonganRecord" :placeholder="$t('system.setting.site.placeholder.webGonganRecord')" />
           </el-form-item>
         </el-col>
         <el-col :xs="24" :sm="12">
