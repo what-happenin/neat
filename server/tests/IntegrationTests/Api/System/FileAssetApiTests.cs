@@ -89,7 +89,9 @@ namespace IntegrationTests.Api.System
             response.StatusCode.Should().Be(HttpStatusCode.Unauthorized);
         }
 
-        /// <summary>登记文件资产并返回响应 JSON（断言 200）。</summary>
+        /// <summary>
+        /// 登记文件资产并返回响应 JSON（断言 200）。
+        /// </summary>
         private async Task<JsonElement> CreateFileAssetAsync()
         {
             var response = await Client.PostAsJsonAsync(PathPrefix, new

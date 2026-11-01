@@ -60,9 +60,14 @@ namespace Domain.Dtos.Config
         public string? WebMail { get; set; }
 
         /// <summary>
-        /// 网站备案号
+        /// 网站 ICP 备案号
         /// </summary>
         public string? WebIcpRecord { get; set; }
+
+        /// <summary>
+        /// 网站公安备案号（格式：浙公网安备XXXXXXXXXXXX号）
+        /// </summary>
+        public string? WebGonganRecord { get; set; }
 
         /// <summary>
         /// 是否关闭网站

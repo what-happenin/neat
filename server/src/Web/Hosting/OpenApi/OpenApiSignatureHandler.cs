@@ -30,11 +30,15 @@ namespace Web.Hosting.OpenApi
         INonceStore nonceStore)
         : AuthenticationHandler<AuthenticationSchemeOptions>(options, logger, encoder)
     {
-        /// <summary>签名必须覆盖的头（其余头由 SignedHeaders 声明为准）</summary>
+        /// <summary>
+        /// 签名必须覆盖的头（其余头由 SignedHeaders 声明为准）
+        /// </summary>
         private static readonly string[] RequiredSignedHeaders =
             ["host", "x-acs-date", "x-acs-content-sha256", "x-acs-signature-nonce"];
 
-        /// <summary>请求时间有效窗口</summary>
+        /// <summary>
+        /// 请求时间有效窗口
+        /// </summary>
         private static readonly TimeSpan ClockSkew = TimeSpan.FromMinutes(15);
 
         /// <inheritdoc />

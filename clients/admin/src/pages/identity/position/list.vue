@@ -32,7 +32,7 @@ const positionApi = createApi(PositionApi)
 //    `pnpm gen:system`（刷新 generated 契约）后，对照实际方法名修正，否则编译报错/运行时报错。
 // 3. 表格列、搜索栏、面包屑按需调整。
 // ---------------------------------------------------------------------------
-// 岗位 列表页（CodeGen 生成，内联中文）
+// 岗位表 列表页（CodeGen 生成，内联中文）
 // 替换规则：方法名形如 apiAdminIdentityPositionsGet / ...IdPatch / ... 等。
 // ---------------------------------------------------------------------------
 
@@ -66,7 +66,7 @@ const datas = reactive<{
 
 // 搜索栏配置
 const searchColumns = computed<SearchFormColumn[]>(() => [
-  { prop: 'keyword', label: '岗位名称', placeholder: '请输入关键字' },
+  { prop: 'keyword', label: '岗位表名称', placeholder: '请输入关键字' },
   { prop: 'isActive', label: '状态', type: 'select', options: [{ label: '启用', value: 1 }, { label: '禁用', value: 0 }], placeholder: '请选择' },
 ])
 
@@ -136,8 +136,7 @@ function deleteItem(id: number) {
 
 // 批量删除
 function deleteCheckAll() {
-  // 选中行 id 可能为 undefined，过滤后再提交（接口参数为 number[]）
-  const ids = datas.multipleSelection.map(x => x.id).filter((id): id is number => id != null)
+  const ids = datas.multipleSelection.map(x => x.id)
   if (!ids.length) {
     proxy.$message.warning('请先选择要删除的记录')
     return
@@ -170,7 +169,7 @@ onMounted(() => initData())
 </script>
 
 <template>
-  <PageContainer>
+  <PageContainer :breadcrumbs="[{ title: '系统设置' }, { title: '岗位表管理' }]">
     <el-card shadow="never" class="search-card">
       <SearchForm
         v-model="datas.searchParam"

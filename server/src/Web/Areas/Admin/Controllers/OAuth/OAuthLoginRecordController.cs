@@ -6,6 +6,8 @@ using Core.Exceptions;
 using Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
+using Server.Core.Infrastructure.Localization.Abstractions;
+using Web.Hosting.Controllers;
 
 namespace Web.Areas.Admin.Controllers.OAuth
 {
@@ -16,7 +18,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
     [Route("api/admin/oauth/login-records")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class OAuthLoginRecordController(IOAuthLoginRecordService loginRecordService, IMapper mapper) : ControllerBase
+    public class OAuthLoginRecordController(IOAuthLoginRecordService loginRecordService, IMapper mapper, ITextProvider textProvider) : AdminControllerBase(textProvider)
     {
         private readonly IOAuthLoginRecordService _loginRecordService = loginRecordService;
         private readonly IMapper _mapper = mapper;
@@ -49,7 +51,7 @@ namespace Web.Areas.Admin.Controllers.OAuth
         {
             // 删除语句自带条件判断，未命中即为记录不存在，无需先查一次
             var removed = await _loginRecordService.DeleteAsync(id);
-            return removed ? NoContent() : throw new ResponseException($"数据{id}不存在或已删除");
+            return removed ? NoContent() : throw new ResponseException(_textProvider.Get("System.OAuthLoginRecord.NotFound", id));
         }
 
         /// <summary>
@@ -62,33 +64,11 @@ namespace Web.Areas.Admin.Controllers.OAuth
         {
             if (string.IsNullOrWhiteSpace(Ids))
             {
-                throw new ResponseException("传输参数不可为空");
+                throw new ResponseException(_textProvider.Get("Identity.ParameterRequired"));
             }
-            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("传输参数不符合规范");
+            var listIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException(_textProvider.Get("Common.InvalidParameter"));
             await _loginRecordService.DeleteByIdsAsync(listIds);
             return NoContent();
         }
-
-        /// <summary>查询参数校验：排序字段与字段筛选必须落在 DTO 属性上</summary>
-        private static void EnsureSearchParamValid<TDto>(BaseParameter searchParam)
-        {
-            if (searchParam.OrderBy != null && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<TDto>())
-            {
-                throw new ResponseException("请输入正确的排序参数");
-            }
-            if (!searchParam.Fields.IsPropertyExists<TDto>())
-            {
-                throw new ResponseException("请输入正确的属性参数");
-            }
-        }
-
-        private void AttachPaginationHeader(int totalCount, int pageSize, int pageIndex, int totalPages)
-            => Response.Headers.Append("x-pagination", (new
-            {
-                totalCount,
-                pageSize,
-                pageIndex,
-                totalPages
-            }).SerializeJson());
     }
 }

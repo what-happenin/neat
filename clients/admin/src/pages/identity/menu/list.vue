@@ -4,6 +4,7 @@ import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue
 import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
 import type { ConfirmDeleteProxy } from '@/composables/useListHelpers'
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { MenuApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
@@ -48,6 +49,7 @@ interface MenuRow {
   规范：SearchForm（≤3 条件自动走 inline）+ 操作按钮同行靠右；表格用 ProTreeTable
 */
 const proxy = getCurrentInstance()!.proxy as PageProxy
+const { t } = useI18n()
 const tableRef = ref<{ clearSelection: () => void }>()
 const menuApi = createApi(MenuApi)
 
@@ -84,16 +86,16 @@ const { patchField } = usePatchField(
 
 // 搜索栏配置：3 个条件 → 自动走 inline（轻量形态）
 const searchColumns: SearchFormColumn[] = [
-  { prop: 'keyword', label: '关键字', placeholder: '菜单标题/标识' },
-  { prop: 'parentId', label: '上级菜单', slot: 'parentId', placeholder: '上级菜单' },
+  { prop: 'keyword', label: t('common.keyword'), placeholder: t('identity.menu.placeholder.keyword') },
+  { prop: 'parentId', label: t('identity.menu.parentMenu'), slot: 'parentId', placeholder: t('identity.menu.parentMenu') },
   {
     prop: 'status',
-    label: '状态',
+    label: t('identity.menu.field.status'),
     type: 'select',
-    placeholder: '启用状态',
+    placeholder: t('identity.menu.enableStatus'),
     options: [
-      { label: '启用', value: 0 },
-      { label: '禁用', value: 1 },
+      { label: t('common.status.enable'), value: 0 },
+      { label: t('common.status.disable'), value: 1 },
     ],
   },
 ]
@@ -107,12 +109,12 @@ function handleSelectionChange(val: MenuRow[]) {
 function deleteCheckAll() {
   const ids = (datas.multipleSelection || []).map(x => x.id)
   if (!ids?.length) {
-    proxy.$message.warning('请选择要删除的记录')
+    proxy.$message.warning(t('identity.menu.tips.selectDelete'))
     return
   }
   confirmDelete({
     apiMethod: () => menuApi.apiAdminIdentityMenusDelete(ids.toString()),
-    successMsg: '已批量删除成功',
+    successMsg: t('identity.menu.tips.batchDeleteSuccess'),
     onSuccess: () => {
       tableRef.value?.clearSelection()
       initData()
@@ -125,7 +127,7 @@ function deleteCheckAll() {
 function deleteItem(id: number) {
   confirmDelete({
     apiMethod: () => menuApi.apiAdminIdentityMenusNavIdDelete(id),
-    successMsg: '已删除成功',
+    successMsg: t('identity.menu.tips.deleteSuccess'),
     onSuccess: () => initData(),
   })
 }
@@ -221,16 +223,16 @@ onMounted(() => {
             v-model="datas.searchParam.parentId"
             :data="datas.parentList"
             :props-options="{ label: 'name' }"
-            placeholder="上级菜单"
+            :placeholder="$t('identity.menu.parentMenu')"
             :clearable="true"
           />
         </template>
         <template #actions>
           <el-button type="primary" icon="Plus" @click="openAddChild(null)">
-            新增
+            {{ $t('common.add') }}
           </el-button>
           <el-button type="danger" plain icon="Delete" :disabled="!datas.multipleSelection.length" @click="deleteCheckAll">
-            批量删除
+            {{ $t('identity.menu.action.batchDelete') }}
           </el-button>
         </template>
       </SearchForm>
@@ -247,40 +249,40 @@ onMounted(() => {
         @selection-change="handleSelectionChange"
       >
         <el-table-column type="selection" width="50" align="center" />
-        <el-table-column label="菜单标题" min-width="200">
+        <el-table-column :label="$t('identity.menu.title')" min-width="200">
           <template #default="scope">
             <el-icon v-if="scope.row.icon" style="margin-right: 8px; vertical-align: middle;">
               <component :is="scope.row.icon" />
             </el-icon>
             <span>{{ scope.row.name }}</span>
             <el-tag v-if="scope.row.isSystem" type="danger" size="small" style="margin-left: 8px;" effect="plain">
-              系统
+              {{ $t('identity.menu.system') }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="标识 (Code)" min-width="150">
+        <el-table-column :label="$t('identity.menu.code')" min-width="150">
           <template #default="scope">
             <span class="grey">{{ scope.row.code }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="路由/组件" min-width="250">
+        <el-table-column :label="$t('identity.menu.routerComponent')" min-width="250">
           <template #default="scope">
             <div v-if="scope.row.routerPath" class="text-xs">
-              路由: {{ scope.row.routerPath }}
+              {{ $t('identity.menu.router', { path: scope.row.routerPath }) }}
             </div>
             <div v-if="scope.row.component" class="text-xs grey">
-              组件: {{ scope.row.component }}
+              {{ $t('identity.menu.componentText', { path: scope.row.component }) }}
             </div>
           </template>
         </el-table-column>
-        <el-table-column label="权限标识" min-width="180">
+        <el-table-column :label="$t('identity.menu.permission')" min-width="180">
           <template #default="scope">
             <el-tag v-if="scope.row.permission" size="small" type="info">
               {{ scope.row.permission }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="排序" width="100" align="center">
+        <el-table-column :label="$t('identity.menu.sortOrder')" width="120" align="center">
           <template #default="scope">
             <el-input-number
               v-model="scope.row.sortOrder"
@@ -293,7 +295,7 @@ onMounted(() => {
             />
           </template>
         </el-table-column>
-        <el-table-column label="状态" width="80" align="center">
+        <el-table-column :label="$t('identity.menu.field.status')" width="80" align="center">
           <template #default="scope">
             <el-switch
               v-model="scope.row.isActive"
@@ -303,16 +305,16 @@ onMounted(() => {
             />
           </template>
         </el-table-column>
-        <el-table-column fixed="right" label="操作" width="160" align="center">
+        <el-table-column fixed="right" :label="$t('common.operator')" width="160" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Edit" title="编辑" @click="openEdit(scope.row.id)" />
-            <el-button size="small" icon="Plus" title="新增子级" @click="openAddChild(scope.row.id)" />
+            <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
+            <el-button size="small" icon="Plus" :title="$t('identity.menu.action.addChild')" @click="openAddChild(scope.row.id)" />
             <el-button
               size="small"
               type="danger"
               plain
               icon="Delete"
-              title="删除"
+              :title="$t('common.delete')"
               @click="deleteItem(scope.row.id)"
             />
           </template>

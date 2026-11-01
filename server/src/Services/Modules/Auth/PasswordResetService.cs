@@ -16,7 +16,8 @@ namespace Services.Modules.Auth
         IMd5HashingService md5HashingService,
         IPasswordComplexityValidator passwordComplexityValidator,
         IAuthSessionService authSessionService,
-        ISecurityPolicyEnforcer securityPolicyEnforcer) : IPasswordResetService
+        ISecurityPolicyEnforcer securityPolicyEnforcer,
+        ITextProvider textProvider) : IPasswordResetService
     {
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly ICacheService _cacheService = cacheService;
@@ -24,6 +25,7 @@ namespace Services.Modules.Auth
         private readonly IPasswordComplexityValidator _passwordComplexityValidator = passwordComplexityValidator;
         private readonly IAuthSessionService _authSessionService = authSessionService;
         private readonly ISecurityPolicyEnforcer _securityPolicyEnforcer = securityPolicyEnforcer;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 通过手机或邮箱验证码重置密码。
@@ -33,12 +35,12 @@ namespace Services.Modules.Auth
         public async Task<bool> ResetAsync(PasswordResetDto modelDto)
         {
             var cacheValue = await _cacheService.GetAsync<string>(modelDto.CodeKey ?? string.Empty)
-                ?? throw new ResponseException("验证码已过期，请重新获取");
+                ?? throw new ResponseException(_textProvider.Get("Auth.Captcha.ExpiredResend"));
 
             var (identifier, codeSecret) = ResolveResetTarget(modelDto);
             if (string.IsNullOrWhiteSpace(modelDto.NewPassword))
             {
-                throw new ResponseException("新密码不能为空");
+                throw new ResponseException(_textProvider.Get("Common.PasswordRequired"));
             }
 
             // 重置密码按手机/邮箱定位账号：认证性质，绕过数据权限行级过滤，仅排除已删除账号
@@ -52,14 +54,14 @@ namespace Services.Modules.Auth
             if (!string.Equals(codeSecret, cacheValue, StringComparison.Ordinal))
             {
                 await _securityPolicyEnforcer.CountLoginFailureAsync(guardKey, user);
-                throw new ResponseException("验证码有误，请重新获取");
+                throw new ResponseException(_textProvider.Get("Auth.Captcha.InvalidResend"));
             }
 
             await _cacheService.RemoveAsync(modelDto.CodeKey ?? string.Empty);
 
             if (user == null)
             {
-                throw new ResponseException("用户不存在或已删除");
+                throw new ResponseException(_textProvider.Get("Common.UserNotFound"));
             }
 
             await _passwordComplexityValidator.ValidateAsync(modelDto.NewPassword);
@@ -87,7 +89,7 @@ namespace Services.Modules.Auth
             {
                 if (string.IsNullOrEmpty(modelDto.Phone))
                 {
-                    throw new ResponseException("请填写手机号码");
+                    throw new ResponseException(_textProvider.Get("Auth.PasswordReset.PhoneRequired"));
                 }
 
                 return (modelDto.Phone, _md5HashingService.Hash32(modelDto.Phone + modelDto.CodeValue));
@@ -97,13 +99,13 @@ namespace Services.Modules.Auth
             {
                 if (string.IsNullOrEmpty(modelDto.Email))
                 {
-                    throw new ResponseException("请填写邮箱地址");
+                    throw new ResponseException(_textProvider.Get("Auth.PasswordReset.EmailRequired"));
                 }
 
                 return (modelDto.Email, _md5HashingService.Hash32(modelDto.Email + modelDto.CodeValue));
             }
 
-            throw new ResponseException("请选择取回方式");
+            throw new ResponseException(_textProvider.Get("Auth.PasswordReset.MethodRequired"));
         }
     }
 }

@@ -16,7 +16,9 @@ namespace Core.Infrastructure.Security.OpenApi
     {
         private static readonly ConcurrentDictionary<string, (int? Limit, DateTime ExpireAt)> Cache = new(StringComparer.Ordinal);
 
-        /// <summary>缓存有效时长（秒）</summary>
+        /// <summary>
+        /// 缓存有效时长（秒）
+        /// </summary>
         private static readonly TimeSpan Ttl = TimeSpan.FromSeconds(60);
 
         /// <summary>

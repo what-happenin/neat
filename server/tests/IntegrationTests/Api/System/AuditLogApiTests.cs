@@ -1,4 +1,4 @@
-﻿using System.Net;
+using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
@@ -12,7 +12,9 @@ namespace IntegrationTests.Api.System
     /// </summary>
     public class AuditLogApiTests : NeatApiTestBase
     {
-        /// <summary>SysUserSeeder 播种的超级管理员对应的管理员记录 Id。</summary>
+        /// <summary>
+        /// SysUserSeeder 播种的超级管理员对应的管理员记录 Id。
+        /// </summary>
         private const int SeededSuperAdminManagerId = 1;
 
         public AuditLogApiTests(NeatTestFactory factory) : base(factory)

@@ -1,4 +1,4 @@
-﻿using Microsoft.Data.SqlClient;
+using Microsoft.Data.SqlClient;
 using Microsoft.Extensions.DependencyInjection;
 using System.Data.Common;
 using System.Diagnostics.CodeAnalysis;
@@ -23,7 +23,9 @@ namespace IntegrationTests.Setup
             Factory = factory;
         }
 
-        /// <summary>测试宿主工厂（类级共享）。</summary>
+        /// <summary>
+        /// 测试宿主工厂（类级共享）。
+        /// </summary>
         protected NeatTestFactory Factory { get; }
 
         public async Task InitializeAsync()
@@ -47,14 +49,18 @@ namespace IntegrationTests.Setup
             _connection?.Dispose();
         }
 
-        /// <summary>在 DI 作用域内执行（无返回值）。</summary>
+        /// <summary>
+        /// 在 DI 作用域内执行（无返回值）。
+        /// </summary>
         protected async Task WithScope(Func<IServiceProvider, Task> act)
         {
             using var scope = Factory.Services.CreateScope();
             await act(scope.ServiceProvider);
         }
 
-        /// <summary>在 DI 作用域内执行并返回结果。</summary>
+        /// <summary>
+        /// 在 DI 作用域内执行并返回结果。
+        /// </summary>
         protected async Task<T> WithScope<T>(Func<IServiceProvider, Task<T>> act)
         {
             using var scope = Factory.Services.CreateScope();

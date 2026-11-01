@@ -14,6 +14,7 @@ export default {
   close: '关闭',
   copy: '复制',
   copied: '已复制',
+  copyFailed: '复制失败，请手动复制',
   loading: '加载中...',
   success: '操作成功',
   error: '操作失败',
@@ -39,5 +40,24 @@ export default {
   saveError: '保存失败',
   tabs: {
     info: '基本信息',
+  },
+  validate: {
+    passwordComplexity: '8位以上，包含大小写字母、数字及特殊符号',
+    passwordMedium: '密码长度不少于8位，且需包含字母和数字',
+    phone: '手机号码格式不正确',
+    email: '邮箱格式有误',
+  },
+  title: {
+    adminCenter: '管理中心',
+    changePassword: '修改密码',
+    profile: '个人资料',
+    sessions: '在线设备',
+    notFound: '404页面不存在',
+    forbidden: '页面禁止访问',
+    serverError: '服务器内部错误',
+    login: '管理员登录',
+    register: '管理员注册',
+    forgotPassword: '找回密码',
+    forcePassword: '强制修改密码',
   },
 }

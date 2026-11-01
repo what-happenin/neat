@@ -120,7 +120,9 @@ namespace IntegrationTests.Api.Identity
             logs.ValueKind.Should().Be(JsonValueKind.Array);
         }
 
-        /// <summary>按登录名查询用户 Id（走真实 DbContext，与 HTTP 链路共用同一测试事务）。</summary>
+        /// <summary>
+        /// 按登录名查询用户 Id（走真实 DbContext，与 HTTP 链路共用同一测试事务）。
+        /// </summary>
         private async Task<int> QueryUserIdAsync(string userName)
         {
             var userId = 0;

@@ -16,13 +16,19 @@ namespace IntegrationTests.Api.Auth
     [Trait("Category", "Smoke")]
     public class AuthLoginSmokeTests : NeatApiTestBase
     {
-        /// <summary>仅要求"已认证"的探针端点（用于判定令牌有效/失效，避免权限差异干扰断言）。</summary>
+        /// <summary>
+        /// 仅要求"已认证"的探针端点（用于判定令牌有效/失效，避免权限差异干扰断言）。
+        /// </summary>
         private const string AuthProbeEndpoint = "/api/admin/identity/account/profile";
 
-        /// <summary>SysUserSeeder 播种的「系统管理员」角色 Id（用于造"可锁定"账号）。</summary>
+        /// <summary>
+        /// SysUserSeeder 播种的「系统管理员」角色 Id（用于造"可锁定"账号）。
+        /// </summary>
         private const int SystemAdminRoleId = 2;
 
-        /// <summary>满足后端强密码正则的测试密码。</summary>
+        /// <summary>
+        /// 满足后端强密码正则的测试密码。
+        /// </summary>
         private const string TestPassword = "P0Smoke!2345";
 
         public AuthLoginSmokeTests(NeatTestFactory factory) : base(factory)
@@ -121,15 +127,15 @@ namespace IntegrationTests.Api.Auth
             statuses.TakeWhile(static x => x != HttpStatusCode.Locked)
                 .Should().OnlyContain(static x => x == HttpStatusCode.BadRequest, "锁定前的失败应为 400");
 
-            // 锁定后即使密码正确也会被拒绝（423）
-            (await Auth.PostLoginAsync(user, TestPassword)).StatusCode.Should().Be(HttpStatusCode.Locked);
+            // 锁定后即使密码正确也会被拒绝（423）；管理端建号按 D-1 语义实际生效的是全局默认密码
+            (await Auth.PostLoginAsync(user, TestAuth.DefaultPassword)).StatusCode.Should().Be(HttpStatusCode.Locked);
 
             // 管理员解锁后应恢复可用（同时清空防爆破计数器与失败次数）
             await Auth.LoginAsSuperAdminAsync();
             (await Client.PostAsync($"/api/admin/identity/IdentityUsers/{createdId}/unlock", null))
                 .StatusCode.Should().Be(HttpStatusCode.NoContent);
 
-            (await Auth.PostLoginAsync(user, TestPassword)).StatusCode.Should().Be(HttpStatusCode.OK);
+            (await Auth.PostLoginAsync(user, TestAuth.DefaultPassword)).StatusCode.Should().Be(HttpStatusCode.OK);
         }
 
         [Fact]

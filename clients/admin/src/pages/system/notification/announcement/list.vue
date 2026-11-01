@@ -324,7 +324,7 @@ onMounted(() => {
         <el-table-column prop="expireTime" :label="$t('notification.announcement.expireTime')" width="170" align="center" sortable="custom" />
         <el-table-column prop="createdTime" :label="$t('common.createdTime')" width="170" align="center" sortable="custom" />
 
-        <el-table-column fixed="right" :label="$t('common.operator')" width="170" align="center">
+        <el-table-column fixed="right" :label="$t('common.operator')" width="200" align="center">
           <template #default="scope">
             <el-tooltip v-if="scope.row.status !== 1" :content="$t('notification.announcement.tips.publishTip')" placement="top">
               <el-button

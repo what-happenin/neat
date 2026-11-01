@@ -164,8 +164,13 @@ async function handlePick(files: File[] | FileList) {
   }
 }
 
-/** el-upload on-change 转接：取 raw 交给 handlePick（去掉模板内联箭头，便于类型与单测） */
-function handleChange(uploadFile: { raw?: File }) {
+/** el-upload on-change 转接：仅首次选中（ready）接管，避免状态流转（uploading/success/fail）再次触发重复加入上传队列 */
+function handleChange(uploadFile: { raw?: File, status?: string }) {
+  // el-upload 的 change 事件会在选中、上传中、完成/失败各触发一次；
+  // 本组件走自定义 http-request（noopRequest）+ handlePick 手动上传，只认 ready 首次契机，
+  // 否则同一文件会被 items.push 多次，弹框内已上传列表出现重复条目（如选 3 张却显示 6 条）。
+  if (uploadFile.status !== 'ready')
+    return
   if (uploadFile.raw)
     handlePick([uploadFile.raw])
 }

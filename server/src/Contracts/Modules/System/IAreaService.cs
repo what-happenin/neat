@@ -108,15 +108,5 @@ namespace Contracts.Modules.System
         /// 批量导入并统计（供后台作业使用：批量落库 + 返回新增/更新计数）
         /// </summary>
         Task<AreaImportResultDto> ImportWithSummaryAsync(List<AreasImportDto> listDto);
-
-        /// <summary>
-        /// 记录文件导入作业进度（由后台作业写入缓存，供前端轮询）
-        /// </summary>
-        Task SetImportStatusAsync(string jobId, AreaImportStatusDto status);
-
-        /// <summary>
-        /// 读取文件导入作业进度（前端轮询）
-        /// </summary>
-        Task<AreaImportStatusDto?> GetImportStatusAsync(string jobId);
     }
 }

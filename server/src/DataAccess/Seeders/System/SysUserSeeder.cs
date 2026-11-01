@@ -93,7 +93,9 @@ namespace DataAccess.Seeders.System
             await SeedHelper.InsertWithIdentityAsync(_context, missingRoles);
         }
 
-        /// <summary>基线角色定义（顺序即全新库的主键分配顺序）</summary>
+        /// <summary>
+        /// 基线角色定义（顺序即全新库的主键分配顺序）
+        /// </summary>
         private static List<ApplicationRole> CreateBaselineRoles() => new()
         {
             CreateRole(RoleNames.SuperAdmin, "平台超级管理员", 1, (int)DataScopeMode.All, 1),

@@ -11,33 +11,49 @@ namespace Domain.Dtos.System
     /// </remarks>
     public class ClientLogEntryDto
     {
-        /// <summary>日志级别（trace/debug/info/warn/error/fatal，小写）</summary>
+        /// <summary>
+        /// 日志级别（trace/debug/info/warn/error/fatal，小写）
+        /// </summary>
         [MaxLength(16)]
         public string? Level { get; set; }
 
-        /// <summary>日志消息（必填，异常时会拼上错误信息）</summary>
+        /// <summary>
+        /// 日志消息（必填，异常时会拼上错误信息）
+        /// </summary>
         [StringLength(2000)]
         public string? Message { get; set; }
 
-        /// <summary>错误堆栈</summary>
+        /// <summary>
+        /// 错误堆栈
+        /// </summary>
         [StringLength(8000)]
         public string? Stack { get; set; }
 
-        /// <summary>来源模块/页面标识（如 route 路径、组件名）</summary>
+        /// <summary>
+        /// 来源模块/页面标识（如 route 路径、组件名）
+        /// </summary>
         [StringLength(200)]
         public string? Module { get; set; }
 
-        /// <summary>发生位置 URL / 文档</summary>
+        /// <summary>
+        /// 发生位置 URL / 文档
+        /// </summary>
         [StringLength(500)]
         public string? DocumentUri { get; set; }
 
-        /// <summary>发生行号</summary>
+        /// <summary>
+        /// 发生行号
+        /// </summary>
         public int? Line { get; set; }
 
-        /// <summary>发生列号</summary>
+        /// <summary>
+        /// 发生列号
+        /// </summary>
         public int? Column { get; set; }
 
-        /// <summary>发生时间（前端本地时间，ISO 字符串）</summary>
+        /// <summary>
+        /// 发生时间（前端本地时间，ISO 字符串）
+        /// </summary>
         public DateTime? OccurredAt { get; set; }
     }
 }

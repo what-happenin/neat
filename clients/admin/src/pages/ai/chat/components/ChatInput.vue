@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import type { ChatAttachment } from '../composables/useAiChat'
-import { Picture, Promotion, VideoCamera } from '@element-plus/icons-vue'
+import { Picture, Promotion, VideoCamera, VideoPause } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { ref } from 'vue'
+import { CHAT_ATTACHMENT_ENABLED } from '@/constants/ai'
 
 /**
- * 输入区：多行输入（Enter 发送 / Shift+Enter 换行）+ 图片/视频附件选择与预览。
- * 附件由父组件注入的 upload 函数完成实际上传（走 file-assets），本组件只负责选中与展示。
+ * 输入区：多行输入（Enter 发送 / Shift+Enter 换行）+ 发送/停止。
+ * 附件入口由 CHAT_ATTACHMENT_ENABLED 控制：当前附件不参与模型推理，默认隐藏。
  */
 
 /** 待发送附件（本地展示态，发送时逐个上传） */
@@ -21,13 +22,14 @@ interface PendingAttachment {
 const props = defineProps<{
   modelValue: string
   sending: boolean
-  /** 上传单个附件（返回后端 filePath） */
-  upload: (file: File) => Promise<ChatAttachment>
+  /** 上传单个附件（返回后端 filePath）；附件入口关闭时可不传 */
+  upload?: (file: File) => Promise<ChatAttachment>
 }>()
 
 const emit = defineEmits<{
   (e: 'update:modelValue', value: string): void
   (e: 'send', content: string, attachments: ChatAttachment[]): void
+  (e: 'stop'): void
 }>()
 
 const attachmentInputRef = ref<HTMLInputElement | null>(null)
@@ -79,8 +81,10 @@ async function handleSend() {
 
   try {
     const uploaded: ChatAttachment[] = []
-    for (const attach of pendingAttachments.value) {
-      uploaded.push(await props.upload(attach.file))
+    if (props.upload) {
+      for (const attach of pendingAttachments.value) {
+        uploaded.push(await props.upload(attach.file))
+      }
     }
     emit('send', text, uploaded)
     pendingAttachments.value.forEach(attach => attach.previewUrl && URL.revokeObjectURL(attach.previewUrl))
@@ -102,8 +106,8 @@ function handleKeydown(event: KeyboardEvent) {
 
 <template>
   <div class="chat-input">
-    <!-- 附件预览 -->
-    <div v-if="pendingAttachments.length > 0" class="attachment-preview">
+    <!-- 附件预览（开关关闭时不渲染） -->
+    <div v-if="CHAT_ATTACHMENT_ENABLED && pendingAttachments.length > 0" class="attachment-preview">
       <div v-for="(attach, index) in pendingAttachments" :key="index" class="attachment-item">
         <img v-if="attach.type === 'image'" :src="attach.previewUrl" class="attachment-thumb" :alt="attach.name">
         <el-icon v-else class="attachment-video-icon">
@@ -115,7 +119,7 @@ function handleKeydown(event: KeyboardEvent) {
     </div>
 
     <div class="input-row">
-      <el-tooltip content="上传图片/视频">
+      <el-tooltip v-if="CHAT_ATTACHMENT_ENABLED" content="上传图片/视频">
         <el-button text :icon="Picture" aria-label="上传附件" @click="attachmentInputRef?.click()" />
       </el-tooltip>
 
@@ -132,9 +136,18 @@ function handleKeydown(event: KeyboardEvent) {
       />
 
       <el-button
+        v-if="sending"
+        type="danger"
+        plain
+        :icon="VideoPause"
+        @click="emit('stop')"
+      >
+        停止
+      </el-button>
+      <el-button
+        v-else
         type="primary"
         :icon="Promotion"
-        :loading="sending"
         :disabled="(!modelValue.trim() && pendingAttachments.length === 0) || sending"
         @click="handleSend"
       >
@@ -142,6 +155,7 @@ function handleKeydown(event: KeyboardEvent) {
       </el-button>
 
       <input
+        v-if="CHAT_ATTACHMENT_ENABLED"
         ref="attachmentInputRef"
         type="file"
         accept="image/*,video/*"

@@ -4,6 +4,7 @@ import { computed, onMounted, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { AiApi } from '@/api/generated/system'
 import service from '@/request/http'
+import { AiStreamUnavailableError, streamChat } from './useAiChatStream'
 
 /** 消息附件（上传后得到的 filePath，展示时用 loadFile 拼全地址） */
 export interface ChatAttachment {
@@ -13,10 +14,12 @@ export interface ChatAttachment {
   name: string
 }
 
-/** 聊天消息：后端 DTO + 前端展示字段（附件 / 打字机状态） */
+/** 聊天消息：后端 DTO + 前端展示字段（附件 / 思考过程 / 流式状态） */
 export interface ChatMessage extends AiChatMessageDto {
   id: string
   attachments?: ChatAttachment[]
+  /** 模型思考过程（流式推理增量拼接；模型不支持时为空） */
+  reasoning?: string
   streaming?: boolean
 }
 
@@ -71,6 +74,8 @@ export function useAiChat() {
   const activeSessionId = ref('')
   const input = ref('')
   const sending = ref(false)
+  /** 流式中断句柄（点「停止生成」时 abort） */
+  const abortController = ref<AbortController | null>(null)
 
   /** 当前会话：无激活 id 时兜底取第一个，保证始终有可聊会话 */
   const activeSession = computed<ChatSession | undefined>(
@@ -156,32 +161,30 @@ export function useAiChat() {
     }
   }
 
-  /** 打字机渐进输出；结束后关闭 streaming 标记 */
-  async function playTyping(sessionId: string, messageId: string, fullText: string): Promise<void> {
-    const text = fullText || '（模型未返回内容）'
-    let partial = ''
-    for (const char of text) {
-      partial += char
-      patchSession(sessionId, session => ({
-        ...session,
-        messages: session.messages.map(message =>
-          message.id === messageId ? { ...message, content: partial, streaming: true } : message,
-        ),
-      }))
-      await new Promise(resolve => setTimeout(resolve, 18))
-    }
-    patchSession(sessionId, session => ({
-      ...session,
-      messages: session.messages.map(message =>
-        message.id === messageId ? { ...message, content: text, streaming: false } : message,
-      ),
-    }))
+  /** 只更新内存中的消息（流式增量不落盘，结束时统一持久化，避免每帧序列化整个会话） */
+  function patchMessage(sessionId: string, messageId: string, updater: (message: ChatMessage) => ChatMessage): void {
+    sessions.value = sessions.value.map(session => (session.id === sessionId
+      ? { ...session, messages: session.messages.map(message => (message.id === messageId ? updater(message) : message)) }
+      : session))
+  }
+
+  /** 追加增量文本（思考 / 正文两路） */
+  function appendDelta(sessionId: string, messageId: string, field: 'content' | 'reasoning', delta: string): void {
+    if (!delta)
+      return
+    patchMessage(sessionId, messageId, message => ({ ...message, [field]: `${message[field] ?? ''}${delta}` }))
+  }
+
+  /** 停止生成：中断流（已输出内容保留） */
+  function stopGenerating(): void {
+    abortController.value?.abort()
+    abortController.value = null
   }
 
   /**
-   * 发送一条用户消息：
+   * 发送一条用户消息（优先流式，不可用时回落非流式）：
    * - 把整段历史拼进 messages 提交（接口为多轮格式，天然自带上下文）
-   * - 附件仅作展示（本轮后端无图片通道），content 追加 `[附件：N 个]` 占位说明
+   * - 附件仅作展示（后端无图片通道），content 追加 `[附件：N 个]` 占位说明
    */
   async function sendMessage(content: string, attachments: ChatAttachment[] = []): Promise<void> {
     const session = activeSession.value
@@ -204,22 +207,52 @@ export function useAiChat() {
     }))
     input.value = ''
     sending.value = true
+    const controller = new AbortController()
+    abortController.value = controller
 
     try {
-      const res = await aiApi.apiAdminAiChatPost({ messages: requestMessages })
-      await playTyping(session.id, assistantMessage.id, res.data.content ?? '（模型未返回内容）')
+      await streamChat(requestMessages, {
+        onReasoning: delta => appendDelta(session.id, assistantMessage.id, 'reasoning', delta),
+        onContent: delta => appendDelta(session.id, assistantMessage.id, 'content', delta),
+        onDone: () => patchMessage(session.id, assistantMessage.id, message => ({ ...message, streaming: false })),
+      }, controller.signal)
     }
     catch (error) {
-      // 失败时把错误文案落到 assistant 消息，用户可直接看到原因
-      patchSession(session.id, currentSession => ({
-        ...currentSession,
-        messages: currentSession.messages.map(message =>
-          message.id === assistantMessage.id ? { ...message, content: errorText(error), streaming: false } : message,
-        ),
-      }))
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        // 用户主动停止：保留已输出内容，仅收尾
+        patchMessage(session.id, assistantMessage.id, message => ({ ...message, streaming: false }))
+      }
+      else if (error instanceof AiStreamUnavailableError) {
+        // 流式不可用：回落非流式（走 axios 拦截器，自带 token 刷新与登出处理）
+        await fallbackToNonStreaming(session.id, assistantMessage.id, requestMessages)
+      }
+      else {
+        patchMessage(session.id, assistantMessage.id, message => ({ ...message, content: errorText(error), streaming: false }))
+      }
     }
     finally {
       sending.value = false
+      abortController.value = null
+      // 流式过程不落盘，结束时统一持久化一次
+      saveSessions(sessions.value)
+    }
+  }
+
+  /** 非流式回落：一次性拿到全文（含思考过程） */
+  async function fallbackToNonStreaming(sessionId: string, messageId: string, requestMessages: AiChatMessageDto[]): Promise<void> {
+    try {
+      const res = await aiApi.apiAdminAiChatPost({ messages: requestMessages })
+      const data = res.data as unknown as { content?: string, reasoning?: string }
+      patchMessage(sessionId, messageId, message => ({
+        ...message,
+        content: data.content ?? '（模型未返回内容）',
+        reasoning: data.reasoning || message.reasoning,
+        streaming: false,
+      }))
+      ElMessage.warning('流式通道不可用，已降级为非流式回复')
+    }
+    catch (error) {
+      patchMessage(sessionId, messageId, message => ({ ...message, content: errorText(error), streaming: false }))
     }
   }
 
@@ -235,6 +268,7 @@ export function useAiChat() {
     removeSession,
     clearSession,
     sendMessage,
+    stopGenerating,
     uploadAttachment,
   }
 }

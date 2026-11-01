@@ -14,7 +14,9 @@ namespace IntegrationTests.Helpers
     /// </summary>
     public static class ApiResponseAssertions
     {
-        /// <summary>按 UTF-8 读取响应体并解析为 JSON（显式 UTF-8，避免中文断言失败）。</summary>
+        /// <summary>
+        /// 按 UTF-8 读取响应体并解析为 JSON（显式 UTF-8，避免中文断言失败）。
+        /// </summary>
         public static async Task<JsonElement> ReadAsJsonAsync(this HttpResponseMessage response)
         {
             var bytes = await response.Content.ReadAsByteArrayAsync();
@@ -23,13 +25,17 @@ namespace IntegrationTests.Helpers
             return doc.RootElement.Clone();
         }
 
-        /// <summary>把响应体反序列化为指定类型（camelCase 大小写不敏感）。</summary>
+        /// <summary>
+        /// 把响应体反序列化为指定类型（camelCase 大小写不敏感）。
+        /// </summary>
         public static Task<T?> ReadAsAsync<T>(this HttpResponseMessage response)
         {
             return response.Content.ReadFromJsonAsync<T>();
         }
 
-        /// <summary>读取 x-pagination 分页头（无则返回 null）。</summary>
+        /// <summary>
+        /// 读取 x-pagination 分页头（无则返回 null）。
+        /// </summary>
         public static string? GetPagination(this HttpResponseMessage response)
         {
             return response.Headers.TryGetValues("x-pagination", out var values) ? values.FirstOrDefault() : null;
@@ -66,7 +72,9 @@ namespace IntegrationTests.Helpers
             return property.ValueKind == JsonValueKind.Null ? 0 : property.GetInt32();
         }
 
-        /// <summary>读取 JSON 对象上的字符串属性（缺失或 null 返回 null）。</summary>
+        /// <summary>
+        /// 读取 JSON 对象上的字符串属性（缺失或 null 返回 null）。
+        /// </summary>
         public static string? GetStringOrNull(this JsonElement element, string propertyName)
         {
             return element.TryGetProperty(propertyName, out var property) && property.ValueKind != JsonValueKind.Null
@@ -74,7 +82,9 @@ namespace IntegrationTests.Helpers
                         : null;
         }
 
-        /// <summary>读取 JSON 对象上的布尔属性（缺失返回 false）。</summary>
+        /// <summary>
+        /// 读取 JSON 对象上的布尔属性（缺失返回 false）。
+        /// </summary>
         public static bool GetBoolOrDefault(this JsonElement element, string propertyName)
         {
             return element.TryGetProperty(propertyName, out var property) && property.ValueKind == JsonValueKind.True;

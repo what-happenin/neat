@@ -12,12 +12,13 @@ namespace Services.Modules.OAuth
     /// </summary>
     public class WeChatAuthService(IOAuthProviderService oAuthService,
         IOAuthLoginRecordService oAuthLoginService, IEnumerable<IOAuthAccountProvisioner> accountProvisioners,
-        HttpClientWrapper httpClient) : IWeChatAuthService
+        HttpClientWrapper httpClient, ITextProvider textProvider) : IWeChatAuthService
     {
         private readonly IOAuthProviderService _oAuthService = oAuthService;
         private readonly IOAuthLoginRecordService _oAuthLoginService = oAuthLoginService;
         private readonly IOAuthAccountProvisioner? _accountProvisioner = accountProvisioners.FirstOrDefault();
         private readonly HttpClientWrapper _http = httpClient;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <inheritdoc />
         public async Task<string> OAuth2UrlAsync(string? type, string? redirectUri)
@@ -47,12 +48,16 @@ namespace Services.Modules.OAuth
             return await ProvisionAndBindAsync(provider, token);
         }
 
-        /// <summary>取当前启用的微信开放平台配置</summary>
+        /// <summary>
+        /// 取当前启用的微信开放平台配置
+        /// </summary>
         private async Task<OAuthProviders> RequireProviderAsync(string? type)
             => await _oAuthService.GetEnabledAsync(WeChatConfig.Provider, type)
-               ?? throw new ResponseException("授权平台设置有误，请联系客服");
+               ?? throw new ResponseException(_textProvider.Get("OAuth.Provider.ConfigError"));
 
-        /// <summary>第一步：用授权 code 换取 AccessToken（微信在令牌响应里一并返回 OpenId）</summary>
+        /// <summary>
+        /// 第一步：用授权 code 换取 AccessToken（微信在令牌响应里一并返回 OpenId）
+        /// </summary>
         private async Task<TokenResultDto> ExchangeTokenAsync(OAuthProviders provider, string? code)
         {
             var url = $"{WeChatConfig.TokenEndpoint}?appid={provider.ClientId}&secret={provider.ClientSecret}&code={code}&grant_type=authorization_code";
@@ -64,7 +69,9 @@ namespace Services.Modules.OAuth
             return token;
         }
 
-        /// <summary>第二步：拉取用户资料、交由业务侧开户并登记授权关系</summary>
+        /// <summary>
+        /// 第二步：拉取用户资料、交由业务侧开户并登记授权关系
+        /// </summary>
         private async Task<int> ProvisionAndBindAsync(OAuthProviders provider, TokenResultDto token)
         {
             var url = $"{WeChatConfig.UserInfoEndpoint}?access_token={token.AccessToken}&openid={token.OpenId}&lang=zh_CN";
@@ -72,12 +79,12 @@ namespace Services.Modules.OAuth
             if (profile?.OpenId == null)
             {
                 var error = body.DeserializeJson<Dictionary<string, string>>();
-                throw new ResponseException($"获取用户信息失败，错误码：{error?["errcode"]}，错误消息：{error?["errmsg"]}，请联系客服");
+                throw new ResponseException(_textProvider.Get("OAuth.Provider.UserInfoFailed", error?["errcode"], error?["errmsg"]));
             }
 
             var userId = await OAuthAccountProvision.ProvisionAsync(
-                _accountProvisioner, provider.Provider, profile.OpenId, profile.NickName, profile.HeadImgUrl)
-                ?? throw new ResponseException("开通账户失败，请联系客服");
+                _accountProvisioner, provider.Provider, profile.OpenId, profile.NickName, profile.HeadImgUrl, _textProvider)
+                ?? throw new ResponseException(_textProvider.Get("OAuth.Provision.ProvisionFailed"));
 
             await _oAuthLoginService.AddAsync(new OAuthLoginRecords
             {
@@ -89,7 +96,9 @@ namespace Services.Modules.OAuth
             return userId;
         }
 
-        /// <summary>发起 GET 请求并反序列化响应体（同时回传原文用于提取错误码）</summary>
+        /// <summary>
+        /// 发起 GET 请求并反序列化响应体（同时回传原文用于提取错误码）
+        /// </summary>
         private async Task<(T? Data, string? Body)> GetJsonAsync<T>(string url)
         {
             var response = await _http.SendAsync(new HttpRequest { Url = url });

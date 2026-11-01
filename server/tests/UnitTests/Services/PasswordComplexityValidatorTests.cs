@@ -4,6 +4,7 @@ using Domain.Dtos.Config;
 using Domain.Entities.System;
 using Domain.Enums.System;
 using FluentAssertions;
+using Server.Core.Infrastructure.Localization.Abstractions;
 using Services.Foundation.Security;
 
 namespace UnitTests.Services
@@ -43,9 +44,9 @@ namespace UnitTests.Services
         {
             var validator = CreateValidator("HIGH");
 
-            // 该口令满足接口上的正则（大小写+数字+符号、≥8），但达不到 HIGH 档的长度要求
-            await FluentActions.Invoking(async () => await validator.ValidateAsync("Test@123")).Should().ThrowAsync<ResponseException>()
-                .WithMessage("*10*");
+            // 该口令满足接口上的正则（大小写+数字+符号、≥8），但达不到 HIGH 档的长度要求；
+            // 只校验拒绝边界，不校验消息内容（见 CreateValidator 的 FakeTextProvider 注释）。
+            await FluentActions.Invoking(async () => await validator.ValidateAsync("Test@123")).Should().ThrowAsync<ResponseException>();
         }
 
         [Fact]
@@ -83,7 +84,20 @@ namespace UnitTests.Services
                 PasswordComplexityLevel = level
             });
 
-            return new PasswordComplexityValidator(configService);
+            // ITextProvider 假实现：返回 key 本身即可（本用例只验证放行/拒绝边界，不校验消息内容）
+            ITextProvider textProvider = new FakeTextProvider();
+
+            return new PasswordComplexityValidator(configService, textProvider);
+        }
+
+        /// <summary>
+        /// 内存版 ITextProvider 假实现：直接返回 key（测试不关心本地化文案的正确性）。
+        /// </summary>
+        private sealed class FakeTextProvider : ITextProvider
+        {
+            public string Get(string key) => key;
+
+            public string Get(string key, params object[] args) => key;
         }
 
         /// <summary>

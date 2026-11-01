@@ -1,5 +1,6 @@
 using Contracts.Modules.Auth;
 using Contracts.Modules.Notification;
+using Contracts.Modules.OAuth;
 using Core.Infrastructure.Security.Context;
 using DataAccess.Repositories;
 using Services.Foundation.Security;
@@ -38,6 +39,17 @@ namespace Web.Hosting.Composition
 
                     services.AddTransient(interfaceType, type);
                 }
+            }
+
+            // 2.1 注册第三方登录处理器（IOAuthLoginHandler：适配类名不以 Service 结尾，需单独扫描）
+            var handlerTypes = serviceAssembly.GetTypes()
+                .Where(static t => t.IsClass && !t.IsAbstract
+                                   && typeof(IOAuthLoginHandler).IsAssignableFrom(t)
+                                   && !t.Name.EndsWith("Service"));
+
+            foreach (var type in handlerTypes)
+            {
+                services.AddTransient(typeof(IOAuthLoginHandler), type);
             }
 
             // 2. 注册 Notification Channels (Transient)

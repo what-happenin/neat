@@ -5,10 +5,13 @@ import type { MenusEditDto } from '@/api/generated/system'
 import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, nextTick, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { MenuApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
+import IconPicker from '@/components/control/IconPicker.vue'
 import PageForm from '@/components/layout/PageForm.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { DIALOG_WIDTH } from '@/constants/layout'
 
 /** 补上 element-plus 的全局属性 $message 类型（运行期由 ElementPlus 安装注入） */
@@ -50,13 +53,16 @@ const props = defineProps({
 
 const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 
+const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
+
 // 内置可选动作（开放模型：允许在编辑器内自由新增任意动作标识，如 print/export/import）
 const actionOptions: { label: string, value: string }[] = [
-  { label: '查看', value: 'view' },
-  { label: '新增', value: 'add' },
-  { label: '编辑', value: 'edit' },
-  { label: '删除', value: 'delete' },
-  { label: '授权', value: 'auth' },
+  { label: t('identity.menu.actions.view'), value: 'view' },
+  { label: t('common.add'), value: 'add' },
+  { label: t('common.edit'), value: 'edit' },
+  { label: t('common.delete'), value: 'delete' },
+  { label: t('identity.menu.actions.auth'), value: 'auth' },
 ]
 
 // 获取全局属性
@@ -71,7 +77,7 @@ const dialogVisible = computed({
 })
 
 const currentId = computed(() => props.id || 0)
-const dialogTitle = computed(() => (currentId.value > 0 ? '编辑菜单' : '新增菜单'))
+const dialogTitle = computed(() => (currentId.value > 0 ? t('identity.menu.dialog.editTitle') : t('identity.menu.dialog.addTitle')))
 const activeTab = ref('info')
 
 // 默认模型
@@ -111,12 +117,12 @@ const datas = reactive<{
   parentList: [],
   model: createDefaultModel(),
   rules: {
-    name: [{ required: true, message: '请输入菜单标题', trigger: 'blur' }],
+    name: [{ required: true, message: t('identity.menu.validate.inputTitle'), trigger: 'blur' }],
     code: [
-      { required: true, message: '请输入唯一标识', trigger: 'blur' },
-      { pattern: /^[\w:.-]+$/, message: '只能包含字母、数字、下划线、冒号、点、短横线', trigger: 'blur' },
+      { required: true, message: t('identity.menu.validate.inputCode'), trigger: 'blur' },
+      { pattern: /^[\w:.-]+$/, message: t('identity.menu.validate.codePattern'), trigger: 'blur' },
     ],
-    sortOrder: [{ required: true, message: '请输入排序', trigger: 'blur' }],
+    sortOrder: [{ required: true, message: t('identity.menu.validate.inputSort'), trigger: 'blur' }],
   },
 })
 
@@ -209,7 +215,7 @@ async function submitForm() {
       }
     })
 
-    proxy.$message.warning('请完善必填项后再提交')
+    proxy.$message.warning(t('identity.menu.tips.completeRequired'))
     return false
   })
   if (!invalidFields)
@@ -229,11 +235,11 @@ async function submitForm() {
       // 表单模型含旧版字段（controller/resource/remark）且 isSystem 为数字，与生成 DTO 形状不同，
       // 这里断言为 DTO 仅用于通过类型检查，发送内容与旧代码完全一致
       await menuApi.apiAdminIdentityMenusNavIdPut(currentId.value, payload as unknown as MenusEditDto)
-      proxy.$message.success('保存成功')
+      proxy.$message.success(t('common.saveSuccess'))
     }
     else {
       await menuApi.apiAdminIdentityMenusPost(payload as unknown as MenusEditDto)
-      proxy.$message.success('新增成功')
+      proxy.$message.success(t('identity.menu.tips.addSuccess'))
     }
 
     dialogVisible.value = false
@@ -261,23 +267,23 @@ async function submitForm() {
       @closed="handleClosed"
     >
       <PageForm pure>
-        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="110px" @submit.prevent>
+        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" :label-width="formLabelWidth" @submit.prevent>
           <div class="form-wrapper" style="padding:0 10px">
             <el-tabs v-model="activeTab">
-              <el-tab-pane label="基本信息" name="info">
+              <el-tab-pane :label="$t('common.tabs.info')" name="info">
                 <div class="tab-content content-form" style="min-height: 450px;">
                   <div class="form-wrapper" style="width:100%">
                     <!-- 第一行：上级菜单 -->
                     <el-row :gutter="20">
                       <el-col :span="24">
-                        <el-form-item prop="parentId" label="上级菜单:">
+                        <el-form-item prop="parentId" :label="$t('identity.menu.parentMenuLabel')">
                           <DropdownSelect
                             v-model="datas.model.parentId"
                             :data="datas.parentList"
                             :props-options="{ label: 'name' }"
                             :disabled-id="datas.model.id"
                             :disabled="!!(datas.model.isSystem && datas.model.id > 0)"
-                            placeholder="请选择上级菜单（可搜索）"
+                            :placeholder="$t('identity.menu.placeholder.parentMenu')"
                             :clearable="true"
                           />
                           <!-- 系统菜单不可修改父级，防止破坏核心结构 -->
@@ -288,22 +294,22 @@ async function submitForm() {
                     <!-- 第二行：标题和标识 -->
                     <el-row :gutter="20">
                       <el-col :span="12">
-                        <el-form-item prop="name" label="菜单名称:">
-                          <el-input v-model="datas.model.name" placeholder="菜单显示名称" />
+                        <el-form-item prop="name" :label="$t('identity.menu.nameLabel')">
+                          <el-input v-model="datas.model.name" :placeholder="$t('identity.menu.placeholder.name')" />
                         </el-form-item>
                       </el-col>
                       <el-col :span="12">
                         <el-form-item prop="code">
                           <template #label>
                             <span class="label-help">
-                              <span>唯一标识</span>
-                              <el-tooltip content="菜单唯一标识符，用于后端逻辑绑定 (Code)" placement="top" effect="dark">
+                              <span>{{ $t('identity.menu.uniqueCode') }}</span>
+                              <el-tooltip :content="$t('identity.menu.tips.codeTip')" placement="top" effect="dark">
                                 <el-icon class="qtip"><QuestionFilled /></el-icon>
                               </el-tooltip>
                             </span>
                           </template>
                           <el-input v-model="datas.model.code" placeholder="Code (e.g. system:user)" :disabled="!!datas.model.isSystem" />
-                          <span v-if="datas.model.isSystem" class="text-xs grey block lh-1">系统菜单标识不可修改</span>
+                          <span v-if="datas.model.isSystem" class="text-xs grey block lh-1">{{ $t('identity.menu.tips.systemCodeLocked') }}</span>
                         </el-form-item>
                       </el-col>
                     </el-row>
@@ -314,26 +320,26 @@ async function submitForm() {
                         <el-form-item prop="routerPath">
                           <template #label>
                             <span class="label-help">
-                              <span>路由地址</span>
-                              <el-tooltip content="浏览器访问的URL路径 (RouterPath)" placement="top" effect="dark">
+                              <span>{{ $t('identity.menu.routerPath') }}</span>
+                              <el-tooltip :content="$t('identity.menu.tips.routerPathTip')" placement="top" effect="dark">
                                 <el-icon class="qtip"><QuestionFilled /></el-icon>
                               </el-tooltip>
                             </span>
                           </template>
-                          <el-input v-model="datas.model.routerPath" placeholder="URL路径 (e.g. /sys/user)" :disabled="!!datas.model.isSystem" />
+                          <el-input v-model="datas.model.routerPath" :placeholder="$t('identity.menu.placeholder.routerPath')" :disabled="!!datas.model.isSystem" />
                         </el-form-item>
                       </el-col>
                       <el-col :span="12">
                         <el-form-item prop="component">
                           <template #label>
                             <span class="label-help">
-                              <span>组件路径</span>
-                              <el-tooltip content="Vue组件文件路径，基于src/目录 (Component)" placement="top" effect="dark">
+                              <span>{{ $t('identity.menu.componentPath') }}</span>
+                              <el-tooltip :content="$t('identity.menu.tips.componentTip')" placement="top" effect="dark">
                                 <el-icon class="qtip"><QuestionFilled /></el-icon>
                               </el-tooltip>
                             </span>
                           </template>
-                          <el-input v-model="datas.model.component" placeholder="Vue文件路径 (e.g. pages/user/list.vue)" :disabled="!!datas.model.isSystem" />
+                          <el-input v-model="datas.model.component" :placeholder="$t('identity.menu.placeholder.component')" :disabled="!!datas.model.isSystem" />
                         </el-form-item>
                       </el-col>
                     </el-row>
@@ -344,8 +350,8 @@ async function submitForm() {
                         <el-form-item prop="permission">
                           <template #label>
                             <span class="label-help">
-                              <span>权限标识</span>
-                              <el-tooltip content="后端API权限验证标识 (Permission)" placement="top" effect="dark">
+                              <span>{{ $t('identity.menu.permission') }}</span>
+                              <el-tooltip :content="$t('identity.menu.tips.permissionTip')" placement="top" effect="dark">
                                 <el-icon class="qtip"><QuestionFilled /></el-icon>
                               </el-tooltip>
                             </span>
@@ -354,14 +360,9 @@ async function submitForm() {
                         </el-form-item>
                       </el-col>
                       <el-col :span="12">
-                        <el-form-item label="菜单图标:">
-                          <el-input v-model="datas.model.icon" placeholder="Element Plus Icon (e.g. User)">
-                            <template #prefix>
-                              <el-icon v-if="datas.model.icon">
-                                <component :is="datas.model.icon" />
-                              </el-icon>
-                            </template>
-                          </el-input>
+                        <el-form-item :label="$t('identity.menu.iconLabel')">
+                          <!-- 图标选择器：支持网格点选，也保留手输兜底（未知图标名可手动输入） -->
+                          <IconPicker v-model="datas.model.icon" />
                         </el-form-item>
                       </el-col>
                     </el-row>
@@ -369,19 +370,19 @@ async function submitForm() {
                     <!-- 第五行：排序和状态 -->
                     <el-row :gutter="20">
                       <el-col :span="12">
-                        <el-form-item prop="sortOrder" label="排序:">
+                        <el-form-item prop="sortOrder" :label="$t('identity.menu.sortOrderLabel')">
                           <el-input-number v-model="datas.model.sortOrder" :min="0" :max="99999999" controls-position="right" style="width:100%" />
                         </el-form-item>
                       </el-col>
                       <el-col :span="12">
-                        <el-form-item label="启用状态:">
+                        <el-form-item :label="$t('identity.menu.enableStatusLabel')">
                           <el-switch
                             v-model="datas.model.isActive"
                             :active-value="true"
                             :inactive-value="false"
                             inline-prompt
-                            active-text="启用"
-                            inactive-text="禁用"
+                            :active-text="$t('common.status.enable')"
+                            :inactive-text="$t('common.status.disable')"
                           />
                         </el-form-item>
                       </el-col>
@@ -390,15 +391,16 @@ async function submitForm() {
                     <!-- 第六行：系统菜单标记 -->
                     <el-row :gutter="20">
                       <el-col :span="12">
-                        <el-form-item label="系统菜单:">
+                        <el-form-item :label="$t('identity.menu.systemMenuLabel')">
                           <!-- 仅展示，不可手动创建系统菜单，防止误操作 -->
                           <el-tag v-if="datas.model.isSystem" type="danger">
-                            是
+                            {{ $t('identity.menu.yes') }}
                           </el-tag>
                           <el-tag v-else type="info">
-                            否
+                            {{ $t('identity.menu.no') }}
                           </el-tag>
-                          <span class="text-xs grey ml-2">系统内置菜单不可删除</span>
+                          <!-- 间距用内联样式：项目未引入 Tailwind，ml-2 等工具类不存在 -->
+                          <span class="menu-system-note">{{ $t('identity.menu.tips.systemMenuLocked') }}</span>
                         </el-form-item>
                       </el-col>
                     </el-row>
@@ -406,29 +408,29 @@ async function submitForm() {
                 </div>
               </el-tab-pane>
 
-              <el-tab-pane label="高级配置" name="advanced">
+              <el-tab-pane :label="$t('identity.menu.tab.advanced')" name="advanced">
                 <div class="tab-content content-form" style="min-height: 450px;">
                   <div class="form-wrapper" style="width:100%">
                     <el-row :gutter="20">
                       <el-col :span="12">
-                        <el-form-item label="副标题:">
-                          <el-input v-model="datas.model.subTitle" placeholder="菜单副标题" />
+                        <el-form-item :label="$t('identity.menu.subTitleLabel')">
+                          <el-input v-model="datas.model.subTitle" :placeholder="$t('identity.menu.placeholder.subTitle')" />
                         </el-form-item>
                       </el-col>
                       <el-col :span="12">
-                        <el-form-item label="徽标(Badge):">
-                          <el-input v-model="datas.model.badge" placeholder="菜单右上角徽标 (e.g. new)" :disabled="!!datas.model.isSystem" />
+                        <el-form-item :label="$t('identity.menu.badgeLabel')">
+                          <el-input v-model="datas.model.badge" :placeholder="$t('identity.menu.placeholder.badge')" :disabled="!!datas.model.isSystem" />
                         </el-form-item>
                       </el-col>
                     </el-row>
 
                     <el-row :gutter="20">
                       <el-col :span="12">
-                        <el-form-item label="重定向:">
+                        <el-form-item :label="$t('identity.menu.redirect')">
                           <template #label>
                             <span class="label-help">
-                              <span>重定向</span>
-                              <el-tooltip content="点击面包屑时跳转的地址 (Redirect)" placement="top" effect="dark">
+                              <span>{{ $t('identity.menu.redirect') }}</span>
+                              <el-tooltip :content="$t('identity.menu.tips.redirectTip')" placement="top" effect="dark">
                                 <el-icon class="qtip"><QuestionFilled /></el-icon>
                               </el-tooltip>
                             </span>
@@ -437,11 +439,11 @@ async function submitForm() {
                         </el-form-item>
                       </el-col>
                       <el-col :span="12">
-                        <el-form-item label="链接地址:">
+                        <el-form-item :label="$t('identity.menu.linkUrl')">
                           <template #label>
                             <span class="label-help">
-                              <span>链接地址</span>
-                              <el-tooltip content="外部链接(http开头)或特定跳转链接 (LinkUrl)" placement="top" effect="dark">
+                              <span>{{ $t('identity.menu.linkUrl') }}</span>
+                              <el-tooltip :content="$t('identity.menu.tips.linkUrlTip')" placement="top" effect="dark">
                                 <el-icon class="qtip"><QuestionFilled /></el-icon>
                               </el-tooltip>
                             </span>
@@ -453,34 +455,34 @@ async function submitForm() {
 
                     <el-row :gutter="20">
                       <el-col :span="12">
-                        <el-form-item label="是否缓存:">
-                          <el-switch v-model="datas.model.isKeepAlive" inline-prompt active-text="缓存" inactive-text="不缓存" :disabled="!!datas.model.isSystem" />
+                        <el-form-item :label="$t('identity.menu.cacheLabel')">
+                          <el-switch v-model="datas.model.isKeepAlive" :disabled="!!datas.model.isSystem" />
                         </el-form-item>
                       </el-col>
                       <el-col :span="12">
-                        <el-form-item label="是否固定:">
-                          <el-switch v-model="datas.model.isAffix" inline-prompt active-text="固定" inactive-text="不固定" :disabled="!!datas.model.isSystem" />
+                        <el-form-item :label="$t('identity.menu.affixLabel')">
+                          <el-switch v-model="datas.model.isAffix" :disabled="!!datas.model.isSystem" />
                         </el-form-item>
                       </el-col>
                     </el-row>
 
                     <el-row :gutter="20">
                       <el-col :span="12">
-                        <el-form-item label="是否隐藏:">
-                          <el-switch v-model="datas.model.isHidden" inline-prompt active-text="隐藏" inactive-text="显示" />
+                        <el-form-item :label="$t('identity.menu.hiddenLabel')">
+                          <el-switch v-model="datas.model.isHidden" />
                         </el-form-item>
                       </el-col>
                     </el-row>
 
-                    <el-form-item label="备注说明:">
-                      <el-input v-model="datas.model.remark" type="textarea" placeholder="备注信息" :rows="3" />
+                    <el-form-item :label="$t('identity.menu.remarkLabel')">
+                      <el-input v-model="datas.model.remark" type="textarea" :placeholder="$t('identity.menu.placeholder.remark')" :rows="3" />
                     </el-form-item>
 
-                    <el-form-item prop="resource" label="可选动作:">
+                    <el-form-item prop="resource" :label="$t('identity.menu.optionalActions')">
                       <template #label>
                         <span class="label-help">
-                          <span>可选动作</span>
-                          <el-tooltip content="该菜单可被授权的动作标识（逗号分隔）。默认 CRUD + 授权；可自由输入任意动作（如 print/export）。此处新增后，角色授权界面刷新即可看到对应勾选项。" placement="top" effect="dark">
+                          <span>{{ $t('identity.menu.optionalActions') }}</span>
+                          <el-tooltip :content="$t('identity.menu.tips.actionOptionsTip')" placement="top" effect="dark">
                             <el-icon class="qtip"><QuestionFilled /></el-icon>
                           </el-tooltip>
                         </span>
@@ -492,7 +494,7 @@ async function submitForm() {
                         allow-create
                         default-first-option
                         :reserve-keyword="false"
-                        placeholder="选择或输入动作标识（如 view/add/edit/delete/auth）"
+                        :placeholder="$t('identity.menu.placeholder.actionOptions')"
                         style="width: 100%"
                         :disabled="!!datas.model.isSystem"
                       >
@@ -514,10 +516,10 @@ async function submitForm() {
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="closeDialog">
-            取 消
+            {{ $t('common.cancel') }}
           </el-button>
           <el-button type="primary" :loading="datas.loading" @click="submitForm">
-            确 认
+            {{ $t('common.confirm') }}
           </el-button>
         </div>
       </template>
@@ -526,6 +528,12 @@ async function submitForm() {
 </template>
 
 <style scoped>
+/* 系统菜单提示文字：与左侧 tag 保持间距；项目未引入 Tailwind，故用 scoped 类控制 */
+.menu-system-note {
+  margin-left: 8px;
+  font-size: 12px;
+  color: var(--el-text-color-secondary);
+}
 /* .label-help {
   display: inline-flex;
   align-items: center;

@@ -34,6 +34,12 @@ namespace Domain.Dtos.Login
         public string? RedirectUri { get; set; }
 
         /// <summary>
+        /// 授权会话 state（发起时下发，回调时一次性校验）
+        /// </summary>
+        [Display(Name = "授权会话")]
+        public string? State { get; set; }
+
+        /// <summary>
         /// 用户昵称
         /// </summary>
         [Display(Name = "用户昵称")]

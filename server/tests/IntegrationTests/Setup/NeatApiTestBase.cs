@@ -32,13 +32,19 @@ namespace IntegrationTests.Setup
             Factory = factory;
         }
 
-        /// <summary>测试宿主工厂（类级共享）。</summary>
+        /// <summary>
+        /// 测试宿主工厂（类级共享）。
+        /// </summary>
         protected NeatTestFactory Factory { get; }
 
-        /// <summary>已绑定当前测试事务的 HTTP 客户端。</summary>
+        /// <summary>
+        /// 已绑定当前测试事务的 HTTP 客户端。
+        /// </summary>
         protected HttpClient Client { get; private set; }
 
-        /// <summary>鉴权助手（登录基线账号并设置 Bearer 头）。</summary>
+        /// <summary>
+        /// 鉴权助手（登录基线账号并设置 Bearer 头）。
+        /// </summary>
         protected TestAuth Auth { get; private set; }
 
         public async Task InitializeAsync()
@@ -52,6 +58,10 @@ namespace IntegrationTests.Setup
             await _connection.OpenAsync();
             _transaction = await _connection.BeginTransactionAsync();
             Factory.BeginTestScope(_connection, _transaction);
+
+            // 测试库基线可能残留上一次“授权类用例”写进去的权限（权限写库走真实提交，不受事务回滚约束），
+            // 会让 *_WithoutPermission_ShouldReturn403 这批用例集体挂掉；每个测试开始时幂等清空 Auditor 权限。
+            await ResetRolePermissionsAsync("Auditor");
         }
 
         public async Task DisposeAsync()
@@ -67,7 +77,9 @@ namespace IntegrationTests.Setup
             Client.Dispose();
         }
 
-        /// <summary>在 DI 作用域内解析服务做 arrange/act（其 AppDbContext 并入当前测试事务）。</summary>
+        /// <summary>
+        /// 在 DI 作用域内解析服务做 arrange/act（其 AppDbContext 并入当前测试事务）。
+        /// </summary>
         protected async Task WithScope(Func<IServiceProvider, Task> act)
         {
             using var scope = Factory.Services.CreateScope();
@@ -110,7 +122,9 @@ namespace IntegrationTests.Setup
             Client.DefaultRequestHeaders.Authorization = null;
         }
 
-        /// <summary>从根容器解析服务（单例等）。</summary>
+        /// <summary>
+        /// 从根容器解析服务（单例等）。
+        /// </summary>
         protected T GetService<T>() where T : notnull
         {
             return Factory.Services.GetRequiredService<T>();

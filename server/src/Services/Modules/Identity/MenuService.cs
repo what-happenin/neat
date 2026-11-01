@@ -25,13 +25,14 @@ namespace Services.Modules.Identity
     /// 1. 负责后台菜单管理
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class MenuService(Repository repository, ICacheService cacheService, ICurrentUserService currentUserService, IMapper mapper, ILogger<MenuService> logger, RoleManager<ApplicationRole> roleManager)
+    public class MenuService(Repository repository, ICacheService cacheService, ICurrentUserService currentUserService, IMapper mapper, ILogger<MenuService> logger, RoleManager<ApplicationRole> roleManager, ITextProvider textProvider)
         : BaseService(repository, cacheService), IMenuService
     {
         private readonly ICurrentUserService _currentUserService = currentUserService;
         private readonly IMapper _mapper = mapper;
         private readonly ILogger<MenuService> _logger = logger;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
+        private readonly ITextProvider _textProvider = textProvider;
 
 
         /// <summary>
@@ -309,19 +310,19 @@ namespace Services.Modules.Identity
             if (menu.ParentId > 0)
             {
                 parent = await _repository.FindAsync<Menus>(menu.ParentId)
-                    ?? throw new ResponseException($"父级菜单[{menu.ParentId}]不存在");
+                    ?? throw new ResponseException(_textProvider.Get("Identity.Menu.ParentNotFound", menu.ParentId));
             }
 
             // 2. 校验标识重复 (Code)
             if (string.IsNullOrEmpty(menu.Code))
             {
-                throw new ResponseException("菜单标识(Name/Code)不可为空");
+                throw new ResponseException(_textProvider.Get("Identity.Menu.CodeRequired"));
             }
 
             var exists = await _repository.ExistsAsync<Menus>(x => x.Code == menu.Code);
             if (exists)
             {
-                throw new ResponseException($"菜单标识[{menu.Code}]已存在");
+                throw new ResponseException(_textProvider.Get("Identity.Menu.CodeExists", menu.Code));
             }
 
             // 3. 计算 Level
@@ -352,7 +353,7 @@ namespace Services.Modules.Identity
 
             // 从当前上下文重新获取现有实体以确保跟踪和原始值
             var existing = await _repository.FindAsync<Menus>(menu.Id)
-                ?? throw new ResponseException($"菜单[{menu.Id}]不存在");
+                ?? throw new ResponseException(_textProvider.Get("Identity.Menu.NotFound", menu.Id));
 
             // 检查系统菜单约束
             if (existing.IsSystem)
@@ -363,28 +364,28 @@ namespace Services.Modules.Identity
 
                 if (existing.Code != menu.Code)
                 {
-                    throw new ResponseException("系统菜单标识(Code)不可修改");
+                    throw new ResponseException(_textProvider.Get("Identity.Menu.CodeImmutable"));
                 }
 
                 if (existing.Permission != menu.Permission)
                 {
-                    throw new ResponseException("系统菜单权限标识(Permission)不可修改");
+                    throw new ResponseException(_textProvider.Get("Identity.Menu.PermissionImmutable"));
                 }
 
                 if (existing.RouterPath != menu.RouterPath)
                 {
-                    throw new ResponseException("系统菜单路由路径(RouterPath)不可修改");
+                    throw new ResponseException(_textProvider.Get("Identity.Menu.RouterPathImmutable"));
                 }
 
                 if (existing.Component != menu.Component)
                 {
-                    throw new ResponseException("系统菜单组件路径(Component)不可修改");
+                    throw new ResponseException(_textProvider.Get("Identity.Menu.ComponentImmutable"));
                 }
 
                 // M4: 系统菜单父级锁——恢复校验，防止系统菜单被挂到任意节点破坏核心结构
                 if (existing.ParentId != menu.ParentId)
                 {
-                    throw new ResponseException("系统菜单父节点不可修改");
+                    throw new ResponseException(_textProvider.Get("Identity.Menu.ParentImmutable"));
                 }
             }
 
@@ -397,12 +398,13 @@ namespace Services.Modules.Identity
                 var exists = await _repository.ExistsAsync<Menus>(x => x.Code == menu.Code && x.Id != menu.Id);
                 if (exists)
                 {
-                    throw new ResponseException($"菜单标识[{menu.Code}]已存在");
+                    throw new ResponseException(_textProvider.Get("Identity.Menu.CodeExists", menu.Code));
                 }
             }
 
             // 更新属性（M1：显式逐字段回写，补全 Redirect/IsKeepAlive/IsAffix/Badge/IsHidden/ChannelId）
             existing.Name = menu.Name;
+            existing.NameKey = menu.NameKey;
             existing.SubTitle = menu.SubTitle;
             existing.Code = menu.Code;
             existing.Permission = menu.Permission;
@@ -428,7 +430,7 @@ namespace Services.Modules.Identity
             {
                 if (menu.ParentId == menu.Id)
                 {
-                    throw new ResponseException("父级不能是自己");
+                    throw new ResponseException(_textProvider.Get("Common.MoveIntoSelf"));
                 }
 
                 existing.ParentId = menu.ParentId;
@@ -438,11 +440,11 @@ namespace Services.Modules.Identity
                 if (menu.ParentId > 0)
                 {
                     var newParent = await _repository.FindAsync<Menus>(menu.ParentId)
-                         ?? throw new ResponseException($"父级菜单[{menu.ParentId}]不存在");
+                         ?? throw new ResponseException(_textProvider.Get("Identity.Menu.ParentNotFound", menu.ParentId));
 
                     if (newParent.Path != null && newParent.Path.StartsWith(oldPath ?? "UNKNOWN"))
                     {
-                        throw new ResponseException("不能将节点移动到自己的子节点下");
+                        throw new ResponseException(_textProvider.Get("Common.MoveIntoChild"));
                     }
 
                     existing.Level = newParent.Level + 1;
@@ -513,7 +515,7 @@ namespace Services.Modules.Identity
                 // 系统菜单保护
                 if (modelt.IsSystem)
                 {
-                    throw new ResponseException($"菜单[{modelt.Name}]是系统内置菜单，禁止删除");
+                    throw new ResponseException(_textProvider.Get("Identity.Menu.SystemMenuCannotDelete", modelt.Name));
                 }
                 await DeleteChilds(listData, modelt.Id);//删除子节点
                 await _repository.DeleteAsync(modelt, autoSave: false);//删除当前节点

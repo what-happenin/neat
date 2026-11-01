@@ -2,7 +2,6 @@
 import type { ComponentPublicInstance } from 'vue'
 import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
 import type { ConfirmDeleteProxy, PaginationMeta, SortChange } from '@/composables/useListHelpers'
-import type { EnumItem } from '@/stores/enums'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
@@ -11,7 +10,7 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination, usePatchField } from '@/composables/useListHelpers'
-import { useEnumStore } from '@/stores/enums'
+import { DATA_SCOPE_META, findEnumI18nKey } from '@/constants/enum-i18n'
 import EditPage from './edit.vue'
 
 /** 补上 element-plus 的全局属性 $message/$confirm 类型（运行期由 ElementPlus 安装注入） */
@@ -19,9 +18,6 @@ type PageProxy = ComponentPublicInstance & {
   $message: typeof import('element-plus')['ElMessage']
   $confirm: ConfirmDeleteProxy['$confirm']
 }
-
-/** 枚举项（后端可能额外返回 name/tagType，用于兼容展示） */
-type EnumOption = EnumItem & { name?: string, tagType?: string }
 
 /** 角色列表行数据 */
 interface RoleRow {
@@ -38,7 +34,6 @@ interface RoleRow {
 // 获取全局属性
 const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
-const enumStore = useEnumStore()
 const proTableRef = ref<{ clearSelection: () => void }>()
 const roleApi = createApi(RoleApi)
 
@@ -87,11 +82,10 @@ const searchColumns = computed<SearchFormColumn[]>(() => [
   },
 ])
 
-// 数据范围格式化
+// 数据范围格式化（P0-2：后端枚举 label 为中文，改用 i18n key 渲染，对齐登录日志标杆）
 function formatDataScope(val: unknown) {
-  const list: EnumOption[] = enumStore.dict.DataScopeMode || []
-  const found = list.find(x => x.value === val)
-  return found ? (found.label || found.name) : '-'
+  const key = findEnumI18nKey(DATA_SCOPE_META, val)
+  return key ? t(`identity.role.dataScopes.${key}`) : '-'
 }
 
 // 修改部分字段（JSON Patch）
@@ -214,7 +208,6 @@ function deleteCheckAll() {
 }
 
 onMounted(async () => {
-  await enumStore.getEnum('DataScopeMode')
   initData()
 })
 </script>

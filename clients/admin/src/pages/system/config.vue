@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
+import { InfoFilled } from '@element-plus/icons-vue'
 import { getCurrentInstance, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import AccountForm from './setting/AccountForm.vue'
+import AiForm from './setting/AiForm.vue'
 import EmailForm from './setting/EmailForm.vue'
 import SiteBaseForm from './setting/SiteBaseForm.vue'
 import StorageForm from './setting/StorageForm.vue'
@@ -16,6 +19,7 @@ type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('ele
  * 每个子组件自包含 model/rules/load/save，本壳仅负责编排（加载全部 / 保存当前 Tab）。
  */
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const { t } = useI18n()
 
 // 当前激活的 Tab（保存按钮按此提交对应表单）
 const activeTab = ref('info')
@@ -25,6 +29,7 @@ const siteFormRef = ref<InstanceType<typeof SiteBaseForm> | null>(null)
 const accountFormRef = ref<InstanceType<typeof AccountForm> | null>(null)
 const emailFormRef = ref<InstanceType<typeof EmailForm> | null>(null)
 const storageFormRef = ref<InstanceType<typeof StorageForm> | null>(null)
+const aiFormRef = ref<InstanceType<typeof AiForm> | null>(null)
 
 /** 从子表单加载数据：保存前重新拉取，保证"保存的即当前页面值"且多端修改不冲突 */
 async function reloadAll() {
@@ -33,6 +38,7 @@ async function reloadAll() {
     accountFormRef.value?.load(),
     emailFormRef.value?.load(),
     storageFormRef.value?.load(),
+    aiFormRef.value?.load(),
   ].filter(Boolean)
   await Promise.all(loads)
 }
@@ -44,6 +50,7 @@ async function saveCurrentTab() {
     account: accountFormRef.value,
     email: emailFormRef.value,
     upload: storageFormRef.value,
+    ai: aiFormRef.value,
   }[activeTab.value]
 
   if (!form?.save) {
@@ -51,7 +58,7 @@ async function saveCurrentTab() {
   }
 
   await form.save()
-  proxy.$message.success('保存成功')
+  proxy.$message.success(t('common.saveSuccess'))
 }
 
 onMounted(() => {
@@ -61,44 +68,63 @@ onMounted(() => {
 
 <template>
   <PageContainer>
-    <PageForm title="系统设置">
-      <el-alert
-        type="info"
-        :closable="false"
-        show-icon
-        title="所有配置保存后立即生效，无需重启服务"
-        style="margin-bottom: 16px;"
-      />
+    <PageForm :title="$t('system.config.title')">
+      <template #headerExtra>
+        <span class="save-tip">
+          <el-icon class="save-tip__icon"><InfoFilled /></el-icon>
+          {{ $t('system.config.saveTip') }}
+        </span>
+      </template>
       <el-tabs v-model="activeTab">
         <!-- 基本信息 -->
-        <el-tab-pane label="基本信息" name="info">
+        <el-tab-pane :label="$t('system.config.tab.info')" name="info">
           <SiteBaseForm ref="siteFormRef" />
         </el-tab-pane>
 
         <!-- 账号设置（注册 + 安全策略） -->
-        <el-tab-pane label="账号设置" name="account">
+        <el-tab-pane :label="$t('system.config.tab.account')" name="account">
           <AccountForm ref="accountFormRef" />
         </el-tab-pane>
 
         <!-- 邮箱设置 -->
-        <el-tab-pane label="邮箱设置" name="email">
+        <el-tab-pane :label="$t('system.config.tab.email')" name="email">
           <EmailForm ref="emailFormRef" />
         </el-tab-pane>
 
         <!-- 上传设置 -->
-        <el-tab-pane label="上传设置" name="upload">
+        <el-tab-pane :label="$t('system.config.tab.upload')" name="upload">
           <StorageForm ref="storageFormRef" />
+        </el-tab-pane>
+
+        <!-- AI 设置（默认模型 + 白名单） -->
+        <el-tab-pane :label="$t('system.config.tab.ai')" name="ai">
+          <AiForm ref="aiFormRef" />
         </el-tab-pane>
       </el-tabs>
 
       <template #footer>
         <el-button type="primary" @click="saveCurrentTab">
-          确认保存
+          {{ $t('system.config.confirmSave') }}
         </el-button>
         <el-button plain @click="$nav.back()">
-          返回上一页
+          {{ $t('system.config.back') }}
         </el-button>
       </template>
     </PageForm>
   </PageContainer>
 </template>
+
+<style scoped lang="scss">
+.save-tip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: normal;
+  color: var(--el-color-primary);
+
+  &__icon {
+    font-size: 14px;
+  }
+}
+</style>

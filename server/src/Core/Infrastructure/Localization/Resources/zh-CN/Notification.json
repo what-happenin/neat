@@ -1,0 +1,6 @@
+{
+  "Notification.UserMessage.NotFound": "站内信不存在或已删除",
+  "Notification.UserMessage.ReceiverRequired": "接收人不可为空",
+  "Notification.Announcement.NotFound": "公告不存在或已删除",
+  "Notification.NotifyTemplate.SystemTemplateCannotDelete": "系统默认模板不允许删除"
+}

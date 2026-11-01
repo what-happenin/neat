@@ -255,11 +255,9 @@ onMounted(() => {
         <el-table-column prop="callIndex" :label="$t('notification.template.callIndex')" min-width="140" show-overflow-tooltip />
         <el-table-column prop="isSystem" :label="$t('notification.template.isSystem')" width="100" align="center">
           <template #default="scope">
-            <el-tag v-if="scope.row.isSystem === 1" type="warning" effect="plain">
-              {{ $t('notification.template.systemYes') }}
-            </el-tag>
-            <el-tag v-else effect="plain">
-              {{ $t('notification.template.systemNo') }}
+            <!-- 单一 el-tag 动态 type：避免 v-if/v-else 双分支切换造成瞬时并存帧导致行高抖动 -->
+            <el-tag :type="scope.row.isSystem === 1 ? 'warning' : 'info'" effect="plain">
+              {{ scope.row.isSystem === 1 ? $t('notification.template.systemYes') : $t('notification.template.systemNo') }}
             </el-tag>
           </template>
         </el-table-column>

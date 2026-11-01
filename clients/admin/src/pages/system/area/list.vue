@@ -3,8 +3,10 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
 import type { AreasImportEditDto } from '@/api/generated/system'
 import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue'
+import type { ImportResult } from '@/components/import/ImportDialog.vue'
 import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
 import { computed, getCurrentInstance, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { AreaApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
@@ -13,8 +15,10 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTreeTable from '@/components/table/ProTreeTable.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { useConfirmDelete, usePatchField } from '@/composables/useListHelpers'
 import { DIALOG_WIDTH } from '@/constants/layout'
+import { formatDateTime } from '@/utils/format'
 import EditPage from './edit.vue'
 
 /** 补上 element-plus 的全局属性 $message / $confirm 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
@@ -32,6 +36,8 @@ interface AreaRow {
   isActive?: boolean
   sortOrder?: number
   parentId?: number
+  createdTime?: string
+  modifiedTime?: string
   hasChildren?: boolean
   isMatched?: boolean
   children?: AreaRow[]
@@ -48,9 +54,11 @@ interface ProTreeTableExposed {
   规范：PageContainer + SearchForm（Inline，搜索与操作同行）+ ProTreeTable（树表，展开时按级拉取）
   搜索：组合条件（关键字/级别/状态/上级），后端返回化简树（命中节点+祖先链），同一张树表内高亮命中
   编辑：弹窗（edit.vue），支持改父级（后端级联重算）；行内可改排序/状态
-  导入：文件上传走 ImportDialog（异步作业 + 轮询，进度与轮询清理由组件内部收口）；复制粘贴仅限小量自定义区划
+  导入：文件上传走 ImportDialog（统一任务域 + 实时事件推送，进度与退订由组件内部收口）；复制粘贴仅限小量自定义区划
 */
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 const tableRef = ref<ProTreeTableExposed>()
 const importFormRef = ref<FormInstance | null>(null)
 const areaApi = createApi(AreaApi)
@@ -91,7 +99,7 @@ const datas = reactive<{
   },
   rules: {
     jsonData: [
-      { required: true, message: '请输入标准的JSON地区数据', trigger: 'blur' },
+      { required: true, message: t('system.area.validate.jsonData'), trigger: 'blur' },
     ],
   },
   dialogVisible: false,
@@ -114,30 +122,30 @@ const { patchField } = usePatchField(
 
 // 搜索栏配置（4 个条件 → Inline 单行）
 const searchColumns: SearchFormColumn[] = [
-  { prop: 'keyword', label: '关键字', placeholder: '地区名称或行政区划代码' },
+  { prop: 'keyword', label: t('common.keyword'), placeholder: t('system.area.placeholder.keyword') },
   {
     prop: 'level',
-    label: '级别',
+    label: t('system.area.levelLabel'),
     type: 'select',
-    placeholder: '级别',
+    placeholder: t('system.area.levelLabel'),
     options: [
-      { label: '省级', value: 1 },
-      { label: '市级', value: 2 },
-      { label: '区/县级', value: 3 },
-      { label: '乡镇级', value: 4 },
+      { label: t('system.area.level.province'), value: 1 },
+      { label: t('system.area.level.city'), value: 2 },
+      { label: t('system.area.level.district'), value: 3 },
+      { label: t('system.area.level.township'), value: 4 },
     ],
   },
   {
     prop: 'isActive',
-    label: '状态',
+    label: t('system.area.status'),
     type: 'select',
-    placeholder: '状态',
+    placeholder: t('system.area.status'),
     options: [
-      { label: '启用', value: true },
-      { label: '已废止', value: false },
+      { label: t('common.status.enable'), value: true },
+      { label: t('system.area.decommissioned'), value: false },
     ],
   },
-  { prop: 'parentId', label: '上级地区', slot: 'parentId', placeholder: '上级地区', width: 140 },
+  { prop: 'parentId', label: t('system.area.parentArea'), slot: 'parentId', placeholder: t('system.area.parentArea'), width: 140 },
 ]
 
 // 按级加载子级（无缓存管理端接口每次刷新）
@@ -222,7 +230,7 @@ function resetSearch() {
 function deleteItem(id: number) {
   confirmDelete({
     apiMethod: () => areaApi.apiAdminSystemAreasAreaIdDelete(id),
-    successMsg: '已删除成功',
+    successMsg: t('system.area.deleteSuccess'),
     onSuccess: () => {
       tableRef.value?.clearSelection()
       resetSearch()
@@ -234,12 +242,12 @@ function deleteItem(id: number) {
 function deleteCheckAll() {
   const ids = (datas.multipleSelection || []).map(x => x.id)
   if (!ids.length) {
-    proxy.$message.warning('请选择要删除的记录')
+    proxy.$message.warning(t('system.area.selectDeleteHint'))
     return
   }
   confirmDelete({
     apiMethod: () => areaApi.apiAdminSystemAreasDelete(ids.join(',')),
-    successMsg: '已删除成功',
+    successMsg: t('system.area.deleteSuccess'),
     onSuccess: () => {
       tableRef.value?.clearSelection()
       resetSearch()
@@ -298,10 +306,13 @@ function rowClassName({ row }: { row: AreaRow }): string {
   return row.isMatched ? 'area-matched-row' : ''
 }
 
-// ============ 导入：文件上传（复用 ImportDialog，异步作业轮询由组件内部收口） ============
+// ============ 导入：文件上传（复用 ImportDialog，实时事件等待由组件内部收口） ============
 
-// 文件导入成功（ImportDialog 轮询 done 后触发）：重新拉取树数据
-function handleImportSuccess() {
+// 文件导入成功（ImportDialog 收到 job.completed 后触发）：自动收起内外两层弹窗 → 提示结果 → 刷新树数据
+function handleImportSuccess(result: ImportResult) {
+  datas.showFileImportDialog = false
+  datas.showImportDialog = false
+  proxy.$message.success(result?.message || t('system.area.importDone'))
   resetSearch()
 }
 
@@ -320,7 +331,7 @@ async function submitPasteImport() {
 
   try {
     await areaApi.apiAdminSystemAreasImportPost({ ...datas.importModel })
-    proxy.$message.success('批量导入已成功')
+    proxy.$message.success(t('system.area.batchImportSuccess'))
     datas.showImportDialog = false
     datas.importModel.jsonData = ''
     resetSearch()
@@ -336,7 +347,7 @@ function levelTag(level?: number): 'primary' | 'success' | 'warning' | 'danger' 
 }
 
 function levelText(level?: number): string {
-  return ({ 1: '省级', 2: '市级', 3: '区/县级', 4: '乡镇级' } as Record<number, string>)[level ?? 0] || '—'
+  return ({ 1: t('system.area.level.province'), 2: t('system.area.level.city'), 3: t('system.area.level.district'), 4: t('system.area.level.township') } as Record<number, string>)[level ?? 0] || '—'
 }
 
 // 执行初始化方法
@@ -359,19 +370,19 @@ initData()
             :props-options="{ label: 'name' }"
             :lazy="true"
             :load="loadParentAreas"
-            placeholder="上级地区"
+            :placeholder="$t('system.area.parentArea')"
             :clearable="true"
           />
         </template>
         <template #actions>
           <el-button type="primary" icon="Plus" @click="openAddChild(null)">
-            新增
+            {{ $t('common.add') }}
           </el-button>
-          <el-button icon="CopyDocument" @click="datas.showImportDialog = true">
-            导入
+          <el-button icon="Upload" @click="datas.showImportDialog = true">
+            {{ $t('system.area.import') }}
           </el-button>
           <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
-            删除
+            {{ $t('common.delete') }}
           </el-button>
         </template>
       </SearchForm>
@@ -397,15 +408,15 @@ initData()
       >
         <el-table-column type="selection" width="50" />
 
-        <el-table-column prop="name" label="地区名称" min-width="220">
+        <el-table-column prop="name" :label="$t('system.area.name')" min-width="220">
           <template #default="scope">
             <span :class="{ 'is-disabled': scope.row.isActive === false }">{{ scope.row.name }}</span>
           </template>
         </el-table-column>
 
-        <el-table-column prop="code" label="行政区划代码" width="140" align="center" />
+        <el-table-column prop="code" :label="$t('system.area.code')" width="140" align="center" />
 
-        <el-table-column label="级别" width="100" align="center">
+        <el-table-column :label="$t('system.area.levelLabel')" width="100" align="center">
           <template #default="scope">
             <el-tag :type="levelTag(scope.row.level)" size="small" effect="plain">
               {{ levelText(scope.row.level) }}
@@ -413,7 +424,7 @@ initData()
           </template>
         </el-table-column>
 
-        <el-table-column label="状态" width="90" align="center">
+        <el-table-column :label="$t('system.area.status')" width="90" align="center">
           <template #default="scope">
             <el-switch
               :model-value="scope.row.isActive !== false"
@@ -424,7 +435,7 @@ initData()
           </template>
         </el-table-column>
 
-        <el-table-column label="排序" width="160" align="center">
+        <el-table-column :label="$t('system.area.sort')" width="160" align="center">
           <template #default="scope">
             <el-input-number
               :model-value="scope.row.sortOrder ?? 99"
@@ -438,16 +449,27 @@ initData()
           </template>
         </el-table-column>
 
-        <el-table-column fixed="right" label="操作" width="160" align="center">
+        <el-table-column :label="$t('system.area.createdTime')" width="170">
           <template #default="scope">
-            <el-button size="small" icon="Edit" title="编辑" @click="openEdit(scope.row.id)" />
-            <el-button size="small" icon="Plus" title="新增子级" @click="openAddChild(scope.row.id, scope.row.name)" />
+            {{ formatDateTime(scope.row.createdTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column :label="$t('system.area.modifiedTime')" width="170">
+          <template #default="scope">
+            {{ formatDateTime(scope.row.modifiedTime) }}
+          </template>
+        </el-table-column>
+
+        <el-table-column fixed="right" :label="$t('common.operator')" width="160" align="center">
+          <template #default="scope">
+            <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
+            <el-button size="small" icon="Plus" :title="$t('system.area.addChild')" @click="openAddChild(scope.row.id, scope.row.name)" />
             <el-button
               size="small"
               type="danger"
               plain
               icon="Delete"
-              title="删除"
+              :title="$t('common.delete')"
               @click="deleteItem(scope.row.id)"
             />
           </template>
@@ -455,63 +477,67 @@ initData()
       </ProTreeTable>
     </el-card>
 
-    <!-- 批量导入弹窗：上传文件 → ImportDialog（异步作业 + 进度轮询收口），复制粘贴仅小量自定义区划 -->
-    <el-dialog v-model="datas.showImportDialog" title="批量导入" :width="DIALOG_WIDTH.lg">
+    <!-- 批量导入弹窗：上传文件 → ImportDialog（统一任务域 + 实时事件），复制粘贴仅小量自定义区划 -->
+    <el-dialog v-model="datas.showImportDialog" :title="$t('system.area.importTitle')" :width="DIALOG_WIDTH.lg">
       <el-tabs v-model="datas.importTab">
-        <!-- 页签1：文件上传（点击按钮唤起 ImportDialog，选择/进度/轮询清理均由组件内部管理） -->
-        <el-tab-pane label="上传文件" name="file">
+        <!-- 页签1：文件上传（点击按钮唤起 ImportDialog，选择/进度/退订均由组件内部管理） -->
+        <el-tab-pane :label="$t('system.area.tab.uploadFile')" name="file">
           <div style="padding: 8px 4px;">
-            <p class="grey" style="line-height:24px;">
-              标准行政区划数据（省市区）推荐上传 slightlee/regions-data 导出的 JSON 文件（数据来源：国家地名信息库，网址 https://github.com/slightlee/regions-data）。
-              支持扁平结构（含 code/name/parent_code/level 字段）或树形结构（含 children 字段）。
-            </p>
-            <p class="grey" style="line-height:24px;">
-              导入在后台异步执行，不会卡住页面；按行政区划代码幂等合并（存在则更新、不存在则新增），无 code 的记录作为自定义区划新增，不会被标准数据覆盖。完成后会提示「新增/更新」条数。
-            </p>
-            <el-divider />
+            <el-alert type="info" :closable="false" show-icon style="margin-bottom: 16px;">
+              <template #title>
+                <div class="import-tips">
+                  <p>{{ $t('system.area.importTips.rec1Before') }}<a href="https://github.com/slightlee/regions-data" target="_blank" rel="noopener">slightlee/regions-data</a>{{ $t('system.area.importTips.rec1After') }}</p>
+                  <p>{{ $t('system.area.importTips.rec2') }}</p>
+                  <p>{{ $t('system.area.importTips.rec3') }}</p>
+                </div>
+              </template>
+            </el-alert>
             <el-button type="primary" icon="UploadFilled" @click="datas.showFileImportDialog = true">
-              开始导入 JSON 文件
+              {{ $t('system.area.startImportJson') }}
             </el-button>
           </div>
         </el-tab-pane>
 
         <!-- 页签2：复制粘贴（小量） -->
-        <el-tab-pane label="复制粘贴" name="text">
+        <el-tab-pane :label="$t('system.area.tab.paste')" name="text">
           <PageForm pure>
             <el-form
               ref="importFormRef"
               :model="datas.importModel"
               :rules="datas.rules"
-              label-width="100px"
+              :label-width="formLabelWidth"
             >
-              <el-form-item label="导入说明">
+              <el-form-item :label="$t('system.area.importDesc')">
                 <p class="grey" style="line-height:24px;">
-                  仅适用于小量自定义区划（建议 ≤ 1000 条）。标准数据量大，请改用「上传文件」页签。支持两种格式：扁平结构 {"code":"110000","name":"北京市","parent_code":null,"level":1}，或树形结构 {"code":"110000","name":"北京市","children":[...]}。
+                  {{ $t('system.area.pasteTip') }}
                 </p>
               </el-form-item>
-              <el-form-item label="JSON数据" prop="jsonData">
-                <el-input v-model="datas.importModel.jsonData" type="textarea" :rows="12" show-word-limit placeholder="JSON地区数据，不可为空" />
+              <el-form-item :label="$t('system.area.jsonData')" prop="jsonData">
+                <el-input v-model="datas.importModel.jsonData" type="textarea" :rows="12" show-word-limit :placeholder="$t('system.area.placeholder.jsonData')" />
               </el-form-item>
             </el-form>
           </PageForm>
           <div class="dialog-footer" style="margin-top:18px;">
             <el-button type="primary" @click="submitPasteImport">
-              确 定
+              {{ $t('system.area.confirm') }}
             </el-button>
             <el-button type="warning" @click="closeImportDialog">
-              取 消
+              {{ $t('system.area.cancel') }}
             </el-button>
           </div>
         </el-tab-pane>
       </el-tabs>
     </el-dialog>
 
-    <!-- 文件导入向导（异步作业：上传 → 轮询状态 → 结果/错误明细；关闭自动停止轮询） -->
+    <!-- 文件导入向导（统一任务域：上传 → 订阅 job.* 实时事件 → 结果/错误明细；关闭自动退订） -->
     <ImportDialog
       v-model="datas.showFileImportDialog"
-      title="批量导入（JSON 文件）"
+      :title="$t('system.area.fileImportTitle')"
       import-url="/api/admin/system/areas/import/file"
-      poll-url="/api/admin/system/areas/import/status"
+      realtime-done-event="job.completed"
+      realtime-failed-event="job.failed"
+      realtime-progress-event="job.progress"
+      job-id-field="jobId"
       file-field-name="uploadFile"
       accept=".json"
       :max-size="20 * 1024 * 1024"
@@ -550,5 +576,29 @@ initData()
 /* 搜索命中行高亮 */
 :deep(.area-matched-row) {
   background-color: var(--el-color-primary-light-9);
+}
+
+/* 导入提示条目：清除 el-alert 标题默认加粗，行内链接可点击 */
+.import-tips {
+  font-weight: normal;
+  line-height: 24px;
+  text-align: left;
+
+  a {
+    color: var(--el-color-primary);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  p {
+    margin: 0;
+
+    & + p {
+      margin-top: 4px;
+    }
+  }
 }
 </style>

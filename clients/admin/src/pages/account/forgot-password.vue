@@ -2,9 +2,11 @@
 import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
+import Footer from '@/components/common/Footer.vue'
 import { Validators } from '@/utils/validate'
 
 /** 异步验证器回调（与 element-plus / async-validator 兼容） */
@@ -12,6 +14,7 @@ type ValidateCallback = (error?: string | Error) => void
 
 const route = useRoute()
 const router = useRouter()
+const { t } = useI18n()
 const identityUserApi = createApi(IdentityUserApi)
 
 const emailFormRef = ref<FormInstance>()
@@ -32,8 +35,8 @@ const hasToken = computed(() => !!(queryEmail.value && queryToken.value))
 const emailModel = reactive({ email: '' })
 const emailRules = {
   email: [
-    { required: true, message: '请输入邮箱地址', trigger: 'blur' },
-    { type: 'email', message: '邮箱格式不正确', trigger: 'blur' },
+    { required: true, message: t('account.auth.forgotValidateEmailRequired'), trigger: 'blur' },
+    { type: 'email', message: t('account.auth.forgotValidateEmailFormat'), trigger: 'blur' },
   ],
 }
 
@@ -60,7 +63,7 @@ function onSend() {
     sending.value = true
     identityUserApi.apiAdminIdentityAccountForgotPasswordPost({ email: emailModel.email })
       .then(() => {
-        ElMessage.success('重置密码邮件已发送，请查收。')
+        ElMessage.success(t('account.auth.forgotSendSuccess'))
         startCountdown(60)
       })
       .catch(() => {
@@ -76,15 +79,15 @@ function onSend() {
 const resetModel = reactive({ email: '', token: '', newPassword: '', confirmPassword: '' })
 const resetRules = {
   newPassword: [
-    { required: true, message: '请输入新密码', trigger: 'blur' },
+    { required: true, message: t('account.auth.forgotValidateNewPasswordRequired'), trigger: 'blur' },
     Validators.passwordMedium,
   ],
   confirmPassword: [
-    { required: true, message: '请再次输入新密码', trigger: 'blur' },
+    { required: true, message: t('account.auth.forgotValidateConfirmPasswordRequired'), trigger: 'blur' },
     { validator: (_rule: unknown, val: unknown, cb: ValidateCallback) => {
       if (val === resetModel.newPassword)
         return cb()
-      cb(new Error('两次输入的密码不一致'))
+      cb(new Error(t('account.auth.forgotValidateMismatch')))
     }, trigger: 'blur' },
   ],
 }
@@ -102,7 +105,7 @@ function onReset() {
       newPassword: resetModel.newPassword,
     })
       .then(() => {
-        ElMessage.success('密码重置成功，请登录')
+        ElMessage.success(t('account.auth.forgotResetSuccess'))
         router.push('/account/login')
       })
       .catch(() => {
@@ -140,24 +143,24 @@ watch(() => route.query, () => {
     <div class="box">
       <el-card>
         <div class="title">
-          找回密码
+          {{ $t('account.auth.forgotTitle') }}
         </div>
 
         <!-- Step 1：发起重置（无 token 时显示） -->
         <el-form v-if="!hasToken" ref="emailFormRef" :model="emailModel" :rules="emailRules" @submit.prevent>
           <el-form-item prop="email">
-            <el-input v-model="emailModel.email" placeholder="请输入绑定邮箱" prefix-icon="Message" />
+            <el-input v-model="emailModel.email" :placeholder="$t('account.auth.forgotEmailPlaceholder')" prefix-icon="Message" />
           </el-form-item>
           <el-form-item>
             <el-button type="primary" :loading="sending" :disabled="countdown > 0" @click="onSend">
-              {{ countdown > 0 ? `已发送(${countdown}s)` : '发送重置邮件' }}
+              {{ countdown > 0 ? $t('account.auth.forgotSent', { count: countdown }) : $t('account.auth.forgotSend') }}
             </el-button>
             <el-button link type="primary" @click="goLogin">
-              返回登录
+              {{ $t('account.auth.forgotBackLogin') }}
             </el-button>
           </el-form-item>
           <div class="tips">
-            我们会向邮箱发送重置链接，请在有效期内完成操作。若长时间未收到邮件，请检查垃圾箱或稍后重试。
+            {{ $t('account.auth.forgotTip') }}
           </div>
         </el-form>
 
@@ -168,13 +171,13 @@ watch(() => route.query, () => {
             type="info"
             show-icon
             class="mb8"
-            title="请设置新密码：需包含大写/小写/数字/符号，且长度≥8"
+            :title="$t('account.auth.forgotResetTip')"
           />
           <el-form-item>
             <el-input v-model="resetModel.email" disabled prefix-icon="Message" />
           </el-form-item>
           <el-form-item prop="newPassword">
-            <el-input v-model="resetModel.newPassword" :type="showPwd ? 'text' : 'password'" placeholder="请输入新密码" prefix-icon="Lock">
+            <el-input v-model="resetModel.newPassword" :type="showPwd ? 'text' : 'password'" :placeholder="$t('account.auth.forgotNewPasswordPlaceholder')" prefix-icon="Lock">
               <template #suffix>
                 <el-icon class="clickable" @click="showPwd = !showPwd">
                   <component :is="showPwd ? 'View' : 'Hide'" />
@@ -183,7 +186,7 @@ watch(() => route.query, () => {
             </el-input>
           </el-form-item>
           <el-form-item prop="confirmPassword">
-            <el-input v-model="resetModel.confirmPassword" :type="showConfirm ? 'text' : 'password'" placeholder="请再次输入新密码" prefix-icon="Lock">
+            <el-input v-model="resetModel.confirmPassword" :type="showConfirm ? 'text' : 'password'" :placeholder="$t('account.auth.forgotConfirmPasswordPlaceholder')" prefix-icon="Lock">
               <template #suffix>
                 <el-icon class="clickable" @click="showConfirm = !showConfirm">
                   <component :is="showConfirm ? 'View' : 'Hide'" />
@@ -193,14 +196,18 @@ watch(() => route.query, () => {
           </el-form-item>
           <el-form-item>
             <el-button type="primary" :loading="resetting" @click="onReset">
-              重 置 密 码
+              {{ $t('account.auth.forgotSubmit') }}
             </el-button>
             <el-button link type="primary" @click="goLogin">
-              返回登录
+              {{ $t('account.auth.forgotBackLogin') }}
             </el-button>
           </el-form-item>
         </el-form>
       </el-card>
+    </div>
+    <!-- 页面底部备案信息（共享组件：公安部 logo + ICP 文字；位于 .box 外，锚定 .account-body 底部铺底） -->
+    <div class="account-footer">
+      <Footer />
     </div>
   </div>
 </template>

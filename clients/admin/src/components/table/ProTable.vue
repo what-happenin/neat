@@ -75,6 +75,13 @@ export interface ProTableProps<T = ProTableRow> {
   border?: boolean
   /** 是否显示斑马纹 */
   stripe?: boolean
+  /**
+   * 表格行 key（Element Plus row-key，支持字段名或函数）
+   * 默认按数据主键 id 生成，翻页时行按主键重建而非按 index 复用，
+   * 避免行 DOM 原地 patch 引发 v-if/v-else 分支并存帧导致行高抖动。
+   * 数据源主键非 id 时可传自定义字段名（或函数）覆盖。
+   */
+  rowKey?: string | ((row: T) => string)
 }
 
 /** ProTable 事件 */
@@ -82,8 +89,8 @@ export interface ProTableEmits<T = ProTableRow> {
   'update:page': [val: number]
   'update:pageSize': [val: number]
   'refresh': []
-  'selection-change': [val: T[]]
-  'sort-change': [val: SortChange]
+  'selectionChange': [val: T[]]
+  'sortChange': [val: SortChange]
 }
 
 /** ProTable 插槽 */
@@ -117,6 +124,8 @@ const props = withDefaults(defineProps<ProTableProps<T>>(), {
   border: true,
   // 是否显示斑马纹
   stripe: true,
+  // 表格行 key（默认按主键 id）：翻页时行按主键重建，避免行 DOM 原地 patch 引发中间态
+  rowKey: 'id',
 })
 
 // 定义事件
@@ -148,12 +157,12 @@ function handleCurrentChange(val: number) {
 
 // 处理多选框变化 (Selection Change)
 function handleSelectionChange(val: T[]) {
-  emit('selection-change', val)
+  emit('selectionChange', val)
 }
 
 // 处理排序变化 (Sort Change)
 function handleSortChange(val: SortChange) {
-  emit('sort-change', val)
+  emit('sortChange', val)
 }
 
 // 暴露 Table 实例方法 (Expose Table Methods)
@@ -190,6 +199,7 @@ defineExpose({
       :data="data"
       :border="border"
       :stripe="stripe"
+      :row-key="rowKey"
       style="width: 100%"
       @selection-change="handleSelectionChange"
       @sort-change="handleSortChange"

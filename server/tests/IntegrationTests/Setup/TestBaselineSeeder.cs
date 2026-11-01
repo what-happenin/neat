@@ -20,10 +20,14 @@ namespace IntegrationTests.Setup
     /// </summary>
     public class TestBaselineSeeder(AppDbContext context, IPasswordHasher<ApplicationUser> passwordHasher) : IDataSeeder
     {
-        /// <summary>在 SysUserSeeder(Order 3) 之后执行，确保基线角色已存在。</summary>
+        /// <summary>
+        /// 在 SysUserSeeder(Order 3) 之后执行，确保基线角色已存在。
+        /// </summary>
         public int Order => 4;
 
-        /// <summary>只在测试宿主环境（Local）执行。</summary>
+        /// <summary>
+        /// 只在测试宿主环境（Local）执行（NeatTestFactory 用 UseEnvironment("Local")）。
+        /// </summary>
         public string Environment => "Local";
 
         public async Task SeedAsync()

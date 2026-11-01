@@ -24,9 +24,11 @@ namespace Services.Modules.Auth
         IAuthSessionService authSessionService,
         ISecurityPolicyEnforcer securityPolicyEnforcer,
         ICaptchaValidator captchaValidator,
+        ITextProvider textProvider,
         ILogger<AuthenticationWorkflowService> logger) : IAuthenticationWorkflow
     {
         private readonly ITokenService _tokenService = tokenService;
+        private readonly ITextProvider _textProvider = textProvider;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly SignInManager<ApplicationUser> _signInManager = signInManager;
         private readonly ICacheService _cacheService = cacheService;
@@ -55,11 +57,12 @@ namespace Services.Modules.Auth
             if (user == null)
             {
                 await _securityPolicyEnforcer.CountLoginFailureAsync(guardKey);
-                await WriteLoginLogAsync(0, identifier, LoginTypes.Password, false, "用户不存在或已删除");
-                throw new ResponseException("用户不存在或已删除");
+                await WriteLoginLogAsync(0, identifier, LoginTypes.Password, false, _textProvider.Get("Common.UserNotFound"));
+                throw new ResponseException(_textProvider.Get("Common.UserNotFound"));
             }
 
             _securityPolicyEnforcer.EnsureUserStatusValid(user);
+            await EnsureNotManualLockedAsync(user);
             await VerifyPasswordAsync(user, identifier, guardKey, loginDto.Password ?? string.Empty);
 
             await _cacheService.RemoveAsync(guardKey);
@@ -83,21 +86,21 @@ namespace Services.Modules.Auth
             await _securityPolicyEnforcer.EnsureNotLockedAsync(guardKey);
 
             var cacheValue = await _cacheService.GetAsync<string>(modelDto.CodeKey ?? string.Empty)
-                ?? throw new ResponseException("验证码已过期，请重试");
+                ?? throw new ResponseException(_textProvider.Get("Auth.Captcha.Expired"));
             var codeSecret = _md5HashingService.Hash32(modelDto.Phone + modelDto.CodeValue);
             if (!string.Equals(codeSecret, cacheValue, StringComparison.Ordinal))
             {
-                await WriteLoginLogAsync(user?.Id ?? 0, identifier, LoginTypes.Sms, false, "验证码有误");
+                await WriteLoginLogAsync(user?.Id ?? 0, identifier, LoginTypes.Sms, false, _textProvider.Get("Auth.Captcha.InvalidResend"));
                 await _securityPolicyEnforcer.CountLoginFailureAsync(guardKey, user);
-                throw new ResponseException("验证码有误，请重新获取");
+                throw new ResponseException(_textProvider.Get("Auth.Captcha.InvalidResend"));
             }
 
             await _cacheService.RemoveAsync(modelDto.CodeKey ?? string.Empty);
 
             if (user == null)
             {
-                await WriteLoginLogAsync(0, identifier, LoginTypes.Sms, false, "用户不存在或已删除");
-                throw new ResponseException("用户不存在或已删除");
+                await WriteLoginLogAsync(0, identifier, LoginTypes.Sms, false, _textProvider.Get("Common.UserNotFound"));
+                throw new ResponseException(_textProvider.Get("Common.UserNotFound"));
             }
 
             _securityPolicyEnforcer.EnsureUserStatusValid(user);
@@ -119,8 +122,8 @@ namespace Services.Modules.Auth
                 .FirstOrDefaultAsync(x => x.Id == userId);
             if (user == null)
             {
-                await WriteLoginLogAsync(0, userId.ToString(), LoginTypes.OAuth, false, "用户不存在或已删除");
-                throw new ResponseException("用户不存在或已删除");
+                await WriteLoginLogAsync(0, userId.ToString(), LoginTypes.OAuth, false, _textProvider.Get("Common.UserNotFound"));
+                throw new ResponseException(_textProvider.Get("Common.UserNotFound"));
             }
 
             _securityPolicyEnforcer.EnsureUserStatusValid(user);
@@ -144,6 +147,21 @@ namespace Services.Modules.Auth
         }
 
         /// <summary>
+        /// 校验账号是否被管理员手动锁定（D-3：手动锁与自动锁并存，登录须各自拦截）。
+        /// </summary>
+        /// <param name="user">账号实体。</param>
+        private Task EnsureNotManualLockedAsync(ApplicationUser user)
+        {
+            if (user.IsManualLocked)
+            {
+                // 手动锁定也用 UserLocked 错误码，前端按"账号锁定"统一提示
+                throw new ResponseException(_textProvider.Get("Auth.SecurityPolicy.AccountManualLocked"), ErrorCode.UserLocked);
+            }
+
+            return Task.CompletedTask;
+        }
+
+        /// <summary>
         /// 校验密码。
         /// </summary>
         /// <param name="user">账号实体。</param>
@@ -158,9 +176,9 @@ namespace Services.Modules.Auth
                 return;
             }
 
-            await WriteLoginLogAsync(user.Id, identifier, LoginTypes.Password, false, "密码不正确");
+            await WriteLoginLogAsync(user.Id, identifier, LoginTypes.Password, false, _textProvider.Get("Auth.Login.InvalidCredentials"));
             await _securityPolicyEnforcer.CountLoginFailureAsync(guardKey, user);
-            throw new ResponseException("用户名或密码不正确");
+            throw new ResponseException(_textProvider.Get("Auth.Login.InvalidCredentials"));
         }
 
         /// <summary>

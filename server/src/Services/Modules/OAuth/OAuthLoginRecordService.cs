@@ -26,6 +26,10 @@ namespace Services.Modules.OAuth
             => await _repository.QueryAsync<OAuthLoginRecords>(x => x.Provider == provider && x.OpenId == openId);
 
         /// <inheritdoc />
+        public async Task<IEnumerable<OAuthLoginRecords>> GetByUserIdAsync(int userId)
+            => await _repository.QueryListAsync<OAuthLoginRecords>(100, x => x.UserId == userId, null, "CreatedTime");
+
+        /// <inheritdoc />
         public async Task<OAuthLoginRecords> AddAsync(OAuthLoginRecords entity)
             => await _repository.AddAsync(entity);
 

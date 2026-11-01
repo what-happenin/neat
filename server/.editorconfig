@@ -23,8 +23,9 @@ indent_style = space
 indent_size = 4
 
 # 代码分析规则
-# 禁用 XML 文档注释警告（内部 API 无需强制）
-dotnet_diagnostic.CS1591.severity = none
+# XML 文档注释：公开成员必须有 XML 注释（IDE 提示级别，禁设 warning——TreatWarningsAsErrors 下会全仓爆红）
+# 格式约定：方法/类注释统一多行 XML（见 keel rules/projects/modern-net/dotnet编码规范.md §7）
+dotnet_diagnostic.CS1591.severity = suggestion
 
 # 禁用成员隐藏警告（主构造函数常见模式）
 dotnet_diagnostic.CS0108.severity = none

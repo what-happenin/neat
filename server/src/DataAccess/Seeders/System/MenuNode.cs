@@ -1,10 +1,11 @@
 using System.Text.RegularExpressions;
+using Core.Constants;
 
 namespace DataAccess.Seeders.System
 {
     public partial class MenuNode
     {
-        public int Id { get; set; } // Explicit ID
+        public int Id { get; set; } // 显式 ID
         public string Title { get; set; }
         public string Code { get; set; }       // 对应 CategoryEntity.Code
         public string Permission { get; set; } // 对应 Permission
@@ -15,6 +16,12 @@ namespace DataAccess.Seeders.System
         public bool IsSystem { get; set; }
         public bool IsHidden { get; set; }
         public int SortOrder { get; set; }
+
+        /// <summary>
+        /// 菜单多语言 Key（可选）：按 i18n 解析显示名；为空时前端回退 Title（中文名）。
+        /// 种子内约定：<c>menu.{code}</c>（如 menu.sys_root），词条放前端 locales/*/modules/menu.ts。
+        /// </summary>
+        public string? NameKey { get; set; }
 
         // M3：Controller 已随 Menus.Controller 删除而不再落库（保留构造签名仅为避免改动既有调用点，值被忽略）
         public string Controller { get; set; }
@@ -27,13 +34,14 @@ namespace DataAccess.Seeders.System
             Id = id;
             Title = title;
             Code = code;
+            // 默认赋予菜单多语言 Key（menu.{code}），词条在 zh-CN/en-US locales/*/modules/menu.ts；
+            // 开启多语言后按 key 翻译，词条缺失时 i18n fallback 自动回退中文，不出现裸 key。
+            NameKey ??= MenuLocalizationConsts.NameKeyPrefix + code;
 
-            // Validate Permission format (must not contain dots, only lowercase letters, numbers, colons, underscores)
+            // 校验 Permission 格式（只能小写字母/数字/冒号/下划线，禁点号）
             if (!string.IsNullOrEmpty(permission) && !MyRegex().IsMatch(permission))
             {
-                // Fallback or throw? For debugging, we throw.
-                // But wait, the user wants to FIX it. If I throw, the seeder crashes.
-                // Better to throw so we know which one is bad.
+                // 是回退还是抛错？这里选择抛错——便于尽早发现格式错误，避免坏数据落库后更难排查。
                 throw new Exception($"Invalid permission format: '{permission}'. Must be lowercase, numbers, colons or underscores.");
             }
 
@@ -66,6 +74,7 @@ namespace DataAccess.Seeders.System
                 ParentId = parentId ?? 0,
                 Code = Code,
                 Name = Title,
+                NameKey = NameKey,
                 Permission = Permission,
                 LinkUrl = LinkUrl,
                 Icon = Icon,
@@ -80,7 +89,7 @@ namespace DataAccess.Seeders.System
                 // Resource 由下方逻辑统一处理（含 ChannelId 解析）
             };
 
-            // Parse ChannelId from Resource (e.g., "Article@1")
+            // 从 Resource（如 "Article@1"）解析 ChannelId
             if (!string.IsNullOrEmpty(Resource))
             {
                 if (Resource.Contains('@'))
@@ -90,18 +99,17 @@ namespace DataAccess.Seeders.System
                     {
                         menu.ChannelId = channelId;
                     }
-                    // Resource containing '@' is for ChannelId binding.
-                    // We extract the base resource name (e.g. "article") for permission generation.
+                    // Resource 含 '@' 表示承载 ChannelId 绑定：拆出基础资源名（如 "article"），用于后续生成权限
                     menu.Resource = parts[0];
                 }
                 else
                 {
-                    // Valid permission resource list (e.g. "show,view,delete")
+                    // 有效的权限资源清单（如 "show,view,delete"）
                     menu.Resource = Resource;
                 }
             }
 
-            // Set base.ParentId explicitly for CategoryEntity
+            // Set base.ParentId（CategoryEntity 基类字段显式赋值）
             menu.ParentId = parentId;
 
             result.Add(menu);

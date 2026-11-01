@@ -95,7 +95,9 @@ public class HtmlUrlRewriteService(IFileUrlProvider fileUrlProvider) : IHtmlUrlR
         return doc.DocumentNode.OuterHtml;
     }
 
-    /// <summary>解析 HTML 并容错修正嵌套标签。</summary>
+    /// <summary>
+    /// 解析 HTML 并容错修正嵌套标签。
+    /// </summary>
     private static HtmlDocument Load(string html)
     {
         var doc = new HtmlDocument();
@@ -104,7 +106,9 @@ public class HtmlUrlRewriteService(IFileUrlProvider fileUrlProvider) : IHtmlUrlR
         return doc;
     }
 
-    /// <summary>解析并重写 srcset，支持 "a.jpg 1x, b.jpg 2x" 等形式。</summary>
+    /// <summary>
+    /// 解析并重写 srcset，支持 "a.jpg 1x, b.jpg 2x" 等形式。
+    /// </summary>
     private static string RewriteSrcSet(string srcset, Func<string, string?> rewriter)
     {
         var parts = srcset.Split(',')

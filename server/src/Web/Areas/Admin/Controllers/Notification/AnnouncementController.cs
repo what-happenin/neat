@@ -28,8 +28,6 @@ namespace Web.Areas.Admin.Controllers.Notification
         private readonly IMapper _mapper = mapper;
         private readonly ITextProvider _textProvider = textProvider;
 
-        #region 管理员接口
-
         /// <summary>
         /// 根据ID获取数据
         /// </summary>
@@ -166,8 +164,6 @@ namespace Web.Areas.Admin.Controllers.Notification
             await _announcementService.ChangeStatusAsync(id, status);
             return NoContent();
         }
-
-        #endregion
 
         #region 用户公告操作接口
 

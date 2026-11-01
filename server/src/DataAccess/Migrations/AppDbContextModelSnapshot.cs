@@ -188,6 +188,10 @@ namespace DataAccess.Migrations
                         .HasColumnType("bit")
                         .HasComment("是否已注销(逻辑删除)");
 
+                    b.Property<bool>("IsManualLocked")
+                        .HasColumnType("bit")
+                        .HasComment("是否被管理员手动锁定");
+
                     b.Property<string>("LastLoginIp")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)")
@@ -201,6 +205,11 @@ namespace DataAccess.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("nvarchar(512)")
                         .HasComment("最后登录用户代理");
+
+                    b.Property<string>("LockReason")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)")
+                        .HasComment("锁定原因(可选)");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("bit");
@@ -490,6 +499,11 @@ namespace DataAccess.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("nvarchar(100)")
                         .HasComment("分类名称");
+
+                    b.Property<string>("NameKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)")
+                        .HasComment("菜单多语言Key");
 
                     b.Property<long?>("OrgId")
                         .HasColumnType("bigint")
@@ -1146,6 +1160,11 @@ namespace DataAccess.Migrations
 
                     b.HasIndex("UserId");
 
+                    b.HasIndex("Provider", "OpenId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_OAuthLoginRecord_Provider_OpenId")
+                        .HasFilter("[Provider] IS NOT NULL AND [OpenId] IS NOT NULL");
+
                     b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 
                     b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
@@ -1236,6 +1255,11 @@ namespace DataAccess.Migrations
                     b.HasIndex("Status");
 
                     b.HasIndex("Type");
+
+                    b.HasIndex("Provider", "Type")
+                        .IsUnique()
+                        .HasDatabaseName("IX_OAuthProvider_Provider_Type")
+                        .HasFilter("[Provider] IS NOT NULL AND [Type] IS NOT NULL");
 
                     b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 

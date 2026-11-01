@@ -7,8 +7,8 @@ global using System.Threading.Tasks;
 // Model Layer - Base
 global using Domain.Abstractions.Dtos;
 
-// Infrastructure (Optional, if needed broadly)
-// global using Core.Infrastructure;
+// Infrastructure
+global using Server.Core.Infrastructure.Localization.Abstractions;
 
 global using Domain.Entities.Identity;
 global using Domain.Entities.OAuth;
@@ -30,6 +30,7 @@ global using Services.Foundation.Base;
 global using Contracts.Foundation.Security;
 global using Contracts.Foundation.Config;
 global using Contracts.Foundation.Storage;
+global using Contracts.Foundation.Jobs;
 global using Contracts.Modules.Auth;
 global using Contracts.Modules.Identity;
 global using Contracts.Modules.Notification;

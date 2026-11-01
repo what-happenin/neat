@@ -132,7 +132,9 @@ namespace IntegrationTests.Api.System
             response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         }
 
-        /// <summary>创建开放平台客户端，断言 201 并返回 JSON。</summary>
+        /// <summary>
+        /// 创建开放平台客户端，断言 201 并返回 JSON。
+        /// </summary>
         private async Task<JsonElement> CreateClientAsync()
         {
             var response = await Client.PostAsJsonAsync(PathPrefix, new

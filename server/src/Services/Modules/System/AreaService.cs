@@ -16,14 +16,19 @@ namespace Services.Modules.System
     /// 1. 只负责行政区划数据本身
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class AreaService(Repository repository, ICacheService cacheService, IUnitOfWork unitOfWork) : BaseService(repository, cacheService), IAreaService
+    public class AreaService(Repository repository, ICacheService cacheService, IUnitOfWork unitOfWork, ITextProvider textProvider) : BaseService(repository, cacheService), IAreaService
     {
         private readonly IUnitOfWork _unitOfWork = unitOfWork;
+        private readonly ITextProvider _textProvider = textProvider;
 
-        /// <summary>地区树的合法最大层级（省 1 / 市 2 / 区 3 / 乡镇 4）</summary>
+        /// <summary>
+        /// 地区树的合法最大层级（省 1 / 市 2 / 区 3 / 乡镇 4）
+        /// </summary>
         private const int MaxLevel = 4;
 
-        /// <summary>改父级与删除等重操作的单次影响上限（超过拒绝，防误操作/大事务）</summary>
+        /// <summary>
+        /// 改父级与删除等重操作的单次影响上限（超过拒绝，防误操作/大事务）
+        /// </summary>
         private const int MaxSubtreeSize = 1000;
         /// <inheritdoc />
         public async Task<IEnumerable<AreasDto>> QueryListAsync(string cacheKey, int parentId)
@@ -85,6 +90,8 @@ namespace Services.Modules.System
                 Level = x.Level,
                 SortOrder = x.SortOrder,
                 IsActive = x.IsActive,
+                CreatedTime = x.CreatedTime,
+                ModifiedTime = x.ModifiedTime,
                 HasChildren = hasChildSet.Contains(x.Id),
             }).ToList();
         }
@@ -159,7 +166,7 @@ namespace Services.Modules.System
             }
 
             var parent = await _repository.QueryAsync<Areas>(x => x.Id == parentId)
-                ?? throw new ResponseException($"父级地区[{parentId}]不存在");
+                ?? throw new ResponseException(_textProvider.Get("System.Area.ParentNotFound", parentId));
             entity.Level = parent.Level + 1;
             entity.Path = $"{parent.Path}{entity.Id}/";
         }
@@ -193,7 +200,9 @@ namespace Services.Modules.System
             return ids.Where(map.ContainsKey).Select(id => map[id]).ToList();
         }
 
-        /// <summary>解析 Path（形如 /1/2/3/）为 ID 列表，非法片段跳过并去重</summary>
+        /// <summary>
+        /// 解析 Path（形如 /1/2/3/）为 ID 列表，非法片段跳过并去重
+        /// </summary>
         private static List<int> ParsePathIds(string? path)
         {
             if (string.IsNullOrWhiteSpace(path))
@@ -208,7 +217,9 @@ namespace Services.Modules.System
                 .ToList();
         }
 
-        /// <summary>Path 不可用时的兜底：按 ParentId 向上回溯（限 10 层，防脏数据死循环）</summary>
+        /// <summary>
+        /// Path 不可用时的兜底：按 ParentId 向上回溯（限 10 层，防脏数据死循环）
+        /// </summary>
         private async Task<List<int>> WalkUpByParentIdAsync(int parentId)
         {
             var ids = new List<int>();
@@ -252,7 +263,7 @@ namespace Services.Modules.System
             {
                 var reasons = string.Join("；", blocked.Take(5).Select(b => $"{b.Node.Name}[{b.ChildCount}个下级]"));
                 var tail = blocked.Count > 5 ? $"（另有 {blocked.Count - 5} 项）" : "";
-                throw new ResponseException($"所选地区存在下级，禁止删除：{reasons}{tail}");
+                throw new ResponseException(_textProvider.Get("System.Area.DeleteBlockedByChildren", reasons, tail));
             }
             await _repository.DeleteRangeAsync(targets, autoSave: false);
             return await SaveWithCacheAsync();
@@ -265,36 +276,36 @@ namespace Services.Modules.System
             // 否则 IndexByParent 按"内存中的新父级"构建索引，会形成假环导致 CollectSubtree 死循环
             var all = await _repository.Query<Areas>().AsNoTracking().ToListAsync();
             var node = all.FirstOrDefault(x => x.Id == areaId)
-                ?? throw new ResponseException($"地区[{areaId}]不存在或已删除");
+                ?? throw new ResponseException(_textProvider.Get("System.Area.NotFound", areaId));
 
             // 防环：目标父级必须与自身及其全部后代不同
             if (newParentId == areaId)
             {
-                throw new ResponseException("不能将地区移入自身");
+                throw new ResponseException(_textProvider.Get("System.Area.MoveIntoSelf"));
             }
             var byParent = IndexByParent(all);
             if (newParentId > 0 && CollectSubtree(byParent, node).Any(x => x.Id == newParentId))
             {
-                throw new ResponseException("不能将地区移入自己的下级");
+                throw new ResponseException(_textProvider.Get("System.Area.MoveIntoChild"));
             }
 
             var subtree = CollectSubtree(byParent, node);
             // 规模保护：一次性移动超过上限直接拒绝，防止单请求更新数千行
             if (subtree.Count > MaxSubtreeSize)
             {
-                throw new ResponseException($"移动后影响 {subtree.Count} 个下级地区，超过单次操作上限（{MaxSubtreeSize}），请拆分为多次操作");
+                throw new ResponseException(_textProvider.Get("System.Area.MoveSubtreeTooLarge", subtree.Count, MaxSubtreeSize));
             }
 
             // 计算新层级与是否超层
             var newParent = newParentId > 0
-                ? all.FirstOrDefault(x => x.Id == newParentId) ?? throw new ResponseException($"父级地区[{newParentId}]不存在")
+                ? all.FirstOrDefault(x => x.Id == newParentId) ?? throw new ResponseException(_textProvider.Get("System.Area.ParentNotFound", newParentId))
                 : null;
             var newLevel = newParent is null ? 1 : newParent.Level + 1;
             var levelDelta = newLevel - node.Level;
             var maxSubLevel = subtree.Max(s => s.Level);
             if (maxSubLevel + levelDelta > MaxLevel)
             {
-                throw new ResponseException($"移动后层级将超过乡镇级（{MaxLevel}），请选择更浅的父级");
+                throw new ResponseException(_textProvider.Get("System.Area.LevelTooDeep", MaxLevel));
             }
 
             // 事务内级联重算整棵子树：Level 统一平移 levelDelta，Path 统一替换前段前缀
@@ -462,7 +473,9 @@ namespace Services.Modules.System
             return new AreaImportResultDto { Inserted = insertedCount, Updated = updatedCount };
         }
 
-        /// <summary>扁平化导入数据（兼容树形 children / 扁平 parent(_code)+level 两种形态），层级从数据源或计算所得</summary>
+        /// <summary>
+        /// 扁平化导入数据（兼容树形 children / 扁平 parent(_code)+level 两种形态），层级从数据源或计算所得
+        /// </summary>
         private static List<PlattenedAreaNode> FlattenImport(List<AreasImportDto> listDto)
         {
             var result = new List<PlattenedAreaNode>();
@@ -497,7 +510,9 @@ namespace Services.Modules.System
             }
         }
 
-        /// <summary>导入扁平节点中间形态</summary>
+        /// <summary>
+        /// 导入扁平节点中间形态
+        /// </summary>
         private sealed class PlattenedAreaNode
         {
             public string? Code { get; set; }
@@ -506,27 +521,20 @@ namespace Services.Modules.System
             public int Level { get; set; } = 1;
         }
 
-        /// <inheritdoc />
-        public Task SetImportStatusAsync(string jobId, AreaImportStatusDto status)
-            => _cacheService.SetAsync(ImportStatusCacheKey(jobId), status, TimeSpan.FromHours(24));
-
-        /// <inheritdoc />
-        public Task<AreaImportStatusDto?> GetImportStatusAsync(string jobId)
-            => _cacheService.GetAsync<AreaImportStatusDto>(ImportStatusCacheKey(jobId));
-
-        private static string ImportStatusCacheKey(string jobId)
-            => $"Area:Import:{jobId}";
-
         private static string ListCacheKey(string scope) => $"{nameof(Areas)}:List:{scope}";
 
         private async Task<List<Areas>> LoadAllAsync()
             => await _repository.Query<Areas>().ToListAsync();
 
-        /// <summary>按父级建立索引；ParentId 为空的历史数据不参与树形组织</summary>
+        /// <summary>
+        /// 按父级建立索引；ParentId 为空的历史数据不参与树形组织
+        /// </summary>
         private static ILookup<int, Areas> IndexByParent(IEnumerable<Areas> all)
             => all.Where(static a => a.ParentId.HasValue).ToLookup(static a => a.ParentId!.Value);
 
-        /// <summary>自根节点向下拼装目录树（子节点按排序值升序）</summary>
+        /// <summary>
+        /// 自根节点向下拼装目录树（子节点按排序值升序）
+        /// </summary>
         private static List<AreasDto> BuildTree(ILookup<int, Areas> byParent, int parentId)
         {
             var nodes = new List<AreasDto>();
@@ -541,6 +549,8 @@ namespace Services.Modules.System
                     Level = model.Level,
                     SortOrder = model.SortOrder,
                     IsActive = model.IsActive,
+                    CreatedTime = model.CreatedTime,
+                    ModifiedTime = model.ModifiedTime,
                     // 是否有子级：由真实子级决定（自定义区划也有可能带下级），供前端展示展开箭头
                     HasChildren = children.Count > 0,
                 };
@@ -550,7 +560,9 @@ namespace Services.Modules.System
             return nodes;
         }
 
-        /// <summary>广度优先收集某节点及其全部后代（visited 去重，防御环数据导致的无限循环）</summary>
+        /// <summary>
+        /// 广度优先收集某节点及其全部后代（visited 去重，防御环数据导致的无限循环）
+        /// </summary>
         private static List<Areas> CollectSubtree(ILookup<int, Areas> byParent, Areas root)
         {
             var collected = new List<Areas> { root };
@@ -619,6 +631,8 @@ namespace Services.Modules.System
                     Level = area.Level,
                     SortOrder = area.SortOrder,
                     IsActive = area.IsActive,
+                    CreatedTime = area.CreatedTime,
+                    ModifiedTime = area.ModifiedTime,
                     IsMatched = matched,
                 };
                 need[id] = dto;

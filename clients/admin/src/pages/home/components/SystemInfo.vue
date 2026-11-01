@@ -10,6 +10,7 @@
 import type { DashboardConfig, DashboardUser } from '../dashboard.vue'
 import type { SystemEnvironmentDto } from '@/api/generated/system'
 import { computed } from 'vue'
+import { useI18n } from 'vue-i18n'
 
 const props = withDefaults(defineProps<{
   user?: DashboardUser
@@ -22,6 +23,8 @@ const props = withDefaults(defineProps<{
   environment: () => ({}),
 })
 
+const { t } = useI18n()
+
 /** 运行环境描述：runtime 与 OS 拼接，缺段自动过滤，避免出现 "xx / undefined" */
 const environmentText = computed(() => {
   const parts = [props.environment?.runtime, props.environment?.osDescription].filter(Boolean) as string[]
@@ -31,7 +34,7 @@ const environmentText = computed(() => {
 /** 磁盘使用描述：盘符 + 百分比，缺段兜底 */
 const diskLabel = computed(() => {
   const name = props.environment?.diskName
-  return name ? `${name}` : '当前盘'
+  return name ? `${name}` : t('home.systemInfo.currentDisk')
 })
 </script>
 
@@ -39,31 +42,31 @@ const diskLabel = computed(() => {
   <el-card shadow="hover" class="system-info-card" :body-style="{ padding: '0', height: 'calc(100% - 45px)', overflow: 'hidden' }">
     <template #header>
       <div class="card-header">
-        <span>系统信息</span>
+        <span>{{ $t('home.systemInfo.title') }}</span>
       </div>
     </template>
     <el-scrollbar>
       <div class="info-content">
         <el-descriptions :column="1" border size="small">
-          <el-descriptions-item label="登录IP">
+          <el-descriptions-item :label="$t('home.systemInfo.loginIp')">
             {{ user.lastLoginIp || '--' }}
           </el-descriptions-item>
-          <el-descriptions-item label="登录时间">
+          <el-descriptions-item :label="$t('home.systemInfo.loginTime')">
             {{ user.lastLoginTime || '--' }}
           </el-descriptions-item>
-          <el-descriptions-item label="系统名称">
+          <el-descriptions-item :label="$t('home.systemInfo.systemName')">
             {{ config.webName || '--' }}
           </el-descriptions-item>
-          <el-descriptions-item label="系统版本">
+          <el-descriptions-item :label="$t('home.systemInfo.systemVersion')">
             {{ environment.appVersion || '--' }}
           </el-descriptions-item>
-          <el-descriptions-item label="运行环境">
+          <el-descriptions-item :label="$t('home.systemInfo.runtimeEnv')">
             {{ environmentText }}
           </el-descriptions-item>
-          <el-descriptions-item label="数据库">
+          <el-descriptions-item :label="$t('home.systemInfo.database')">
             {{ environment.databaseType || '--' }}
           </el-descriptions-item>
-          <el-descriptions-item :label="`${diskLabel} 磁盘使用`">
+          <el-descriptions-item :label="`${diskLabel} ${$t('home.systemInfo.diskUsage')}`">
             <el-progress
               v-if="environment.diskUsedPercent != null"
               :percentage="environment.diskUsedPercent"

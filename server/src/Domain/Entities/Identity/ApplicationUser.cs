@@ -98,6 +98,21 @@ namespace Domain.Entities.Identity
         public bool ForceChangePassword { get; set; } = false;
 
         /// <summary>
+        /// 是否被管理员手动锁定（与失败次数自动锁定并存；unlock 时一并清除）
+        /// </summary>
+        [Display(Name = "管理员手动锁定")]
+        [Comment("是否被管理员手动锁定")]
+        public bool IsManualLocked { get; set; } = false;
+
+        /// <summary>
+        /// 手动锁定的原因说明（可选）
+        /// </summary>
+        [Display(Name = "锁定原因")]
+        [Comment("锁定原因(可选)")]
+        [StringLength(200)]
+        public string? LockReason { get; set; }
+
+        /// <summary>
         /// 姓名
         /// </summary>
         [Display(Name = "姓名")]

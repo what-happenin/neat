@@ -1,11 +1,13 @@
 using Core.Enums;
 using Core.Infrastructure.Serialization;
+using Core.Infrastructure.Urls;
 using Core.Exceptions;
 using Contracts;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using AutoMapper;
 using Core.Constants;
+using Server.Core.Infrastructure.Localization.Abstractions;
 using Web.Filters;
 
 namespace Web.Areas.Admin.Controllers.System
@@ -24,12 +26,16 @@ namespace Web.Areas.Admin.Controllers.System
         private readonly IFileAssetService _fileAssetService;
         private readonly ICurrentUserService _currentUserService;
         private readonly IMapper _mapper;
+        private readonly IFileUrlProvider _urlProvider;
+        private readonly ITextProvider _textProvider;
 
-        public FileAssetController(IFileAssetService fileAssetService, ICurrentUserService currentUserService, IMapper mapper)
+        public FileAssetController(IFileAssetService fileAssetService, ICurrentUserService currentUserService, IMapper mapper, IFileUrlProvider urlProvider, ITextProvider textProvider)
         {
             _fileAssetService = fileAssetService;
             _currentUserService = currentUserService;
             _mapper = mapper;
+            _urlProvider = urlProvider;
+            _textProvider = textProvider;
         }
 
         [HttpGet]
@@ -57,10 +63,11 @@ namespace Web.Areas.Admin.Controllers.System
             var asset = await _fileAssetService.GetByIdAsync(id);
             if (asset == null)
             {
-                throw new ResponseException("文件资产不存在或已删除", ErrorCode.NotFound);
+                throw new ResponseException(_textProvider.Get("System.FileAsset.NotFound", id), ErrorCode.NotFound);
             }
 
             var dto = _mapper.Map<FileAssetDto>(asset);
+            dto.Url = _urlProvider.ToPublicUrl(asset.Path) ?? asset.Path;
 
             return Ok(dto);
         }
@@ -75,7 +82,7 @@ namespace Web.Areas.Admin.Controllers.System
             var userId = _currentUserService.GetUserId();
             if (userId <= 0)
             {
-                throw new ResponseException("尚未登录或已超时，请登录后操作", ErrorCode.TokenExpired);
+                throw new ResponseException(_textProvider.Get("Identity.User.NotLoggedIn"), ErrorCode.TokenExpired);
             }
 
             var fileAsset = new FileAsset
@@ -95,6 +102,7 @@ namespace Web.Areas.Admin.Controllers.System
             {
                 Id = id,
                 Path = fileAsset.Path,
+                Url = _urlProvider.ToPublicUrl(fileAsset.Path) ?? fileAsset.Path,
                 Size = fileAsset.Size,
                 ContentType = fileAsset.ContentType
             });
@@ -114,7 +122,7 @@ namespace Web.Areas.Admin.Controllers.System
         {
             if (string.IsNullOrWhiteSpace(ids))
             {
-                throw new ResponseException("参数不符合规范", ErrorCode.ParamError);
+                throw new ResponseException(_textProvider.Get("Common.InvalidParameter"), ErrorCode.ParamError);
             }
 
             var idList = ids.Split(',', StringSplitOptions.RemoveEmptyEntries)
@@ -125,7 +133,7 @@ namespace Web.Areas.Admin.Controllers.System
 
             if (idList.Count == 0)
             {
-                throw new ResponseException("参数不符合规范", ErrorCode.ParamError);
+                throw new ResponseException(_textProvider.Get("Common.InvalidParameter"), ErrorCode.ParamError);
             }
 
             foreach (var id in idList)

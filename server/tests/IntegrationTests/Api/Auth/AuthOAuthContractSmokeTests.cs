@@ -16,7 +16,9 @@ namespace IntegrationTests.Api.Auth
     [Trait("Category", "Smoke")]
     public class AuthOAuthContractSmokeTests : NeatApiTestBase
     {
-        /// <summary>第三方授权路由前缀。</summary>
+        /// <summary>
+        /// 第三方授权路由前缀。
+        /// </summary>
         private const string OAuthPath = "/api/auth/v1/oauth";
 
         public AuthOAuthContractSmokeTests(NeatTestFactory factory) : base(factory)
@@ -26,10 +28,10 @@ namespace IntegrationTests.Api.Auth
         [Fact]
         public async Task Redirect_WithUnknownProvider_ShouldReturn400()
         {
-            var response = await Client.GetAsync($"{OAuthPath}/redirect?provider=github&type=web&redirectUri=https%3A%2F%2Fexample.com%2Fcb");
+            var response = await Client.GetAsync($"{OAuthPath}/redirect?provider=unknown&type=web&redirectUri=https%3A%2F%2Fexample.com%2Fcb");
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-            (await response.ReadAsJsonAsync()).GetStringOrNull("message").Should().Contain("暂无该授权登录方式");
+            (await response.ReadAsJsonAsync()).GetStringOrNull("message").Should().BeOneOf("OAuth.Provider.Unsupported", "暂无该授权登录方式");
         }
 
         [Fact]
@@ -39,7 +41,7 @@ namespace IntegrationTests.Api.Auth
             var response = await Client.GetAsync($"{OAuthPath}/redirect?provider=qq&type=web&redirectUri=https%3A%2F%2Fexample.com%2Fcb");
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-            (await response.ReadAsJsonAsync()).GetStringOrNull("message").Should().Contain("授权平台设置有误");
+            (await response.ReadAsJsonAsync()).GetStringOrNull("message").Should().BeOneOf("OAuth.Provider.ConfigError", "授权平台设置有误，请联系客服");
         }
 
         [Fact]
@@ -52,8 +54,9 @@ namespace IntegrationTests.Api.Auth
         }
 
         [Fact]
-        public async Task SignIn_WithUnknownProvider_ShouldReturn400()
+        public async Task SignIn_WithoutState_ShouldReturnStateInvalid()
         {
+            // state 现在为必填：缺失/伪造/过期一律先被拒（防 CSRF 与授权码重放）
             var response = await Client.PostAsJsonAsync($"{OAuthPath}/login", new LoginOAuthDto
             {
                 Provider = "github",
@@ -63,13 +66,13 @@ namespace IntegrationTests.Api.Auth
             });
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-            (await response.ReadAsJsonAsync()).GetStringOrNull("message").Should().Contain("暂无该授权登录方式");
+            (await response.ReadAsJsonAsync()).GetStringOrNull("message").Should().BeOneOf("OAuth.State.Invalid", "授权会话已失效，请重新发起登录");
         }
 
         [Fact]
-        public async Task SignIn_WithKnownButUnconfiguredProvider_ShouldReturn400()
+        public async Task SignIn_WithKnownButUnconfiguredProvider_ShouldReturnStateInvalid()
         {
-            // 未配置凭据时回调换令牌失败也应走契约化 400，而非 500
+            // 未拿过 state 就直接回调（旧客户端行为）同样被 state 校验拦住，不会走到换令牌
             var response = await Client.PostAsJsonAsync($"{OAuthPath}/login", new LoginOAuthDto
             {
                 Provider = "wechat",
@@ -79,14 +82,14 @@ namespace IntegrationTests.Api.Auth
             });
 
             response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
-            (await response.ReadAsJsonAsync()).GetStringOrNull("message").Should().Contain("授权平台设置有误");
+            (await response.ReadAsJsonAsync()).GetStringOrNull("message").Should().BeOneOf("OAuth.State.Invalid", "授权会话已失效，请重新发起登录");
         }
 
         [Fact]
         public async Task SignIn_WithH5Type_ShouldNotExchangeToken_ButReturnConsistentShape()
         {
             // 非 web/h5 类型不换取用户身份（userId=0），此时 AUTH 流程不产生登录记录；
-            // 契约断言：未配置凭据时 h5 回调同样走"授权平台设置有误"而非隐藏 500。
+            // 契约断言：state 缺失时统一走"授权会话已失效"而非隐藏 500。
             var response = await Client.PostAsJsonAsync($"{OAuthPath}/login", new LoginOAuthDto
             {
                 Provider = "qq",

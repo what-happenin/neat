@@ -44,5 +44,17 @@ export interface SecurityPolicyConfig {
      * @memberof SecurityPolicyConfig
      */
     'maxSessions': number;
+    /**
+     * 
+     * @type {string}
+     * @memberof SecurityPolicyConfig
+     */
+    'defaultPassword'?: string | null;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof SecurityPolicyConfig
+     */
+    'enableForcePasswordChange'?: boolean;
 }
 

@@ -101,6 +101,8 @@ namespace Web.Hosting.Composition
 
             // 3. 正常注册：复用同一个连接（RedisCache 负责读写，连接句柄负责 SCAN 扫描 Key）
             var redisMultiplexer = multiplexer;
+            // 共享连接对外暴露：Redis 版限流中间件（RedisRateLimitMiddleware）复用同一连接，避免第二连接
+            services.AddSingleton<IConnectionMultiplexer>(redisMultiplexer);
             services.AddStackExchangeRedisCache(options =>
             {
                 options.Configuration = cacheSetting.RedisServer;

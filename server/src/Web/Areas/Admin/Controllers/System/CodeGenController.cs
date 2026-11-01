@@ -45,7 +45,7 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
-        /// 预览代码生成
+        /// 预览代码生成（只读：仅拼装内容返回，不写文件）
         /// </summary>
         [HttpPost("preview")]
         [PermissionAuthorize(Permissions.System.DevTool.CodeGen)]
@@ -56,10 +56,10 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
-        /// 执行代码生成
+        /// 执行代码生成（写文件，需单独的 execute 权限）
         /// </summary>
         [HttpPost("generate")]
-        [PermissionAuthorize(Permissions.System.DevTool.CodeGen)]
+        [PermissionAuthorize(Permissions.System.DevTool.CodeGenExecute)]
         public IActionResult Generate([FromBody] CodeGenConfigDto config)
         {
             _codeGenService.Generate(config);

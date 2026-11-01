@@ -78,6 +78,7 @@ namespace DataAccess.Seeders.System
                             existingMenu.ParentId = menu.ParentId;
                             existingMenu.ChannelId = menu.ChannelId;
                             existingMenu.Name = menu.Name;
+                            existingMenu.NameKey = menu.NameKey;
                             existingMenu.Code = menu.Code;
                             existingMenu.Permission = menu.Permission;
                             existingMenu.Icon = menu.Icon;

@@ -86,6 +86,18 @@ namespace Domain.Dtos.System
         public bool HasChildren { get; set; }
 
         /// <summary>
+        /// 添加时间
+        /// </summary>
+        [Display(Name = "添加时间")]
+        public DateTime CreatedTime { get; set; }
+
+        /// <summary>
+        /// 更新时间
+        /// </summary>
+        [Display(Name = "更新时间")]
+        public DateTime? ModifiedTime { get; set; }
+
+        /// <summary>
         /// 是否搜索命中节点（化简树中命中节点标记，供前端高亮）
         /// </summary>
         [Display(Name = "是否搜索命中")]

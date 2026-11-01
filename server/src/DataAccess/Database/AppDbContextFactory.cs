@@ -15,13 +15,19 @@ namespace DataAccess.Database
     /// </remarks>
     public class AppDbContextFactory : IDesignTimeDbContextFactory<AppDbContext>
     {
-        /// <summary>设计时配置根目录（相对仓库根）</summary>
+        /// <summary>
+        /// 设计时配置根目录（相对仓库根）
+        /// </summary>
         private const string WebProjectRelativePath = "server/src/Web";
 
-        /// <summary>设计时连接串环境变量（优先级低于 appsettings 中的 ConnectionStrings:DefaultConnection）</summary>
+        /// <summary>
+        /// 设计时连接串环境变量（优先级低于 appsettings 中的 ConnectionStrings:DefaultConnection）
+        /// </summary>
         private const string ConnectionEnvKey = "NEAT_DESIGNTIME_CONNECTION";
 
-        /// <summary>创建设计时使用的 AppDbContext</summary>
+        /// <summary>
+        /// 创建设计时使用的 AppDbContext
+        /// </summary>
         /// <param name="args">命令行参数（未使用）</param>
         /// <returns>已配置连接串的 AppDbContext</returns>
         public AppDbContext CreateDbContext(string[] args)
@@ -80,7 +86,9 @@ namespace DataAccess.Database
             return currentDirectory;
         }
 
-        /// <summary>从指定目录逐级向上查找含 appsettings.json 的 Web 项目目录</summary>
+        /// <summary>
+        /// 从指定目录逐级向上查找含 appsettings.json 的 Web 项目目录
+        /// </summary>
         /// <param name="start">起始目录</param>
         /// <returns>命中的目录路径，未命中返回 null</returns>
         private static string? FindWebProjectDirectory(DirectoryInfo? start)

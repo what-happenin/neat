@@ -1,4 +1,5 @@
 using Contracts;
+using Contracts.Foundation.Security;
 using Contracts.Modules.Auth;
 using Core.Constants;
 using Core.Exceptions;
@@ -8,7 +9,6 @@ using Domain.Dtos.Config;
 using Domain.Enums.System;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
 
 namespace Services.Modules.Auth
 {
@@ -18,19 +18,21 @@ namespace Services.Modules.Auth
     public class RegistrationService(
         UserManager<ApplicationUser> userManager,
         RoleManager<ApplicationRole> roleManager,
-        IConfiguration configuration,
         IConfigService configService,
         IIdentityUserService identityUserService,
         ICacheService cacheService,
-        IAuthSessionService authSessionService) : IRegistrationService
+        IAuthSessionService authSessionService,
+        ITokenService tokenService,
+        ITextProvider textProvider) : IRegistrationService
     {
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
-        private readonly IConfiguration _configuration = configuration;
         private readonly IConfigService _configService = configService;
         private readonly IIdentityUserService _identityUserService = identityUserService;
         private readonly ICacheService _cacheService = cacheService;
         private readonly IAuthSessionService _authSessionService = authSessionService;
+        private readonly ITokenService _tokenService = tokenService;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 公开注册。
@@ -43,7 +45,7 @@ namespace Services.Modules.Auth
 
             if (registerConfig?.RegStatus == 1)
             {
-                throw new ResponseException("系统已关闭注册，请联系管理员");
+                throw new ResponseException(_textProvider.Get("Auth.Registration.Disabled"));
             }
 
             EnsureUserNameNotReserved(dto.UserName, registerConfig);
@@ -52,27 +54,39 @@ namespace Services.Modules.Auth
             if (await _userManager.Users.IgnoreQueryFilters().Where(x => !x.IsDeleted)
                 .AnyAsync(x => x.UserName == dto.UserName))
             {
-                throw new ResponseException("用户名已存在，请更换");
+                throw new ResponseException(_textProvider.Get("Auth.Registration.UserNameExists"));
             }
 
             await EnsureRegisterIntervalAsync(registerConfig);
 
             var role = await ResolveRegisterRoleAsync(registerConfig);
+            // 公开注册尊重用户自选密码（useSubmittedPassword=true），复杂度由 AddAsync 按动态安全策略档位校验
             var created = await _identityUserService.AddAsync(new IdentityUsersEditDto
             {
                 UserName = dto.UserName,
                 Password = dto.Password,
                 RoleId = role.Id,
                 Status = registerConfig?.RegVerify == 1 ? UserAccountStatus.PendingReview : UserAccountStatus.Normal
-            });
+            }, useSubmittedPassword: true);
 
             await MarkRegisterIntervalAsync(registerConfig);
 
-            return new UserRegisterResultDto
+            // 注册审核开启时账号为待审核，不能登录；关闭时注册即登录（令牌必须由后端签发：
+            // 登录接口要图形验证码，前端无法代填，也就无法"注册后自动调登录"）
+            var pendingReview = registerConfig?.RegVerify == 1;
+            var result = new UserRegisterResultDto
             {
                 Id = created.Id,
-                UserName = created.UserName
+                UserName = created.UserName,
+                PendingReview = pendingReview
             };
+
+            if (!pendingReview)
+            {
+                result.Tokens = await _tokenService.CreateTokenAsync(created.Id);
+            }
+
+            return result;
         }
 
         /// <summary>
@@ -95,7 +109,7 @@ namespace Services.Modules.Auth
         /// </summary>
         /// <param name="userName">用户名。</param>
         /// <param name="config">注册配置。</param>
-        private static void EnsureUserNameNotReserved(string? userName, AccountRegisterConfig? config)
+        private void EnsureUserNameNotReserved(string? userName, AccountRegisterConfig? config)
         {
             if (string.IsNullOrWhiteSpace(userName) || string.IsNullOrWhiteSpace(config?.RegKeywords))
             {
@@ -107,7 +121,7 @@ namespace Services.Modules.Auth
 
             if (reserved.Any(x => string.Equals(x, name, StringComparison.OrdinalIgnoreCase)))
             {
-                throw new ResponseException("该用户名不可注册，请更换");
+                throw new ResponseException(_textProvider.Get("Auth.Registration.UserNameReserved"));
             }
         }
 
@@ -127,7 +141,7 @@ namespace Services.Modules.Auth
             var lastTime = await _cacheService.GetAsync<DateTime?>(AuthCacheKeys.RegisterByIp(ip));
             if (lastTime.HasValue && lastTime.Value.AddHours(hours) > DateTime.Now)
             {
-                throw new ResponseException($"同一 IP 注册过于频繁，请 {hours} 小时后再试");
+                throw new ResponseException(_textProvider.Get("Auth.Registration.TooManyAttempts", hours));
             }
         }
 
@@ -172,16 +186,12 @@ namespace Services.Modules.Auth
             var roleName = registerConfig?.DefaultRole;
             if (string.IsNullOrWhiteSpace(roleName))
             {
-                roleName = _configuration["IdentitySettings:Register:DefaultRole"];
-            }
-
-            if (string.IsNullOrWhiteSpace(roleName))
-            {
+                // 动态配置未设默认角色时回退内置 Member（原 appsettings IdentitySettings:Register:DefaultRole 回退已移除，统一走数据库配置）
                 roleName = RoleNames.Member;
             }
 
             return await _roleManager.FindByNameAsync(roleName)
-                ?? throw new ResponseException($"默认注册角色「{roleName}」不存在，请先在角色管理中创建该角色，或在系统设置中调整默认注册角色");
+                ?? throw new ResponseException(_textProvider.Get("Auth.Registration.DefaultRoleMissing", roleName));
         }
     }
 }

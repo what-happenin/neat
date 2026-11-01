@@ -37,7 +37,12 @@ namespace Contracts.Modules.Identity
         /// <summary>
         /// 添加用户
         /// </summary>
-        Task<IdentityUsersDto> AddAsync(IdentityUsersEditDto modelDto);
+        /// <param name="modelDto">用户入参。</param>
+        /// <param name="useSubmittedPassword">
+        /// 是否采用调用方提交的密码（默认 false）：
+        /// 管理端建号保留 D-1，统一走全局默认密码、忽略提交密码；公开注册传 true，尊重用户自选密码。
+        /// </param>
+        Task<IdentityUsersDto> AddAsync(IdentityUsersEditDto modelDto, bool useSubmittedPassword = false);
 
         /// <summary>
         /// 修改用户
@@ -63,6 +68,18 @@ namespace Contracts.Modules.Identity
         /// 解锁用户
         /// </summary>
         Task<bool> UnlockAsync(int id);
+
+        /// <summary>
+        /// 管理员手动锁定用户（置 IsManualLocked + 远期 LockoutEnd 使 Identity 登录拦截生效）
+        /// </summary>
+        Task<bool> LockAsync(int id, string? reason = null);
+
+        /// <summary>
+        /// 管理员重置指定用户的密码为全局默认密码，并标记强制改密（不返回明文）
+        /// </summary>
+        /// <param name="id">用户 ID</param>
+        /// <returns>true 表示已置为默认密码</returns>
+        Task<bool> ResetPasswordToDefaultAsync(int id);
 
         #endregion
 

@@ -84,6 +84,7 @@ namespace Services.Modules.Identity
             // 分页
             var page = await PaginationList<ApplicationUser>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
             var dtos = _mapper.Map<List<IdentityUsersDto>>(page.Items);
+            MaskContactFields(dtos);
             return PaginationList<IdentityUsersDto>.Create(page.PageIndex, page.PageSize, page.TotalCount, dtos);
         }
 
@@ -120,7 +121,23 @@ namespace Services.Modules.Identity
             }
 
             // ProjectTo 优化导出性能 (直接投影，减少内存占用)
-            return await query.ProjectTo<IdentityUsersDto>(_mapper.ConfigurationProvider).ToListAsync();
+            var result = await query.ProjectTo<IdentityUsersDto>(_mapper.ConfigurationProvider).ToListAsync();
+            // FR-8 导出链路与接口输出同口径脱敏：手机/邮箱导出文件为掩码形态
+            MaskContactFields(result);
+            return result;
+        }
+
+        /// <summary>
+        /// 对列表/导出 DTO 的手机、邮箱字段应用统一脱敏（FR-8）。
+        /// <para>仅"展示/导出"路径调用；编辑回填（GetUserAsync）保持明文方便回显。</para>
+        /// </summary>
+        private static void MaskContactFields(List<IdentityUsersDto> dtos)
+        {
+            foreach (var dto in dtos)
+            {
+                dto.Phone = SensitiveDataMasker.MaskPhone(dto.Phone);
+                dto.Email = SensitiveDataMasker.MaskEmail(dto.Email);
+            }
         }
 
         /// <summary>
@@ -154,7 +171,15 @@ namespace Services.Modules.Identity
         /// <summary>
         /// 添加用户
         /// </summary>
-        public async Task<IdentityUsersDto> AddAsync(IdentityUsersEditDto modelDto)
+        /// <remarks>
+        /// 初始密码策略：
+        /// 1. 管理端建号（useSubmittedPassword=false，D-1）：统一走「全局默认密码」创建，忽略 DTO 里的 Password 字段，
+        ///    需要自定义初始密码用「重置密码」操作；是否标记强制首次改密由全局开关（EnableForcePasswordChange）控制。
+        /// 2. 公开注册（useSubmittedPassword=true）：尊重用户提交的密码，并按动态安全策略档位校验复杂度
+        ///    （IdentityUserService.AddAsync 是注册/建号密码校验的统一收口，见 UserRegisterDto 备注）；
+        ///    密码是用户自己定的，**不打强制改密标**。
+        /// </remarks>
+        public async Task<IdentityUsersDto> AddAsync(IdentityUsersEditDto modelDto, bool useSubmittedPassword = false)
         {
             // 事务仅在无外层事务时自建，确保用户和角色信息的一致性。
             // SQL Server 不允许同一连接嵌套事务，无条件开启会让本方法无法被组合调用（批量导入 / 集成测试的外层事务）。
@@ -163,32 +188,45 @@ namespace Services.Modules.Identity
             {
                 //检查角色是否存在
                 var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
-                    ?? throw new ResponseException("指定的角色不存在");
-                if (string.IsNullOrWhiteSpace(modelDto.Password))
-                {
-                    throw new ResponseException("密码不能为空");
-                }
+                    ?? throw new ResponseException(_textProvider.Get("Identity.User.RoleNotFound"));
 
-                // 后端强校验密码复杂度
-                await _passwordComplexityValidator.ValidateAsync(modelDto.Password);
+                // 初始密码解析：公开注册用提交密码（空白直接拒绝，防回落默认密码造成弱口令接管），管理端建号回退默认密码（D-1）
+                var initialPassword = modelDto.Password;
+                if (useSubmittedPassword)
+                {
+                    if (string.IsNullOrWhiteSpace(initialPassword))
+                    {
+                        throw new ResponseException(_textProvider.Get("Foundation.Password.Required"));
+                    }
+
+                    await _passwordComplexityValidator.ValidateAsync(initialPassword);
+                }
+                else
+                {
+                    initialPassword = await GetAccountSettingAsync();
+                    if (string.IsNullOrWhiteSpace(initialPassword))
+                    {
+                        throw new ResponseException(_textProvider.Get("Identity.User.DefaultPasswordNotConfigured"));
+                    }
+                }
 
                 // 新增前唯一性检查（必须）
                 if (!string.IsNullOrWhiteSpace(modelDto.UserName)
                     && await _userManager.FindByNameAsync(modelDto.UserName) != null)
                 {
-                    throw new ResponseException("用户名已存在");
+                    throw new ResponseException(_textProvider.Get("Identity.User.UsernameExists"));
                 }
 
                 if (!string.IsNullOrWhiteSpace(modelDto.Email)
                     && await _userManager.FindByEmailAsync(modelDto.Email) != null)
                 {
-                    throw new ResponseException("邮箱已存在");
+                    throw new ResponseException(_textProvider.Get("Identity.User.EmailExists"));
                 }
 
                 if (!string.IsNullOrWhiteSpace(modelDto.Phone)
                     && await _userManager.Users.AnyAsync(u => u.PhoneNumber == modelDto.Phone))
                 {
-                    throw new ResponseException("手机号已存在");
+                    throw new ResponseException(_textProvider.Get("Identity.User.PhoneExists"));
                 }
 
                 //创建用户对象（表合并后档案字段直接落在 User 表）
@@ -202,12 +240,14 @@ namespace Services.Modules.Identity
                     RealName = modelDto.RealName,
                     Avatar = modelDto.Avatar,
                     IsAudit = modelDto.IsAudit,
-                    ForceChangePassword = true,
+                    // 是否强制首次改密：仅「管理员建号/导入」等非用户自设密码场景生效（D-4）；
+                    // 公开注册（useSubmittedPassword=true）用自己的密码且已过复杂度校验，强制改密无意义
+                    ForceChangePassword = !useSubmittedPassword && await IsForcePasswordChangeEnabledAsync(),
                     LockoutEnabled = true
                 };
 
                 //HASH密码，保存用户
-                var result = await _userManager.CreateAsync(user, modelDto.Password);
+                var result = await _userManager.CreateAsync(user, initialPassword);
                 if (!result.Succeeded)
                 {
                     throw BuildCreateUserFailedException(result);
@@ -243,29 +283,48 @@ namespace Services.Modules.Identity
         }
 
         /// <summary>
+        /// 读取账号设置里的默认密码（D-3：配置三同步的消费端）。
+        /// </summary>
+        private async Task<string?> GetAccountSettingAsync()
+        {
+            var config = await _configService.GetAsync<SecurityPolicyConfig>();
+            return config.DefaultPassword;
+        }
+
+        /// <summary>
+        /// 读取强制首次改密开关（走数据库动态配置 SecurityPolicyConfig；原 appsettings 键已移除）
+        /// </summary>
+        private async Task<bool> IsForcePasswordChangeEnabledAsync()
+        {
+            var config = await _configService.GetAsync<SecurityPolicyConfig>();
+            return config.EnableForcePasswordChange;
+        }
+
+        /// <summary>
         /// 修改用户
         /// </summary>
+        /// <remarks>
+        /// 编辑不携带密码（D-1）：DTO.Password 一律忽略（防越权改密），改密只能走「重置密码」或用户自助改密。
+        /// </remarks>
         public async Task<bool> UpdateAsync(int id, IdentityUsersEditDto modelDto)
         {
             var user = await _userManager.FindByIdAsync(id.ToString())
-                ?? throw new ResponseException("用户不存在或已删除");
+                ?? throw new ResponseException(_textProvider.Get("Common.UserNotFound"));
             var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
-                ?? throw new ResponseException("指定的角色不存在");
+                ?? throw new ResponseException(_textProvider.Get("Identity.User.RoleNotFound"));
 
             var ownsTransaction = await BeginTransactionIfNeededAsync();
             try
             {
-                var newPassword = modelDto.Password;
                 var userDisabled = await UpdateProfileAsync(user, modelDto);
                 var rolesChanged = await SyncUserRolesAsync(user, role);
-                var passwordChanged = await ResetPasswordAsync(user, newPassword);
 
                 if (ownsTransaction)
                 {
                     await _unitOfWork.CommitAsync();
                 }
 
-                await HandleSecuritySideEffectsAsync(user, userDisabled, rolesChanged, passwordChanged);
+                await HandleSecuritySideEffectsAsync(user, userDisabled, rolesChanged, passwordChanged: false);
                 return true;
             }
             catch
@@ -388,6 +447,8 @@ namespace Services.Modules.Identity
         /// 解锁用户
         /// </summary>
         /// <remarks>
+        /// D-3 三清：解锁需同时清 <c>IsManualLocked</c>（手动锁）、<c>LockoutEnd</c>（Identity 展示镜像）、
+        /// <c>AccessFailedCount</c>（失败计数）与业务防爆破计数，缺一就会出现"解锁了但仍被拦"。
         /// 锁定判定真值在业务缓存（AuthService 防爆破），LockoutEnd 仅作展示镜像；
         /// 因此解锁无条件清理展示镜像与 Identity 失败计数，并清空业务防爆破计数器。
         /// </remarks>
@@ -399,12 +460,66 @@ namespace Services.Modules.Identity
                 return false;
             }
 
-            // 无条件清理展示镜像与 Identity 内置失败计数（不再依赖 IsLockedOutAsync 判断）
+            // 清手动锁标志 + 展示镜像 + Identity 内置失败计数
+            user.IsManualLocked = false;
             await _userManager.SetLockoutEndDateAsync(user, null);
             await _userManager.ResetAccessFailedCountAsync(user);
 
             // 同步清空 Redis/内存 防爆破计数器，避免"解锁了但仍被计数拦下"
             await _authSessionService.ResetLoginFailuresAsync(id);
+            return true;
+        }
+
+        /// <summary>
+        /// 管理员手动锁定用户。
+        /// </summary>
+        /// <remarks>
+        /// D-3 双写：仅加自定义标志不够，需同时置远期 <c>LockoutEnd</c> 让 ASP.NET Identity 登录拦截生效，
+        /// 否则"标了锁但仍能登"。重复 lock 幂等（已锁再锁不报错）。
+        /// </remarks>
+        public async Task<bool> LockAsync(int id, string? reason = null)
+        {
+            var user = await _userManager.FindByIdAsync(id.ToString())
+                ?? throw new ResponseException(_textProvider.Get("Common.UserNotFound"));
+
+            user.IsManualLocked = true;
+            user.LockReason = string.IsNullOrWhiteSpace(reason) ? user.LockReason : reason;
+            // 远期锁定：确保 LockoutEnd 一定在未来（Identity 登录拦截依赖该值）
+            await _userManager.SetLockoutEndDateAsync(user, DateTimeOffset.MaxValue);
+            return true;
+        }
+
+        /// <summary>
+        /// 管理员重置指定用户的密码为全局默认密码，并标记强制改密（不返回明文）。
+        /// </summary>
+        /// <remarks>
+        /// D-2：重置 = 置默认密码 + 标记强制改密（按全局开关），全程不展示明文；
+        /// 同时吊销刷新令牌、刷新安全戳并踢出，避免旧会话继续存活。
+        /// </remarks>
+        public async Task<bool> ResetPasswordToDefaultAsync(int id)
+        {
+            var user = await _userManager.FindByIdAsync(id.ToString())
+                ?? throw new ResponseException(_textProvider.Get("Common.UserNotFound"));
+
+            var defaultPassword = await GetAccountSettingAsync();
+            if (string.IsNullOrWhiteSpace(defaultPassword))
+            {
+                throw new ResponseException(_textProvider.Get("Identity.User.DefaultPasswordNotConfigured"));
+            }
+
+            var token = await _userManager.GeneratePasswordResetTokenAsync(user);
+            var resetResult = await _userManager.ResetPasswordAsync(user, token, defaultPassword);
+            if (!resetResult.Succeeded)
+            {
+                throw new ResponseException($"{resetResult.Errors.FirstOrDefault()?.Description}");
+            }
+
+            // 标记强制改密（按全局开关 D-4）；同时吊销旧凭证并踢出在线会话
+            user.ForceChangePassword = await IsForcePasswordChangeEnabledAsync();
+            user.RefreshToken = null;
+            user.RefreshTokenExpiredTime = null;
+            await _userManager.UpdateSecurityStampAsync(user);
+            await _authSessionService.KickoutAsync(id, "管理员重置用户密码");
             return true;
         }
 
@@ -488,7 +603,7 @@ namespace Services.Modules.Identity
 
                 if (role == null)
                 {
-                    throw new ResponseException($"角色[{item.RoleName}]不存在");
+                    throw new ResponseException(_textProvider.Get("Identity.User.RoleNotFoundByName", item.RoleName));
                 }
 
                 // 查找用户
@@ -570,7 +685,7 @@ namespace Services.Modules.Identity
             if (user == null)
             {
                 // 为了安全，可能不需要明确告知用户不存在，但在API中通常会告知
-                throw new ResponseException("该邮箱未注册或不存在，请检查后重试。", ErrorCode.NotFound, 404);
+                throw new ResponseException(_textProvider.Get("Identity.User.EmailNotRegistered"), ErrorCode.NotFound, 404);
             }
 
             // 生成 Token
@@ -583,7 +698,7 @@ namespace Services.Modules.Identity
 
             if (string.IsNullOrEmpty(emailConfig.EmailSmtp) || string.IsNullOrEmpty(emailConfig.EmailFrom) || string.IsNullOrEmpty(emailPassword))
             {
-                throw new ResponseException("系统邮件配置不完整，请联系管理员。");
+                throw new ResponseException(_textProvider.Get("Identity.User.EmailConfigIncomplete"));
             }
 
             // 生成重置链接
@@ -645,7 +760,7 @@ namespace Services.Modules.Identity
             var result = await _userManager.ResetPasswordAsync(user, dto.Token, dto.NewPassword);
             if (!result.Succeeded)
             {
-                throw new ResponseException(result.Errors.FirstOrDefault()?.Description ?? "重置密码失败");
+                throw new ResponseException(result.Errors.FirstOrDefault()?.Description ?? _textProvider.Get("Identity.User.ResetPasswordFailed"));
             }
 
             // 重置密码后作废该用户全部旧凭证（含已签发的 access token）
@@ -662,7 +777,8 @@ namespace Services.Modules.Identity
         public async Task<AccountProfileDto> GetProfileAsync()
         {
             var user = await RequireCurrentUserAsync();
-            return MapProfile(user);
+            var roles = await GetRoleDisplayNamesAsync(user);
+            return MapProfile(user, roles);
         }
 
         /// <summary>
@@ -688,7 +804,8 @@ namespace Services.Modules.Identity
                 throw new ResponseException($"{result.Errors.FirstOrDefault()?.Description}");
             }
 
-            return MapProfile(user);
+            var roles = await GetRoleDisplayNamesAsync(user);
+            return MapProfile(user, roles);
         }
 
         /// <summary>
@@ -703,13 +820,13 @@ namespace Services.Modules.Identity
         {
             if (dto == null || !dto.Confirm)
             {
-                throw new ResponseException("请先确认注销操作");
+                throw new ResponseException(_textProvider.Get("Identity.User.CancelConfirmRequired"));
             }
 
             var user = await RequireCurrentUserAsync();
             if (user.IsDeleted)
             {
-                throw new ResponseException("账号已注销");
+                throw new ResponseException(_textProvider.Get("Identity.User.AccountCancelled"));
             }
 
             // 已设置密码的账号必须校验密码，防止会话被盗后恶意注销
@@ -717,12 +834,12 @@ namespace Services.Modules.Identity
             {
                 if (string.IsNullOrWhiteSpace(dto.Password))
                 {
-                    throw new ResponseException("请输入登录密码");
+                    throw new ResponseException(_textProvider.Get("Identity.User.LoginPasswordRequired"));
                 }
 
                 if (!await _userManager.CheckPasswordAsync(user, dto.Password))
                 {
-                    throw new ResponseException("登录密码不正确");
+                    throw new ResponseException(_textProvider.Get("Identity.User.PasswordIncorrect"));
                 }
             }
 
@@ -870,7 +987,7 @@ namespace Services.Modules.Identity
         /// <summary>
         /// 创建用户失败时统一收口 Identity 错误，避免把底层约束/字段细节直接暴露给调用方。
         /// </summary>
-        private static ResponseException BuildCreateUserFailedException(IdentityResult result)
+        private ResponseException BuildCreateUserFailedException(IdentityResult result)
         {
             var errorCodes = result.Errors
                 .Select(static error => error.Code)
@@ -879,30 +996,30 @@ namespace Services.Modules.Identity
 
             if (errorCodes.Contains("DuplicateUserName"))
             {
-                return new ResponseException("用户名已存在");
+                return new ResponseException(_textProvider.Get("Identity.User.UsernameExists"));
             }
 
             if (errorCodes.Contains("DuplicateEmail"))
             {
-                return new ResponseException("邮箱已存在");
+                return new ResponseException(_textProvider.Get("Identity.User.EmailExists"));
             }
 
             if (errorCodes.Contains("InvalidUserName"))
             {
-                return new ResponseException("用户名格式不正确");
+                return new ResponseException(_textProvider.Get("Identity.User.UsernameInvalid"));
             }
 
             if (errorCodes.Contains("InvalidEmail"))
             {
-                return new ResponseException("邮箱格式不正确");
+                return new ResponseException(_textProvider.Get("Identity.User.EmailInvalid"));
             }
 
             if (errorCodes.Any(static code => code.StartsWith("Password", StringComparison.OrdinalIgnoreCase)))
             {
-                return new ResponseException("密码不符合安全要求，请检查后重试");
+                return new ResponseException(_textProvider.Get("Identity.User.PasswordNotMeetRequirement"));
             }
 
-            return new ResponseException("创建失败，请检查输入");
+            return new ResponseException(_textProvider.Get("Identity.User.CreateFailed"));
         }
 
         /// <summary>
@@ -1053,21 +1170,25 @@ namespace Services.Modules.Identity
             await _authSessionService.KickoutAsync(user.Id, reason);
         }
 
-        /// <summary>取当前登录用户，未登录/超时直接抛令牌过期</summary>
+        /// <summary>
+        /// 取当前登录用户，未登录/超时直接抛令牌过期
+        /// </summary>
         private async Task<ApplicationUser> RequireCurrentUserAsync()
         {
             var userId = _userContext.UserId;
             if (userId <= 0)
             {
-                throw new ResponseException("尚未登录或已超时，请登录后操作", ErrorCode.TokenExpired);
+                throw new ResponseException(_textProvider.Get("Identity.User.NotLoggedIn"), ErrorCode.TokenExpired);
             }
 
             return await _userManager.FindByIdAsync(userId.ToString())
-                ?? throw new ResponseException("用户不存在或已删除");
+                ?? throw new ResponseException(_textProvider.Get("Common.UserNotFound"));
         }
 
-        /// <summary>用户实体 → 个人资料 DTO（联系方式的输出做脱敏处理）</summary>
-        private static AccountProfileDto MapProfile(ApplicationUser user) => new()
+        /// <summary>
+        /// 用户实体 → 个人资料 DTO（联系方式的输出做脱敏处理）
+        /// </summary>
+        private static AccountProfileDto MapProfile(ApplicationUser user, IReadOnlyList<string> roles) => new()
         {
             Id = user.Id,
             UserCode = user.UserCode,
@@ -1075,14 +1196,37 @@ namespace Services.Modules.Identity
             RealName = user.RealName,
             Avatar = user.Avatar,
             Email = SensitiveDataMasker.MaskEmail(user.Email),
-            Phone = SensitiveDataMasker.MaskPhone(user.PhoneNumber)
+            Phone = SensitiveDataMasker.MaskPhone(user.PhoneNumber),
+            Roles = [.. roles]
         };
 
-        /// <summary>追加注销后缀，用于释放唯一字段占用</summary>
+        /// <summary>
+        /// 取用户角色的显示名（Title 优先，回退 Name）。
+        /// </summary>
+        /// <remarks>只读查询，用于个人资料页展示"我是什么角色"；不参与鉴权。</remarks>
+        private async Task<IReadOnlyList<string>> GetRoleDisplayNamesAsync(ApplicationUser user)
+        {
+            var roleNames = await _userManager.GetRolesAsync(user);
+            if (roleNames.Count == 0)
+            {
+                return [];
+            }
+
+            return await _roleManager.Roles
+                .Where(r => r.Name != null && roleNames.Contains(r.Name))
+                .Select(r => r.Title ?? r.Name!)
+                .ToListAsync();
+        }
+
+        /// <summary>
+        /// 追加注销后缀，用于释放唯一字段占用
+        /// </summary>
         private static string? AppendSuffix(string? value, string suffix)
             => string.IsNullOrWhiteSpace(value) ? value : $"{value}{suffix}";
 
-        /// <summary>生成注销账号的占位邮箱，避免把非法邮箱格式写入库</summary>
+        /// <summary>
+        /// 生成注销账号的占位邮箱，避免把非法邮箱格式写入库
+        /// </summary>
         private static string BuildDeletedEmail(int userId, string suffix)
             => $"deleted_{userId}{suffix}@deleted.local";
 

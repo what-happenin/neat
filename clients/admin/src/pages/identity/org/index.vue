@@ -4,6 +4,7 @@ import type { DropdownSelectNode } from '@/components/control/DropdownSelect.vue
 import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
 import type { ConfirmDeleteProxy } from '@/composables/useListHelpers'
 import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { OrgApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
@@ -38,6 +39,7 @@ interface OrgRow {
   规范：PageContainer + SearchForm（Inline，搜索与操作同行）+ ProTreeTable（树表，默认全展开）
 */
 const proxy = getCurrentInstance()!.proxy as PageProxy
+const { t } = useI18n()
 const tableRef = ref<{ clearSelection: () => void }>()
 const orgApi = createApi(OrgApi)
 
@@ -76,16 +78,16 @@ const { patchField } = usePatchField(
 
 // 搜索栏配置（3 个条件 → Inline 单行）
 const searchColumns: SearchFormColumn[] = [
-  { prop: 'keyword', label: '关键字', placeholder: '组织名称/编码' },
-  { prop: 'parentId', label: '上级组织', slot: 'parentId', placeholder: '上级组织', width: 140 },
+  { prop: 'keyword', label: t('common.keyword'), placeholder: t('identity.org.placeholder.keyword') },
+  { prop: 'parentId', label: t('identity.org.parentOrg'), slot: 'parentId', placeholder: t('identity.org.parentOrg'), width: 140 },
   {
     prop: 'isActive',
-    label: '启用状态',
+    label: t('identity.org.enableStatus'),
     type: 'select',
-    placeholder: '启用状态',
+    placeholder: t('identity.org.enableStatus'),
     options: [
-      { label: '启用', value: true },
-      { label: '禁用', value: false },
+      { label: t('common.status.enable'), value: true },
+      { label: t('common.status.disable'), value: false },
     ],
   },
 ]
@@ -144,7 +146,7 @@ async function updateField(id: number, path: string, val: unknown) {
 function deleteItem(id: number) {
   confirmDelete({
     apiMethod: () => orgApi.apiAdminIdentityOrgIdDelete(id),
-    successMsg: '已删除成功',
+    successMsg: t('identity.org.tips.deleteSuccess'),
     onSuccess: () => {
       initData()
       loadParentList()
@@ -196,13 +198,13 @@ onMounted(() => {
             v-model="datas.searchParam.parentId"
             :data="datas.parentList"
             :props-options="{ label: 'name' }"
-            placeholder="上级组织"
+            :placeholder="$t('identity.org.parentOrg')"
             :clearable="true"
           />
         </template>
         <template #actions>
           <el-button type="primary" icon="Plus" @click="openAddChild(null)">
-            新增
+            {{ $t('common.add') }}
           </el-button>
         </template>
       </SearchForm>
@@ -221,37 +223,37 @@ onMounted(() => {
       >
         <el-table-column type="selection" width="50" />
 
-        <el-table-column label="组织名称" min-width="200">
+        <el-table-column :label="$t('identity.org.name')" min-width="200">
           <template #default="scope">
             <span>{{ scope.row.name }}</span>
             <span v-if="scope.row.code" class="grey ml-10">({{ scope.row.code }})</span>
           </template>
         </el-table-column>
 
-        <el-table-column label="类型" width="100" align="center">
+        <el-table-column :label="$t('identity.org.type')" width="100" align="center">
           <template #default="scope">
             <el-tag v-if="scope.row.type === 10" type="danger">
-              公司
+              {{ $t('identity.org.typeCompany') }}
             </el-tag>
             <el-tag v-else-if="scope.row.type === 100" type="success">
-              学校
+              {{ $t('identity.org.typeSchool') }}
             </el-tag>
             <el-tag v-else-if="scope.row.type === 200" type="primary">
-              部门
+              {{ $t('identity.org.typeDept') }}
             </el-tag>
             <el-tag v-else-if="scope.row.type === 300" type="warning">
-              班级
+              {{ $t('identity.org.typeClass') }}
             </el-tag>
             <el-tag v-else type="info">
-              其他
+              {{ $t('identity.org.typeOther') }}
             </el-tag>
           </template>
         </el-table-column>
 
-        <el-table-column prop="leader" label="负责人" width="120" />
-        <el-table-column prop="phone" label="电话" width="120" />
+        <el-table-column prop="leader" :label="$t('identity.org.leader')" width="120" />
+        <el-table-column prop="phone" :label="$t('identity.org.phone')" width="120" />
 
-        <el-table-column label="排序" width="160" align="center">
+        <el-table-column :label="$t('identity.org.sortOrder')" width="160" align="center">
           <template #default="scope">
             <el-input-number
               v-model="scope.row.sortOrder"
@@ -265,7 +267,7 @@ onMounted(() => {
           </template>
         </el-table-column>
 
-        <el-table-column label="启用" width="80" align="center">
+        <el-table-column :label="$t('common.status.enable')" width="80" align="center">
           <template #default="scope">
             <el-switch
               v-model="scope.row.isActive"
@@ -276,16 +278,16 @@ onMounted(() => {
           </template>
         </el-table-column>
 
-        <el-table-column fixed="right" label="操作" width="160" align="center">
+        <el-table-column fixed="right" :label="$t('common.operator')" width="160" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Edit" title="编辑" @click="openEdit(scope.row.id)" />
-            <el-button size="small" icon="Plus" title="新增子级" @click="openAddChild(scope.row.id)" />
+            <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
+            <el-button size="small" icon="Plus" :title="$t('identity.org.action.addChild')" @click="openAddChild(scope.row.id)" />
             <el-button
               size="small"
               type="danger"
               plain
               icon="Delete"
-              title="删除"
+              :title="$t('common.delete')"
               @click="deleteItem(scope.row.id)"
             />
           </template>

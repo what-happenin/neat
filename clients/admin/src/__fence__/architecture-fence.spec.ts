@@ -60,11 +60,14 @@ describe('架构红线 R1：utils 顶层禁止兜底命名', () => {
 // --------------------------------------------------------------------------
 // 存量超限组件（待 03 方案拆分），登记后放行；新增超限组件必须拆分后再合入。
 // 注：upload/ 三件套旧组件（UploadAttach/UploadImage/UploadAlbum）已由「上传组件收口」方案删除，白名单同步清理；
-//     ImportDialog 因「上传组件收口」补异步轮询（pollUrl）与结果视图增至 419 行，属存量待拆，登记豁免。
+//     ImportDialog 含实时结果等待与错误明细视图（~449 行，2026-10-30 已移除轮询分支 pollUrl/use-import-poll），属存量待拆，登记豁免。
 const OVER_LIMIT_WHITELIST = new Set([
   'control/TreeMenu.vue', // 600 行（含大量模板/逻辑，待拆）
-  'import/ImportDialog.vue', // 419 行（上传组件收口产物，含结果视图与异步轮询，待拆）
+  'import/ImportDialog.vue', // ~449 行（含结果视图与实时等待，2026-10-30 移除轮询分支，待拆）
   'notification/NotificationBell.vue', // 437 行（历史遗留，待拆）
+  // 以下两条为 2026-10-31 全量验证时发现：文件早已超限但未登记，一直让 pnpm test 变红（存量待拆，非新增）
+  'search/SearchForm.vue', // 437 行（多布局搜索表单，待拆）
+  'upload/FileUpload.vue', // 546 行（上传三件套之一，待拆）
 ])
 
 function collectVueFiles(dir: string): string[] {

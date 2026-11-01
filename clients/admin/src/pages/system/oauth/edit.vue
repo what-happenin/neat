@@ -3,11 +3,15 @@ import type { FormInstance, FormRules } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
 import type { OAuthProvidersEditDto } from '@/api/generated/system'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { createApi } from '@/api/client-factory'
 import { OAuthProviderApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
 import ImageUpload from '@/components/upload/ImageUpload.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
+import { useReturnToList } from '@/composables/useListReturn'
 
 /** 补上 element-plus 的全局属性 $message 类型（项目未引入 element-plus/global，运行期由 ElementPlus 安装注入） */
 type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
@@ -32,10 +36,15 @@ const props = withDefaults(defineProps<{
   id: 0,
 })
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const { t } = useI18n()
 const editFormRef = ref<FormInstance | null>(null)
 const oauthApi = createApi(OAuthProviderApi)
+const route = useRoute()
+// 保存后返回列表（带回来源页码，见 useListReturn）
+const { backToList } = useReturnToList(route, '/system/oauth/list')
+const { formLabelWidth } = useFormLabelWidth()
 
-const pageTitle = computed(() => (Number(props.id) > 0 ? '编辑授权' : '新增授权'))
+const pageTitle = computed(() => (Number(props.id) > 0 ? t('system.oauth.editTitle') : t('system.oauth.addTitle')))
 
 // 默认模型工厂
 function createDefaultModel(id = 0): OAuthFormModel {
@@ -63,22 +72,30 @@ const datas = reactive<{
   model: createDefaultModel(props.id as number),
   rules: {
     provider: [
-      { required: true, message: '请选择接入平台', trigger: 'change' },
+      { required: true, message: t('system.oauth.validate.provider'), trigger: 'change' },
     ],
     type: [
-      { required: true, message: '请选择应用类型', trigger: 'change' },
+      { required: true, message: t('system.oauth.validate.type'), trigger: 'change' },
     ],
     title: [
-      { required: true, message: '请输入标题名称', trigger: 'blur' },
+      { required: true, message: t('system.oauth.validate.title'), trigger: 'blur' },
     ],
     clientId: [
-      { required: true, message: '请输入开放平台提供的AppId', trigger: 'blur' },
+      { required: true, message: t('system.oauth.validate.clientId'), trigger: 'blur' },
     ],
     clientSecret: [
-      { required: true, message: '请输入开放平台提供的AppSecret', trigger: 'blur' },
+      // 编辑时留空表示不修改（后端会保留原值）；新增时必填
+      {
+        validator: (_rule: unknown, value: string | null, callback: (error?: Error) => void) => {
+          if (datas.model.id > 0 || value)
+            return callback()
+          callback(new Error(t('system.oauth.validate.clientSecret')))
+        },
+        trigger: 'blur',
+      },
     ],
     sortOrder: [
-      { required: true, message: '请输入排序数字', trigger: 'blur' },
+      { required: true, message: t('system.oauth.validate.sortOrder'), trigger: 'blur' },
     ],
   },
 })
@@ -93,6 +110,9 @@ async function initData() {
     // 生成客户端 returnRaw 模式返回原始 AxiosResponse，这里按响应体形状收窄（运行期不变）
     const res = await oauthApi.apiAdminOauthProvidersIdGet(Number(props.id)).then(res => res.data as unknown as OAuthFormModel)
     Object.assign(datas.model, res)
+    // 详情接口只返回掩码：不回填输入框，保持为空表示“不修改”
+    if (datas.model.clientSecret === '******')
+      datas.model.clientSecret = null
   }
   finally {
     datas.loading = false
@@ -108,12 +128,12 @@ function submitForm() {
     try {
       if (datas.model.id > 0) {
         await oauthApi.apiAdminOauthProvidersIdPut(datas.model.id, datas.model as unknown as OAuthProvidersEditDto)
-        proxy.$message.success('修改授权平台已成功')
-        proxy.$nav.linkUrl('/system/oauth/list')
+        proxy.$message.success(t('system.oauth.tips.updateSuccess'))
+        backToList()
       }
       else {
         await oauthApi.apiAdminOauthProvidersPost(datas.model as unknown as OAuthProvidersEditDto)
-        proxy.$message.success('新增授权平台已成功')
+        proxy.$message.success(t('system.oauth.tips.addSuccess'))
         editFormRef.value?.resetFields()
       }
     }
@@ -139,49 +159,55 @@ onMounted(() => {
         v-loading="datas.loading"
         :model="datas.model"
         :rules="datas.rules"
-        label-width="120px"
+        :label-width="formLabelWidth"
         @submit.prevent
       >
         <el-row :gutter="24">
           <el-col :xs="24" :md="12">
-            <el-form-item label="是否启用">
+            <el-form-item :label="$t('system.oauth.formItemEnabled')">
               <el-switch v-model="datas.model.status" :active-value="0" :inactive-value="1" />
             </el-form-item>
-            <el-form-item prop="provider" label="开放平台">
+            <el-form-item prop="provider" :label="$t('system.oauth.formItemProvider')">
               <el-radio-group v-model="datas.model.provider">
                 <el-radio-button value="qq">
-                  QQ互联
+                  {{ $t('system.oauth.providerQQ') }}
                 </el-radio-button>
                 <el-radio-button value="wechat">
-                  微信
+                  {{ $t('system.oauth.providerWechat') }}
+                </el-radio-button>
+                <el-radio-button value="github">
+                  {{ $t('system.oauth.providerGithub') }}
+                </el-radio-button>
+                <el-radio-button value="google">
+                  {{ $t('system.oauth.providerGoogle') }}
                 </el-radio-button>
               </el-radio-group>
             </el-form-item>
-            <el-form-item prop="type" label="应用类型">
+            <el-form-item prop="type" :label="$t('system.oauth.formItemType')">
               <el-radio-group v-model="datas.model.type">
                 <el-radio-button value="web">
-                  网页
+                  {{ $t('system.oauth.typeWeb') }}
                 </el-radio-button>
               </el-radio-group>
             </el-form-item>
-            <el-form-item prop="title" label="标题名称">
-              <el-input v-model="datas.model.title" placeholder="必填，128字符内" />
+            <el-form-item prop="title" :label="$t('system.oauth.formItemTitle')">
+              <el-input v-model="datas.model.title" :placeholder="$t('system.oauth.placeholderTitle')" />
             </el-form-item>
-            <el-form-item prop="sortOrder" label="排序数字">
-              <el-input v-model="datas.model.sortOrder" placeholder="数字越小越排前" />
+            <el-form-item prop="sortOrder" :label="$t('system.oauth.formItemSort')">
+              <el-input v-model="datas.model.sortOrder" :placeholder="$t('system.oauth.placeholderSort')" />
             </el-form-item>
           </el-col>
           <el-col :xs="24" :md="12">
-            <el-form-item label="显示图标">
+            <el-form-item :label="$t('system.oauth.formItemImg')">
               <ImageUpload v-model="datas.model.imgUrl" action="/api/admin/system/uploads" />
             </el-form-item>
-            <el-form-item prop="clientId" label="AppId">
-              <el-input v-model="datas.model.clientId" placeholder="必填，开放平台提供的AppId" />
+            <el-form-item prop="clientId" :label="$t('system.oauth.formItemAppId')">
+              <el-input v-model="datas.model.clientId" :placeholder="$t('system.oauth.placeholderAppId')" />
             </el-form-item>
-            <el-form-item prop="clientSecret" label="AppSecret">
-              <el-input v-model="datas.model.clientSecret" placeholder="必填，开放平台提供的AppKey" />
+            <el-form-item prop="clientSecret" :label="$t('system.oauth.formItemAppSecret')">
+              <el-input v-model="datas.model.clientSecret" :placeholder="datas.model.id > 0 ? $t('system.oauth.placeholderAppSecretEdit') : $t('system.oauth.placeholderAppSecret')" />
             </el-form-item>
-            <el-form-item v-if="datas.model.id > 0" label="创建时间">
+            <el-form-item v-if="datas.model.id > 0" :label="$t('system.oauth.formItemCreated')">
               {{ datas.model.createdBy }} {{ datas.model.createdTime }}
             </el-form-item>
           </el-col>
@@ -190,10 +216,10 @@ onMounted(() => {
 
       <template #footer>
         <el-button type="primary" :loading="datas.loading" @click="submitForm">
-          确认保存
+          {{ $t('common.confirm') }}
         </el-button>
         <el-button plain @click="$nav.back()">
-          返回上一页
+          {{ $t('common.back') }}
         </el-button>
       </template>
     </PageForm>

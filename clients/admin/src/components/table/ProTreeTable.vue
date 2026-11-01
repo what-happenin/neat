@@ -61,8 +61,8 @@ export interface ProTreeTableProps<T = ProTreeTableRow> {
 /** ProTreeTable 事件 */
 export interface ProTreeTableEmits<T = ProTreeTableRow> {
   'refresh': []
-  'selection-change': [val: T[]]
-  'sort-change': [val: SortChange]
+  'selectionChange': [val: T[]]
+  'sortChange': [val: SortChange]
   'update:page': [val: number]
   'update:pageSize': [val: number]
 }
@@ -148,11 +148,11 @@ function handleExpandChange(row: T, expanded: T[] | boolean) {
 }
 
 function handleSelectionChange(val: T[]) {
-  emit('selection-change', val)
+  emit('selectionChange', val)
 }
 
 function handleSortChange(val: SortChange) {
-  emit('sort-change', val)
+  emit('sortChange', val)
 }
 
 function handleSizeChange(val: number) {

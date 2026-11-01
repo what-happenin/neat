@@ -17,10 +17,14 @@ namespace IntegrationTests.Api.Identity
     /// </summary>
     public class IdentityUserApiTests : NeatApiTestBase
     {
-        /// <summary>SysUserSeeder 播种的「系统管理员」角色 Id。</summary>
+        /// <summary>
+        /// SysUserSeeder 播种的「系统管理员」角色 Id。
+        /// </summary>
         private const int SystemAdminRoleId = 2;
 
-        /// <summary>满足后端强密码正则（大写+小写+数字+符号，长度≥8）的测试密码。</summary>
+        /// <summary>
+        /// 满足后端强密码正则（大写+小写+数字+符号，长度≥8）的测试密码。
+        /// </summary>
         private const string TestPassword = "P0Smoke!2345";
 
         public IdentityUserApiTests(NeatTestFactory factory) : base(factory)
@@ -329,13 +333,17 @@ namespace IntegrationTests.Api.Identity
             (await template.Content.ReadAsByteArrayAsync()).Length.Should().BeGreaterThan(0);
         }
 
-        /// <summary>生成唯一用户名（避免撞唯一索引，重复运行互不干扰）。</summary>
+        /// <summary>
+        /// 生成唯一用户名（避免撞唯一索引，重复运行互不干扰）。
+        /// </summary>
         private static string NewUserName(string prefix)
         {
             return prefix + TestId.UniqueSuffix();
         }
 
-        /// <summary>创建管理员并返回响应 JSON（断言 200）。</summary>
+        /// <summary>
+        /// 创建管理员并返回响应 JSON（断言 200）。
+        /// </summary>
         private async Task<JsonElement> CreateAdminAsync(string userName, string? realName = null, int roleId = SystemAdminRoleId)
         {
             var response = await Client.PostAsJsonAsync("/api/admin/identity/IdentityUsers", new

@@ -1,7 +1,7 @@
 using Domain.Enums.System;
 using Core.Models;
 
-namespace Contracts.Modules.System
+namespace Contracts.Foundation.Jobs
 {
     /// <summary>
     /// 通用任务服务（统一任务域）

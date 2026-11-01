@@ -8,6 +8,7 @@ import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { NotifyTemplateApi } from '@/api/generated/system'
 import PageForm from '@/components/layout/PageForm.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { DIALOG_WIDTH } from '@/constants/layout'
 
 /** 补上 element-plus 的全局属性 $message 类型（运行期由 ElementPlus 安装注入） */
@@ -33,6 +34,7 @@ const emits = defineEmits(['update:modelValue', 'saved', 'closed'])
 // 获取全局属性
 const proxy = getCurrentInstance()!.proxy as PageProxy
 const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 const notifyTemplateApi = createApi(NotifyTemplateApi)
 const editFormRef = ref<FormInstance>()
 
@@ -153,7 +155,7 @@ onMounted(async () => {
       @closed="handleClosed"
     >
       <PageForm pure>
-        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" label-width="110px" @submit.prevent>
+        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" :label-width="formLabelWidth" @submit.prevent>
           <div class="form-wrapper">
             <el-row :gutter="20">
               <el-col :span="12">

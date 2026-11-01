@@ -5,7 +5,7 @@ namespace Web.Hosting.OpenApi
     /// </summary>
     /// <remarks>
     /// 用于 V3 签名请求防重放：同一 nonce 在有效期内只允许消费一次。
-    /// 当前支持 Memory（默认，单实例部署）与 Redis（多实例）两种后端，由配置 <c>Security:OpenApi:NonceStore</c> 切换。
+    /// 后端跟随统一开关 <c>CacheSettings:Provider</c>（Redis → RedisNonceStore，其余 → MemoryNonceStore）。
     /// </remarks>
     public interface INonceStore
     {

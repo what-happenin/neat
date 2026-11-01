@@ -6,8 +6,9 @@ using Core.Exceptions;
 using Domain.Enums.System;
 using Core.Extensions;
 using Core.Models;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
-namespace Services.Modules.System
+namespace Services.Foundation.Jobs
 {
     /// <summary>
     /// 通用任务服务实现（统一任务域）
@@ -17,9 +18,10 @@ namespace Services.Modules.System
     /// 1. 负责系统后台任务调度
     /// 2. 严禁引用 L1 业务模块
     /// </remarks>
-    public class JobService(Repository repository, ICacheService cacheService)
+    public class JobService(Repository repository, ICacheService cacheService, ITextProvider textProvider)
         : BaseService(repository, cacheService), IJobService
     {
+        private readonly ITextProvider _textProvider = textProvider;
 
         public async Task<PaginationList<Job>> QueryJobsAsync(PageParameter pageParam, JobParameter searchParam)
         {
@@ -92,7 +94,7 @@ namespace Services.Modules.System
         public async Task UpdateJobItemPartialAsync(long itemId, string? resultJson, string? issuesJson)
         {
             var item = await _repository.QueryAsync<JobItem>(x => x.Id == itemId)
-                       ?? throw new ResponseException($"任务明细[{itemId}]不存在");
+                       ?? throw new ResponseException(_textProvider.Get("Foundation.Job.ItemNotFound", itemId));
             if (resultJson != null)
             {
                 item.ResultJson = resultJson;
@@ -155,7 +157,7 @@ namespace Services.Modules.System
         /// </summary>
         public async Task<QoProgressDto> GetProgressAsync(long id)
         {
-            var job = await GetAsync(id) ?? throw new ResponseException($"任务[{id}]不存在或无权限");
+            var job = await GetAsync(id) ?? throw new ResponseException(_textProvider.Get("Foundation.Job.NotFoundOrNoPermission", id));
             return new QoProgressDto
             {
                 JobId = id,
@@ -171,7 +173,7 @@ namespace Services.Modules.System
         {
             // 后台作业环境无 HttpContext/数据权限上下文，需绕过全局查询过滤器（租户/数据权限）
             var job = await _repository.QueryAsync<Job>(x => x.Id == jobId)
-                      ?? throw new ResponseException($"任务[{jobId}]不存在");
+                      ?? throw new ResponseException(_textProvider.Get("Foundation.Job.NotFound", jobId));
             job.Status = status;
             // if (message != null) job.Remark = message; // TODO: Add Remark field to Job entity
             if (startedAt.HasValue)
@@ -190,7 +192,7 @@ namespace Services.Modules.System
         public async Task UpdateJobProgressAsync(long jobId, int succeeded, int failed, int progress)
         {
             var job = await _repository.QueryAsync<Job>(x => x.Id == jobId)
-                      ?? throw new ResponseException($"任务[{jobId}]不存在");
+                      ?? throw new ResponseException(_textProvider.Get("Foundation.Job.NotFound", jobId));
             job.Succeeded = succeeded;
             job.Failed = failed;
             job.Progress = Math.Min(Math.Max(progress, 0), 100);
@@ -214,7 +216,7 @@ namespace Services.Modules.System
         public async Task UpdateJobItemAsync(long itemId, JobItemStatus status, string? resultJson = null, string? issuesJson = null, DateTime? finishedTime = null)
         {
             var item = await _repository.QueryAsync<JobItem>(x => x.Id == itemId)
-                      ?? throw new ResponseException($"任务明细[{itemId}]不存在");
+                      ?? throw new ResponseException(_textProvider.Get("Foundation.Job.ItemNotFound", itemId));
             item.Status = status;
             if (resultJson != null)
             {
@@ -252,7 +254,7 @@ namespace Services.Modules.System
         public async Task SetJobTotalAsync(long jobId, int total)
         {
             var job = await _repository.QueryAsync<Job>(x => x.Id == jobId)
-                      ?? throw new ResponseException($"任务[{jobId}]不存在");
+                      ?? throw new ResponseException(_textProvider.Get("Foundation.Job.NotFound", jobId));
             job.Total = total;
             await SaveAsync();
         }

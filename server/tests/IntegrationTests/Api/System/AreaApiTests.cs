@@ -138,7 +138,9 @@ namespace IntegrationTests.Api.System
             response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         }
 
-        /// <summary>生成符合 2/4/6 位规则的随机行政区划代码。</summary>
+        /// <summary>
+        /// 生成符合 2/4/6 位规则的随机行政区划代码。
+        /// </summary>
         private static string RandomCode()
         {
             var digits = new[] { 2, 4, 6 };
@@ -152,7 +154,9 @@ namespace IntegrationTests.Api.System
             return sb.ToString();
         }
 
-        /// <summary>新增地区并返回响应 JSON。</summary>
+        /// <summary>
+        /// 新增地区并返回响应 JSON。
+        /// </summary>
         private async Task<JsonElement> CreateAreaAsync()
         {
             var response = await Client.PostAsJsonAsync(PathPrefix, new

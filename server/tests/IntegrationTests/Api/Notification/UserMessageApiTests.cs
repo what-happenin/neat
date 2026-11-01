@@ -125,7 +125,9 @@ namespace IntegrationTests.Api.Notification
             response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         }
 
-        /// <summary>给指定用户发送站内信并返回首个实体 JSON（断言 200）。</summary>
+        /// <summary>
+        /// 给指定用户发送站内信并返回首个实体 JSON（断言 200）。
+        /// </summary>
         private async Task<JsonElement> SendAsync(int[] userIds, string title)
         {
             var response = await Client.PostAsJsonAsync(PathPrefix, new

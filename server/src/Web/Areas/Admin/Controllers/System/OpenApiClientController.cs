@@ -22,8 +22,6 @@ namespace Web.Areas.Admin.Controllers.System
         private readonly IOpenApiClientService _openApiClientService = openApiClientService;
         private readonly ITextProvider _textProvider = textProvider;
 
-        #region 管理员接口
-
         /// <summary>
         /// 客户端下拉/选择（轻量，不分页，受 limit 约束）
         /// </summary>
@@ -164,7 +162,5 @@ namespace Web.Areas.Admin.Controllers.System
             var result = await _openApiClientService.ResetSecretAsync(id);
             return Ok(result);
         }
-
-        #endregion
     }
 }

@@ -1,15 +1,13 @@
 using AutoMapper;
-using Hangfire;
 using Microsoft.AspNetCore.Authorization;
 using Web.Filters;
 using Core.Extensions;
-using Core.Infrastructure.Serialization;
 using Core.Exceptions;
-using Contracts;
+using Core.Constants;
 using Microsoft.AspNetCore.JsonPatch;
 using Microsoft.AspNetCore.Mvc;
-using Core.Constants;
-using Services.BackgroundJobs.Jobs.OnDemand.System;
+using Server.Core.Infrastructure.Localization.Abstractions;
+using Web.Hosting.Controllers;
 // 业务实体 Areas（地区）与 ASP.NET Core 的 Areas 命名空间重名，用别名消除歧义
 using AreaEntity = Domain.Entities.System.Areas;
 
@@ -22,11 +20,11 @@ namespace Web.Areas.Admin.Controllers.System
     [Route("api/admin/system/areas")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class AreaController(IAreaService areaService, IMapper mapper, IWebHostEnvironment hostEnv) : ControllerBase
+    public class AreaController(IAreaService areaService, IMapper mapper, IAreaImportService areaImportService, ITextProvider textProvider) : AdminControllerBase(textProvider)
     {
         private readonly IAreaService _areaService = areaService;
         private readonly IMapper _mapper = mapper;
-        private readonly IWebHostEnvironment _hostEnv = hostEnv;
+        private readonly IAreaImportService _areaImportService = areaImportService;
 
         /// <summary>
         /// 按 ID 取单个地区
@@ -36,8 +34,8 @@ namespace Web.Areas.Admin.Controllers.System
         [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetById([FromRoute] int areaId, [FromQuery] BaseParameter param)
         {
-            EnsureFieldsValid(param);
-            var model = await RequireAreaAsync(areaId, $"数据[{areaId}]不存在或已删除");
+            EnsureFieldsValid<AreasDto>(param);
+            var model = await RequireAreaAsync(areaId);
             var dto = _mapper.Map<AreasDto>(model);
             // 补祖先链：编辑页需要回显完整"省 / 市 / 区"路径，lazy 下拉也无法自行推导上级名称
             var ancestors = await _areaService.GetAncestorsAsync(model);
@@ -54,8 +52,7 @@ namespace Web.Areas.Admin.Controllers.System
         [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            EnsureOrderValid(searchParam);
-            EnsureFieldsValid(searchParam);
+            EnsureSearchParamValid<AreasDto>(searchParam, trimLeadingDashOnly: false);
 
             // top 即父级地区 ID（0 = 顶级），与路由含义一致；keyword 仅作兼容（按名称解析父级）
             var parentId = await ResolveExactParentIdAsync(searchParam.Keyword);
@@ -77,7 +74,7 @@ namespace Web.Areas.Admin.Controllers.System
         [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> GetList([FromQuery] BaseParameter param)
         {
-            EnsureFieldsValid(param);
+            EnsureFieldsValid<AreasDto>(param);
             var parentId = await RequireParentIdByKeywordAsync(param.Keyword);
             var tree = await _areaService.QueryListAsync(parentId);
             return Ok(tree.AsEnumerable().ShapeData(param.Fields));
@@ -91,7 +88,7 @@ namespace Web.Areas.Admin.Controllers.System
         [PermissionAuthorize(Permissions.System.Area.View)]
         public async Task<IActionResult> Search([FromQuery] BaseParameter param, [FromQuery] int? level, [FromQuery] bool? isActive, [FromQuery] int? parentId)
         {
-            EnsureFieldsValid(param);
+            EnsureFieldsValid<AreasDto>(param);
             var list = await _areaService.SearchAsync(param.Keyword, level, isActive, parentId);
             return Ok(list.ShapeData(param.Fields));
         }
@@ -104,7 +101,7 @@ namespace Web.Areas.Admin.Controllers.System
         [AllowAnonymous]
         public async Task<IActionResult> GetClientOptions([FromQuery] BaseParameter param)
         {
-            EnsureFieldsValid(param);
+            EnsureFieldsValid<AreasDto>(param);
             var parentCode = string.IsNullOrWhiteSpace(param.Keyword) ? null : param.Keyword!.Trim();
             var list = await _areaService.GetOptionsByParentCodeAsync(parentCode);
             return Ok(list.ShapeData(param.Fields));
@@ -135,7 +132,7 @@ namespace Web.Areas.Admin.Controllers.System
         [PermissionAuthorize(Permissions.System.Area.Edit)]
         public async Task<IActionResult> Update([FromRoute] int areaId, [FromBody] AreasEditDto modelDto)
         {
-            var model = await RequireAreaAsync(areaId, $"地区{areaId}不存在或已删除");
+            var model = await RequireAreaAsync(areaId);
             await EnsureCodeUniqueAsync(modelDto.Code, areaId);
             var previousParentId = model.ParentId ?? 0;
             var newParentId = modelDto.ParentId;
@@ -159,7 +156,7 @@ namespace Web.Areas.Admin.Controllers.System
         [PermissionAuthorize(Permissions.System.Area.Edit)]
         public async Task<IActionResult> Update([FromRoute] int areaId, [FromBody] JsonPatchDocument<AreasEditDto> patchDocument)
         {
-            var model = await RequireAreaAsync(areaId, $"数据{areaId}不存在或已删除");
+            var model = await RequireAreaAsync(areaId);
 
             var patched = _mapper.Map<AreasEditDto>(model);
             patchDocument.ApplyTo(patched, ModelState);
@@ -189,7 +186,7 @@ namespace Web.Areas.Admin.Controllers.System
         public async Task<IActionResult> Delete([FromRoute] int areaId)
         {
             var removed = await _areaService.DeleteAsync(x => x.Id == areaId);
-            return removed ? NoContent() : throw new ResponseException($"数据[{areaId}]不存在或已删除");
+            return removed ? NoContent() : throw new ResponseException(_textProvider.Get("System.Area.NotFound", areaId));
         }
 
         /// <summary>
@@ -202,9 +199,9 @@ namespace Web.Areas.Admin.Controllers.System
         {
             if (string.IsNullOrWhiteSpace(Ids))
             {
-                throw new ResponseException("传输参数不可为空");
+                throw new ResponseException(_textProvider.Get("Identity.ParameterRequired"));
             }
-            var areaIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException("传输参数不符合规范");
+            var areaIds = Ids.ToIEnumerable<int>() ?? throw new ResponseException(_textProvider.Get("Common.InvalidParameter"));
             await _areaService.DeleteAsync(x => areaIds.Contains(x.Id));
             return NoContent();
         }
@@ -218,60 +215,27 @@ namespace Web.Areas.Admin.Controllers.System
         public async Task<IActionResult> Import([FromBody] AreasImportEditDto modelDto)
         {
             var list = AreasImportFormats.Parse(modelDto.JsonData)
-                ?? throw new ResponseException("数据格式有误，请检查重试");
+                ?? throw new ResponseException(_textProvider.Get("System.Area.InvalidImportData"));
             await _areaService.ImportAsync(list);
             return NoContent();
         }
 
         /// <summary>
-        /// 文件上传导入行政区划 JSON（异步作业：立即返回 taskId，前端轮询状态）
+        /// 文件上传导入行政区划 JSON（统一任务域：业务编排在服务层，立即返回 jobId；前端按 jobId 订阅实时事件，无轮询）
         /// 示例：/admin/area/import/file
         /// </summary>
         [HttpPost("import/file")]
         [PermissionAuthorize(Permissions.System.Area.Add)]
-        public IActionResult ImportByFile(IFormFile uploadFile)
+        public async Task<IActionResult> ImportByFile(IFormFile uploadFile)
         {
             if (uploadFile == null || uploadFile.Length == 0)
             {
-                throw new ResponseException("请选择要上传的 JSON 文件");
-            }
-            const long maxFileSize = 20L * 1024 * 1024;
-            if (uploadFile.Length > maxFileSize)
-            {
-                throw new ResponseException("文件过大（>20MB），请使用服务端脚本导入");
+                throw new ResponseException(_textProvider.Get("System.Area.SelectJsonFile"));
             }
 
-            // 1) 临时落盘（上传目录，作业内流式读取后自动删除）
-            var tempDir = global::System.IO.Path.Combine(_hostEnv.WebRootPath ?? global::System.IO.Path.GetTempPath(), "upload", "temp");
-            global::System.IO.Directory.CreateDirectory(tempDir);
-            var tempFile = global::System.IO.Path.Combine(tempDir, $"{Guid.NewGuid():N}.json");
-            using (var stream = global::System.IO.File.Create(tempFile))
-            {
-                uploadFile.CopyTo(stream);
-            }
-
-            // 2) 入队异步作业（taskId 关联进度缓存，前端轮询）
-            var taskId = Guid.NewGuid().ToString("N");
-            BackgroundJob.Enqueue<AreaImportJob>(job => job.ExecuteAsync(taskId, tempFile));
-
-            // 3) 立即返回 taskId
-            return Ok(new { taskId });
-        }
-
-        /// <summary>
-        /// 查询文件导入作业进度（前端轮询）
-        /// 示例：/admin/area/import/status?taskId=xxx
-        /// </summary>
-        [HttpGet("import/status")]
-        [PermissionAuthorize(Permissions.System.Area.View)]
-        public async Task<IActionResult> ImportStatus([FromQuery] string taskId)
-        {
-            if (string.IsNullOrWhiteSpace(taskId))
-            {
-                throw new ResponseException("taskId 不可为空");
-            }
-            var status = await _areaService.GetImportStatusAsync(taskId);
-            return Ok(status ?? new AreaImportStatusDto { Status = "pending", Message = "作业已入队，等待执行" });
+            await using var stream = uploadFile.OpenReadStream();
+            var jobId = await _areaImportService.EnqueueFileImportAsync(uploadFile.FileName, uploadFile.Length, stream);
+            return Ok(new { jobId });
         }
 
         /// <summary>
@@ -282,8 +246,7 @@ namespace Web.Areas.Admin.Controllers.System
         [AllowAnonymous]
         public async Task<IActionResult> ClientGetList([FromRoute] int top, [FromQuery] BaseParameter searchParam)
         {
-            EnsureOrderValid(searchParam);
-            EnsureFieldsValid(searchParam);
+            EnsureSearchParamValid<AreasDto>(searchParam, trimLeadingDashOnly: false);
 
             // top 即父级地区 ID（0 = 顶级），与路由含义一致；keyword 仅作兼容（按名称解析父级）
             var parentId = await ResolveExactParentIdAsync(searchParam.Keyword);
@@ -304,16 +267,18 @@ namespace Web.Areas.Admin.Controllers.System
         [AllowAnonymous]
         public async Task<IActionResult> ClientGetList([FromQuery] BaseParameter param)
         {
-            EnsureFieldsValid(param);
+            EnsureFieldsValid<AreasDto>(param);
             var parentId = await RequireParentIdByKeywordAsync(param.Keyword);
             var tree = await _areaService.QueryListAsync(BuildCacheKey(), parentId);
             return Ok(tree.AsEnumerable().ShapeData(param.Fields));
         }
 
-        private async Task<AreaEntity> RequireAreaAsync(int areaId, string message)
-            => await _areaService.GetEntityAsync(areaId) ?? throw new ResponseException(message);
+        private async Task<AreaEntity> RequireAreaAsync(int areaId)
+            => await _areaService.GetEntityAsync(areaId) ?? throw new ResponseException(_textProvider.Get("System.Area.NotFound", areaId));
 
-        /// <summary>校验行政区划代码唯一性（Code 为空跳过；编辑时排除自身）</summary>
+        /// <summary>
+        /// 校验行政区划代码唯一性（Code 为空跳过；编辑时排除自身）
+        /// </summary>
         private async Task EnsureCodeUniqueAsync(string? code, int excludeId)
         {
             if (string.IsNullOrWhiteSpace(code))
@@ -323,11 +288,13 @@ namespace Web.Areas.Admin.Controllers.System
             var existing = await _areaService.GetByCodeAsync(code.Trim());
             if (existing != null && existing.Id != excludeId)
             {
-                throw new ResponseException($"行政区划代码[{code}]已存在，请更换");
+                throw new ResponseException(_textProvider.Get("System.Area.CodeExists", code));
             }
         }
 
-        /// <summary>关键字精确匹配地区；未命中返回 -1，表示查不出任何下级</summary>
+        /// <summary>
+        /// 关键字精确匹配地区；未命中返回 -1，表示查不出任何下级
+        /// </summary>
         private async Task<int> ResolveExactParentIdAsync(string? keyword)
         {
             if (!keyword.IsNotNullOrEmpty())
@@ -338,7 +305,9 @@ namespace Web.Areas.Admin.Controllers.System
             return matched?.Id ?? -1;
         }
 
-        /// <summary>关键字模糊匹配地区；未命中直接提示无记录</summary>
+        /// <summary>
+        /// 关键字模糊匹配地区；未命中直接提示无记录
+        /// </summary>
         private async Task<int> RequireParentIdByKeywordAsync(string? keyword)
         {
             if (string.IsNullOrWhiteSpace(keyword))
@@ -346,27 +315,11 @@ namespace Web.Areas.Admin.Controllers.System
                 return 0;
             }
             var matched = await _areaService.GetByKeywordAsync(keyword)
-                ?? throw new ResponseException("暂无查询记录");
+                ?? throw new ResponseException(_textProvider.Get("System.Area.NoRecords"));
             return matched.Id;
         }
 
         private string BuildCacheKey()
             => $"{HttpContext.Request.Host}{HttpContext.Request.Path}{HttpContext.Request.QueryString}";
-
-        private static void EnsureFieldsValid(BaseParameter param)
-        {
-            if (!param.Fields.IsPropertyExists<AreasDto>())
-            {
-                throw new ResponseException("请输入正确的属性参数");
-            }
-        }
-
-        private static void EnsureOrderValid(BaseParameter searchParam)
-        {
-            if (searchParam.OrderBy != null && !searchParam.OrderBy.Replace("-", "").IsPropertyExists<AreasDto>())
-            {
-                throw new ResponseException("请输入正确的排序参数");
-            }
-        }
     }
 }

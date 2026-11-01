@@ -5,9 +5,12 @@ using System.Net;
 using Core.Infrastructure.Storage;
 using Core.Infrastructure.Urls;
 using Core.Infrastructure.Media;
+using Core.Infrastructure.Security;
+using Core.Constants.Security;
 using System.Diagnostics.CodeAnalysis;
 using System.Net.Sockets;
 using System.Security.Cryptography;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Services.Foundation.Storage
 {
@@ -24,25 +27,32 @@ namespace Services.Foundation.Storage
         Justification = "SemaphoreSlim 仅作进程内并发闸门且未使用 AvailableWaitHandle，按官方说明无需释放。")]
     public class FileService : IFileService
     {
-        /// <summary>参与缩略图与水印处理的图片体积上限</summary>
+        /// <summary>
+        /// 参与缩略图与水印处理的图片体积上限
+        /// </summary>
         private const int ImageMaxSize = 28 * 1024 * 1024;
 
-        /// <summary>可直接上传的图片扩展名</summary>
+        /// <summary>
+        /// 可直接上传的图片扩展名
+        /// </summary>
         private static readonly HashSet<string> ImageExtensions =
             new(StringComparer.OrdinalIgnoreCase) { "bmp", "jpeg", "jpg", "gif", "png", "webp" };
 
-        /// <summary>禁止上传的可执行/脚本类扩展名</summary>
-        private static readonly HashSet<string> BlockedExtensions =
-            new(StringComparer.OrdinalIgnoreCase) { "asp", "aspx", "ashx", "asa", "asmx", "asax", "php", "jsp", "htm", "html" };
+        /// <summary>
+        /// 禁止上传的可执行/脚本类扩展名（单一来源：UploadPolicy.BlockedExtensions，含 svg/html/php/exe 等高危类型）
+        /// </summary>
+        private static readonly HashSet<string> BlockedExtensions = UploadPolicy.BlockedExtensions;
 
         private readonly SemaphoreSlim _semaphore = new(1, 10);
         private readonly IConfigService _configService;
         private readonly IFileStorage _storage;
+        private readonly ITextProvider _textProvider;
 
-        public FileService(IConfigService configService, IFileStorage storage)
+        public FileService(IConfigService configService, IFileStorage storage, ITextProvider textProvider)
         {
             _configService = configService;
             _storage = storage;
+            _textProvider = textProvider;
         }
 
         /// <summary>
@@ -52,16 +62,28 @@ namespace Services.Foundation.Storage
         {
             if (file.Length == 0)
             {
-                throw new ResponseException("请选择要上传的文件");
+                throw new ResponseException(_textProvider.Get("Foundation.File.SelectFile"));
             }
             if (fileExt == null)
             {
-                throw new ResponseException("未知文件上传失败");
+                throw new ResponseException(_textProvider.Get("Foundation.File.UnknownUploadFailed"));
             }
 
             fileExt = fileExt.Trim('.');
             var config = await GetConfigAsync();
             EnsureUploadAllowed(config, fileExt, file.Length);
+
+            // FR-4 内容级魔数校验（控制器之外的第二道防线，杜绝其它调用方绕过名称校验直接落盘）
+            using (var verifyStream = file.OpenReadStream())
+            {
+                var header = new byte[16];
+                var read = await verifyStream.ReadAsync(header.AsMemory(0, 16));
+                var headerError = UploadSecurityValidator.ValidateFileHeader(fileExt, header.AsSpan(0, read));
+                if (headerError != null)
+                {
+                    throw new ResponseException(_textProvider.Get("Foundation.File.ContentMismatch", fileExt));
+                }
+            }
 
             var newGuidName = Guid.NewGuid().ToString();
             var mainObjectKey = BuildObjectKey(config, $"{newGuidName}.{fileExt}");
@@ -137,11 +159,11 @@ namespace Services.Foundation.Storage
             var fileExt = PathKeyHelper.GetFileExt(fileUri);
             if (string.IsNullOrEmpty(fileExt) || !IsImage(fileExt))
             {
-                throw new ResponseException("该文件不是图片");
+                throw new ResponseException(_textProvider.Get("Foundation.File.NotImage"));
             }
 
             var byteData = await LoadSourceBytesAsync(fileUri)
-                ?? throw new ResponseException("无法获取原图片");
+                ?? throw new ResponseException(_textProvider.Get("Foundation.File.OriginalImageUnavailable"));
 
             byteData = ImageHelper.MakeThumbnail(byteData, fileExt, cropWidth, cropHeight, X, Y);
             var result = await SaveImageAsync(byteData, fileUri);
@@ -163,15 +185,15 @@ namespace Services.Foundation.Storage
             using var response = await client.GetAsync(sourceUri);
             if (response == null)
             {
-                throw new ResponseException("抓取文件错误");
+                throw new ResponseException(_textProvider.Get("Foundation.File.FetchFailed"));
             }
             if (response.StatusCode != HttpStatusCode.OK)
             {
-                throw new ResponseException($"错误码：{response.StatusCode}, {response.RequestMessage}");
+                throw new ResponseException(_textProvider.Get("Foundation.File.FetchError", response.StatusCode, response.RequestMessage));
             }
             if (response.Content.Headers.ContentType?.MediaType?.Contains("image") == false)
             {
-                throw new ResponseException("抓取的不是图片文件");
+                throw new ResponseException(_textProvider.Get("Foundation.File.FetchedNotImage"));
             }
 
             return await SaveImageAsync(await response.Content.ReadAsByteArrayAsync(), sourceUri);
@@ -196,7 +218,7 @@ namespace Services.Foundation.Storage
             var fileExt = PathKeyHelper.GetFileExt(fileName);
             if (string.IsNullOrEmpty(fileExt) || !IsImage(fileExt))
             {
-                throw new ResponseException("该文件不是图片");
+                throw new ResponseException(_textProvider.Get("Foundation.File.NotImage"));
             }
 
             var config = await GetConfigAsync();
@@ -223,7 +245,9 @@ namespace Services.Foundation.Storage
             return fileDto;
         }
 
-        /// <summary>读取上传文件全部字节</summary>
+        /// <summary>
+        /// 读取上传文件全部字节
+        /// </summary>
         private static async Task<byte[]> ReadAllBytesAsync(IFormFile file)
         {
             using var ms = new MemoryStream();
@@ -231,7 +255,9 @@ namespace Services.Foundation.Storage
             return ms.ToArray();
         }
 
-        /// <summary>按水印类型叠加水印，返回处理后的字节；无有效水印时原样返回</summary>
+        /// <summary>
+        /// 按水印类型叠加水印，返回处理后的字节；无有效水印时原样返回
+        /// </summary>
         private async Task<byte[]?> ApplyWatermarkAsync(byte[] source, string fileExt, StorageConfig config)
         {
             switch (config.WatermarkType)
@@ -252,7 +278,9 @@ namespace Services.Foundation.Storage
             }
         }
 
-        /// <summary>加载水印图片字节（存储层读取，不依赖物理路径）</summary>
+        /// <summary>
+        /// 加载水印图片字节（存储层读取，不依赖物理路径）
+        /// </summary>
         private async Task<byte[]?> LoadWatermarkPicAsync(string? watermarkPic)
         {
             if (string.IsNullOrEmpty(watermarkPic))
@@ -269,7 +297,9 @@ namespace Services.Foundation.Storage
             return ms.ToArray();
         }
 
-        /// <summary>按来源加载待裁剪图片：远程 URL 直取，本地走存储层</summary>
+        /// <summary>
+        /// 按来源加载待裁剪图片：远程 URL 直取，本地走存储层
+        /// </summary>
         private async Task<byte[]?> LoadSourceBytesAsync(string fileUri)
         {
             if (IsAbsoluteUrl(fileUri))
@@ -288,20 +318,24 @@ namespace Services.Foundation.Storage
             return ms.ToArray();
         }
 
-        /// <summary>扩展名与体积双重校验，不通过直接拒绝上传</summary>
-        private static void EnsureUploadAllowed(StorageConfig config, string fileExt, long fileSize)
+        /// <summary>
+        /// 扩展名与体积双重校验，不通过直接拒绝上传
+        /// </summary>
+        private void EnsureUploadAllowed(StorageConfig config, string fileExt, long fileSize)
         {
             if (!CheckFileExt(config, fileExt))
             {
-                throw new ResponseException($"不允许上传{fileExt}类型的文件");
+                throw new ResponseException(_textProvider.Get("Foundation.File.ExtNotAllowed", fileExt));
             }
             if (!CheckFileSize(config, fileExt, fileSize))
             {
-                throw new ResponseException("文件超过限制的大小");
+                throw new ResponseException(_textProvider.Get("Foundation.File.ExceedsSizeLimit"));
             }
         }
 
-        /// <summary>拼接对象键，目录结构与本地存储保持一致：{FilePath}/yyyyMMdd/ 或 {FilePath}/yyyyMM/dd/</summary>
+        /// <summary>
+        /// 拼接对象键，目录结构与本地存储保持一致：{FilePath}/yyyyMMdd/ 或 {FilePath}/yyyyMM/dd/
+        /// </summary>
         private static string BuildObjectKey(StorageConfig config, string fileName)
         {
             var prefix = config.FilePath?.Trim('/') ?? "upload";
@@ -349,7 +383,9 @@ namespace Services.Foundation.Storage
         private static bool IsImage(string? fileExt)
             => !string.IsNullOrWhiteSpace(fileExt) && ImageExtensions.Contains(fileExt);
 
-        /// <summary>先挡脚本类扩展名，再校验白名单（图片扩展名 + 视频扩展名 + 附件扩展名）</summary>
+        /// <summary>
+        /// 先挡脚本类扩展名，再校验白名单（图片扩展名 + 视频扩展名 + 附件扩展名）
+        /// </summary>
         private static bool CheckFileExt(StorageConfig config, string fileExt)
         {
             if (BlockedExtensions.Contains(fileExt))
@@ -360,7 +396,9 @@ namespace Services.Foundation.Storage
             return allowed.Any(ext => ext.Trim().Equals(fileExt, StringComparison.OrdinalIgnoreCase));
         }
 
-        /// <summary>按文件类别挑选对应的体积上限（配置单位为 KB）</summary>
+        /// <summary>
+        /// 按文件类别挑选对应的体积上限（配置单位为 KB）
+        /// </summary>
         private static bool CheckFileSize(StorageConfig config, string fileExt, long fileSize)
         {
             if (config.VideoExtension == null)
@@ -386,7 +424,9 @@ namespace Services.Foundation.Storage
             return limitKb <= 0 || fileSize <= limitKb * 1024;
         }
 
-        /// <summary>目标地址是否是公网可访问地址（私网地址一律拒绝）</summary>
+        /// <summary>
+        /// 目标地址是否是公网可访问地址（私网地址一律拒绝）
+        /// </summary>
         private static bool IsExternalIpAddress(string url)
         {
             var uri = new Uri(url);
@@ -405,7 +445,9 @@ namespace Services.Foundation.Storage
             }
         }
 
-        /// <summary>回环地址与 RFC1918 / 链路本地私网地址判定</summary>
+        /// <summary>
+        /// 回环地址与 RFC1918 / 链路本地私网地址判定
+        /// </summary>
         private static bool IsPrivateIp(IPAddress address)
         {
             if (IPAddress.IsLoopback(address))

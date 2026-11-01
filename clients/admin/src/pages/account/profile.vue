@@ -3,10 +3,14 @@ import type { FormInstance } from 'element-plus'
 import type { PaginationMeta } from '@/composables/useListHelpers'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, onMounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute, useRouter } from 'vue-router'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import ImageUpload from '@/components/upload/ImageUpload.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
+import httpClient from '@/request/http'
 import { useUserStore } from '@/stores/user'
 import LoginLogs from './components/LoginLogs.vue'
 import PasswordForm from './components/PasswordForm.vue'
@@ -20,6 +24,8 @@ interface ProfileModel {
   avatar: string
   email: string
   phone: string
+  /** 角色显示名（服务端 Title 优先，多角色为多项） */
+  roles: string[]
 }
 
 /** 最近登录记录行 */
@@ -37,15 +43,22 @@ interface LoginLogRow {
 
 const identityUserApi = createApi(IdentityUserApi)
 const userStore = useUserStore()
+const route = useRoute()
+const router = useRouter()
+const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 
 // 右侧分区导航（activeTab 真切换，替换原滚动锚点）
-const activeTab = ref<'basic' | 'security' | 'logs' | 'cancel'>('basic')
-const tabNav = [
-  { key: 'basic', label: '基本资料' },
-  { key: 'security', label: '修改密码' },
-  { key: 'logs', label: '登录记录' },
-  { key: 'cancel', label: '账号注销' },
-] as const
+const activeTab = ref<'basic' | 'security' | 'bindings' | 'logs' | 'cancel'>(
+  route.query.tab === 'bindings' ? 'bindings' : 'basic',
+)
+const tabNav = computed(() => [
+  { key: 'basic', label: t('account.profile.tabs.basic') },
+  { key: 'security', label: t('account.profile.tabs.security') },
+  { key: 'bindings', label: t('account.profile.tabs.bindings') },
+  { key: 'logs', label: t('account.profile.tabs.logs') },
+  { key: 'cancel', label: t('account.profile.tabs.cancel') },
+] as const)
 
 // 个人资料（服务端按当前登录用户返回，禁止传 userId）
 const profile = reactive<ProfileModel>({
@@ -56,10 +69,11 @@ const profile = reactive<ProfileModel>({
   avatar: '',
   email: '',
   phone: '',
+  roles: [],
 })
 
 const rules = {
-  realName: [{ max: 30, message: '姓名最多 30 位字符', trigger: 'blur' }],
+  realName: [{ max: 30, message: t('account.profile.validateName'), trigger: 'blur' }],
 }
 
 const formRef = ref<FormInstance>()
@@ -121,7 +135,7 @@ function onLogSizeChange() {
 // 保存资料（仅姓名与头像）
 async function saveProfile() {
   if (avatarUploading.value) {
-    ElMessage.warning('头像上传中，请稍后再保存')
+    ElMessage.warning(t('account.profile.avatarUploading'))
     return
   }
 
@@ -132,7 +146,7 @@ async function saveProfile() {
       realName: profile.realName,
       avatar: profile.avatar || null,
     })
-    ElMessage.success('保存成功')
+    ElMessage.success(t('account.profile.saveSuccess'))
     await loadProfile()
   }
   catch {
@@ -161,9 +175,9 @@ function openCancel() {
 
 async function submitCancel() {
   const confirmed = await ElMessageBox.confirm(
-    '注销后账号将被停用且无法再登录，历史数据按合规要求保留。确认注销当前账号吗？',
-    '注销账号',
-    { confirmButtonText: '确认注销', cancelButtonText: '取消', type: 'warning' },
+    t('account.profile.cancelConfirmMsg'),
+    t('account.profile.cancelDialogTitle'),
+    { confirmButtonText: t('account.profile.confirmCancel'), cancelButtonText: t('common.cancel'), type: 'warning' },
   ).then(() => true).catch(() => false)
   if (!confirmed)
     return
@@ -175,7 +189,7 @@ async function submitCancel() {
       reason: cancelForm.reason || null,
       confirm: true,
     })
-    ElMessage.success('账号已注销，即将退出登录')
+    ElMessage.success(t('account.profile.cancelSuccess'))
     userStore.logout()
   }
   catch {
@@ -186,14 +200,97 @@ async function submitCancel() {
   }
 }
 
+// ==================== 第三方账号绑定 ====================
+/** 回调地址与非 hash 静态页保持一致（平台侧登记同一地址） */
+const oauthCallbackUrl = `${window.location.origin}/oauth-callback.html`
+const oauthBindings = ref<{ provider?: string, openId?: string, createdTime?: string }[]>([])
+const oauthProviders = ref<{ provider?: string, title?: string }[]>([])
+const oauthBinding = ref(false)
+/** 内置图标的平台（无图标且无 imgUrl 的旧平台暂不展示） */
+const OAUTH_BUILTIN_PROVIDERS = ['github', 'google']
+
+/** 已绑定的平台集合（用于过滤可绑定项） */
+const boundProviders = computed(() => new Set(oauthBindings.value.map(x => x.provider || '')))
+const availableProviders = computed(() => oauthProviders.value.filter(x => x.provider && !boundProviders.value.has(x.provider)))
+
+/** 加载已绑定列表与可用平台 */
+async function loadBindings() {
+  try {
+    const bindingList = await httpClient.get('/api/auth/v1/oauth/bindings')
+    oauthBindings.value = Array.isArray(bindingList) ? bindingList : []
+    const providers = await httpClient.get('/api/auth/v1/oauth/providers')
+    const providerList = Array.isArray(providers) ? (providers as { provider?: string, title?: string, imgUrl?: string }[]) : []
+    // 与登录页同口径：无图标且无自定义图标的平台暂不展示
+    oauthProviders.value = providerList.filter(x => x.provider && (OAUTH_BUILTIN_PROVIDERS.includes(x.provider) || !!x.imgUrl))
+  }
+  catch {
+    oauthBindings.value = []
+    oauthProviders.value = []
+  }
+}
+
+/** 发起绑定：拿授权地址并跳转（flow=bind 供回调页回跳到本页） */
+async function bindProvider(provider?: string) {
+  if (!provider)
+    return
+  oauthBinding.value = true
+  try {
+    sessionStorage.setItem('oauth_provider', provider)
+    sessionStorage.setItem('oauth_flow', 'bind')
+    const url = await httpClient.get('/api/auth/v1/oauth/redirect', {
+      params: { provider, type: 'web', redirectUri: oauthCallbackUrl },
+    })
+    if (typeof url === 'string' && url)
+      window.location.href = url
+    else
+      ElMessage.error(t('account.profile.bindFailUrl'))
+  }
+  catch {
+    ElMessage.error(t('account.profile.bindFailRetry'))
+  }
+  finally {
+    oauthBinding.value = false
+  }
+}
+
+/** 回调页回跳后完成绑定 */
+async function handleBindCallback() {
+  const code = route.query.code
+  const state = route.query.state
+  if (typeof code !== 'string' || typeof state !== 'string')
+    return
+  if (sessionStorage.getItem('oauth_flow') !== 'bind')
+    return
+
+  const provider = sessionStorage.getItem('oauth_provider') ?? ''
+  sessionStorage.removeItem('oauth_provider')
+  sessionStorage.removeItem('oauth_flow')
+  if (!provider)
+    return
+
+  try {
+    await httpClient.post('/api/auth/v1/oauth/bind', { provider, type: 'web', code, state, redirectUri: oauthCallbackUrl })
+    ElMessage.success(t('account.profile.bindSuccess'))
+  }
+  catch {
+    // 错误提示由请求拦截器统一处理
+  }
+  finally {
+    router.replace({ path: '/account/profile', query: { tab: 'bindings' } })
+    loadBindings()
+  }
+}
+
 onMounted(() => {
   loadProfile()
   loadRecentLogs()
+  loadBindings()
+  handleBindCallback()
 })
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '账户管理' }, { title: '个人资料' }]">
+  <PageContainer :breadcrumbs="[{ title: $t('account.crumbAccount') }, { title: $t('account.profile.crumbTitle') }]">
     <div class="profile-layout">
       <!-- 左侧：资料概览卡（纵向填满，不再留白） -->
       <el-card shadow="never" class="profile-aside">
@@ -208,37 +305,47 @@ onMounted(() => {
         </div>
         <div class="profile-aside__info">
           <div class="profile-aside__name">
-            {{ profile.realName || profile.userName || '未命名' }}
+            {{ profile.realName || profile.userName || $t('account.profile.unnamed') }}
           </div>
           <div class="profile-aside__sub">
             <el-tag size="small" effect="plain">
               {{ profile.userName }}
             </el-tag>
-            <span v-if="profile.userCode" class="profile-aside__code">{{ profile.userCode }}</span>
+            <!-- 角色信息：来自 /account/profile 的 roles（Title 优先） -->
+            <el-tag
+              v-for="role in profile.roles"
+              :key="role"
+              size="small"
+              type="info"
+              effect="plain"
+            >
+              {{ role }}
+            </el-tag>
+            <span v-if="profile.userCode" class="profile-aside__code">{{ $t('account.profile.userCodeLabel') }}{{ profile.userCode }}</span>
           </div>
         </div>
 
         <div class="profile-aside__meta">
           <div class="profile-aside__meta-item">
             <el-icon><Iphone /></el-icon>
-            <span>{{ profile.phone || '手机未绑定' }}</span>
+            <span>{{ profile.phone || $t('account.profile.phoneUnbound') }}</span>
           </div>
           <div class="profile-aside__meta-item">
             <el-icon><Message /></el-icon>
-            <span>{{ profile.email || '邮箱未绑定' }}</span>
+            <span>{{ profile.email || $t('account.profile.emailUnbound') }}</span>
           </div>
         </div>
 
         <div class="profile-aside__status">
           <div class="profile-aside__status-title">
-            最近登录
+            {{ $t('account.profile.recentLogin') }}
           </div>
           <div v-if="firstLog" class="profile-aside__status-line">
             <span>{{ firstLog.loginTime || '-' }}</span>
-            <span class="muted">{{ firstLog.ip || '未知 IP' }}</span>
+            <span class="muted">{{ firstLog.ip || $t('account.profile.unknownIp') }}</span>
           </div>
           <div v-else class="profile-aside__status-line muted">
-            暂无记录
+            {{ $t('account.profile.noRecords') }}
           </div>
         </div>
 
@@ -266,30 +373,30 @@ onMounted(() => {
         <section v-show="activeTab === 'basic'">
           <el-card shadow="never" class="card">
             <template #header>
-              <span class="card-title">基本资料</span>
+              <span class="card-title">{{ $t('account.profile.tabs.basic') }}</span>
             </template>
 
-            <el-form ref="formRef" :model="profile" :rules="rules" label-width="76px" class="profile-form">
+            <el-form ref="formRef" :model="profile" :rules="rules" :label-width="formLabelWidth" class="profile-form">
               <el-row :gutter="24">
                 <el-col :xs="24">
-                  <el-form-item label="姓名" prop="realName">
-                    <el-input v-model="profile.realName" placeholder="请输入姓名" maxlength="30" clearable />
+                  <el-form-item :label="$t('account.profile.realName')" prop="realName">
+                    <el-input v-model="profile.realName" :placeholder="$t('account.profile.placeholderName')" maxlength="30" clearable />
                   </el-form-item>
                 </el-col>
                 <el-col :xs="24" :md="12">
-                  <el-form-item label="邮箱">
-                    <el-input v-model="profile.email" disabled placeholder="未绑定" />
+                  <el-form-item :label="$t('account.profile.email')">
+                    <el-input v-model="profile.email" disabled :placeholder="$t('account.profile.placeholderUnbound')" />
                   </el-form-item>
                 </el-col>
                 <el-col :xs="24" :md="12">
-                  <el-form-item label="手机号">
-                    <el-input v-model="profile.phone" disabled placeholder="未绑定" />
+                  <el-form-item :label="$t('account.profile.phone')">
+                    <el-input v-model="profile.phone" disabled :placeholder="$t('account.profile.placeholderUnbound')" />
                   </el-form-item>
                 </el-col>
               </el-row>
               <el-form-item class="form-actions">
                 <el-button type="primary" :loading="saving" :disabled="avatarUploading" @click="saveProfile">
-                  保存资料
+                  {{ $t('account.profile.saveProfile') }}
                 </el-button>
               </el-form-item>
             </el-form>
@@ -299,16 +406,51 @@ onMounted(() => {
         <section v-show="activeTab === 'security'">
           <el-card shadow="never" class="card">
             <template #header>
-              <span class="card-title">修改密码</span>
+              <span class="card-title">{{ $t('account.profile.tabs.security') }}</span>
             </template>
             <PasswordForm />
+          </el-card>
+        </section>
+
+        <section v-show="activeTab === 'bindings'">
+          <el-card shadow="never" class="card">
+            <template #header>
+              <span class="card-title">{{ $t('account.profile.tabs.bindings') }}</span>
+            </template>
+            <el-alert
+              type="info"
+              :closable="false"
+              show-icon
+              :title="$t('account.profile.bindingTip')"
+              class="oauth-tip"
+            />
+            <el-table :data="oauthBindings">
+              <el-table-column prop="provider" :label="$t('account.profile.colProvider')" min-width="120" />
+              <el-table-column prop="openId" :label="$t('account.profile.colOpenId')" min-width="200" show-overflow-tooltip />
+              <el-table-column prop="createdTime" :label="$t('account.profile.colBindTime')" min-width="170" />
+              <template #empty>
+                <span class="bind-empty">{{ $t('account.profile.noBindings') }}</span>
+              </template>
+            </el-table>
+            <div class="bind-actions">
+              <span class="bind-actions-label">{{ $t('account.profile.availablePrefix') }}</span>
+              <el-button
+                v-for="item in availableProviders"
+                :key="item.provider"
+                :loading="oauthBinding"
+                @click="bindProvider(item.provider)"
+              >
+                {{ item.title || item.provider }}
+              </el-button>
+              <span v-if="!availableProviders.length" class="bind-empty">{{ $t('account.profile.noMoreProviders') }}</span>
+            </div>
           </el-card>
         </section>
 
         <section v-show="activeTab === 'logs'">
           <el-card shadow="never" class="card">
             <template #header>
-              <span class="card-title">登录记录</span>
+              <span class="card-title">{{ $t('account.profile.tabs.logs') }}</span>
             </template>
             <LoginLogs
               :rows="recentLogs"
@@ -325,19 +467,19 @@ onMounted(() => {
         <section v-show="activeTab === 'cancel'">
           <el-card shadow="never" class="card danger-card">
             <template #header>
-              <span class="card-title">账号注销</span>
+              <span class="card-title">{{ $t('account.profile.tabs.cancel') }}</span>
             </template>
             <div class="danger-body">
               <div class="danger-text">
                 <div class="danger-text__title">
-                  注销当前账号
+                  {{ $t('account.profile.cancelTitle') }}
                 </div>
                 <div class="danger-text__desc">
-                  注销为不可逆操作：账号将被停用、无法再登录，请谨慎操作。
+                  {{ $t('account.profile.cancelDesc') }}
                 </div>
               </div>
               <el-button type="danger" plain @click="openCancel">
-                注销账号
+                {{ $t('account.profile.cancelBtn') }}
               </el-button>
             </div>
           </el-card>
@@ -345,28 +487,28 @@ onMounted(() => {
       </div>
     </div>
 
-    <el-dialog v-model="cancelVisible" title="注销账号" width="460px">
+    <el-dialog v-model="cancelVisible" :title="$t('account.profile.cancelDialogTitle')" width="460px">
       <el-alert
         :closable="false"
         type="warning"
         show-icon
         class="mb10"
-        title="注销后账号将立即下线且无法再登录，请确认。"
+        :title="$t('account.profile.cancelDialogTip')"
       />
-      <el-form label-width="90px">
-        <el-form-item label="登录密码">
-          <el-input v-model="cancelForm.password" type="password" show-password placeholder="账号已设密码时必填" />
+      <el-form :label-width="formLabelWidth">
+        <el-form-item :label="$t('account.profile.loginPassword')">
+          <el-input v-model="cancelForm.password" type="password" show-password :placeholder="$t('account.profile.placeholderPassword')" />
         </el-form-item>
-        <el-form-item label="注销原因">
-          <el-input v-model="cancelForm.reason" type="textarea" :rows="3" maxlength="200" placeholder="选填" />
+        <el-form-item :label="$t('account.profile.cancelReason')">
+          <el-input v-model="cancelForm.reason" type="textarea" :rows="3" maxlength="200" :placeholder="$t('account.profile.placeholderReason')" />
         </el-form-item>
       </el-form>
       <template #footer>
         <el-button @click="cancelVisible = false">
-          取消
+          {{ $t('common.cancel') }}
         </el-button>
         <el-button type="danger" :loading="canceling" @click="submitCancel">
-          确认注销
+          {{ $t('account.profile.confirmCancel') }}
         </el-button>
       </template>
     </el-dialog>
@@ -376,6 +518,28 @@ onMounted(() => {
 <style scoped lang="scss">
 .card {
   margin-bottom: var(--app-margin);
+}
+
+.oauth-tip {
+  margin-bottom: 12px;
+}
+
+.bind-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.bind-actions-label {
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
+}
+
+.bind-empty {
+  color: var(--el-text-color-secondary);
+  font-size: 13px;
 }
 
 .profile-layout {

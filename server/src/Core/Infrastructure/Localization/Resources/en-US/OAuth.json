@@ -1,0 +1,13 @@
+{
+  "OAuth.Provider.ConfigError": "Authorization platform configuration is incorrect, please contact customer service.",
+  "OAuth.Provider.Unsupported": "The authorization login method is not supported yet.",
+  "OAuth.Provider.NotConfigured": "This login method is not fully configured yet, please contact the administrator.",
+  "OAuth.Provider.UserInfoFailed": "Failed to retrieve user information, error code: {0}, error message: {1}. Please contact customer service.",
+  "OAuth.Provision.ProvisionFailed": "Failed to create the account, please contact customer service.",
+  "OAuth.Provision.NotProvisioned": "Third-party login account provisioning is not enabled. Please bind the third-party account to an existing account first.",
+  "OAuth.State.Invalid": "The authorization session has expired, please start the login again.",
+  "OAuth.Token.ExchangeFailed": "Failed to obtain the authorization token, please contact customer service.",
+  "OAuth.Bind.Conflict": "This third-party account is already bound to another user, please use a different one.",
+  "System.OAuthProvider.NotFound": "The OpenAPI provider [{0}] does not exist or has been deleted.",
+  "System.OAuthLoginRecord.NotFound": "The authorization record [{0}] does not exist or has been deleted."
+}

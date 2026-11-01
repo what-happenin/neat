@@ -109,7 +109,9 @@ namespace IntegrationTests.Api.Notification
             response.StatusCode.Should().Be(HttpStatusCode.Forbidden);
         }
 
-        /// <summary>创建通知模板并返回响应 JSON（断言 200）。</summary>
+        /// <summary>
+        /// 创建通知模板并返回响应 JSON（断言 200）。
+        /// </summary>
         private async Task<JsonElement> CreateAsync(string callIndex)
         {
             var response = await Client.PostAsJsonAsync(PathPrefix, new

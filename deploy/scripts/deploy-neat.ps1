@@ -51,9 +51,9 @@ $envMap = @{
         RemotePath = "/srv/app/neat"
         ComposeArg = ""
         Urls       = @(
-            "站点首页: https://neat.hongjy.cn",
-            "接口文档: https://neat.hongjy.cn/docs/",
-            "管理后台: https://neat-admin.hongjy.cn"
+            "站点首页: https://neatu.cn",
+            "接口文档: https://neatu.cn/docs/",
+            "管理后台: https://admin.neatu.cn"
         )
     }
     Test = @{

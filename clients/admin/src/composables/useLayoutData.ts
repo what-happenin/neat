@@ -13,6 +13,15 @@ import { useUserStore } from '../stores/user'
 /** 生成客户端把响应体标注为 void，运行时 http 拦截器返回完整 AxiosResponse；此处按实际形状收窄 */
 interface ApiResponse<T> { data: T }
 
+/**
+ * 站点基础配置（生成类型扩展）：补充生成代码里暂无的公安备案号字段。
+ * generated 目录禁止手改（红线），生成产物的新字段在此用扩展类型承接。
+ */
+export interface SiteBaseConfigExt extends SiteBaseConfig {
+  /** 公安备案号（格式：浙公网安备XXXXXXXXXXXX号） */
+  webGonganRecord?: string
+}
+
 /** 当前管理员信息（接口返回字段，允许缺失） */
 export interface AdminInfo {
   lastLoginTime?: string
@@ -28,8 +37,22 @@ interface LayoutDatas {
   screenWidth: number
   enableAnimation: boolean
   listData: MenuNode[]
-  config: SiteBaseConfig
+  config: SiteBaseConfigExt
   adminInfo: AdminInfo
+}
+
+/** 折叠状态持久化 key（本地存储；窄屏自动折叠视为临时态，不覆盖此偏好） */
+const COLLAPSE_STORAGE_KEY = 'sidebarCollapsed'
+
+/** 读取手动折叠偏好（无记录取默认展开） */
+function readCollapsePreference(): boolean {
+  const v = localStorage.getItem(COLLAPSE_STORAGE_KEY)
+  return v === '1'
+}
+
+/** 写入手动折叠偏好 */
+function writeCollapsePreference(collapsed: boolean) {
+  localStorage.setItem(COLLAPSE_STORAGE_KEY, collapsed ? '1' : '0')
 }
 
 /**
@@ -48,7 +71,8 @@ export function useLayoutData() {
   const identityUserApi = createApi(IdentityUserApi)
 
   const datas = reactive<LayoutDatas>({
-    isCollapse: false,
+    // 初始折叠状态：优先恢复用户手动偏好；正常桌面（宽屏）默认展开
+    isCollapse: readCollapsePreference(),
     menuLoading: false,
     screenWidth: width.value,
     enableAnimation: true,
@@ -58,6 +82,10 @@ export function useLayoutData() {
       webUrl: '',
       webCompany: '',
       webVersion: '',
+      webTel: '',
+      webLogo: '',
+      webIcpRecord: '',
+      webGonganRecord: '',
     },
     adminInfo: {
       lastLoginTime: '',
@@ -77,11 +105,24 @@ export function useLayoutData() {
   // 计算属性：当前路由 path，作为 router-view 的 key 强制重渲染
   const routeKey = computed(() => router.currentRoute.value.path)
 
-  // 监听窗口大小自动折叠菜单
+  // 监听窗口大小自动折叠菜单（窄屏自动折叠视为临时态，不覆盖用户手动偏好）
   watch(width, (val) => {
     datas.screenWidth = val
-    datas.isCollapse = val < 800
+    // 窄屏(<800)自动折叠：只临时折叠，不改手动偏好
+    if (val < 800) {
+      datas.isCollapse = true
+    }
+    else {
+      // 拉宽后恢复用户手动偏好（折叠 or 展开）
+      datas.isCollapse = readCollapsePreference()
+    }
   }, { immediate: true })
+
+  // 手动切换折叠：写入手动偏好（顶栏折叠按钮调用；窄屏自动折叠不触发此方法）
+  function toggleCollapse() {
+    datas.isCollapse = !datas.isCollapse
+    writeCollapsePreference(datas.isCollapse)
+  }
 
   // 监听菜单数据变化 (解决 Token 刷新后菜单空白的问题)
   watch(() => permissionStore.menuList, (val) => {
@@ -158,6 +199,7 @@ export function useLayoutData() {
     themePresets,
     handleThemeChange,
     handleLogout,
+    toggleCollapse,
     loadMenu,
   }
 }

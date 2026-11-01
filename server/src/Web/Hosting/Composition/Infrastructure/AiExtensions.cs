@@ -10,6 +10,9 @@ namespace Web.Hosting.Composition
     {
         public static IServiceCollection AddAiModule(this IServiceCollection services, IConfiguration configuration)
         {
+            // ChatClient 构造占位模型（仅满足 SDK 形状要求，从不真正生效——每次请求的模型都由 ChatOptions.ModelId 覆盖）
+            const string ModelPlaceholder = "unused";
+
             // 绑定百炼配置 (优先 Aliyun:Bailian，兼容 Bailian)
             var bailianSection = configuration.GetSection("Aliyun:Bailian");
             if (!bailianSection.Exists())
@@ -31,9 +34,10 @@ namespace Web.Hosting.Composition
                     ? new Uri(baseUrl)
                     : new Uri($"{baseUrl}/compatible-mode/v1");
 
-                var model = string.IsNullOrWhiteSpace(options.DefaultModel) ? "qwen3.8-flash" : options.DefaultModel;
+                // ChatClient 构造必须指定模型，此处为 SDK 形状限制的固定占位（不读任何静态模型配置）；
+                // 实际生效模型每次由 AiService 经 ChatOptions.ModelId 覆盖（默认取数据库动态配置 AiConfig.ChatSettings.DefaultModel，请求级 request.Model 优先）
                 var openAiClient = new OpenAIClient(new ApiKeyCredential(options.ApiKey ?? string.Empty), new OpenAIClientOptions { Endpoint = endpoint });
-                return openAiClient.GetChatClient(model).AsIChatClient();
+                return openAiClient.GetChatClient(ModelPlaceholder).AsIChatClient();
             });
 
             // 文生图：官方 IImageGenerator 契约 + 百炼任务式实现（DashScope 无 OpenAI images 同步端点，需自研适配）

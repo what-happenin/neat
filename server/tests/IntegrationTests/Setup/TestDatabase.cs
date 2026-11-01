@@ -9,8 +9,13 @@ namespace IntegrationTests.Setup
     /// <summary>
     /// 测试库来源与迁移。
     /// <para>
-    /// 连接串优先取环境变量 <c>NEAT_TEST_DB</c>（可指向 docker-compose 的 neat-sqlserver），
-    /// 否则回落本地 LocalDB 的 <c>Neat_Test</c> 库。迁移在进程内只执行一次。
+    /// 连接串优先取环境变量 <c>NEAT_TEST_DB</c>（CI 或多实例隔离时用），
+    /// 否则回落**本机默认实例**的 <c>Neat_Test</c> 库（Windows 认证，免密码，不入库任何凭据）。
+    /// 与开发库 <c>Neat</c> 同实例不同库，依靠“不同库名 + 每用例事务回滚”隔离。
+    /// </para>
+    /// <para>
+    /// 想改用 LocalDB 或远端库：设 <c>NEAT_TEST_DB</c>（如
+    /// <c>Server=(localdb)\\MSSQLLocalDB;Database=Neat_Test;Integrated Security=True</c>），无需改代码。
     /// </para>
     /// <para>
     /// 为什么用真实 SQL Server 而非 InMemory：只有真实关系库支持事务回滚、迁移、外键约束，
@@ -22,10 +27,14 @@ namespace IntegrationTests.Setup
         private static readonly Lazy<string> ConnectionStringLazy = new(BuildConnectionString);
         private static int _migrated;
 
-        /// <summary>测试库连接串（已确保开启 MARS）。</summary>
+        /// <summary>
+        /// 测试库连接串（已确保开启 MARS）。
+        /// </summary>
         public static string ConnectionString => ConnectionStringLazy.Value;
 
-        /// <summary>对测试库执行一次 EF 迁移（幂等，进程内仅首次生效）。</summary>
+        /// <summary>
+        /// 对测试库执行一次 EF 迁移（幂等，进程内仅首次生效）。
+        /// </summary>
         public static void EnsureMigrated()
         {
             if (Interlocked.Exchange(ref _migrated, 1) == 1)
@@ -76,7 +85,7 @@ namespace IntegrationTests.Setup
         {
             var fromEnv = Environment.GetEnvironmentVariable("NEAT_TEST_DB");
             var cs = string.IsNullOrWhiteSpace(fromEnv)
-                ? "Server=(localdb)\\MSSQLLocalDB;Database=Neat_Test;Integrated Security=True;TrustServerCertificate=True;"
+                ? "Server=localhost;Database=Neat_Test;Integrated Security=True;TrustServerCertificate=True;"
                 : fromEnv;
 
             // 同一连接上会并存多个 Scoped DbContext，必须开启 MARS，避免"连接已有活动结果集"错误。

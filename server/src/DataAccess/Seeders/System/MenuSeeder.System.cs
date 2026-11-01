@@ -22,7 +22,8 @@ namespace DataAccess.Seeders.System
         /// </summary>
         private static List<MenuNode> GetAiMenus()
         {
-            var root = new MenuNode(900, "AI 助手", "ai_root", "", "", "Aim", "ParentView", "", "Ai", "show")
+            // 图标用 CPU：AI 助手强调"算力/模型"语义，比准星（Aim）更贴切
+            var root = new MenuNode(900, "AI 助手", "ai_root", "", "", "Cpu", "ParentView", "", "Ai", "show")
             {
                 SortOrder = 70,
                 IsSystem = false
@@ -64,12 +65,13 @@ namespace DataAccess.Seeders.System
                 SortOrder = 30,
                 IsSystem = true
             };
-            var oauth = new MenuNode(832, "授权管理", "oauth", Permissions.OAuth.Provider.View, "/system/oauth/list", "Key", "system/oauth/list.vue", "/system/oauth/list", "OAuth", "show,view,add,edit,delete") { SortOrder = 40 };
-            oauth.AddChild(new MenuNode(8321, "授权编辑", "oauth_edit", Permissions.OAuth.Provider.Edit, "/system/oauth/edit/:id?", "Key", "system/oauth/edit.vue", "/system/oauth/edit/:id?", "OAuth", "view,edit,add") { IsHidden = true, SortOrder = 10 });
+            // 菜单改名：授权管理 → 第三方登录（与第三方登录配置页适配同批，2026-10-29）
+            var oauth = new MenuNode(832, "第三方登录", "oauth", Permissions.OAuth.Provider.View, "/system/oauth/list", "Key", "system/oauth/list.vue", "/system/oauth/list", "OAuth", "show,view,add,edit,delete") { SortOrder = 40 };
+            oauth.AddChild(new MenuNode(8321, "第三方登录编辑", "oauth_edit", Permissions.OAuth.Provider.Edit, "/system/oauth/edit/:id?", "Key", "system/oauth/edit.vue", "/system/oauth/edit/:id?", "OAuth", "view,edit,add") { IsHidden = true, SortOrder = 10 });
             features.AddChild(oauth);
 
-            // Add OAuth Login Records
-            features.AddChild(new MenuNode(834, "授权记录", "oauth_login", Permissions.OAuth.Record.View, "/system/oauth/login", "Tickets", "system/oauth/login.vue", "/system/oauth/login", "OAuth", "show,view,delete") { SortOrder = 45 });
+            // 菜单改名：授权记录 → 账号绑定（OAuthLoginRecord 记录的是“用户与第三方账号的绑定关系”）
+            features.AddChild(new MenuNode(834, "账号绑定", "oauth_login", Permissions.OAuth.Record.View, "/system/oauth/login", "Tickets", "system/oauth/login.vue", "/system/oauth/login", "OAuth", "show,view,delete") { SortOrder = 45 });
 
             root.AddChild(features);
 
@@ -86,7 +88,10 @@ namespace DataAccess.Seeders.System
             notification.AddChild(new MenuNode(844, "我的消息", "notification_inbox", "", "/system/notification/inbox", "BellFilled", "system/notification/inbox.vue", "/system/notification/inbox", "Notification", "show") { IsHidden = true, SortOrder = 40 });
             root.AddChild(notification);
 
-            root.AddChild(new MenuNode(860, "异步作业", "jobs", Permissions.System.Job.View, "/system/jobs/list", "AlarmClock", "system/jobs/list.vue", "/system/jobs/list", "Job", "show,view,edit,add,delete") { SortOrder = 60 });
+            var jobs = new MenuNode(860, "异步作业", "jobs", Permissions.System.Job.View, "/system/jobs/list", "AlarmClock", "system/jobs/list.vue", "/system/jobs/list", "Job", "show,view,edit,add,delete") { SortOrder = 60 };
+            // 隐藏菜单「异步作业详情」：仅注册路由不显示（列表"详情"跳转 /system/jobs/item/:id 用，避免 404），对应 pages/system/jobs/item.vue
+            jobs.AddChild(new MenuNode(8601, "异步作业详情", "jobs_item", Permissions.System.Job.View, "/system/jobs/item/:id", "AlarmClock", "system/jobs/item.vue", "/system/jobs/item/:id", "Job", "show") { IsHidden = true, SortOrder = 10 });
+            root.AddChild(jobs);
             root.AddChild(new MenuNode(861, "文件资产", "file_list", Permissions.System.FileAsset.View, "/system/file/list", "FolderOpened", "system/file/list.vue", "/system/file/list", "FileAsset", "show,view,delete") { SortOrder = 61 });
             root.AddChild(new MenuNode(862, "开放应用", "openapi_client", Permissions.OpenApi.Client.View, "/system/openapi-client/list", "Grid", "system/openapi-client/list.vue", "/system/openapi-client/list", "OpenApiClient", "show,view,add,edit,delete") { SortOrder = 62 });
             var area = new MenuNode(863, "地区管理", "area", Permissions.System.Area.View, "/system/area/list", "Location", "system/area/list.vue", "/system/area/list", "Area", "show,view,add,edit,delete") { SortOrder = 63 };
@@ -102,10 +107,12 @@ namespace DataAccess.Seeders.System
                 IsSystem = true,
                 Children = new List<MenuNode>
                 {
+                    // 组件库 / 代码生成：Permission 本身即「页面访问」，授权页额外提供「执行」动作（写文件），
+                    // 让只读角色（审计/演示）可以勾“能看”，而不勾“能执行”。
                     new MenuNode(871, "组件库", "devtool_components", Permissions.System.DevTool.Components, "/devtool/components", "Collection", "devtool/components.vue", "/devtool/components", "DevTool", "show"),
                     new MenuNode(872, "接口文档", "devtool_swagger", "system:devtool:swagger", "/devtool/swagger", "Notebook", "devtool/swagger.vue", "/devtool/swagger", "DevTool", "show"),
                     new MenuNode(873, "任务调度", "devtool_hangfire", "system:devtool:hangfire", "/devtool/hangfire", "Timer", "devtool/hangfire.vue", "/devtool/hangfire", "DevTool", "show"),
-                    new MenuNode(874, "代码生成", "devtool_codegen", Permissions.System.DevTool.CodeGen, "/devtool/codegen", "MagicStick", "devtool/codegen.vue", "/devtool/codegen", "DevTool", "show"),
+                    new MenuNode(874, "代码生成", "devtool_codegen", Permissions.System.DevTool.CodeGen, "/devtool/codegen", "MagicStick", "devtool/codegen.vue", "/devtool/codegen", "DevTool", "show,execute"),
                 }
             });
 

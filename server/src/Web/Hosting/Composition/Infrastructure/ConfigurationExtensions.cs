@@ -28,6 +28,7 @@ namespace Web.Hosting.Composition
             services.Configure<IdentitySettingsOptions>(configuration.GetSection(IdentitySettingsOptions.SectionName));
             services.Configure<CacheSettingsOptions>(configuration.GetSection(CacheSettingsOptions.SectionName));
             services.Configure<EventBusSettingsOptions>(configuration.GetSection(EventBusSettingsOptions.SectionName));
+            services.Configure<LocalizationOptions>(configuration.GetSection(LocalizationOptions.SectionName));
 
             return services;
         }

@@ -26,6 +26,12 @@
     <Using Include="Xunit" />
   </ItemGroup>
 
+  <!-- 集成测试宿主专属配置：随测试程序集输出到 bin，由 NeatTestFactory 通过 AddJsonFile 追加加载。
+       注意：不叫 appsettings.Test.json（那是 129 测试站点的部署配置），也不放数据库连接串（见 TestDatabase）。 -->
+  <ItemGroup>
+    <None Update="appsettings.IntegrationTest.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="..\..\src\Web\Web.csproj" />
     <ProjectReference Include="..\..\src\Core\Core.csproj" />

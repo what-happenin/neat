@@ -27,43 +27,52 @@ namespace Web.Filters
             // 2. 计时开始
             var sw = Stopwatch.StartNew();
 
-            // 3. 准备 ResponseBody 捕获
-            var originalBodyStream = context.HttpContext.Response.Body;
-            using var responseBodyStream = new MemoryStream();
-            context.HttpContext.Response.Body = responseBodyStream;
+            // 3. 判断是否需要捕获响应体（SSE/流式接口不能缓冲，否则客户端要等到结束才收到首帧）
+            var skipResponseAudit = IsResponseAuditSkipped(context);
+
+            // 4. 准备 ResponseBody 捕获
+            var originalBodyStream = skipResponseAudit ? null : context.HttpContext.Response.Body;
+            using var responseBodyStream = skipResponseAudit ? null : new MemoryStream();
+            if (!skipResponseAudit)
+            {
+                context.HttpContext.Response.Body = responseBodyStream!;
+            }
 
             ResourceExecutedContext? executedContext = null;
 
             try
             {
-                // 4. 执行后续管道
+                // 5. 执行后续管道
                 executedContext = await next();
             }
             finally
             {
-                // 5. 计时结束
+                // 6. 计时结束
                 sw.Stop();
 
-                // 6. 读取 Response Body 并回写
+                // 7. 读取 Response Body 并回写（仅捕获模式下）
                 string? responseBodyContent = null;
-                try
+                if (!skipResponseAudit)
                 {
-                    responseBodyStream.Position = 0;
-                    using var reader = new StreamReader(responseBodyStream, Encoding.UTF8, leaveOpen: true);
-                    responseBodyContent = await reader.ReadToEndAsync();
+                    try
+                    {
+                        responseBodyStream!.Position = 0;
+                        using var reader = new StreamReader(responseBodyStream, Encoding.UTF8, leaveOpen: true);
+                        responseBodyContent = await reader.ReadToEndAsync();
 
-                    // 回写到原始流
-                    responseBodyStream.Position = 0;
-                    await responseBodyStream.CopyToAsync(originalBodyStream);
-                }
-                catch
-                {
-                    responseBodyContent = "[Read Response Failed]";
-                }
-                finally
-                {
-                    // 恢复原始流
-                    context.HttpContext.Response.Body = originalBodyStream;
+                        // 回写到原始流
+                        responseBodyStream.Position = 0;
+                        await responseBodyStream.CopyToAsync(originalBodyStream!);
+                    }
+                    catch
+                    {
+                        responseBodyContent = "[Read Response Failed]";
+                    }
+                    finally
+                    {
+                        // 恢复原始流
+                        context.HttpContext.Response.Body = originalBodyStream!;
+                    }
                 }
 
                 // 7. 记录日志 (不阻塞主线程，但为了确保 executedContext 可用，这里同步调用异步方法)
@@ -73,6 +82,20 @@ namespace Web.Filters
                     await LogRequestAsync(context, executedContext, sw.ElapsedMilliseconds, responseBodyContent, _AuditLogService);
                 }
             }
+        }
+
+        /// <summary>
+        /// 判断该 action 是否跳过响应体捕获（标记了 <see cref="NoResponseAuditAttribute"/>）
+        /// </summary>
+        private static bool IsResponseAuditSkipped(ResourceExecutingContext context)
+        {
+            if (context.ActionDescriptor.EndpointMetadata.OfType<NoResponseAuditAttribute>().Any())
+            {
+                return true;
+            }
+
+            return context.ActionDescriptor is ControllerActionDescriptor descriptor
+                && descriptor.MethodInfo.IsDefined(typeof(NoResponseAuditAttribute), inherit: true);
         }
 
         private static async Task LogRequestAsync(ResourceExecutingContext context, ResourceExecutedContext executedContext, long durationMs, string? responseBodyContent, IAuditLogService AuditLogService)

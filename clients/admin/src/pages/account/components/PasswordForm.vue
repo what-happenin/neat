@@ -2,8 +2,10 @@
 import type { FormInstance } from 'element-plus'
 import { ElMessage } from 'element-plus'
 import { reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { useUserStore } from '@/stores/user'
 import { Validators } from '@/utils/validate'
 
@@ -25,6 +27,8 @@ const pwdModel = reactive<PasswordModel>({
   newPassword: null,
   confirmPassword: null,
 })
+const { t } = useI18n()
+const { formLabelWidth } = useFormLabelWidth()
 
 /**
  * 确认密码校验器（async-validator 兼容签名）
@@ -33,10 +37,10 @@ const pwdModel = reactive<PasswordModel>({
 type ValidateCallback = (error?: string | Error) => void
 function validateConfirm(_rule: unknown, value: unknown, callback: ValidateCallback) {
   if (!value) {
-    callback(new Error('请输入确认密码'))
+    callback(new Error(t('account.profile.password.validateConfirmRequired')))
   }
   else if (value !== pwdModel.newPassword) {
-    callback(new Error('两次输入密码不一致'))
+    callback(new Error(t('account.profile.password.validateConfirmMismatch')))
   }
   else {
     callback()
@@ -50,11 +54,11 @@ const pwdFormRef = ref<FormInstance>()
 const pwdSaving = ref(false)
 const pwdRules = {
   password: [
-    { required: true, message: '请输入当前登录密码', trigger: 'blur' },
-    { min: 6, max: 128, message: '密码长度至少 6 位', trigger: 'blur' },
+    { required: true, message: t('account.profile.password.validateCurrentRequired'), trigger: 'blur' },
+    { min: 6, max: 128, message: t('account.profile.password.validateCurrentMin'), trigger: 'blur' },
   ],
   newPassword: [
-    { required: true, message: '请输入新密码', trigger: 'blur' },
+    { required: true, message: t('account.profile.password.validateNewRequired'), trigger: 'blur' },
     Validators.passwordMedium,
   ],
   confirmPassword: [
@@ -74,7 +78,7 @@ async function submitPassword() {
       newPassword: pwdModel.newPassword as string,
       confirmPassword: pwdModel.confirmPassword as string,
     })
-    ElMessage.success('修改密码成功，请使用新密码重新登录')
+    ElMessage.success(t('account.profile.password.success'))
     userStore.logout()
   }
   catch {
@@ -87,27 +91,27 @@ async function submitPassword() {
 </script>
 
 <template>
-  <el-form ref="pwdFormRef" :model="pwdModel" :rules="pwdRules" label-width="76px" class="pwd-form">
+  <el-form ref="pwdFormRef" :model="pwdModel" :rules="pwdRules" :label-width="formLabelWidth" class="pwd-form">
     <el-row :gutter="24">
       <el-col :xs="24">
-        <el-form-item label="当前密码" prop="password">
-          <el-input v-model="pwdModel.password" type="password" show-password placeholder="请输入当前登录密码" />
+        <el-form-item :label="t('account.profile.password.currentPwd')" prop="password">
+          <el-input v-model="pwdModel.password" type="password" show-password :placeholder="t('account.profile.password.placeholderCurrent')" />
         </el-form-item>
       </el-col>
       <el-col :xs="24" :md="12">
-        <el-form-item label="新密码" prop="newPassword">
-          <el-input v-model="pwdModel.newPassword" type="password" show-password placeholder="至少 8 位含字母和数字" />
+        <el-form-item :label="t('account.profile.password.newPwd')" prop="newPassword">
+          <el-input v-model="pwdModel.newPassword" type="password" show-password :placeholder="t('account.profile.password.placeholderNew')" />
         </el-form-item>
       </el-col>
       <el-col :xs="24" :md="12">
-        <el-form-item label="确认密码" prop="confirmPassword">
-          <el-input v-model="pwdModel.confirmPassword" type="password" show-password placeholder="再次输入新密码" />
+        <el-form-item :label="t('account.profile.password.confirmPwd')" prop="confirmPassword">
+          <el-input v-model="pwdModel.confirmPassword" type="password" show-password :placeholder="t('account.profile.password.placeholderConfirm')" />
         </el-form-item>
       </el-col>
     </el-row>
     <el-form-item class="form-actions">
       <el-button type="primary" :loading="pwdSaving" @click="submitPassword">
-        确认修改
+        {{ t('account.profile.password.submit') }}
       </el-button>
     </el-form-item>
   </el-form>

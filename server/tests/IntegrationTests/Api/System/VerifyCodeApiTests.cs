@@ -16,7 +16,9 @@ namespace IntegrationTests.Api.System
     [Trait("Category", "Smoke")]
     public class VerifyCodeApiTests : NeatApiTestBase
     {
-        /// <summary>验证码路由前缀。</summary>
+        /// <summary>
+        /// 验证码路由前缀。
+        /// </summary>
         private const string VerifyCodePath = "/api/admin/system/verify-codes";
 
         public VerifyCodeApiTests(NeatTestFactory factory) : base(factory)

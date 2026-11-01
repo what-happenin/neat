@@ -4,6 +4,7 @@ export default {
   list: '任务列表',
   detail: '任务详情',
   id: 'ID',
+  displayName: '显示名称',
   category: '类别',
   status: '状态',
   total: '总数',
@@ -22,6 +23,10 @@ export default {
   keywords: '关键字（类别/元数据）',
   categoryPlaceholder: '任务类别',
   statusPlaceholder: '任务状态',
+
+  categoryLabel: {
+    regionImport: '地区导入',
+  },
 
   statusLabel: {
     pending: '待处理',

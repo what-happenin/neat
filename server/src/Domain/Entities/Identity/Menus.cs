@@ -55,6 +55,14 @@ namespace Domain.Entities.Identity
         [StringLength(100)]
         public string? Permission { get; set; }
 
+        /// <summary>
+        /// 菜单多语言 Key（可选）：前端开启多语言时用 i18n 解析显示名，无 Key 时回退 Name 中文名
+        /// </summary>
+        [Display(Name = "多语言Key")]
+        [Comment("菜单多语言Key")]
+        [StringLength(100)]
+        public string? NameKey { get; set; }
+
         #region Dynamic Routing Fields
         /// <summary>
         /// 路由路径 (如 /system/user)

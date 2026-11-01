@@ -14,12 +14,16 @@ namespace IntegrationTests.Api.Auth
     [Trait("Category", "Smoke")]
     public class AuthPasswordSmokeTests : NeatApiTestBase
     {
-        /// <summary>仅要求"已认证"的探针端点（用于判定令牌有效/失效）。</summary>
+        /// <summary>
+        /// 仅要求"已认证"的探针端点（用于判定令牌有效/失效）。
+        /// </summary>
         private const string AuthProbeEndpoint = "/api/admin/identity/account/profile";
 
         private const string PasswordPath = "/api/admin/identity/account/password";
 
-        /// <summary>满足后端强密码正则的新密码。</summary>
+        /// <summary>
+        /// 满足后端强密码正则的新密码。
+        /// </summary>
         private const string NewPassword = "NewP0Smoke!2345";
 
         public AuthPasswordSmokeTests(NeatTestFactory factory) : base(factory)

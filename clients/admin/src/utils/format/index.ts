@@ -68,3 +68,20 @@ export function stripHtml(str: string, length?: number): string {
 export function convertDateTime(dateString: string | Date): number {
   return new Date(dateString).getTime()
 }
+
+/**
+ * 格式化日期时间为可读字符串（YYYY-MM-DD HH:mm[:ss]），供列表时间列等场景统一使用
+ * @param value 日期（ISO 字符串 / Date 实例 / 可解析串），空值返回空串
+ * @param withSeconds 是否精确到秒（默认仅到分，如 2026-10-24 09:30）
+ * @returns 格式化后的字符串；无法解析时原样返回，避免列表静默显示残缺/NaN
+ */
+export function formatDateTime(value?: string | Date | null, withSeconds = false): string {
+  if (!value)
+    return ''
+  const d = typeof value === 'string' ? new Date(value) : value
+  if (Number.isNaN(d.getTime()))
+    return String(value)
+  const pad = (n: number) => String(n).padStart(2, '0')
+  const base = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+  return withSeconds ? `${base}:${pad(d.getSeconds())}` : base
+}

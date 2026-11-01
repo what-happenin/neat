@@ -34,12 +34,12 @@ const loginLogApi = createApi(LoginLogApi)
 const { p, setFromHeaders } = usePagination(10)
 const { fetchApiList } = useListHelpers<LoginLogRow>(proxy.$api)
 
-// 登录方式枚举（与后端 LoginTypes 对应）
+// 登录方式枚举（与后端 LoginTypes 对应），值为 i18n key 后缀
 const LOGIN_TYPE_LABELS: Record<number, string> = {
-  1: '密码',
-  2: '短信',
-  3: '三方授权',
-  4: '令牌刷新',
+  1: 'password',
+  2: 'sms',
+  3: 'thirdParty',
+  4: 'tokenRefresh',
 }
 
 const datas = reactive<{
@@ -61,31 +61,31 @@ const trendVisible = ref(false)
 
 // 搜索栏配置
 const searchColumns = computed<SearchFormColumn[]>(() => [
-  { prop: 'userName', label: t('common.keyword') || '关键字', placeholder: '登录标识（用户名/手机号/邮箱）' },
+  { prop: 'userName', label: t('common.keyword') || '关键字', placeholder: t('system.loginLog.placeholder.keyword') },
   {
     prop: 'isSuccess',
-    label: '登录结果',
+    label: t('system.loginLog.loginResult'),
     type: 'select',
     options: [
-      { label: '成功', value: true },
-      { label: '失败', value: false },
+      { label: t('system.loginLog.result.success'), value: true },
+      { label: t('system.loginLog.result.fail'), value: false },
     ],
-    placeholder: '请选择',
+    placeholder: t('common.placeholder.select'),
   },
   {
     prop: 'loginTimeRange',
-    label: '登录时间',
+    label: t('system.loginLog.loginTime'),
     type: 'date-picker',
     props: {
       type: 'daterange',
-      startPlaceholder: '开始时间',
-      endPlaceholder: '结束时间',
+      startPlaceholder: t('system.loginLog.startTime'),
+      endPlaceholder: t('system.loginLog.endTime'),
       valueFormat: 'YYYY-MM-DD HH:mm:ss',
       defaultTime: [new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)],
       // 快捷项，与请求日志页统一筛选体验
       shortcuts: [
         {
-          text: '最近一周',
+          text: t('system.loginLog.lastWeek'),
           value: () => {
             const end = new Date()
             const start = new Date()
@@ -94,7 +94,7 @@ const searchColumns = computed<SearchFormColumn[]>(() => [
           },
         },
         {
-          text: '最近一个月',
+          text: t('system.loginLog.lastMonth'),
           value: () => {
             const end = new Date()
             const start = new Date()
@@ -123,7 +123,8 @@ function buildListParams(): Record<string, unknown> {
 }
 
 function loginTypeLabel(val?: number) {
-  return (val !== undefined ? LOGIN_TYPE_LABELS[val] : undefined) || '-'
+  const key = (val !== undefined ? LOGIN_TYPE_LABELS[val] : undefined) || ''
+  return key ? t(`system.loginLog.loginType.${key}`) : '-'
 }
 
 // 初始化数据
@@ -178,7 +179,7 @@ onMounted(() => {
             <el-icon class="trend-btn-icon">
               <TrendCharts />
             </el-icon>
-            登录趋势
+            {{ $t('system.loginLog.trendLabel') }}
           </el-button>
         </template>
       </SearchForm>
@@ -198,52 +199,54 @@ onMounted(() => {
       >
         <el-table-column
           type="index"
-          label="序号"
+          :label="$t('system.loginLog.index')"
           width="60"
           align="center"
           fixed="left"
           :index="(i: number) => (p.pageIndex - 1) * p.pageSize + i + 1"
         />
-        <el-table-column prop="userName" label="登录标识" width="170" show-overflow-tooltip>
+        <el-table-column prop="userName" :label="$t('system.loginLog.loginName')" width="170" show-overflow-tooltip>
           <template #header>
             <span class="header-with-tip">
-              登录标识
-              <el-tooltip content="用户登录时输入的标识，可能是用户名、手机号或邮箱" placement="top">
+              {{ $t('system.loginLog.loginName') }}
+              <el-tooltip :content="$t('system.loginLog.tips.loginName')" placement="top">
                 <el-icon class="qtip"><QuestionFilled /></el-icon>
               </el-tooltip>
             </span>
           </template>
         </el-table-column>
-        <el-table-column label="登录方式" width="110" align="center">
+        <el-table-column :label="$t('system.loginLog.loginTypeLabel')" width="110" align="center">
           <template #default="scope">
             <el-tag size="small" effect="plain">
               {{ loginTypeLabel(scope.row.loginType) }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="ip" label="IP" width="150" />
-        <el-table-column prop="operatingSystem" label="操作系统" width="110" show-overflow-tooltip>
+        <el-table-column prop="ip" :label="$t('system.loginLog.loginIp')" width="150" />
+        <el-table-column prop="operatingSystem" :label="$t('system.loginLog.os')" width="110" show-overflow-tooltip>
           <template #default="scope">
             {{ scope.row.operatingSystem || '-' }}
           </template>
         </el-table-column>
-        <el-table-column prop="browser" label="浏览器" width="110" align="center">
+        <el-table-column prop="browser" :label="$t('system.loginLog.browser')" width="110" align="center">
           <template #default="scope">
             {{ scope.row.browser || '-' }}
           </template>
         </el-table-column>
-        <el-table-column label="结果" width="90" align="center">
+        <el-table-column :label="$t('system.loginLog.resultLabel')" width="90" align="center">
           <template #default="scope">
-            <el-tag v-if="scope.row.isSuccess" size="small" type="success" effect="dark">
-              成功
-            </el-tag>
-            <el-tag v-else size="small" type="danger" effect="dark">
-              失败
+            <!-- 单一 el-tag 动态 type：避免 v-if/v-else 双分支切换造成瞬时并存帧导致行高抖动 -->
+            <el-tag
+              :type="scope.row.isSuccess ? 'success' : 'danger'"
+              size="small"
+              effect="dark"
+            >
+              {{ scope.row.isSuccess ? $t('system.loginLog.result.success') : $t('system.loginLog.result.fail') }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="failReason" label="失败原因" min-width="150" show-overflow-tooltip />
-        <el-table-column prop="loginTime" label="登录时间" width="180" />
+        <el-table-column prop="failReason" :label="$t('system.loginLog.failReason')" min-width="150" show-overflow-tooltip />
+        <el-table-column prop="loginTime" :label="$t('system.loginLog.loginTime')" width="180" />
       </ProTable>
     </el-card>
 

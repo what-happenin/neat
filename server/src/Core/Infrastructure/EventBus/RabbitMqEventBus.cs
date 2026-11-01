@@ -40,7 +40,9 @@ namespace Core.Infrastructure.EventBus
         private IConnection? _connection;
         private IModel? _channel;
 
-        /// <summary>队列名前缀（含交换机名，保证不同项目不串队列）</summary>
+        /// <summary>
+        /// 队列名前缀（含交换机名，保证不同项目不串队列）
+        /// </summary>
         private string QueuePrefix => $"neat.{_settings.ExchangeName}";
 
         public RabbitMqEventBus(
@@ -53,7 +55,9 @@ namespace Core.Infrastructure.EventBus
             _logger = logger;
         }
 
-        /// <summary>当前可用信道（懒加载连接 + 交换机声明）</summary>
+        /// <summary>
+        /// 当前可用信道（懒加载连接 + 交换机声明）
+        /// </summary>
         private IModel Channel => GetOrCreateChannel();
 
         /// <summary>
@@ -270,10 +274,14 @@ namespace Core.Infrastructure.EventBus
             }
         }
 
-        /// <summary>事件类型对应的队列名（按交换机隔离）</summary>
+        /// <summary>
+        /// 事件类型对应的队列名（按交换机隔离）
+        /// </summary>
         private string QueueName(Type eventType) => $"{QueuePrefix}.{eventType.FullName}";
 
-        /// <summary>事件类型对应的路由键（= FullName，交换机按此路由到各自队列）</summary>
+        /// <summary>
+        /// 事件类型对应的路由键（= FullName，交换机按此路由到各自队列）
+        /// </summary>
         private static string RoutingKey(Type eventType) => eventType.FullName ?? eventType.Name;
 
         public void Dispose()

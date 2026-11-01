@@ -68,21 +68,21 @@ const datas = reactive<{
 
 // 搜索栏配置
 const searchColumns = computed<SearchFormColumn[]>(() => [
-  { prop: 'keyword', label: t('common.keyword') || '关键字', placeholder: '用户名/IP/控制器/动作' },
+  { prop: 'keyword', label: t('common.keyword') || '关键字', placeholder: t('system.requestLog.placeholder.keyword') },
   {
     prop: 'timeRange',
-    label: '时间范围',
+    label: t('system.requestLog.timeRange'),
     type: 'date-picker',
     props: {
       type: 'daterange',
-      startPlaceholder: '开始时间',
-      endPlaceholder: '结束时间',
+      startPlaceholder: t('system.requestLog.startTime'),
+      endPlaceholder: t('system.requestLog.endTime'),
       valueFormat: 'YYYY-MM-DD HH:mm:ss',
       defaultTime: [new Date(2000, 1, 1, 0, 0, 0), new Date(2000, 1, 1, 23, 59, 59)],
       // 快捷项：最近一周 / 最近一个月（problem #11，统一日期筛选体验）
       shortcuts: [
         {
-          text: '最近一周',
+          text: t('system.requestLog.lastWeek'),
           value: () => {
             const end = new Date()
             const start = new Date()
@@ -91,7 +91,7 @@ const searchColumns = computed<SearchFormColumn[]>(() => [
           },
         },
         {
-          text: '最近一个月',
+          text: t('system.requestLog.lastMonth'),
           value: () => {
             const end = new Date()
             const start = new Date()
@@ -104,17 +104,17 @@ const searchColumns = computed<SearchFormColumn[]>(() => [
   },
   {
     prop: 'status',
-    label: '状态',
+    label: t('system.requestLog.status'),
     type: 'select',
     options: [
-      { label: '成功', value: 'Success' },
-      { label: '失败', value: 'Fail' },
+      { label: t('system.requestLog.result.success'), value: 'Success' },
+      { label: t('system.requestLog.result.fail'), value: 'Fail' },
     ],
-    placeholder: '请选择',
+    placeholder: t('common.placeholder.select'),
   },
   {
     prop: 'method',
-    label: '请求方式',
+    label: t('system.requestLog.method'),
     type: 'select',
     options: [
       { label: 'GET', value: 'GET' },
@@ -123,7 +123,7 @@ const searchColumns = computed<SearchFormColumn[]>(() => [
       { label: 'DELETE', value: 'DELETE' },
       { label: 'PATCH', value: 'PATCH' },
     ],
-    placeholder: '请选择',
+    placeholder: t('common.placeholder.select'),
   },
 ])
 
@@ -210,14 +210,14 @@ function onSortChange({ prop, order }: SortChange) {
 
 // 清理日志
 function deleteCheckAll() {
-  proxy.$confirm('确认要清理30天前的日志吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
+  proxy.$confirm(t('system.requestLog.clearConfirm'), t('common.tips'), {
+    confirmButtonText: t('common.confirm'),
+    cancelButtonText: t('common.cancel'),
     type: 'warning',
   }).then(() => {
     // 调用清理接口
     auditLogApi.apiAdminSystemAuditLogsDelete().then(() => {
-      proxy.$message.success('清理成功')
+      proxy.$message.success(t('system.requestLog.clearSuccess'))
       initData() // 重新加载列表
     })
   }).catch(() => { })
@@ -264,31 +264,31 @@ onMounted(() => {
         <!-- 工具栏 -->
         <template #toolbar-right>
           <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
-            清理日志
+            {{ $t('system.requestLog.clear') }}
           </el-button>
         </template>
 
         <!-- 列定义 -->
         <el-table-column
           type="index"
-          label="序号"
+          :label="$t('system.requestLog.index')"
           width="60"
           align="center"
           fixed="left"
           :index="(i: number) => (p.pageIndex - 1) * p.pageSize + i + 1"
         />
-        <el-table-column prop="userName" label="用户名" width="110" show-overflow-tooltip />
-        <el-table-column prop="ip" label="IP" width="130" />
-        <el-table-column prop="controllerName" label="控制器" width="160" show-overflow-tooltip />
-        <el-table-column prop="actionName" label="动作" width="160" show-overflow-tooltip />
-        <el-table-column prop="method" label="请求方式" width="100">
+        <el-table-column prop="userName" :label="$t('system.requestLog.userName')" width="110" show-overflow-tooltip />
+        <el-table-column prop="ip" :label="$t('system.requestLog.ip')" width="130" />
+        <el-table-column prop="controllerName" :label="$t('system.requestLog.controller')" width="160" show-overflow-tooltip />
+        <el-table-column prop="actionName" :label="$t('system.requestLog.action')" width="160" show-overflow-tooltip />
+        <el-table-column prop="method" :label="$t('system.requestLog.method')" width="100">
           <template #default="scope">
             <el-tag size="small" effect="dark">
               {{ scope.row.method }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column label="状态码" width="90" align="center">
+        <el-table-column :label="$t('system.requestLog.statusCode')" width="90" align="center">
           <template #default="scope">
             <el-tag
               size="small"
@@ -299,32 +299,34 @@ onMounted(() => {
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="path" label="请求路径" min-width="220" show-overflow-tooltip />
+        <el-table-column prop="path" :label="$t('system.requestLog.requestPath')" min-width="220" show-overflow-tooltip />
         <!-- <el-table-column prop="browserInfo" label="浏览器信息" width="160" show-overflow-tooltip /> -->
-        <el-table-column prop="osInfo" label="操作系统" width="120" show-overflow-tooltip />
-        <el-table-column prop="duration" label="耗时" width="90" sortable="custom">
+        <el-table-column prop="osInfo" :label="$t('system.requestLog.os')" width="120" show-overflow-tooltip />
+        <el-table-column prop="duration" :label="$t('system.requestLog.duration')" width="120" sortable="custom">
           <template #default="scope">
             <span :style="{ color: scope.row.duration > 1000 ? 'orange' : 'inherit' }">{{ scope.row.duration }}ms</span>
           </template>
         </el-table-column>
-        <el-table-column label="结果" width="80" align="center">
+        <el-table-column :label="$t('system.requestLog.resultLabel')" width="80" align="center">
           <template #default="scope">
-            <el-tag v-if="scope.row.statusCode && scope.row.statusCode.toString().startsWith('2')" size="small" type="success" effect="dark">
-              成功
-            </el-tag>
-            <el-tag v-else size="small" type="danger" effect="dark">
-              失败
+            <!-- 单一 el-tag 动态 type：避免 v-if/v-else 双分支切换造成瞬时并存帧导致行高抖动 -->
+            <el-tag
+              size="small"
+              :type="String(scope.row.statusCode ?? 0).startsWith('2') ? 'success' : 'danger'"
+              effect="dark"
+            >
+              {{ String(scope.row.statusCode ?? 0).startsWith('2') ? $t('system.requestLog.result.success') : $t('system.requestLog.result.fail') }}
             </el-tag>
           </template>
         </el-table-column>
-        <el-table-column prop="createdTime" label="操作时间" width="160" sortable="custom">
+        <el-table-column prop="createdTime" :label="$t('system.requestLog.createdTime')" width="160" sortable="custom">
           <template #default="scope">
             {{ formatTime(scope.row.createdTime) }}
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="70" fixed="right" align="center">
+        <el-table-column :label="$t('common.operator')" width="110" fixed="right" align="center">
           <template #default="scope">
-            <el-button link type="primary" icon="View" title="查看详情" @click="openDetail(scope.row.id)" />
+            <el-button link type="primary" icon="View" :title="$t('system.requestLog.viewDetail')" @click="openDetail(scope.row.id)" />
           </template>
         </el-table-column>
       </ProTable>

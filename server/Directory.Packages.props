@@ -50,6 +50,9 @@
     <!-- NU1608 抑制的来源：Pomelo 9.0.0 声明依赖 EF Core 9，而本方案已升到 EF Core 10；
          待 Pomelo 发布 EF Core 10 版本后一并升级，并移除 Directory.Build.props 中的 NU1608 抑制 -->
     <PackageVersion Include="Pomelo.EntityFrameworkCore.MySql" Version="9.0.0" />
+    <!-- GHSA-473q-m89c-ghf8（中危）：零配置 TLS 下明文密码可被 MitM 窃取，受影响 <2.6.1；
+         Pomelo 9.0.0 声明的 MySqlConnector 2.4.0 在漏洞范围内，此处钉到修复版 2.6.1 覆盖传递依赖 -->
+    <PackageVersion Include="MySqlConnector" Version="2.6.1" />
   </ItemGroup>
   <ItemGroup Label="ASP.NET Core 扩展（src/Web、src/Contracts、src/Services）">
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />

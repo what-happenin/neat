@@ -6,6 +6,9 @@ using Core.Exceptions;
 using Contracts;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
+using Core.Constants.System;
+using Web.Hosting.Controllers;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Web.Areas.Admin.Controllers.System
 {
@@ -16,11 +19,8 @@ namespace Web.Areas.Admin.Controllers.System
     [Route("api/admin/system/audit-logs")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
-    public class AuditLogController(IAuditLogService auditLogService, IMapper mapper) : ControllerBase
+    public class AuditLogController(IAuditLogService auditLogService, IMapper mapper, ITextProvider textProvider) : AdminControllerBase(textProvider)
     {
-        /// <summary>日志默认保留天数</summary>
-        private const int RetainDays = 30;
-
         private readonly IAuditLogService _auditLogService = auditLogService;
         private readonly IMapper _mapper = mapper;
 
@@ -32,8 +32,7 @@ namespace Web.Areas.Admin.Controllers.System
         [PermissionAuthorize(Permissions.System.Log.View)]
         public async Task<IActionResult> GetList([FromQuery] AuditLogParameter searchParam, [FromQuery] PageParameter pageParam)
         {
-            EnsureOrderValid(searchParam);
-            EnsureFieldsValid(searchParam);
+            EnsureSearchParamValid<AuditLogsDto>(searchParam);
 
             var page = await _auditLogService.GetPagedListAsync(searchParam, pageParam);
             AttachPaginationHeader(page.TotalCount, page.PageSize, page.PageIndex, page.TotalPages);
@@ -62,33 +61,8 @@ namespace Web.Areas.Admin.Controllers.System
         [PermissionAuthorize(Permissions.System.Log.Delete)]
         public async Task<IActionResult> Delete()
         {
-            await _auditLogService.CleanupLogsAsync(RetainDays);
+            await _auditLogService.CleanupLogsAsync(AuditLogConstants.RetainDays);
             return NoContent();
-        }
-
-        private void AttachPaginationHeader(int totalCount, int pageSize, int pageIndex, int totalPages)
-            => Response.Headers.Append("x-pagination", (new
-            {
-                totalCount,
-                pageSize,
-                pageIndex,
-                totalPages
-            }).SerializeJson());
-
-        private static void EnsureFieldsValid(BaseParameter searchParam)
-        {
-            if (!searchParam.Fields.IsPropertyExists<AuditLogsDto>())
-            {
-                throw new ResponseException("请输入正确的属性参数");
-            }
-        }
-
-        private static void EnsureOrderValid(BaseParameter searchParam)
-        {
-            if (searchParam.OrderBy != null && !searchParam.OrderBy.TrimStart('-').IsPropertyExists<AuditLogsDto>())
-            {
-                throw new ResponseException("请输入正确的排序参数");
-            }
         }
     }
 }

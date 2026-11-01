@@ -16,7 +16,7 @@ using Contracts.Modules.Identity;
 namespace Services.Modules.Identity
 {
     /// <summary>
-    /// 岗位服务实现
+    /// 岗位表服务实现
     /// </summary>
     /// <remarks>
     /// 生成代码说明：
@@ -82,7 +82,7 @@ namespace Services.Modules.Identity
         public async Task<PositionDto> GetByIdAsync(long id)
         {
             var entity = await _repository.QueryAsync<Position>(x => x.Id == id)
-                ?? throw new ResponseException($"岗位[{id}]不存在或已删除");
+                ?? throw new ResponseException($"岗位表[{id}]不存在或已删除");
             return _mapper.Map<PositionDto>(entity);
         }
 
@@ -99,7 +99,7 @@ namespace Services.Modules.Identity
         public async Task UpdateAsync(long id, PositionReqDto reqDto)
         {
             var model = await _repository.QueryAsync<Position>(x => x.Id == id)
-                ?? throw new ResponseException($"岗位[{id}]不存在或已删除");
+                ?? throw new ResponseException($"岗位表[{id}]不存在或已删除");
 
             _mapper.Map(reqDto, model);
             if (!await _repository.SaveAsync())
@@ -112,7 +112,7 @@ namespace Services.Modules.Identity
         public async Task PatchAsync(long id, JsonPatchDocument<PositionReqDto> patchDoc)
         {
             var model = await _repository.QueryAsync<Position>(x => x.Id == id)
-                ?? throw new ResponseException($"岗位[{id}]不存在或已删除");
+                ?? throw new ResponseException($"岗位表[{id}]不存在或已删除");
 
             // 主键路径不允许出现在 patch 操作中
             var forbidden = patchDoc.Operations.Any(op =>

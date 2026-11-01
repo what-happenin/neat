@@ -26,6 +26,7 @@ export * from './api/dashboard-api';
 export * from './api/file-asset-api';
 export * from './api/identity-user-api';
 export * from './api/job-api';
+export * from './api/localization-api';
 export * from './api/login-log-api';
 export * from './api/menu-api';
 export * from './api/notify-template-api';

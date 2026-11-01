@@ -14,7 +14,9 @@ namespace IntegrationTests.Data
     /// </summary>
     public static class TestDataFactory
     {
-        /// <summary>基线账号统一密码（来自 SysUserSeeder）。</summary>
+        /// <summary>
+        /// 基线账号统一密码（来自 SysUserSeeder）。
+        /// </summary>
         public const string DefaultPassword = "Qwe!23";
 
         /// <summary>
@@ -76,7 +78,9 @@ namespace IntegrationTests.Data
             return user;
         }
 
-        /// <summary>按列宽截断，避免测试造数触发 nvarchar 截断异常。</summary>
+        /// <summary>
+        /// 按列宽截断，避免测试造数触发 nvarchar 截断异常。
+        /// </summary>
         private static string Truncate(string value, int maxLength)
             => value.Length <= maxLength ? value : value[..maxLength];
     }

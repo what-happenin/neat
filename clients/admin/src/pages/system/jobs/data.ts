@@ -25,10 +25,10 @@ export const jobStatusMeta: Record<number, JobStatusMetaItem> = {
 }
 
 export const jobCategoryMeta: Record<string, string> = {
-  'QO': '题目整理',
-  'DataOrg.SmartRefine': '数据精炼',
+  RegionImport: 'jobs.categoryLabel.regionImport',
 }
 
+/** key 模式与 statusLabel 一致：返回 i18n key，组件负责 t() 翻译 */
 export const getJobCategoryText = (v: string): string => jobCategoryMeta[v] || v
 
 /**

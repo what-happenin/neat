@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
 import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
-import { getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { OAuthLoginRecordApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
@@ -29,6 +30,7 @@ interface OAuthLoginRecordRow {
   规范：PageContainer + SearchForm（Inline）+ ProTable（工具栏靠右）
 */
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const { t } = useI18n()
 const proTableRef = ref<{ clearSelection: () => void }>()
 const loginRecordApi = createApi(OAuthLoginRecordApi)
 
@@ -51,9 +53,9 @@ const datas = reactive<{
 })
 
 // 搜索栏配置（1 个条件 → Inline 单行）
-const searchColumns: SearchFormColumn[] = [
-  { prop: 'keyword', label: '关键字', placeholder: '授权平台/用户名' },
-]
+const searchColumns = computed<SearchFormColumn[]>(() => [
+  { prop: 'keyword', label: t('common.keyword'), placeholder: t('system.oauth.keywordPlaceholder') },
+])
 
 // 初始化数据
 async function initData() {
@@ -88,7 +90,7 @@ function handleSelectionChange(val: OAuthLoginRecordRow[]) {
 function deleteItem(id: number) {
   confirmDelete({
     apiMethod: () => loginRecordApi.apiAdminOauthLoginRecordsIdDelete(id),
-    message: '确认要删除该记录吗？',
+    message: t('system.oauth.tips.deleteConfirm'),
     onSuccess: initData,
   })
 }
@@ -96,13 +98,13 @@ function deleteItem(id: number) {
 // 批量删除
 function deleteCheckAll() {
   if (!datas.multipleSelection.length) {
-    proxy.$message.warning('请选择要删除的记录')
+    proxy.$message.warning(t('system.oauth.tips.selectDelete'))
     return
   }
   const ids = datas.multipleSelection.map(item => item.id)
   confirmDelete({
     apiMethod: () => loginRecordApi.apiAdminOauthLoginRecordsDelete(ids.join(',')),
-    message: '确认要删除该记录吗？',
+    message: t('system.oauth.tips.deleteConfirm'),
     onSuccess: () => {
       proTableRef.value?.clearSelection()
       initData()
@@ -143,28 +145,28 @@ onMounted(() => {
         <!-- 工具栏（统一靠右） -->
         <template #toolbar-right>
           <el-button icon="Back" @click="$nav.linkUrl('/system/oauth/list')">
-            返回
+            {{ $t('common.back') }}
           </el-button>
           <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
-            删除
+            {{ $t('common.delete') }}
           </el-button>
         </template>
 
         <!-- 列定义 -->
         <el-table-column type="selection" width="50" />
-        <el-table-column prop="id" label="ID" width="80" align="center" />
-        <el-table-column prop="oAuthTitle" label="授权平台" width="150" />
-        <el-table-column prop="userName" label="用户名" width="150" />
-        <el-table-column prop="openId" label="绑定值" min-width="120" show-overflow-tooltip />
-        <el-table-column prop="createdTime" label="绑定时间" width="160" />
-        <el-table-column fixed="right" label="操作" width="90" align="center">
+        <el-table-column prop="id" :label="$t('system.oauth.colId')" width="80" align="center" />
+        <el-table-column prop="oAuthTitle" :label="$t('system.oauth.colProvider')" width="150" />
+        <el-table-column prop="userName" :label="$t('system.oauth.colUserName')" width="150" />
+        <el-table-column prop="openId" :label="$t('system.oauth.colOpenId')" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="createdTime" :label="$t('system.oauth.colBindTime')" width="160" />
+        <el-table-column fixed="right" :label="$t('common.operator')" width="110" align="center">
           <template #default="scope">
             <el-button
               size="small"
               type="danger"
               plain
               icon="Delete"
-              title="删除"
+              :title="$t('common.delete')"
               @click="deleteItem(scope.row.id)"
             />
           </template>

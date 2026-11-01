@@ -5,7 +5,7 @@ using Domain.Dtos.Identity;
 namespace Domain.Profiles
 {
     /// <summary>
-    /// 岗位实体 - DTO 映射
+    /// 岗位表实体 - DTO 映射
     /// </summary>
     public class PositionProfile : Profile
     {

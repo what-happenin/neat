@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { FormRules } from 'element-plus'
 import { computed, reactive, ref, watch } from 'vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 
 /** 题目 JSON 模型 */
 type QuestionModel = Record<string, unknown>
@@ -30,6 +31,7 @@ defineEmits<{
   'update:modelValue': [val: QuestionModel]
 }>()
 const formRef = ref()
+const { formLabelWidth } = useFormLabelWidth()
 
 const state = reactive<{
   resultJson: string
@@ -76,7 +78,7 @@ defineExpose({ validate, getData })
       ref="formRef"
       :model="state"
       :rules="rules"
-      label-width="80px"
+      :label-width="formLabelWidth"
       status-icon
       class="form-grid"
     >

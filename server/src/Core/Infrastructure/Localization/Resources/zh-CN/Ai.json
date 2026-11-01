@@ -1,0 +1,6 @@
+{
+  "Ai.Chat.MessagesRequired": "对话消息不能为空",
+  "Ai.Chat.EmptyResponse": "模型未返回有效内容",
+  "Ai.Image.PromptRequired": "图片描述不能为空",
+  "Ai.Service.NotConfigured": "AI 服务未配置，请联系管理员在系统中启用"
+}

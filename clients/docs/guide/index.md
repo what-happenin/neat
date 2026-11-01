@@ -38,3 +38,7 @@ lastUpdated: true
 - [API 契约](frontend/api-contract/)
 - [国际化](frontend/localization/)
 - [HTTP 客户端](frontend/http-client/)
+
+### 参考资源 (Reference)
+
+- [外部参考链接索引](reference/外部参考链接索引.md)

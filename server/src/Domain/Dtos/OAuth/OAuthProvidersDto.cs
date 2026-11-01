@@ -36,11 +36,12 @@ namespace Domain.Dtos.OAuth
     {
         /// <summary>
         /// 平台标识
-        /// qq|wechat
+        /// qq|wechat|github|google
         /// </summary>
         [Display(Name = "平台标识")]
         [Required(ErrorMessage = "{0}不可为空")]
         [StringLength(20)]
+        [RegularExpression("^(qq|wechat|github|google)$", ErrorMessage = "{0}不在支持范围内")]
         public string? Provider { get; set; }
 
         /// <summary>
@@ -50,6 +51,7 @@ namespace Domain.Dtos.OAuth
         [Display(Name = "接口类型")]
         [Required(ErrorMessage = "{0}不可为空")]
         [StringLength(20)]
+        [RegularExpression("^(web|h5|mp|app)$", ErrorMessage = "{0}不在支持范围内")]
         public string? Type { get; set; }
 
         /// <summary>

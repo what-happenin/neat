@@ -25,25 +25,20 @@ namespace Web.Hosting.RateLimit
             // 绑定配置节（供策略 factory 经 IOptionsMonitor 读取，支持热更新）
             services.Configure<RateLimitSettingsOptions>(configuration.GetSection(RateLimitSettingsOptions.SectionName));
 
+            // 限流总开关（RateLimitSettings:Enabled）：false 时不注册任何限流，WebModule 亦不挂载中间件，等同整体关闭
+            if (!(configuration.GetValue<bool?>("RateLimitSettings:Enabled") ?? true))
+            {
+                return services;
+            }
+
             services.AddRateLimiter(options =>
             {
                 // 此处需要解析一次 IOptionsMonitor，供下面策略 factory 逐请求读取当前配置
                 var sp = services.BuildServiceProvider();
                 var monitor = sp.GetRequiredService<IOptionsMonitor<RateLimitSettingsOptions>>();
 
-                // 取当前生效配置：Enabled=false 强制内存实现；Provider=Disabled 则限流整体关闭
-                // （限流关闭时后续不注册任何策略/全局，UseRateLimiter 无操作，所有请求通过）
-                var current = () =>
-                {
-                    var c = monitor.CurrentValue;
-                    if (c != null && c.Provider != null && c.Provider.Trim().Equals("Disabled", StringComparison.OrdinalIgnoreCase))
-                    {
-                        return null;
-                    }
-                    // Enabled=false：即便配了 Redis 也强制 InMemory（语义与 CacheSettings 一致，非关停）
-                    c ??= new RateLimitSettingsOptions();
-                    return c;
-                };
+                // 取当前生效配置（仅用于解析策略额度/窗口；后端内存/Redis 由 CacheSettings:Provider 统一决定，见 WebModule.UseRateLimit）
+                var current = () => monitor.CurrentValue ?? new RateLimitSettingsOptions();
 
                 // 工具：从策略配置取额度窗口，兜底默认
                 static (int Limit, int Window) Resolve(RateLimitSettingsOptions? c, string name, int defaultLimit, int defaultWindow)
@@ -60,24 +55,9 @@ namespace Web.Hosting.RateLimit
                 }
 
                 // 1. 全局兜底（G2）：已认证按 sub，否则按 IP；额度宽于任何端点专策，避免误遮蔽专策
-                //    GlobalLimiter 为 null 时报错，故需显式返回一个通用 limiter；Provider=Disabled 用兜底 limiter 但额度极大不实际拦截
                 options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
                 {
                     var c = current();
-                    if (c == null)
-                    {
-                        // 限流整体关闭：给一个几乎不会触发的超大额度，等于不过滤
-                        return RateLimitPartition.GetFixedWindowLimiter(
-                            "all",
-                            _ => new FixedWindowRateLimiterOptions
-                            {
-                                PermitLimit = int.MaxValue,
-                                Window = TimeSpan.FromDays(1),
-                                QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
-                                QueueLimit = 0
-                            });
-                    }
-
                     var userKey = context.User.Identity?.IsAuthenticated == true
                         ? context.User.FindFirst("sub")?.Value
                         : context.Connection.RemoteIpAddress?.ToString();
@@ -103,12 +83,6 @@ namespace Web.Hosting.RateLimit
                     await context.HttpContext.Response.WriteAsJsonAsync(
                         new ResponseMessage(ErrorCode.ManyRequests, "请求过于频繁，请稍后重试", context.HttpContext));
                 };
-
-                // Provider = Disabled：关闭限流，不再注册任何策略
-                if (current() == null)
-                {
-                    return;
-                }
 
                 // 2. 严格策略：敏感接口（登录、注册、重置等）：每 IP 每窗口 specified（默认 10/分）
                 options.AddPolicy("StrictPolicy", context =>
@@ -170,7 +144,27 @@ namespace Web.Hosting.RateLimit
                         });
                 });
 
-                // 5. 外部回调策略：外部回调类端点（含未来的 Payment 回调；Payment 域当前被模板剪裁，恢复时复用本策略）
+                // 5. 上传策略：图片抓取与上传类端点（30 次/分/用户，按用户分段，配合文件体积限制防批量投毒）
+                options.AddPolicy("UploadPolicy", context =>
+                {
+                    var c = current();
+                    var (limit, window) = Resolve(c, "UploadPolicy", 30, 60);
+                    var userKey = context.User.Identity?.IsAuthenticated == true
+                        ? context.User.FindFirst("sub")?.Value
+                        : context.Connection.RemoteIpAddress?.ToString();
+                    var partitionKey = userKey ?? "unknown";
+                    return RateLimitPartition.GetFixedWindowLimiter(
+                        partitionKey,
+                        _ => new FixedWindowRateLimiterOptions
+                        {
+                            PermitLimit = limit,
+                            Window = TimeSpan.FromSeconds(window),
+                            QueueProcessingOrder = QueueProcessingOrder.OldestFirst,
+                            QueueLimit = 0
+                        });
+                });
+
+                // 6. 外部回调策略：外部回调类端点（含未来的 Payment 回调；Payment 域当前被模板剪裁，恢复时复用本策略）
                 options.AddPolicy("ExternalCallbackPolicy", context =>
                 {
                     var c = current();

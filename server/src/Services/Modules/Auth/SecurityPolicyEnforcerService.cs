@@ -17,12 +17,14 @@ namespace Services.Modules.Auth
         ICacheService cacheService,
         IConfigService configService,
         UserManager<ApplicationUser> userManager,
-        TimeProvider timeProvider) : ISecurityPolicyEnforcer
+        TimeProvider timeProvider,
+        ITextProvider textProvider) : ISecurityPolicyEnforcer
     {
         private readonly ICacheService _cacheService = cacheService;
         private readonly IConfigService _configService = configService;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly TimeProvider _timeProvider = timeProvider;
+        private readonly ITextProvider _textProvider = textProvider;
 
         /// <summary>
         /// 生成防爆破计数键。
@@ -44,7 +46,7 @@ namespace Services.Modules.Auth
             var lockMinutes = await GetLockMinutesAsync();
             if (count >= maxAttempts)
             {
-                throw new ResponseException($"失败次数过多，账户已锁定，请 {lockMinutes} 分钟后重试", ErrorCode.UserLocked);
+                throw new ResponseException(_textProvider.Get("Auth.SecurityPolicy.LockedRetryIn", lockMinutes), ErrorCode.UserLocked);
             }
         }
 
@@ -67,10 +69,15 @@ namespace Services.Modules.Auth
 
             if (user != null)
             {
-                await _userManager.SetLockoutEndDateAsync(user, _timeProvider.GetUtcNow().AddMinutes(lockMinutes));
+                // 自动锁需把 LockoutEnd 落库供列表呈现「自动锁定」状态；
+                // UserManager.SetLockoutEndDateAsync 在 LockoutEnabled=false 时不会写入，
+                // 故先显式置位并 UpdateAsync，避免「登录被拦但列表看不出已锁」。
+                user.LockoutEnabled = true;
+                user.LockoutEnd = _timeProvider.GetUtcNow().AddMinutes(lockMinutes);
+                await _userManager.UpdateAsync(user);
             }
 
-            throw new ResponseException($"失败次数过多，账户已锁定 {lockMinutes} 分钟", ErrorCode.UserLocked);
+            throw new ResponseException(_textProvider.Get("Auth.SecurityPolicy.LockedMinutes", lockMinutes), ErrorCode.UserLocked);
         }
 
         /// <summary>
@@ -81,17 +88,17 @@ namespace Services.Modules.Auth
         {
             if (user.Status == UserAccountStatus.PendingVerification)
             {
-                throw new ResponseException("账户未验证，请验证通过后登录");
+                throw new ResponseException(_textProvider.Get("Auth.SecurityPolicy.PendingVerification"));
             }
 
             if (user.Status == UserAccountStatus.PendingReview)
             {
-                throw new ResponseException("账户待审核，请等待审核后登录");
+                throw new ResponseException(_textProvider.Get("Auth.SecurityPolicy.PendingReview"));
             }
 
             if (user.Status == UserAccountStatus.Disable)
             {
-                throw new ResponseException("账户异常，请联系管理员");
+                throw new ResponseException(_textProvider.Get("Auth.SecurityPolicy.AccountDisabled"));
             }
         }
 

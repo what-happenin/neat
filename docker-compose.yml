@@ -15,11 +15,10 @@ services:
       # 数据持久化挂载
       - ./deploy/data/mssql:/var/opt/mssql
     restart: unless-stopped
-    # 默认不对宿主机/局域网暴露数据库端口：容器网络内（neat-api → neat-sqlserver:1433）已可互通。
-    # 需要从宿主机或局域网直连调试（如 Win11 连接 <服务器IP>,14333）时，取消下面两行注释，
-    # 并在 .env 中按需调整 DB_PORT。
-    # ports:
-    #   - '${DB_PORT:-14333}:1433'
+    # 对宿主机/局域网暴露数据库端口（14333->1433），供开发机凭 SA 账号直连调试。
+    # 本机为内网部署（局域网），风险可控；若上公网请改回注释以保持数据库不对外暴露。
+    ports:
+      - '${DB_PORT:-14333}:1433'
     # 健康检查：1433 端口连通
     healthcheck:
       test: [CMD-SHELL, "bash -c 'echo > /dev/tcp/127.0.0.1/1433' || exit 1"]
@@ -75,12 +74,12 @@ services:
       - Aliyun__Oss__PublicDomain=${ALIYUN_OSS_PUBLIC_DOMAIN:-}
       - Aliyun__Bailian__ApiKey=${ALIYUN_BAILIAN_API_KEY:-}
       - Aliyun__Bailian__BaseUrl=${ALIYUN_BAILIAN_BASE_URL:-https://llm-oddpufo65gcssp2o.cn-beijing.maas.aliyuncs.com}
-      # 缓存配置：Provider=Redis 时启用分布式缓存（默认 InMemory，保持单机行为）
-      - CacheSettings__Enabled=${CACHE_ENABLED:-false}
-      - CacheSettings__Provider=${CACHE_PROVIDER:-InMemory}
+      # 缓存/限流/防重放统一后端：默认 Redis（compose 自带 neat-redis）；本地单机不用 Redis 时可在 .env 设 CACHE_PROVIDER=InMemory
+      - CacheSettings__Enabled=${CACHE_ENABLED:-true}
+      - CacheSettings__Provider=${CACHE_PROVIDER:-Redis}
       - CacheSettings__RedisServer=${REDIS_SERVER:-neat-redis:6379}
       - CacheSettings__InstanceName=${CACHE_INSTANCE_NAME:-Neat:}
-      - CacheSettings__FallbackToInMemory=${CACHE_FALLBACK_TO_INMEMORY:-true}
+      - CacheSettings__FallbackToInMemory=${CACHE_FALLBACK:-false}
     depends_on:
       neat-sqlserver:
         condition: service_healthy

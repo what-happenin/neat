@@ -10,19 +10,29 @@ namespace Core.Constants
     /// </remarks>
     public static class DashboardDefaults
     {
-        /// <summary>统计结果缓存时长（低变化数据 5 分钟即可）</summary>
+        /// <summary>
+        /// 统计结果缓存时长（低变化数据 5 分钟即可）
+        /// </summary>
         public static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(5);
 
-        /// <summary>天数非法时回落的默认值</summary>
+        /// <summary>
+        /// 天数非法时回落的默认值
+        /// </summary>
         public const int DefaultDays = 30;
 
-        /// <summary>趋势统计天数上限（近一年）</summary>
+        /// <summary>
+        /// 趋势统计天数上限（近一年）
+        /// </summary>
         public const int MaxTrendDays = 365;
 
-        /// <summary>健康度统计天数上限</summary>
+        /// <summary>
+        /// 健康度统计天数上限
+        /// </summary>
         public const int MaxHealthDays = 90;
 
-        /// <summary>后端接口健康度默认统计天数</summary>
+        /// <summary>
+        /// 后端接口健康度默认统计天数
+        /// </summary>
         public const int DefaultHealthDays = 7;
     }
 }

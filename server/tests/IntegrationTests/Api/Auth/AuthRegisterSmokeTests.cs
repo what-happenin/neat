@@ -18,10 +18,14 @@ namespace IntegrationTests.Api.Auth
     [Trait("Category", "Smoke")]
     public class AuthRegisterSmokeTests : NeatApiTestBase
     {
-        /// <summary>满足后端强密码正则的测试密码。</summary>
+        /// <summary>
+        /// 满足后端强密码正则的测试密码。
+        /// </summary>
         private const string TestPassword = "P0Smoke!2345";
 
-        /// <summary>账户注册设置接口（管理端，账号设置聚合接口：Register + SecurityPolicy）。</summary>
+        /// <summary>
+        /// 账户注册设置接口（管理端，账号设置聚合接口：Register + SecurityPolicy）。
+        /// </summary>
         private const string AccountConfigPath = "/api/admin/system/config/account";
 
         private const string ReservedUserName = "administrator";
@@ -146,7 +150,9 @@ namespace IntegrationTests.Api.Auth
         private async Task<AccountRegisterConfig> GetRegisterConfigAsync()
             => (await GetAccountConfigAsync()).Register;
 
-        /// <summary>读取账号设置聚合配置（Register + SecurityPolicy）。</summary>
+        /// <summary>
+        /// 读取账号设置聚合配置（Register + SecurityPolicy）。
+        /// </summary>
         private async Task<AccountSettingConfigDto> GetAccountConfigAsync()
         {
             var response = await Client.GetAsync(AccountConfigPath);

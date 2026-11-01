@@ -6,6 +6,7 @@ using Core.Infrastructure.Security.Crypto;
 using Core.Constants;
 using DataAccess.Repositories;
 using Contracts.Modules.Auth;
+using Contracts.Foundation.Config;
 using Domain.Enums.System;
 using Domain.Dtos.OpenApi;
 using Microsoft.AspNetCore.Http;
@@ -17,6 +18,7 @@ using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography;
 using System.Text;
+using Server.Core.Infrastructure.Localization.Abstractions;
 
 namespace Services.Foundation.Security
 {
@@ -35,13 +37,17 @@ namespace Services.Foundation.Security
         UserManager<ApplicationUser> userManager,
         ICacheService cacheService,
         IAuthSessionService authSessionService,
-        OpenApiSecretProtector openApiSecretProtector) : BaseService(repository, cacheService), ITokenService
+        OpenApiSecretProtector openApiSecretProtector,
+        ITextProvider textProvider,
+        IConfigService configService) : BaseService(repository, cacheService), ITokenService
     {
         private readonly IConfiguration _configuration = configuration;
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly IAuthSessionService _authSessionService = authSessionService;
         private readonly OpenApiSecretProtector _openApiSecretProtector = openApiSecretProtector;
+        private readonly ITextProvider _textProvider = textProvider;
+        private readonly IConfigService _configService = configService;
 
         /// <summary>
         /// 刷新Token
@@ -53,11 +59,11 @@ namespace Services.Foundation.Security
             // 走 tracking 查询以避免与 CreateTokenAsync 内 LoadUserForTokenAsync 的跟踪实例冲突。
             var user = await _repository.Query<ApplicationUser>().IgnoreQueryFilters()
                 .FirstOrDefaultAsync(x => !x.IsDeleted && x.RefreshToken == refreshToken)
-                ?? throw new ResponseException("认证失效，请重新登录", ErrorCode.TokenExpired, StatusCodes.Status401Unauthorized);
+                ?? throw new ResponseException(_textProvider.Get("Foundation.Auth.TokenInvalid"), ErrorCode.TokenExpired, StatusCodes.Status401Unauthorized);
 
             if (user.RefreshTokenExpiredTime == null || DateTime.Now > user.RefreshTokenExpiredTime.Value)
             {
-                throw new ResponseException("认证过期，请重新登录", ErrorCode.TokenExpired, StatusCodes.Status401Unauthorized);
+                throw new ResponseException(_textProvider.Get("Foundation.Auth.TokenExpired"), ErrorCode.TokenExpired, StatusCodes.Status401Unauthorized);
             }
 
             return await CreateTokenAsync(user.Id);
@@ -152,13 +158,17 @@ namespace Services.Foundation.Security
             var expiredTime = await UpdateUserLoginInfoAsync(user, refreshToken);
             await RegisterSessionAsync(user, claims, expiredTime);
 
+            // D-4：是否强制改密 = 实体标记 × 账号设置全局开关（安全策略配置，可后台调整）
+            var enableForce = (await _configService.GetAsync<Domain.Dtos.Config.SecurityPolicyConfig>()).EnableForcePasswordChange;
             return new Tokens(accessToken, refreshToken)
             {
-                ForceChangePassword = _configuration.GetValue("IdentitySettings:EnableForcePasswordChange", true) && user.ForceChangePassword
+                ForceChangePassword = enableForce && user.ForceChangePassword
             };
         }
 
-        /// <summary>按用户 ID 加载用户实体，不存在则抛异常（认证链路：绕过数据权限行级过滤）</summary>
+        /// <summary>
+        /// 按用户 ID 加载用户实体，不存在则抛异常（认证链路：绕过数据权限行级过滤）
+        /// </summary>
         private async Task<ApplicationUser> LoadUserForTokenAsync(int userId)
         {
             // 登录成功/刷新令牌后签发令牌的场景等价"认证定位"，不能套用业务行级过滤；
@@ -167,7 +177,7 @@ namespace Services.Foundation.Security
             // 若用 AsNoTracking 则与 ChangeTracker 中已跟踪的同一实体冲突（EF Core IdentityMap 冲突）。
             return await _repository.Query<ApplicationUser>().IgnoreQueryFilters()
                 .FirstOrDefaultAsync(x => !x.IsDeleted && x.Id == userId)
-                ?? throw new ResponseException("用户不存在或已删除");
+                ?? throw new ResponseException(_textProvider.Get("Foundation.Auth.UserNotFound"));
         }
 
         /// <summary>
@@ -198,7 +208,9 @@ namespace Services.Foundation.Security
             return claims;
         }
 
-        /// <summary>登记在线会话（用于"在线设备列表"与"踢出指定设备"）</summary>
+        /// <summary>
+        /// 登记在线会话（用于"在线设备列表"与"踢出指定设备"）
+        /// </summary>
         private async Task RegisterSessionAsync(ApplicationUser user, IList<Claim> claims, DateTime expiredTime)
         {
             var sessionId = claims.FirstOrDefault(static c => c.Type == JwtRegisteredClaimNames.Jti)?.Value;
@@ -221,7 +233,9 @@ namespace Services.Foundation.Security
             }, expiredTime);
         }
 
-        /// <summary>按配置的密钥/签发方/受众构建 JWT 安全令牌对象</summary>
+        /// <summary>
+        /// 按配置的密钥/签发方/受众构建 JWT 安全令牌对象
+        /// </summary>
         private JwtSecurityToken BuildJwtToken(IList<Claim> claims)
         {
             var secret = _configuration[AuthKeys.AuthenticationSecretKey]
@@ -237,7 +251,9 @@ namespace Services.Foundation.Security
             );
         }
 
-        /// <summary>持久化刷新令牌、记录登录次数与最近登录 IP/时间，返回刷新令牌过期时间</summary>
+        /// <summary>
+        /// 持久化刷新令牌、记录登录次数与最近登录 IP/时间，返回刷新令牌过期时间
+        /// </summary>
         private async Task<DateTime> UpdateUserLoginInfoAsync(ApplicationUser user, string refreshToken)
         {
             // 业务落库时间沿用服务器本地时间，避免手写东八区偏移导致容器/跨时区部署出现双重换算。
@@ -260,25 +276,31 @@ namespace Services.Foundation.Security
             var result = await SaveAsync();
             if (!result)
             {
-                throw new ResponseException("获取Token时发生错误");
+                throw new ResponseException(_textProvider.Get("Foundation.Auth.TokenCreationFailed"));
             }
 
             return user.RefreshTokenExpiredTime.Value;
         }
 
-        /// <summary>读取访问令牌有效期（分钟），取自配置 AuthenticationExpiredKey</summary>
+        /// <summary>
+        /// 读取访问令牌有效期（分钟），取自配置 AuthenticationExpiredKey
+        /// </summary>
         private double GetTokenExpiredMinutes()
         {
             return Convert.ToDouble(_configuration[AuthKeys.AuthenticationExpiredKey]);
         }
 
-        /// <summary>读取刷新令牌有效期（天），取自配置 RefreshTokenExpiredKey</summary>
+        /// <summary>
+        /// 读取刷新令牌有效期（天），取自配置 RefreshTokenExpiredKey
+        /// </summary>
         private double GetRefreshTokenExpiredDays()
         {
             return Convert.ToDouble(_configuration[AuthKeys.RefreshTokenExpiredKey]);
         }
 
-        /// <summary>使用密码学安全随机数生成器生成 base64 串（用于刷新令牌）</summary>
+        /// <summary>
+        /// 使用密码学安全随机数生成器生成 base64 串（用于刷新令牌）
+        /// </summary>
         private static string GenerateToken(int size = 32)
         {
             var randomNumber = new byte[size];

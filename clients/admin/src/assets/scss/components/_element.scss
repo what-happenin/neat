@@ -1,11 +1,23 @@
 /*Elment全局样式*/
+
 /* 在表格作用域内直接注入变量，优先于 :root（避免局部主题覆盖）*/
 .el-table {
   --el-table-header-text-color: var(--el-text-color-regular);
 }
 
-/* 表单标签不换行：避免长标签（尤其带问号图标时）折行，统一在此处理 */
+/* 表单标签：宽度口径见 composables/useFormLabelWidth（按语言注入 label-width），
+   这里只保证「单行垂直居中、多行折行不溢出」。
+   注意：不要覆盖 line-height —— Element Plus 用 height/line-height 32px 做垂直居中，
+   改成 1.3 会把文字顶到盒子上沿，标签就与输入框文字错开若干像素。 */
 .el-form-item__label {
+  white-space: normal;
+  align-items: center;
+  height: auto;
+  min-height: 32px;
+}
+
+/* 表格表头不换行：「文字 + 排序箭头」永不折行；列宽不足时横向滚动而非折行（需求-14 · R2） */
+.el-table th .cell {
   white-space: nowrap;
 }
 
@@ -25,6 +37,9 @@
 }
 .el-dialog {
 	min-width: 350px;
+	/* 视口保护：dialog 固定宽度（如 880px）在窄视口下会撑破外层 .el-overlay-dialog
+	   （overflow:auto），产生横向滚动条；用 max-width 让它自动收缩（需求-14）*/
+	max-width: calc(100vw - 32px);
 }
 
 /* 按钮微调：确保 small 按钮足够紧凑 */

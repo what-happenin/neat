@@ -41,6 +41,12 @@ namespace Core.Constants
                 public const string View = "system:devtool:view";
                 public const string CodeGen = "system:devtool:codegen";
                 public const string Components = "system:devtool:components";
+
+                /// <summary>
+                /// 代码生成的一步：真正写文件。
+                /// 与 <see cref="CodeGen"/>（页面访问 + 预览）分开，便于只给"能看不执行"的角色（如审计/演示账号）。
+                /// </summary>
+                public const string CodeGenExecute = "system:devtool:codegen:execute";
             }
 
             public static class Setting

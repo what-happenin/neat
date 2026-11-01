@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -24,6 +24,9 @@
     </PackageReference>
     <PackageReference Include="Oracle.EntityFrameworkCore" />
     <PackageReference Include="Pomelo.EntityFrameworkCore.MySql" />
+    <!-- 覆盖 Pomelo 的传递依赖 MySqlConnector 2.4.0 → 2.6.1（GHSA-473q-m89c-ghf8 修复版），
+         版本统一由 Directory.Packages.props 维护 -->
+    <PackageReference Include="MySqlConnector" />
   </ItemGroup>
 
   <ItemGroup>

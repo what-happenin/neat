@@ -8,6 +8,7 @@ import AreaCascader from '@/components/control/AreaCascader.vue'
 import DateRangePicker from '@/components/control/DateRangePicker.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import Editor from '@/components/control/Editor.vue'
+import IconPicker from '@/components/control/IconPicker.vue'
 import ScopeSelector from '@/components/control/ScopeSelector.vue'
 import TagInput from '@/components/control/TagInput.vue'
 import TreeSelect from '@/components/control/TreeSelect.vue'
@@ -52,6 +53,8 @@ const treeValue = ref<number | null>(null)
 const scopeValue = ref('')
 // AreaCascader 演示（省市区级联）：走真实"行政区划"接口，按级懒加载
 const areaValue = ref('')
+// IconPicker 演示（element-plus 图标网格选择）
+const iconValue = ref('Setting')
 </script>
 
 <template>
@@ -126,6 +129,17 @@ const areaValue = ref('')
           <AreaCascader v-model="areaValue" :depth="3" />
           <div class="value-display">
             Value: {{ areaValue || '(未选择)' }}
+          </div>
+        </el-card>
+      </el-col>
+    </el-row>
+
+    <el-row :gutter="20" class="mt-20">
+      <el-col :span="12">
+        <el-card shadow="hover" header="IconPicker (图标选择)">
+          <IconPicker v-model="iconValue" />
+          <div class="value-display">
+            Value: {{ iconValue || '(未选择)' }}
           </div>
         </el-card>
       </el-col>
