@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { ThemeSize } from '@/stores/theme'
+import { getCurrentInstance } from 'vue'
 import Footer from '@/components/common/Footer.vue'
 import LangSwitch from '@/components/common/LangSwitch.vue'
 import TreeMenu from '@/components/control/TreeMenu.vue'
@@ -33,6 +34,23 @@ const sizeOptions: Array<{ value: ThemeSize, labelKey: string }> = [
 /** 切换全局组件尺寸（ElConfigProvider 联动全站组件，瞬时生效并持久化） */
 function handleSizeChange(size: ThemeSize) {
   themeStore.setSize(size)
+}
+
+/** 组件实例代理（setup 顶层获取；事件回调中不能再调 getCurrentInstance） */
+const instanceProxy = getCurrentInstance()!.proxy as {
+  $nav: { linkUrl: (path: string) => void }
+}
+
+/**
+ * 右上角更多菜单：整行可点（command 路由/退出）。
+ * $nav 为运行时全局属性，直接调用 linkUrl 跳转（与旧版 el-link 行为一致）。
+ */
+function handleMenuCommand(command: string | number | object) {
+  if (command === 'logout') {
+    handleLogout()
+    return
+  }
+  instanceProxy.$nav.linkUrl(String(command))
 }
 </script>
 
@@ -127,31 +145,27 @@ function handleSizeChange(size: ThemeSize) {
                 <h3>{{ datas.adminInfo.userName }}</h3>
               </li>
               <li>
-                <el-dropdown>
+                <el-dropdown trigger="click" @command="handleMenuCommand">
                   <span class="el-dropdown-link">
                     <i><MoreFilled /></i>
                   </span>
                   <template #dropdown>
                     <el-dropdown-menu class="menu-dropdown">
-                      <el-dropdown-item>
-                        <el-link underline="never" icon="House" @click="$nav.linkUrl('/')">
-                          {{ $t('menu.home') }}
-                        </el-link>
+                      <el-dropdown-item command="/">
+                        <el-icon><House /></el-icon>
+                        <span>{{ $t('menu.home') }}</span>
                       </el-dropdown-item>
-                      <el-dropdown-item>
-                        <el-link underline="never" icon="User" @click="$nav.linkUrl('/account/profile')">
-                          {{ $t('menu.profile') }}
-                        </el-link>
+                      <el-dropdown-item command="/account/profile">
+                        <el-icon><User /></el-icon>
+                        <span>{{ $t('menu.profile') }}</span>
                       </el-dropdown-item>
-                      <el-dropdown-item>
-                        <el-link underline="never" icon="Monitor" @click="$nav.linkUrl('/account/sessions')">
-                          {{ $t('menu.sessions') }}
-                        </el-link>
+                      <el-dropdown-item command="/account/sessions">
+                        <el-icon><Monitor /></el-icon>
+                        <span>{{ $t('menu.sessions') }}</span>
                       </el-dropdown-item>
-                      <el-dropdown-item>
-                        <el-link underline="never" icon="SwitchButton" @click="handleLogout">
-                          {{ $t('menu.logout') }}
-                        </el-link>
+                      <el-dropdown-item divided command="logout">
+                        <el-icon><SwitchButton /></el-icon>
+                        <span>{{ $t('menu.logout') }}</span>
                       </el-dropdown-item>
                     </el-dropdown-menu>
                   </template>
@@ -215,6 +229,28 @@ function handleSizeChange(size: ThemeSize) {
 			.theme-check {
 				margin-left: auto;
 				font-size: 14px;
+			}
+		}
+	}
+	/* 右上角更多菜单：图标+文字 flex 直排，整行可点（每项自身承载点击，不再内嵌 el-link） */
+	.menu-dropdown {
+		min-width: 148px;
+		padding: 6px;
+		.el-dropdown-menu__item {
+			display: flex;
+			align-items: center;
+			gap: 8px;
+			height: 34px;
+			line-height: 34px;
+			padding: 0 12px;
+			border-radius: 4px;
+			cursor: pointer;
+			.el-icon {
+				font-size: 15px;
+				color: var(--el-text-color-secondary);
+			}
+			&:hover .el-icon {
+				color: var(--el-color-primary);
 			}
 		}
 	}

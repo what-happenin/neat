@@ -1,3 +1,4 @@
+using System.Reflection;
 using Core.Constants;
 using Core.Infrastructure.Cache;
 using Contracts.Modules.Auth;
@@ -15,6 +16,8 @@ namespace Services.Foundation.Security
     /// 1. 令牌瘦身：权限不再写入 JWT，靠本服务在鉴权时按用户读取
     /// 2. 权限为空的用户也写空列表，避免每次请求都回源数据库（缓存穿透）
     /// 3. 归属 Auth 模块：权限读取与鉴权链路同属动态授权能力
+    /// 4. 超级管理员：直接返回全量权限码（与 PermissionAuthorizationHandler 的角色直通口径一致），
+    ///    保证前端 v-permission 按钮级权限对超管全亮——超管不种 Claims，否则按钮会被前端删掉。
     /// </remarks>
     public class PermissionService(
         Repository repository,
@@ -26,6 +29,11 @@ namespace Services.Foundation.Security
         /// 权限缓存时长（12 小时；角色/权限变更会主动清缓存，此处只做兜底）
         /// </summary>
         private static readonly TimeSpan CacheExpiry = TimeSpan.FromHours(12);
+
+        /// <summary>
+        /// 全量权限码（静态缓存）：反射 Permissions 常量类一次，供超管直通使用
+        /// </summary>
+        private static readonly List<string> AllPermissionCodes = CollectAllPermissionCodes();
 
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
@@ -86,7 +94,8 @@ namespace Services.Foundation.Security
         }
 
         /// <summary>
-        /// 回源：用户角色 → 角色声明的取值集合（去重、忽略大小写）
+        /// 回源：用户角色 → 角色声明的取值集合（去重、忽略大小写）；
+        /// 超级管理员按角色名直通，返回全量权限码（与后端鉴权口径一致，保证前端按钮全亮）。
         /// </summary>
         private async Task<List<string>> LoadPermissionsAsync(int userId)
         {
@@ -102,6 +111,12 @@ namespace Services.Foundation.Security
                 return [];
             }
 
+            // 超级管理员直通：不种 Claims，直接返回全量权限码
+            if (roleNames.Any(static r => string.Equals(r, RoleNames.SuperAdmin, StringComparison.OrdinalIgnoreCase)))
+            {
+                return AllPermissionCodes;
+            }
+
             var rolesWithClaims = await _roleManager.Roles
                 .AsNoTracking()
                 .Where(static role => role.Name != null)
@@ -115,6 +130,51 @@ namespace Services.Foundation.Security
                 .Where(static claimValue => !string.IsNullOrWhiteSpace(claimValue))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList()!;
+        }
+
+        /// <summary>
+        /// 反射收集 Permissions 常量类下所有权限码（静态缓存，进程内仅执行一次）。
+        /// 覆盖 Permissions 及其 partial 分部类（Identity/System/Notification/OAuth/OpenApi 等）。
+        /// </summary>
+        private static List<string> CollectAllPermissionCodes()
+        {
+            var result = new List<string>();
+            var flags = BindingFlags.Public | BindingFlags.Static | BindingFlags.FlattenHierarchy;
+
+            // 递归遍历嵌套类（模块静态类 → 功能类）：收集 `public const string` 字段值
+            var rootTypes = typeof(Permissions).GetNestedTypes(BindingFlags.Public);
+            foreach (var moduleType in rootTypes)
+            {
+                CollectFromType(moduleType, result, flags);
+            }
+
+            return result
+                .Where(static v => !string.IsNullOrWhiteSpace(v))
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList();
+        }
+
+        /// <summary>
+        /// 递归收集某个类型及其嵌套类型中的字符串常量权限码
+        /// </summary>
+        private static void CollectFromType(Type type, List<string> acc, BindingFlags flags)
+        {
+            foreach (var field in type.GetFields(flags))
+            {
+                if (field.FieldType == typeof(string) && field.IsLiteral)
+                {
+                    var value = field.GetRawConstantValue() as string;
+                    if (!string.IsNullOrWhiteSpace(value))
+                    {
+                        acc.Add(value!);
+                    }
+                }
+            }
+
+            foreach (var nested in type.GetNestedTypes(BindingFlags.Public))
+            {
+                CollectFromType(nested, acc, flags);
+            }
         }
     }
 }

@@ -37,6 +37,9 @@
 }
 .el-dialog {
 	min-width: 350px;
+	/* 视口保护：dialog 固定宽度（如 880px）在窄视口下会撑破外层 .el-overlay-dialog
+	   （overflow:auto），产生横向滚动条；用 max-width 让它自动收缩（需求-14）*/
+	max-width: calc(100vw - 32px);
 }
 
 /* 按钮微调：确保 small 按钮足够紧凑 */

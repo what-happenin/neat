@@ -51,6 +51,12 @@ namespace Services.Modules.System
             "server/src/", "clients/admin/src/", "database/scripts/"
         ];
 
+        /// <summary>
+        /// 无 BOM 的 UTF-8 编码：避免生成文件带字节序标记，
+        /// 否则 eslint 的 unicode-bom 规则会报错（前端产物 lint 门禁）。
+        /// </summary>
+        private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
+
         public CodeGenService(IWebHostEnvironment env, ITextProvider textProvider)
         {
             _env = env;
@@ -488,6 +494,8 @@ namespace Services.Modules.System
             scriptObject.Add("HasRequired", table.HasRequired);
             // 唯一字段（用户勾选，生成 ExistsAsync 防重校验）
             scriptObject.Add("UniqueFields", config.UniqueFields ?? []);
+            // 表单字段数：代码生成的前端编辑页按字段量选弹窗宽度档（>=12 用 DIALOG_WIDTH.xl，否则 lg）
+            scriptObject.Add("FieldCount", table.Fields.Count(x => !x.IsAuditField && !x.IsPrimaryKey));
 
             var context = new TemplateContext();
             context.PushGlobal(scriptObject);
@@ -622,7 +630,7 @@ namespace Services.Modules.System
                 var existing = File.ReadAllText(genAbs);
                 if (!existing.Contains($"public static class {table.FeatureName}", StringComparison.Ordinal))
                 {
-                    File.WriteAllText(genAbs, AppendPermissionFragment(existing, module, fragment), Encoding.UTF8);
+                    File.WriteAllText(genAbs, AppendPermissionFragment(existing, module, fragment), Utf8NoBom);
                 }
             }
             else
@@ -794,7 +802,7 @@ namespace Services.Modules.System
             if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
                 Directory.CreateDirectory(dir);
 
-            File.WriteAllText(target, content, Encoding.UTF8);
+            File.WriteAllText(target, content, Utf8NoBom);
         }
 
         /// <summary>

@@ -5,7 +5,9 @@ import type { {{ FeatureName }}ReqDto } from '@/api/generated/system'
 import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
 import { createApi } from '@/api/client-factory'
 import { {{ FeatureName }}Api } from '@/api/generated/system'
+import { DIALOG_WIDTH } from '@/constants/layout'
 import PageForm from '@/components/layout/PageForm.vue'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 
 /** 补上 element-plus 全局属性类型（项目未引入 element-plus/global） */
 type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
@@ -45,6 +47,7 @@ const {{ FeatureCamel }}Api = createApi({{ FeatureName }}Api)
 // ---------------------------------------------------------------------------
 
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const { formLabelWidth } = useFormLabelWidth()
 const formRef = ref<FormInstance | null>(null)
 const dialogVisible = computed({
   get: () => props.modelValue,
@@ -160,77 +163,79 @@ onMounted(async () => {
       v-model="dialogVisible"
       :title="dialogTitle"
       top="15vh"
-      width="720px"
+      :width="DIALOG_WIDTH.{{ if FieldCount >= 12 }}xl{{ else }}lg{{ end }}"
       append-to-body
       destroy-on-close
       @closed="handleClosed"
     >
       <PageForm pure>
-        <el-form ref="formRef" :model="datas.model" :rules="datas.rules" label-width="120px" @submit.prevent>
-          <el-row :gutter="20">
+        <el-form ref="formRef" :model="datas.model" :rules="datas.rules" :label-width="formLabelWidth" @submit.prevent>
+          <div class="form-wrapper">
+            <el-row :gutter="20">
 {{- for field in Fields }}
 {{- if field.ClrType == "bool" || field.ControlType == "switch" }}
-            <el-col :span="12">
-              <el-form-item :label="'{{ field.Comment }}'" prop="{{ field.CamelName }}">
-                <el-switch v-model="datas.model.{{ field.CamelName }}" :active-value="true" :inactive-value="false" />
-              </el-form-item>
-            </el-col>
+              <el-col :span="12">
+                <el-form-item label="{{ field.Comment }}" prop="{{ field.CamelName }}">
+                  <el-switch v-model="datas.model.{{ field.CamelName }}" :active-value="true" :inactive-value="false" />
+                </el-form-item>
+              </el-col>
 {{- else if field.ControlType == "number" || field.ControlType == "int" }}
-            <el-col :span="12">
-              <el-form-item :label="'{{ field.Comment }}'" prop="{{ field.CamelName }}">
-                <el-input-number
-                  v-model="datas.model.{{ field.CamelName }}"
-                  :min="0"
-                  :precision="0"
-                  style="width: 100%"
-                />
-              </el-form-item>
-            </el-col>
+              <el-col :span="12">
+                <el-form-item label="{{ field.Comment }}" prop="{{ field.CamelName }}">
+                  <el-input-number
+                    v-model="datas.model.{{ field.CamelName }}"
+                    :min="0"
+                    :precision="0"
+                    style="width: 100%"
+                  />
+                </el-form-item>
+              </el-col>
 {{- else if field.ControlType == "date" }}
-            <el-col :span="12">
-              <el-form-item :label="'{{ field.Comment }}'" prop="{{ field.CamelName }}">
-                <el-date-picker
-                  v-model="datas.model.{{ field.CamelName }}"
-                  type="date"
-                  value-format="YYYY-MM-DD"
-                  style="width: 100%"
-                />
-              </el-form-item>
-            </el-col>
+              <el-col :span="12">
+                <el-form-item label="{{ field.Comment }}" prop="{{ field.CamelName }}">
+                  <el-date-picker
+                    v-model="datas.model.{{ field.CamelName }}"
+                    type="date"
+                    value-format="YYYY-MM-DD"
+                    style="width: 100%"
+                  />
+                </el-form-item>
+              </el-col>
 {{- else if field.ControlType == "datetime" }}
-            <el-col :span="12">
-              <el-form-item :label="'{{ field.Comment }}'" prop="{{ field.CamelName }}">
-                <el-date-picker
-                  v-model="datas.model.{{ field.CamelName }}"
-                  type="datetime"
-                  value-format="YYYY-MM-DD HH:mm:ss"
-                  style="width: 100%"
-                />
-              </el-form-item>
-            </el-col>
+              <el-col :span="12">
+                <el-form-item label="{{ field.Comment }}" prop="{{ field.CamelName }}">
+                  <el-date-picker
+                    v-model="datas.model.{{ field.CamelName }}"
+                    type="datetime"
+                    value-format="YYYY-MM-DD HH:mm:ss"
+                    style="width: 100%"
+                  />
+                </el-form-item>
+              </el-col>
 {{- else if field.ControlType == "textarea" }}
-            <el-col :span="12">
-              <el-form-item :label="'{{ field.Comment }}'" prop="{{ field.CamelName }}">
-                <el-input
-                  v-model="datas.model.{{ field.CamelName }}"
-                  type="textarea"
-                  :rows="3"
-                  placeholder="请输入{{ field.Comment }}"
-                />
-              </el-form-item>
-            </el-col>
+              <el-col :span="12">
+                <el-form-item label="{{ field.Comment }}" prop="{{ field.CamelName }}">
+                  <el-input
+                    v-model="datas.model.{{ field.CamelName }}"
+                    type="textarea"
+                    :rows="3"
+                    placeholder="请输入{{ field.Comment }}"
+                  />
+                </el-form-item>
+              </el-col>
 {{- else }}
-            <el-col :span="12">
-              <el-form-item :label="'{{ field.Comment }}'" prop="{{ field.CamelName }}">
-                <el-input
-                  v-model="datas.model.{{ field.CamelName }}"
-                  placeholder="请输入{{ field.Comment }}"
-                />
-              </el-form-item>
-            </el-col>
+              <el-col :span="12">
+                <el-form-item label="{{ field.Comment }}" prop="{{ field.CamelName }}">
+                  <el-input
+                    v-model="datas.model.{{ field.CamelName }}"
+                    placeholder="请输入{{ field.Comment }}"
+                  />
+                </el-form-item>
+              </el-col>
 {{- end }}
 {{- end }}
-          </el-row>
+            </el-row>
+          </div>
         </el-form>
       </PageForm>
 
@@ -250,4 +255,10 @@ onMounted(async () => {
 
 <style scoped lang="scss">
 @use "@/assets/scss/utils/tokens" as *;
+
+/* 抵消 el-row gutter 的负外边距，避免弹窗内出现横向滚动条（弹窗 body 无内边距） */
+.form-wrapper {
+  padding: 0 10px;
+  box-sizing: border-box;
+}
 </style>

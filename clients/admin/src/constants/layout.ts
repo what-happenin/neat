@@ -13,7 +13,7 @@ export const DEFAULT_PAGE_SIZE = 10
 /** 分页每页条数可选项 */
 export const PAGE_SIZE_OPTIONS = [10, 20, 50]
 
-/** 弹窗宽度三档（编辑表单统一走这里，不要各页随手写 width） */
+/** 弹窗宽度四档（编辑表单统一走这里，不要各页随手写 width） */
 export const DIALOG_WIDTH = {
   /** 确认框 / 单字段 */
   sm: 520,
@@ -21,6 +21,8 @@ export const DIALOG_WIDTH = {
   md: 720,
   /** 两列表单 / 字段较多 */
   lg: 880,
+  /** 大表单（字段数 ≥ 12，如代码生成的多字段编辑页） */
+  xl: 1040,
 }
 
 /** 表格时间列统一格式 */

@@ -4,7 +4,7 @@ using Domain.Abstractions.Dtos;
 namespace Domain.Dtos.Identity
 {
     /// <summary>
-    /// 岗位（显示）DTO
+    /// 岗位表（显示）DTO
     /// </summary>
     public class PositionDto : PositionReqDto
     {
@@ -22,7 +22,7 @@ namespace Domain.Dtos.Identity
     }
 
     /// <summary>
-    /// 岗位（新增/修改）DTO
+    /// 岗位表（新增/修改）DTO
     /// </summary>
     public class PositionReqDto
     {
@@ -66,7 +66,7 @@ namespace Domain.Dtos.Identity
     }
 
     /// <summary>
-    /// 岗位查询参数
+    /// 岗位表查询参数
     /// </summary>
     public class PositionParameter : BaseParameter
     {

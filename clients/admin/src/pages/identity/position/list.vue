@@ -4,7 +4,6 @@ import type { PositionDto } from '@/api/generated/system'
 import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
 import type { SortChange } from '@/composables/useListHelpers'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
-import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { PositionApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
@@ -33,14 +32,13 @@ const positionApi = createApi(PositionApi)
 //    `pnpm gen:system`（刷新 generated 契约）后，对照实际方法名修正，否则编译报错/运行时报错。
 // 3. 表格列、搜索栏、面包屑按需调整。
 // ---------------------------------------------------------------------------
-// 岗位 列表页（CodeGen 生成，内联中文）
+// 岗位表 列表页（CodeGen 生成，内联中文）
 // 替换规则：方法名形如 apiAdminIdentityPositionsGet / ...IdPatch / ... 等。
 // ---------------------------------------------------------------------------
 
 const DEFAULT_ORDER_BY = 'Id' // 默认排序
 
 const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
-const { t } = useI18n()
 const proTableRef = ref<ProTableExposed>()
 
 const { confirmDelete } = useConfirmDelete(proxy)
@@ -68,8 +66,8 @@ const datas = reactive<{
 
 // 搜索栏配置
 const searchColumns = computed<SearchFormColumn[]>(() => [
-  { prop: 'keyword', label: t('identity.position.name'), placeholder: t('identity.position.placeholder.keyword') },
-  { prop: 'isActive', label: t('identity.position.field.status'), type: 'select', options: [{ label: t('common.status.enable'), value: 1 }, { label: t('common.status.disable'), value: 0 }], placeholder: t('common.placeholder.select') },
+  { prop: 'keyword', label: '岗位表名称', placeholder: '请输入关键字' },
+  { prop: 'isActive', label: '状态', type: 'select', options: [{ label: '启用', value: 1 }, { label: '禁用', value: 0 }], placeholder: '请选择' },
 ])
 
 // 初始化/刷新列表
@@ -138,10 +136,9 @@ function deleteItem(id: number) {
 
 // 批量删除
 function deleteCheckAll() {
-  // 选中行 id 可能为 undefined，过滤后再提交（接口参数为 number[]）
-  const ids = datas.multipleSelection.map(x => x.id).filter((id): id is number => id != null)
+  const ids = datas.multipleSelection.map(x => x.id)
   if (!ids.length) {
-    proxy.$message.warning(t('identity.position.tips.selectDelete'))
+    proxy.$message.warning('请先选择要删除的记录')
     return
   }
   confirmDelete({
@@ -172,7 +169,7 @@ onMounted(() => initData())
 </script>
 
 <template>
-  <PageContainer>
+  <PageContainer :breadcrumbs="[{ title: '系统设置' }, { title: '岗位表管理' }]">
     <el-card shadow="never" class="search-card">
       <SearchForm
         v-model="datas.searchParam"
@@ -199,10 +196,10 @@ onMounted(() => initData())
         <!-- 生成说明 >>> 以下表格列按需微调（展示字段 / 宽度 / 行内快改控件） -->
         <template #toolbar-right>
           <el-button type="primary" icon="Plus" @click="openAdd">
-            {{ $t('common.add') }}
+            新增
           </el-button>
           <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
-            {{ $t('common.delete') }}
+            删除
           </el-button>
         </template>
 
@@ -212,21 +209,21 @@ onMounted(() => initData())
             <span class="grey" v-text="scope.row.id" />
           </template>
         </el-table-column>
-        <el-table-column :label="$t('identity.position.name')" prop="name" min-width="140" />
-        <el-table-column :label="$t('identity.position.code')" prop="code" min-width="140" />
-        <el-table-column :label="$t('identity.position.description')" prop="description" min-width="140" />
-        <el-table-column :label="$t('identity.position.sortOrder')" prop="sortOrder" min-width="140" />
-        <el-table-column :label="$t('identity.position.field.status')" prop="isActive" min-width="140" />
-        <el-table-column prop="createdTime" :label="$t('common.createdTime')" width="180" sortable="custom" />
-        <el-table-column fixed="right" :label="$t('common.operator')" width="120">
+        <el-table-column label="岗位名称" prop="name" min-width="140" />
+        <el-table-column label="岗位编码" prop="code" min-width="140" />
+        <el-table-column label="岗位描述" prop="description" min-width="140" />
+        <el-table-column label="显示排序" prop="sortOrder" min-width="140" />
+        <el-table-column label="状态" prop="isActive" min-width="140" />
+        <el-table-column prop="createdTime" label="创建时间" width="180" sortable="custom" />
+        <el-table-column fixed="right" label="操作" width="120">
           <template #default="scope">
-            <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
+            <el-button size="small" icon="Edit" title="编辑" @click="openEdit(scope.row.id)" />
             <el-button
               size="small"
               plain
               type="danger"
               icon="Delete"
-              :title="$t('common.delete')"
+              title="删除"
               @click="deleteItem(scope.row.id)"
             />
           </template>

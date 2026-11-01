@@ -11,7 +11,7 @@ using Web.Filters;
 namespace Web.Areas.Admin.Controllers.Identity
 {
     /// <summary>
-    /// 岗位管理 API（岗位管理）
+    /// 岗位表管理 API（岗位表管理）
     /// </summary>
     [Area("Admin")]
     [Route("/api/admin/identity/positions")]
@@ -39,7 +39,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         }
 
         /// <summary>
-        /// 分页查询岗位
+        /// 分页查询岗位表
         /// </summary>
         // 分页头：沿用项目通用 SerializeJson 扩展（OpenApiClient/LoginLog 同款），避免额外类型依赖
         [HttpGet]
@@ -60,7 +60,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         }
 
         /// <summary>
-        /// 按 ID 查询岗位
+        /// 按 ID 查询岗位表
         /// </summary>
         [HttpGet("{id:long}")]
         [PermissionAuthorize(Permissions.Identity.Position.View)]
@@ -73,7 +73,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         }
 
         /// <summary>
-        /// 新增岗位
+        /// 新增岗位表
         /// </summary>
         [HttpPost]
         [PermissionAuthorize(Permissions.Identity.Position.Add)]
@@ -86,7 +86,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         }
 
         /// <summary>
-        /// 更新岗位
+        /// 更新岗位表
         /// </summary>
         [HttpPut("{id:long}")]
         [PermissionAuthorize(Permissions.Identity.Position.Edit)]
@@ -99,7 +99,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         }
 
         /// <summary>
-        /// 局部更新岗位（JSON Patch，供行内快改用）
+        /// 局部更新岗位表（JSON Patch，供行内快改用）
         /// </summary>
         [HttpPatch("{id:long}")]
         [PermissionAuthorize(Permissions.Identity.Position.Edit)]
@@ -112,7 +112,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         }
 
         /// <summary>
-        /// 删除岗位（单个）
+        /// 删除岗位表（单个）
         /// </summary>
         [HttpDelete("{id:long}")]
         [PermissionAuthorize(Permissions.Identity.Position.Delete)]
@@ -125,7 +125,7 @@ namespace Web.Areas.Admin.Controllers.Identity
         }
 
         /// <summary>
-        /// 批量删除岗位
+        /// 批量删除岗位表
         /// </summary>
         [HttpDelete("batch")]
         [PermissionAuthorize(Permissions.Identity.Position.Delete)]
