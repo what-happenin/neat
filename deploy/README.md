@@ -203,5 +203,6 @@ openssl rand -base64 24          # 生成 DB_PASSWORD / JWT_SECRET_KEY，每次�
 
 ## 端口暴露 (Ports)
 
-- `neat-sqlserver` 与 `neat-gateway` 的 `ports` 默认**注释掉**，仅容器网络内互通（`neat-api → neat-sqlserver:1433`）。
-- 需要从宿主机或局域网直连数据库调试时，取消 `docker-compose.yml` 中对应 `ports` 注释，并按需调整 `.env` 的 `DB_PORT`。
+- `neat-sqlserver`：默认开放 `14333 -> 1433`（`.env` 的 `DB_PORT` 可调），供开发机从局域网直连调试（内网部署，风险可控）。若上公网请改回注释以保持数据库不对外暴露。
+- `neat-gateway` 与 `neat-redis`：`ports` 默认**注释掉**，仅容器网络内互通（`neat-api → neat-sqlserver:1433`、`→ neat-redis:6379`）。
+- 端口由测试环境 overlay `deploy/compose/docker-compose.test.yml` 额外暴露 `18080` / `18081`（网关），数据库端口沿用主 compose 的 `14333`。
