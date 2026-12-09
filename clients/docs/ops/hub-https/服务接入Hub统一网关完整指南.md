@@ -16,9 +16,9 @@ lastUpdated: true
 
 对于单台服务器部署，**接入 Hub (方案 A)** 是最优解。
 
-*   **极简架构**: 不需要为 Neat 单独运行 FRP 客户端。
-*   **证书复用**: 直接使用 Hub 已有的 `*.hongjy.cn` 泛域名证书，Neat 无需单独申请。
-*   **内网高速**: 服务间通过 Docker 网络 (`hub_network`) 直接通信，延迟最低。
+* **极简架构**: 不需要为 Neat 单独运行 FRP 客户端。
+* **证书复用**: 直接使用 Hub 已有的 `*.hongjy.cn` 泛域名证书，Neat 无需单独申请。
+* **内网高速**: 服务间通过 Docker 网络 (`hub_network`) 直接通信，延迟最低。
 
 ---
 
@@ -30,8 +30,9 @@ lastUpdated: true
 
 **目标**: 确保 Neat 的网关容器 (`neat-gateway`) 加入了 Hub 的网络。
 
-1.  打开 `neat/docker-compose.yml`。
-2.  检查底部的 `networks` 定义：
+1. 打开 `neat/docker-compose.yml`。
+2. 检查底部的 `networks` 定义：
+
     ```yaml
     networks:
       app-net:
@@ -39,7 +40,9 @@ lastUpdated: true
       hub_network: # 必须有这个
         external: true # 必须声明为外部网络
     ```
-3.  检查 `neat-gateway` 服务的 `networks`：
+
+3. 检查 `neat-gateway` 服务的 `networks`：
+
     ```yaml
     services:
       neat-gateway:
@@ -53,8 +56,8 @@ lastUpdated: true
 
 **目标**: 告诉 Hub 的 Nginx 如何转发流量给 Neat。
 
-1.  登录服务器，进入 **Hub 项目目录** (通常是 `~/hub`)。
-2.  在 `nginx/conf/` 目录下创建 `neat.conf` (如果存在则覆盖)。
+1. 登录服务器，进入 **Hub 项目目录** (通常是 `~/hub`)。
+2. 在 `nginx/conf/` 目录下创建 `neat.conf` (如果存在则覆盖)。
 
 **参考配置内容**:
 
@@ -121,8 +124,8 @@ server {
 
 **目标**: 将公网请求转发到 Hub 服务器。
 
-1.  进入 **Hub 项目目录**。
-2.  编辑 `services/frp-client/frpc.ini`，添加 Neat 的 HTTP 穿透配置：
+1. 进入 **Hub 项目目录**。
+2. 编辑 `services/frp-client/frpc.ini`，添加 Neat 的 HTTP 穿透配置：
 
 ```ini
 # ... 其他配置 ...
@@ -136,7 +139,7 @@ custom_domains = neat.hongjy.cn,admin.neat.hongjy.cn
 
 *注意：HTTPS (443端口) 通常由 Hub 的通用 TCP 转发规则处理，无需单独配置。*
 
-3.  **重启 FRP 客户端**以生效：
+3. **重启 FRP 客户端**以生效：
 
 ```bash
 docker compose restart frp-client
@@ -201,19 +204,19 @@ docker logs --tail=50 hub-nginx
 ```
 
 **常见报错关键词**:
-*   `host not found in upstream "neat-gateway"`: 说明 Nginx 解析不到 `neat-gateway` 这个域名。
-    *   **解决**: 检查 Neat 容器是否运行？是否加入了 `hub_network`？
-*   `Connection refused`: 说明解析到了 IP，但端口不通。
-    *   **解决**: 检查 Neat 容器是否暴露了 80 端口？
+* `host not found in upstream "neat-gateway"`: 说明 Nginx 解析不到 `neat-gateway` 这个域名。
+    * **解决**: 检查 Neat 容器是否运行？是否加入了 `hub_network`？
+* `Connection refused`: 说明解析到了 IP，但端口不通。
+    * **解决**: 检查 Neat 容器是否暴露了 80 端口？
 
 #### 场景 B: 访问域名跳到了博客 (Default Server)
 
 这通常意味着 Nginx 没有匹配到你的域名配置。
 
 **检查**:
-1.  确认 `neat.conf` 文件是否在 `hub/nginx/conf/` 目录下。
-2.  检查 `neat.conf` 里的 `server_name` 是否拼写正确 (例如把 `admin.neat` 写成了 `neat.admin`)。
-3.  确认是否执行了 `nginx -s reload`。
+1. 确认 `neat.conf` 文件是否在 `hub/nginx/conf/` 目录下。
+2. 检查 `neat.conf` 里的 `server_name` 是否拼写正确 (例如把 `admin.neat` 写成了 `neat.admin`)。
+3. 确认是否执行了 `nginx -s reload`。
 
 ### 3.2 网络连通性测试 (高级)
 

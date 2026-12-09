@@ -10,5 +10,6 @@ lastUpdated: true
 
 ## 目录
 
-- [hangfire-integration](./Hangfire集成指南.md)
-- [refactoring-plan](./Hangfire架构重构与优化方案.md)
+- [Hangfire 集成指南](./Hangfire集成指南.md)
+
+> **归档说明（2026-11）**：历史重构方案《Hangfire 架构重构与优化方案》已移入 `inbox/archive/` 留存。

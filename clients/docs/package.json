@@ -5,9 +5,11 @@
   "description": "Neat Project Documentation",
   "scripts": {
     "dev": "vitepress dev . --port 5184 --open",
-    "lint:md": "markdownlint-cli2 \"**/*.md\" || exit 0",
+    "lint:md": "markdownlint-cli2 \"**/*.md\" \"!node_modules/**\" \"!**/node_modules/**\" || exit 0",
     "check:docs": "node ../../scripts/build/check-docs.mjs",
-    "build": "pnpm lint:md && node ../../scripts/build/check-docs.mjs && vitepress build .",
+    "check:govern": "node ../../scripts/docs/check-links-freshness.mjs",
+    "sync:api": "node ../../scripts/docs/sync-api-docs.mjs",
+    "build": "pnpm lint:md && node ../../scripts/build/check-docs.mjs && node ../../scripts/docs/check-links-freshness.mjs && vitepress build .",
     "preview": "vitepress preview ."
   },
   "devDependencies": {

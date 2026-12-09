@@ -10,6 +10,8 @@ lastUpdated: true
 > **创建日期**: 2025-12-22
 > **基于**: 02_架构设计方案.md
 > **调整原因**: 适配 EDUA 项目实际架构（无仓储层）
+>
+> **⚠️ 历史方案定位（2026-11）**：本文是 EDUA 时代的适配方案记录，路径/结构表述已在 2026-11 治理中按当前代码对齐（`edua/Server` → `server/src`、`Common/Infrastructure` → `Core/Infrastructure`）。当前通用导入导出能力请以《[多格式导出支持.md](./多格式导出支持.md)》为准。
 
 ---
 
@@ -312,7 +314,7 @@ edua/Server/
 
 **关键调整**：
 
-- ✅ Excel 功能放在 `Common/Infrastructure/Excel`（基础设施）
+- ✅ Excel 功能放在 `server/src/Core/Infrastructure/IO`（基础设施）
 - ✅ 不创建单独的 `Export/Import` 文件夹，改为 `Services`
 - ✅ 业务逻辑在 `Services/Testing/QuestionService.cs`
 
@@ -490,7 +492,7 @@ public async Task<IActionResult> Export([FromQuery] QuestionParameter searchPara
 | 方面 | 原方案 | 适配方案 |
 | ------ | -------- | --------- |
 | **数据查询** | Repository | Service 直接用 DbContext |
-| **Excel 位置** | 独立模块 | Common/Infrastructure/Excel |
+| **Excel 位置** | 独立模块 | server/src/Core/Infrastructure/IO |
 | **调用关系** | Controller → Service → Exporter | Controller → Service + Exporter |
 | **数据权限** | 在 Repository | 在 Service 的 BuildQuery 中 |
 | **职责分离** | 多层 | 简化，但职责清晰 |
@@ -1010,24 +1012,18 @@ var columns = QuestionExportConfig.GetColumns(_localizer);
 ### 关键文件清单
 
 ```
-edua/Server/
-├── Common/Infrastructure/IO/Excel/    # ✅ 实际目录
+server/src/Core/Infrastructure/IO/    # ✅ 实际目录（2026-11 现状）
 │   ├── Abstractions/
-│   │   ├── IExcelExporter.cs         # ✅ 已完成
-│   │   └── IExcelImporter.cs         # ✅ 已完成
+│   │   ├── IDataExporter.cs          # ✅ 已完成
+│   │   └── IDataImporter.cs          # ✅ 已完成
 │   ├── Services/
 │   │   ├── ExcelExportService.cs     # ✅ 已完成
-│   │   └── ExcelImportService.cs     # ✅ 已完成
+│   │   ├── ExcelImportService.cs     # ✅ 已完成
+│   │   ├── CsvExportService.cs       # ✅ 已完成
+│   │   └── ZipCompressionService.cs  # ✅ 已完成
 │   └── Models/
-│       ├── ExportResult.cs           # ✅ 已完成
-│       └── ImportResult.cs           # ✅ 已完成
-├── Model/ViewModels/Testing/
-│   └── QuestionDto.cs                # ✅ 已添加配置类
-├── Services/Testing/
-│   └── QuestionService.cs            # ✅ 已添加方法
-├── API/Controllers/Testing/
-│   └── QuestionController.cs         # ✅ 已添加 3 个接口
-└── API/Program.cs                    # ✅ 已注册服务
+│       ├── ExportResult.cs
+│       └── ImportResult.cs
 ```
 
 ---

@@ -4,7 +4,7 @@ order: 35
 lastUpdated: true
 ---
 
-# Ubuntu 部署与更新指南
+# Ubuntu 自动化部署
 
 本指南用于在 Ubuntu 服务器上部署和更新 Neat（Vue3 管理端 + VitePress 文档站 + .NET 10 API），采用 `docker compose` 全栈容器化部署，配合 `update_app.sh` 脚本实现一键更新。
 
@@ -24,9 +24,10 @@ lastUpdated: true
 │   ├── compose/                    # 测试环境差异覆盖文件
 │   ├── data/                       # 数据持久化目录（自动生成）
 │   │   ├── mssql/                  # 数据库文件
-│   │   ├── redis/                  # Redis 持久化
-│   │   └── seq/                    # Seq 日志面板数据
-│   └── logs/nginx/                 # Nginx 日志
+│   │   └── redis/                  # Redis 持久化
+│   └── logs/                       # 日志目录（运行时产物）
+│       ├── app/                    # 后端 Serilog 文件日志
+│       └── nginx/                  # Nginx 日志
 ├── server/                         # 后端源码（含 build/docker/Web.Dockerfile）
 ├── clients/
 │   ├── admin/                      # Vue3 管理端源码
@@ -59,7 +60,7 @@ openssl rand -base64 24   # 生成密钥，每次一个
 
 ```bash
 # 确保日志与数据目录存在（如未随仓库携带）
-mkdir -p deploy/logs/nginx deploy/data/mssql deploy/data/redis deploy/data/seq
+mkdir -p deploy/logs/app deploy/logs/nginx deploy/data/mssql deploy/data/redis
 
 # 把卷目录改给 UID 10001（官方镜像 mssql 用户），否则 SQL Server 无法启动
 sudo chown -R 10001:0 ./deploy/data/mssql
@@ -104,7 +105,6 @@ cd ~/your-project
 | 后端 API | `neat-api` | .NET 10 Web API |
 | 数据库 | `neat-sqlserver` | SQL Server 2019 |
 | 缓存 | `neat-redis` | Redis 7.4 |
-| 日志面板 | `seq` | Seq 2024.2 |
 
 ### 4.2 单独构建与更新（最常用）
 
@@ -158,7 +158,7 @@ chmod +x deploy/scripts/update_app.sh
 
 ### 5.4 端口冲突
 
-生产环境数据库、网关端口默认注释掉（不对外暴露），由外部 Hub Nginx 反代；测试环境直连 `18080`/`18081`。如需调整，修改 `docker-compose.yml` 或测试覆盖文件中的 `ports`。
+生产环境数据库端口默认已映射 `14333→1433`（`.env` 的 `DB_PORT` 可调），供局域网直连调试；网关与 Redis 端口默认注释掉，由外部 Hub Nginx 反代。测试环境叠加 `deploy/compose/docker-compose.test.yml` 额外暴露网关 `18080`/`18081`。如需调整，修改 `docker-compose.yml` 或测试覆盖文件中的 `ports`。
 
 ## 6. 高级配置
 

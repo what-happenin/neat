@@ -135,7 +135,8 @@ export default defineConfig({
   ],
 
   // 暂存区：inbox/ 承载「待整理」文档（待外迁/待重写/待删除），不参与站点构建与发布。
-  srcExclude: ['inbox/**'],
+  // 治理区：governance/ 承载文档治理元数据（治理队列/治理台账），不参与站点构建。
+  srcExclude: ['inbox/**', 'governance/**'],
 
   // 死链检查作为构建门禁：一旦出现断链即构建失败，防止继续累积坏账。
   // 例外：本机开发地址（http://localhost:xxxx）无法在构建期校验，这里用正则精准豁免；
@@ -222,6 +223,15 @@ export default defineConfig({
     outline: {
       level: [2, 3],
       label: '页面导航',
+    },
+
+    // 页面底部显示"最近更新"（自动取 git 提交时间；front-matter 里 lastUpdated: true 即启用）
+    lastUpdated: {
+      text: '最近更新',
+      formatOptions: {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      },
     },
 
     docFooter: {

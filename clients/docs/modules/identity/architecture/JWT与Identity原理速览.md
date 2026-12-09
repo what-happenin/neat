@@ -1,5 +1,6 @@
 ---
 title: JWT 与 ASP.NET Core Identity 原理速览
+lastUpdated: true
 ---
 
 # JWT 与 ASP.NET Core Identity 原理速览
@@ -28,7 +29,7 @@ title: JWT 与 ASP.NET Core Identity 原理速览
 - Signature（签名）：服务端用 SecretKey 对前两部分做 HMAC-SHA256，防篡改。
 
 在 Neat 里，生成逻辑在：
-`JwtTokenService.CreateTokenAsync`
+`Services/Foundation/Security/JwtTokenService.cs` 的 `CreateTokenAsync`
 
 ### 1.2 后端如何验证 JWT
 
@@ -36,7 +37,7 @@ title: JWT 与 ASP.NET Core Identity 原理速览
 
 1. 前端在请求头加上：`Authorization: Bearer {accessToken}`；
 2. 后端 JWT 中间件会：
-   - 用配置的 `SecretKey` 校验签名；
+   - 用配置的 `IdentitySettings:Jwt:SecretKey` 校验签名；
    - 校验 `exp`（过期时间）、`nbf`（生效时间）等；
    - 校验 Issuer、Audience 是否匹配；
 3. 校验通过后，中间件会把 JWT 里的 Claims 放到 `HttpContext.User` 上；
@@ -53,9 +54,10 @@ title: JWT 与 ASP.NET Core Identity 原理速览
 
 在 `CreateTokenAsync` 里构造了这些 Claim：
 
-- 标准时间字段：
+- 标准时间字段（均为 Unix 秒）：
     - `nbf`（Not Before）：当前时间；
-    - `exp`（Expires）：当前时间 + `Authentication:Expired` 分钟（配置）。
+    - `exp`（Expires）：当前时间 + `IdentitySettings:Jwt:AccessTokenExpiresMinutes` 分钟（配置）；
+    - `iat`（签发时间）/ `jti`（令牌唯一 Id）：用于支撑"全局踢出时间戳"与"会话级踢出"。
 - 用户相关：
     - `NameIdentifier`：用户 Id；
     - `Name`：用户名。
@@ -76,7 +78,7 @@ title: JWT 与 ASP.NET Core Identity 原理速览
     - 不存数据库。
 - RefreshToken：
     - 一串随机字符串（用 `RandomNumberGenerator` 生成）；
-    - 存在 `ApplicationUser.RefreshToken` 字段里；
+    - 存在 `ApplicationUser.RefreshToken` 字段里，过期时间存 `RefreshTokenExpiredTime`（默认天数由 `IdentitySettings:Jwt:RefreshTokenExpiresDays` 控制）；
     - 用于在 AccessToken 过期后换取新 Token。
 
 刷新逻辑在：
@@ -85,8 +87,8 @@ title: JWT 与 ASP.NET Core Identity 原理速览
 大致流程：
 
 1. 前端持有 RefreshToken；
-2. 调 `/auth/retoken`，带上 RefreshToken；
-3. 后端查出对应用户，检查 `LastLoginTime` 是否在允许刷新时间内；
+2. 调 `POST /api/auth/v1/auth/retoken`，带上 RefreshToken；
+3. 后端按 RefreshToken 查出对应用户，检查 `RefreshTokenExpiredTime` 是否已过期（已过期则拒绝刷新）；
 4. 再调用 `CreateTokenAsync` 发新 AccessToken + 新 RefreshToken；
 5. 用户表中的 RefreshToken 会被覆盖成最新的那一个。
 
@@ -104,7 +106,7 @@ Identity 可以理解为一套“用户/密码/角色/锁定/密码重置”的�
     - Identity 的用户表；
     - 存储：用户名、邮箱、手机、密码 Hash、锁定信息、状态、OrgId、DataScope 等。
 - `ApplicationRole`：
-    - Identity 的角色表（如 SuperAdmin、SystemAdmin、SchoolAdmin、Teacher 等）。
+    - Identity 的角色表（内置角色名常量见 `Core/Constants/Identity/RoleNames.cs`：`SuperAdmin`、`SystemAdmin`、`Member`）。
 - `ApplicationUserRole`：
     - 用户与角色之间的多对多关系表。
 
@@ -129,19 +131,19 @@ Identity 可以理解为一套“用户/密码/角色/锁定/密码重置”的�
 
 ### 4.1 用户登录：只调用 SignInManager
 
-你在 JWT 登录里已经用了：
-`_signInManager.PasswordSignInAsync(user.UserName, loginDto.Password, false, false)`
+你在 JWT 登录里已经用了（`AuthenticationWorkflowService.VerifyPasswordAsync`）：
+`_signInManager.CheckPasswordSignInAsync(user, password, lockoutOnFailure: false)`
 
 建议记住几个要点：
 
 - 不要自己去比对 `PasswordHash`，一律交给 `SignInManager`；
-- 登录失败次数、锁定策略等，Identity 会根据配置自动执行；
+- 这里传 `lockoutOnFailure: false`，即密码校验本身只回答"密码对不对"；失败计数与防爆破锁定由服务层的 `ISecurityPolicyEnforcer` 统一处理，不走 Identity 内置锁定；
 - 如果你想知道失败原因，可以看返回的 `SignInResult`：
     - `Succeeded`、`IsLockedOut`、`RequiresTwoFactor` 等。
 
 ### 4.2 创建用户：只调用 UserManager
 
-典型用法（在 ManagerService.AddAsync 中已有类似逻辑）：
+典型用法（在 `IdentityUserService.AddAsync`（`Services/Modules/Identity/IdentityUserService.cs`）中已有类似逻辑）：
 
 - 创建用户：
     - `var result = await _userManager.CreateAsync(user, plainPassword);`
@@ -159,7 +161,7 @@ Identity 可以理解为一套“用户/密码/角色/锁定/密码重置”的�
 
 ### 4.3 修改用户名/邮箱/手机：用专门的 Set 方法
 
-示例（来自 ManagerService.UpdateAsync）：
+示例（来自 `IdentityUserService.UpdateAsync`，Set 调用在其私有方法 `UpdateIdentityCoreFieldsAsync` 中）：
 
 - `SetUserNameAsync(user, newName)`；
 - `SetEmailAsync(user, newEmail)`；
@@ -233,9 +235,9 @@ Identity 会：
 如果你觉得概念还是有点绕，可以按这个顺序再看一遍代码：
 
 1. 后端接口入口：
-   `AuthorizeController`
+   `Web/Areas/Auth/Controllers/AuthorizeController.cs`
 2. 认证服务实现：
-   `JwtTokenService`
+   `Services/Foundation/Security/JwtTokenService.cs`
 3. 模型与 Identity 绑定方式：
    - ApplicationUser / ApplicationRole 的定义；
    - AppDbContext 里对 Identity 的继承。

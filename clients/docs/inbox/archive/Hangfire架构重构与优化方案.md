@@ -31,6 +31,7 @@ order: 10
 | **Web 层** | 将 Job 视为类似 Controller 的"接口层"，放在 `Web/Jobs`。 | **直观**：所有"运行入口"都在 Web 项目中；便于直接使用 Web 层特有的过滤器或中间件。 | **耦合度高**：Job 绑定了 Web 宿主，难以拆分为独立后台进程；污染 Web 项目结构。 | ❌ 不推荐 |
 
 ### 结论
+
 **建议保持 Job 在 `Services` 层（或独立的 `Application` 层）。**
 Background Job 本质上是"非 HTTP 触发的业务用例"，它属于应用逻辑的一部分，而不是 Web 表现层的一部分。将其放在 Services 层可以确保未来如果需要将后台任务拆分到独立的 Console/Docker 容器中运行，无需重构代码，只需引用 Services 程序集即可。
 
@@ -39,6 +40,7 @@ Background Job 本质上是"非 HTTP 触发的业务用例"，它属于应用逻
 针对现有封装的评估与简化建议：
 
 ### 3.1 `SafeJobRunner` (可移除/简化)
+
 **现状**：每个 Job 内部手动调用 `SafeJobRunner.RunAsync(...)` 来捕获异常并记录日志。
 **评估**：**略显冗余**。
 
@@ -72,11 +74,13 @@ GlobalJobFilters.Filters.Add(new LogFailureFilter(app.Services.GetRequiredServic
 **效果**：Job 代码可以简化为直接调用 Service。
 
 ### 3.2 `HangfireJobRegistrar` (保留但优化)
+
 **现状**：手动 `AddOrUpdate` 注册所有任务。
 **评估**：**必要且清晰**。
 虽然可以使用 Attribute 自动扫描注册（如 `[RecurringJob("...")]`），但手动注册 (`Registrar`) 提供了一个**中心化的任务清单**，便于开发人员一眼看清系统中所有的定时任务及其频率，比分散在各个类文件中的 Attribute 更易于维护。
 
 ### 3.3 `JobIds` (保留)
+
 **评估**：**必要**。避免魔法字符串，防止 ID 拼写错误导致任务重复注册或无法更新。
 
 ## 4. 推荐的重构代码结构 (v2.0)
@@ -98,6 +102,7 @@ server/
 ```
 
 ### 4.2 简化的 Job 实现
+
 移除 `SafeJobRunner` 后的代码更加清爽：
 
 ```csharp
@@ -115,6 +120,7 @@ public class SmartRefineJob(ISmartRefineService service)
 ```
 
 ### 4.3 统一注册 (Program.cs)
+
 在 Web 启动时：
 
 ```csharp

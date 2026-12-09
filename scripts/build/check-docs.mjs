@@ -23,8 +23,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url))
 // 文档中心根目录：本脚本位于 scripts/build/ 下，故上溯两级到仓库根，再进入 clients/docs
 const DOCS = path.resolve(__dirname, '../../clients/docs')
 
-// 不参与站点构建/检查的目录：依赖、VitePress 配置、素材与收件箱
-const SKIP_DIRS = new Set(['node_modules', '.vitepress', 'inbox', 'public', 'images', 'assets', 'img'])
+// 不参与站点构建/检查的目录：依赖、VitePress 配置、素材、收件箱、治理区与 API 快照
+// （governance/ 同 config.mjs 的 srcExclude：治理队列/台账等元数据不进站）
+const SKIP_DIRS = new Set(['node_modules', '.vitepress', 'inbox', 'governance', 'public', 'images', 'assets', 'img', 'api-snapshot'])
 
 // BODY_RE：正文内联链接 ](xxx)；FM_RE：front-matter 的 link: xxx；CFG_RE：config.mjs 的 link: 'xxx'
 const BODY_RE = /\]\(([^)]+)\)/g

@@ -50,7 +50,7 @@ lastUpdated: true
 * **修复**: `fix/v0.1.12-token-expiry` (✅ 正确)
 * **紧急**: `hotfix/v1.0.1-security-patch` (✅ 正确)
 
-> **版本号怎么取**：取该分支将要发布的下一个版本号（如当前最新 tag 是 `v0.1.11`，新功能就用 `v0.1.12`）。同一版本下的多个分支可复用同一版本号。
+> **版本号怎么取**：取该分支将要发布的下一个版本号（先用 `git describe --tags --abbrev=0` 查到仓库当前最新 tag，再取其下一个版本号；下文示例统一以 `v0.1.12` 演示）。同一版本下的多个分支可复用同一版本号。
 
 ---
 
@@ -155,7 +155,7 @@ lastUpdated: true
 
 1. **小步提交**: 尽量保持每个 Commit 颗粒度小，只做一件事。
 2. **勤同步**: 每天开发前先 `git pull origin dev`，减少冲突。
-3. **不要提交配置文件**: 如 `appsettings.Development.json` 或 `.env` (包含密钥的文件)，应放入 `.gitignore`。
+3. **不要提交含密钥的文件**: 如 `server/src/Web/appsettings.Local.json` 或 `.env` (含密钥的文件)，应放入 `.gitignore`（两者仓库均已忽略）。注意 `appsettings.Development.json` 本身入库，仅放开发环境的非密配置，切勿写入真实密钥（本地密钥请放 `appsettings.Local.json` 或用「用户机密 / 环境变量」注入）。
 4. **Code Review**:
     * **独立开发者**: 即使自己写，合并前也建议在网页端看一遍 Diff，常能发现拼写错误或调试代码。
     * **团队**: 评论要友善且具体，不仅指出问题，最好提供改进建议。

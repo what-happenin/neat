@@ -8,8 +8,8 @@ lastUpdated: true
 
 > **目标**：30分钟内完成任意 ASP.NET Web 项目的 Docker 化部署
 > **策略**：流程固定化、配置模板化、快速复用
-
-> **定位声明**：本文是**通用的 Docker 化部署模板**（路径/服务名均为泛化示例，如 `server/API/`、`app-api`），并非 Neat 仓库当下的实际结构。
+>
+> **定位声明**：本文是**通用的 Docker 化部署模板**（路径/服务名均为泛化示例，如 `server/src/Web/`、`app-api`），并非 Neat 仓库当下的实际结构。
 > **Neat 实际**：后端构建入口为 `server/build/docker/Web.Dockerfile`，网关为 `deploy/nginx/Dockerfile`，编排为根目录 `docker-compose.yml`，服务名为 `neat-api`/`neat-gateway`/`neat-sqlserver`/`neat-redis`/`seq`，命令行用 `docker compose`（v2）。
 > 需要 Neat 专属部署看 [Neat 项目部署指南](./Neat项目部署指南.md)。
 
@@ -65,8 +65,8 @@ mkdir -p deploy/nginx/conf.d deploy/logs/nginx deploy/data/mssql
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 WORKDIR /src
 COPY . .
-RUN dotnet restore Server/API/API.csproj \
- && dotnet publish Server/API/API.csproj -c Release -o /app/publish --no-restore
+RUN dotnet restore server/src/Web/Web.csproj \
+ && dotnet publish server/src/Web/Web.csproj -c Release -o /app/publish --no-restore
 
 # 运行阶段
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
@@ -86,13 +86,13 @@ ENV ASPNETCORE_URLS=http://0.0.0.0:5000 \
     TZ=Asia/Shanghai
 
 EXPOSE 5000
-ENTRYPOINT ["dotnet", "API.dll"]
+ENTRYPOINT ["dotnet", "Web.dll"]
 ```
 
 **修改要点**：
 
-- 替换 `Server/API/API.csproj` 为实际项目路径
-- 替换 `API.dll` 为实际输出 DLL 名称
+- 替换 `server/src/Web/Web.csproj` 为实际项目路径
+- 替换 `Web.dll` 为实际输出 DLL 名称
 - 调整 SDK/Runtime 版本（6.0/7.0/8.0）
 
 ---
@@ -211,7 +211,7 @@ services:
   app-api:
     build:
       context: .
-      dockerfile: Server/API/Dockerfile
+      dockerfile: server/src/Web/Dockerfile
     container_name: app-api
     environment:
       - ASPNETCORE_ENVIRONMENT=Production
@@ -474,3 +474,4 @@ server {
 ---
 
 ### *最后更新：2025-12-21*
+

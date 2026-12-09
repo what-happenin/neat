@@ -262,19 +262,4 @@ A: 手动强制续期测试：
 acme.sh --renew -d <web_domain> --force
 ```
 
-查看日志排查问题
----
-
-## 7. 常见问题 (FAQ)
-
-**Q: FRP 需要配置 443 端口吗？**
-A: **不需要额外配置。** 只要 Hub 的 FRP 已经配置了通用的 HTTPS 穿透（通常是 `[photoprism-https]` 或 `[hub-https]` 监听 remote_port 443 并转发到 local_port 443），所有通过 Hub Nginx 代理的 HTTPS 域名都可以共用这一个通道。Nginx 会根据 SNI (Server Name Indication) 自动区分域名。
-
-**Q: 证书续期失败怎么办？**
-A: 手动强制续期测试：
-
-```bash
-acme.sh --renew -d <web_domain> --force
-```
-
 查看日志排查问题。

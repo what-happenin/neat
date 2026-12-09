@@ -9,6 +9,6 @@ order: 999
 
 ## 目录
 
-- [seed-data-management](./数据种子与演示数据管理方案.md)
-- [seed-data-guide](./数据种子开发指南.md)
-- [seed-data-and-architecture](./种子数据与架构优化策略.md)
+- [数据种子开发指南](./数据种子开发指南.md)
+
+> **归档说明（2026-11）**：历史方案《数据种子与演示数据管理方案》《种子数据与架构优化策略》已移入 `inbox/archive/` 留存。

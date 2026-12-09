@@ -7,8 +7,7 @@ lastUpdated: true
 # 阿里云 ACR 使用指南
 
 > **适用对象**: Neat 项目开发人员
-> **当前状态**: 已创建实例与命名空间
-> **最后更新**: 2026-01-10
+> **说明**: 本项目使用阿里云 ACR 个人版实例托管镜像（实例与命名空间已就绪，可直接使用）。
 
 ---
 
@@ -123,8 +122,8 @@ docker pull crpi-y2fn54z88gndsflb.cn-hangzhou.personal.cr.aliyuncs.com/neat-team
 对于官方公共镜像，建议直接在服务器上拉取，不要占用私有仓库空间：
 
 ```bash
-# 直接从 Docker Hub 或 Microsoft MCR 拉取
-docker pull nginx:1.25
+# 直接从 Docker Hub 或 Microsoft MCR 拉取（版本对齐项目 Dockerfile 的 nginx:1.25-alpine）
+docker pull nginx:1.25-alpine
 docker pull mcr.microsoft.com/mssql/server:2019-CU32-GDR5-ubuntu-20.04
 ```
 
@@ -137,26 +136,26 @@ docker pull mcr.microsoft.com/mssql/server:2019-CU32-GDR5-ubuntu-20.04
 1. **本地拉取**: 在你自己电脑（网络较好）上拉取官方镜像。
 
     ```bash
-    docker pull nginx:1.25
+    docker pull nginx:1.25-alpine
     ```
 
 2. **重新打标**: 将其标记为你的 ACR 镜像。
 
     ```bash
     # 格式: docker tag <原名> <ACR地址>/<命名空间>/<新名字>:<版本>
-    docker tag nginx:1.25 crpi-y2fn54z88gndsflb.cn-hangzhou.personal.cr.aliyuncs.com/neat-team/nginx:1.25
+    docker tag nginx:1.25-alpine crpi-y2fn54z88gndsflb.cn-hangzhou.personal.cr.aliyuncs.com/neat-team/nginx:1.25-alpine
     ```
 
 3. **推送到 ACR**:
 
     ```bash
-    docker push crpi-y2fn54z88gndsflb.cn-hangzhou.personal.cr.aliyuncs.com/neat-team/nginx:1.25
+    docker push crpi-y2fn54z88gndsflb.cn-hangzhou.personal.cr.aliyuncs.com/neat-team/nginx:1.25-alpine
     ```
 
 4. **服务器拉取**: 在服务器上从你的 ACR 拉取，速度会非常快（走阿里云内网或国内 CDN）。
 
     ```bash
-    docker pull crpi-y2fn54z88gndsflb.cn-hangzhou.personal.cr.aliyuncs.com/neat-team/nginx:1.25
+    docker pull crpi-y2fn54z88gndsflb.cn-hangzhou.personal.cr.aliyuncs.com/neat-team/nginx:1.25-alpine
     ```
 
 ---

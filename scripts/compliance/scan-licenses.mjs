@@ -233,8 +233,14 @@ function collectNpm() {
     if (!fs.existsSync(lockPath)) continue
 
     // 提取 packages: 段下的键（两级缩进）：形如 'vue@3.5.43': 或 "@antfu/eslint-config@7.7.3":
+    // 注意：必须按「行号」定位 packages: 段头，再切到下一个顶层键（如 snapshots:）为止；
+    //       不可用 content.indexOf('packages:') 的字符下标直接当作行下标去 slice，否则会错位丢包。
     const content = fs.readFileSync(lockPath, 'utf8')
-    const inPackages = content.split('\n').slice(content.indexOf('packages:'))
+    const lines = content.split('\n')
+    const startIdx = lines.findIndex(l => /^packages:\s*$/.test(l))
+    if (startIdx === -1) continue
+    const nextTop = lines.findIndex((l, i) => i > startIdx && /^\S/.test(l))
+    const inPackages = lines.slice(startIdx + 1, nextTop === -1 ? undefined : nextTop)
     const keys = []
     for (const line of inPackages) {
       const m = line.match(/^ {2}(['"]?)(.+?)\1:$/)

@@ -9,7 +9,7 @@ summary: "Neat 全栈项目的 Docker 容器化部署指南：编排结构、环
 
 # Neat 项目部署指南
 
-> **目标**：基于 Docker Compose 全栈容器化部署 Neat（.NET 10 API + Vue3 管理端 + VitePress 文档站 + SQL Server/Redis/Seq）。
+> **目标**：基于 Docker Compose 全栈容器化部署 Neat（.NET 10 API + Vue3 管理端 + VitePress 文档站 + SQL Server/Redis）。
 > **部署目录**：生产 `/srv/app/neat`，测试 `/home/hongjy/neat`。
 
 ## 1. 架构与组件
@@ -20,9 +20,10 @@ summary: "Neat 全栈项目的 Docker 容器化部署指南：编排结构、环
 | 前端网关 | Nginx（含 Admin + Docs 构建产物） | `neat-gateway` | `deploy/nginx/Dockerfile` |
 | 数据库 | SQL Server 2019 | `neat-sqlserver` | 官方镜像 |
 | 缓存 | Redis 7.4 | `neat-redis` | 官方镜像 |
-| 日志面板 | Seq 2024.2 | `seq` | 官方镜像 |
 
 > 说明：前端只有 `clients/admin`（Vue3 管理端）与 `clients/docs`（VitePress 文档站），**已无 Nuxt Web 端**。网关镜像在构建阶段同时编译两者，产物打进 Nginx 镜像。
+>
+> 日志由后端 Serilog 落到宿主机 `deploy/logs/app`（挂载自容器 `/app/logs`），编排中**已不再内置 Seq 日志面板**；如需强检索能力请自行接入。
 
 ## 2. 目录结构
 
@@ -31,8 +32,8 @@ summary: "Neat 全栈项目的 Docker 容器化部署指南：编排结构、环
 ├── docker-compose.yml               # 生产编排（默认）
 ├── deploy/
 │   ├── compose/docker-compose.test.yml  # 测试环境差异覆盖
-│   ├── data/{mssql,redis,seq}/          # 数据持久化（运行时产物，已忽略）
-│   ├── logs/nginx/                      # Nginx 日志（已忽略）
+│   ├── data/{mssql,redis}/              # 数据持久化（运行时产物，已忽略）
+│   ├── logs/{app,nginx}/                # 应用(Serilog) / Nginx 日志（已忽略）
 │   ├── nginx/                           # 网关镜像与配置
 │   ├── scripts/
 │   │   ├── deploy-neat.ps1              # 开发机（Windows）发布入口
@@ -57,7 +58,7 @@ cp deploy/example.env .env
 openssl rand -base64 24   # 生成 DB_PASSWORD / JWT_SECRET_KEY，每次一个
 ```
 
-其余（OSS、百炼 API Key、缓存开关、Seq 端口）按需填写。敏感项只存 `.env`，**严禁进仓库或明文写进文档**。
+其余（OSS、百炼 API Key、缓存开关等）按需填写。敏感项只存 `.env`，**严禁进仓库或明文写进文档**。
 
 ## 4. 发布入口
 
@@ -100,16 +101,15 @@ chmod +x deploy/scripts/update_app.sh
 | 服务器 / 部署目录 | `192.168.1.200` / `/srv/app/neat` | `192.168.233.129` / `/home/hongjy/neat` |
 | 后端环境 | `Production` | `Test`（含验证码豁免等开发行为） |
 | 外部网络 | `service_mesh` | 复用 `hub_network` |
-| 端口直连 | 不直接暴露（走 Hub 反代） | 暴露 `18080`(Web/Docs)/`18081`(Admin)/`14333`(DB) |
+| 端口直连 | 网关不暴露（走 Hub 反代）；DB 默认映射 `14333` | 额外暴露 `18080`(Web/Docs)/`18081`(Admin)，DB 沿用 `14333` |
 | 编排 | 仅 `docker-compose.yml` | 叠加 `docker-compose.test.yml` |
 
 > 因差异已入库，服务器可安全 `git reset --hard` 覆盖，不再需要事后手工打补丁。
 
 ## 6. 端口与网络
 
-- `neat-sqlserver` 与 `neat-gateway` 的 `ports` **默认注释掉**，仅容器网络内互通（`neat-api → neat-sqlserver:1433`）。生产由外部 Hub Nginx 反代，不走网关直接暴露。
-- `seq` 面板固定绑定 `127.0.0.1`，只允许宿主机访问。
-- 数据库如需从宿主机/局域网直连调试，取消 compose 中 `ports` 注释并按需调 `DB_PORT`。
+- `neat-gateway` 与 `neat-redis` 的 `ports` **默认注释掉**，仅容器网络内互通（`neat-api → neat-sqlserver:1433`、`→ neat-redis:6379`）。生产由外部 Hub Nginx 反代，不走网关直接暴露。
+- `neat-sqlserver` 默认已映射 `${DB_PORT:-14333}:1433`（`.env` 的 `DB_PORT` 可调），供开发机从局域网直连调试（内网部署，风险可控）；若上公网请改回注释，保持数据库不对外暴露。
 
 ## 7. 常见操作
 

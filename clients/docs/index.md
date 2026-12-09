@@ -24,7 +24,7 @@ features:
     details: 开箱即用的基础设施：结构化日志、缓存、OSS、AI 集成、异常处理与限流。
     link: /guide/
   - title: 架构设计 (Architecture)
-    details: 数据访问基座、行级数据权限、读写分离、多数据库与种子数据机制。
+    details: 数据访问层开发指南、行级数据权限、种子数据与迁移机制。
     link: /architecture/data-access/
   - title: 业务模块 (Modules)
     details: Identity、System、DataOrg 等模块设计，作为框架的可复用能力与样例业务。
