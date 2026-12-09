@@ -54,6 +54,11 @@
                    均为受控 DTO/实体（请求经 ModelState 校验、分页参数收敛），攻击面不可达，风险可接受。
          解除条件：AutoMapper 发布 MIT 许可的修复版本，或本项目迁移到无审计漏洞的映射方案（如 Mapperly）时删除本条。 -->
     <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-rvv3-g6hj-g44x" />
+    <!-- GHSA-gpwp-5797-mjff / GHSA-6vhm-j9h7-f9gh：MaxDepth 递归 DoS 的补充绕过路径（派生/接口/字典/动态源/递归类型转换器、
+         构造函数参数与位置记录）。与 rvv3-g6hj-g44x 同族同因；官方修复仅 15.1.4 / 16.3.0（15.x+，商业双许可/RPL-1.5），
+         14.x（唯一 MIT 版本）无补丁。攻击面同为不可达（映射输入均受控），故一并定向豁免；解除条件同上。 -->
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-gpwp-5797-mjff" />
+    <NuGetAuditSuppress Include="https://github.com/advisories/GHSA-6vhm-j9h7-f9gh" />
   </ItemGroup>
 
   <!--
