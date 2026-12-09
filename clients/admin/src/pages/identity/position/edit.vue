@@ -60,7 +60,7 @@ function createDefaultModel(id = 0): PositionFormModel {
     name: '',
     code: '',
     description: '',
-    sortOrder: undefined,
+    sortOrder: 0,
     isActive: false,
   }
 }
