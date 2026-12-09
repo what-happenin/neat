@@ -10,6 +10,8 @@
 #   新增需要构建脚本的依赖时按 pnpm 报错提示补入本列表。
 # shellEmulator：项目 eslint 规则强制显式声明（模拟 shell 执行脚本）
 shellEmulator: true
+# trustPolicy：eslint rule pnpm/yaml-enforce-settings 强制显式声明（禁止依赖降级信任）
+trustPolicy: no-downgrade
 overrides:
   basic-ftp: ^6.2.1
   crypto-js: ^4.2.0

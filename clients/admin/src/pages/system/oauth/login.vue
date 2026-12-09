@@ -154,7 +154,7 @@ onMounted(() => {
 
         <!-- 列定义 -->
         <el-table-column type="selection" width="50" />
-        <el-table-column prop="id" :label="$t('system.oauth.colId')" width="80" align="center" />
+        <el-table-column type="index" :label="$t('common.index')" width="70" align="center" :index="(i: number) => (p.pageIndex - 1) * p.pageSize + i + 1" />
         <el-table-column prop="oAuthTitle" :label="$t('system.oauth.colProvider')" width="150" />
         <el-table-column prop="userName" :label="$t('system.oauth.colUserName')" width="150" />
         <el-table-column prop="openId" :label="$t('system.oauth.colOpenId')" min-width="120" show-overflow-tooltip />

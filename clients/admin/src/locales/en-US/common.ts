@@ -19,6 +19,7 @@ export default {
   success: 'Operation Success',
   error: 'Operation Failed',
   createdTime: 'Created Time',
+  index: 'No.',
 
   selectAll: 'Select All',
   unselectAll: 'Unselect All',

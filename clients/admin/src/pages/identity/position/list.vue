@@ -136,7 +136,7 @@ function deleteItem(id: number) {
 
 // 批量删除
 function deleteCheckAll() {
-  const ids = datas.multipleSelection.map(x => x.id)
+  const ids = datas.multipleSelection.map(x => x.id).filter((id): id is number => id !== undefined)
   if (!ids.length) {
     proxy.$message.warning('请先选择要删除的记录')
     return
@@ -204,11 +204,7 @@ onMounted(() => initData())
         </template>
 
         <el-table-column type="selection" width="50" />
-        <el-table-column label="ID" prop="id" width="80" sortable="custom">
-          <template #default="scope">
-            <span class="grey" v-text="scope.row.id" />
-          </template>
-        </el-table-column>
+        <el-table-column type="index" :label="$t('common.index')" width="70" align="center" :index="(i: number) => (p.pageIndex - 1) * p.pageSize + i + 1" />
         <el-table-column label="岗位名称" prop="name" min-width="140" />
         <el-table-column label="岗位编码" prop="code" min-width="140" />
         <el-table-column label="岗位描述" prop="description" min-width="140" />

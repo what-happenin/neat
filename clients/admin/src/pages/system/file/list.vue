@@ -333,11 +333,7 @@ function handleUploadChange(items: Array<{ path: string }>) {
 
         <!-- 列定义 -->
         <el-table-column type="selection" width="50" />
-        <el-table-column label="ID" prop="id" width="80" align="center">
-          <template #default="scope">
-            <span class="grey">{{ scope.row.id }}</span>
-          </template>
-        </el-table-column>
+        <el-table-column type="index" :label="$t('common.index')" width="70" align="center" :index="(i: number) => (p.pageIndex - 1) * p.pageSize + i + 1" />
         <!-- 文件列：图片显示缩略图，其它显示扩展名图标 -->
         <el-table-column :label="$t('system.file.originalName')" prop="originalName" min-width="220">
           <template #default="scope">

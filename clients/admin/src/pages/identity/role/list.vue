@@ -252,7 +252,7 @@ onMounted(async () => {
 
         <!-- 列定义 -->
         <el-table-column type="selection" width="50" :selectable="selectableRow" />
-        <el-table-column prop="id" label="ID" width="80" align="center" sortable="custom" />
+        <el-table-column type="index" :label="$t('common.index')" width="70" align="center" :index="(i: number) => (p.pageIndex - 1) * p.pageSize + i + 1" />
         <el-table-column prop="name" :label="$t('identity.role.name')" min-width="120" />
         <el-table-column prop="title" :label="$t('identity.role.displayName')" min-width="150" />
         <el-table-column prop="dataScope" :label="$t('identity.role.dataScope')" min-width="150">

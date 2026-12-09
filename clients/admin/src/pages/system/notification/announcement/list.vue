@@ -304,7 +304,7 @@ onMounted(() => {
 
         <!-- 列定义 -->
         <el-table-column type="selection" width="50" />
-        <el-table-column prop="id" label="ID" width="80" align="center" sortable="custom" />
+        <el-table-column type="index" :label="$t('common.index')" width="70" align="center" :index="(i: number) => (p.pageIndex - 1) * p.pageSize + i + 1" />
         <el-table-column prop="title" :label="$t('notification.announcement.titleLabel')" min-width="180" show-overflow-tooltip />
         <el-table-column prop="scope" :label="$t('notification.announcement.scope')" width="110" align="center">
           <template #default="scope">

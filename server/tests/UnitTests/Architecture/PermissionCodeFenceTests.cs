@@ -29,6 +29,15 @@ namespace UnitTests.Architecture
             @"^[a-z][a-z0-9_]*(\:[a-z][a-z0-9_]*){2}$",
             RegexOptions.Compiled);
 
+        /// <summary>
+        /// 有意设计的「多段动作」权限码白名单（域:资源:动作:子动作）。
+        /// system:devtool:codegen:execute 是代码生成的执行动作（真正写文件），
+        /// 与页面访问/预览码 codegen 区分开，供「能看不执行」的角色（审计/演示）安全配置，
+        /// 见 <see cref="Core.Constants.Permissions.Permissions.System.DevTool.CodeGenExecute"/>。
+        /// </summary>
+        private static readonly HashSet<string> KnownMultiSegmentCodes =
+            ["system:devtool:codegen:execute"];
+
         private static readonly Regex ConstValueRegex = new(
             @"const\s+string\s+\w+\s*=\s*""([^""]+)""",
             RegexOptions.Compiled);
@@ -52,7 +61,7 @@ namespace UnitTests.Architecture
         public void PermissionCodes_ShouldMatch_ThreeSegmentFormat()
         {
             var invalid = ScanPermissionConstants()
-                .Where(c => !ThreeSegmentRegex.IsMatch(c.Value))
+                .Where(c => !KnownMultiSegmentCodes.Contains(c.Value) && !ThreeSegmentRegex.IsMatch(c.Value))
                 .ToList();
 
             invalid.Should().BeEmpty(

@@ -63,7 +63,7 @@ const demoTreeData: DemoTreeRow[] = [
             :total="demoTableData.length"
             :show-toolbar="false"
           >
-            <el-table-column prop="id" label="ID" width="60" />
+            <el-table-column type="index" label="序号" width="60" />
             <el-table-column prop="name" label="姓名" min-width="100" />
             <el-table-column prop="department" label="部门" min-width="120" />
             <el-table-column prop="status" label="状态" min-width="80" />

@@ -19,6 +19,7 @@ export default {
   success: '操作成功',
   error: '操作失败',
   createdTime: '创建时间',
+  index: '序号',
 
   selectAll: '全选',
   unselectAll: '取消全选',

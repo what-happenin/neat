@@ -38,7 +38,6 @@ export default {
   },
 
   item: {
-    id: 'ID',
     status: '状态',
     statusPlaceholder: '明细状态',
     type: '题型',

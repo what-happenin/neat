@@ -36,13 +36,45 @@ namespace DataAccess.Seeders.System
                 return;
             }
 
-            // 已有账号数据时只补角色，不重建账号
-            if (await _context.Set<ApplicationUser>().AnyAsync())
-            {
-                return;
-            }
+            // 2. 基线账号 + 批量测试账号：按用户名幂等补缺（已存在跳过，缺失创建），不整体跳过
+            var testUsers = CreateTestUsers();
 
-            // 2. 基线账号
+            // 已存在用户名集合（用于补缺判断）
+            var existingNames = await _context.Set<ApplicationUser>()
+                .AsNoTracking()
+                .Select(x => x.UserName)
+                .ToListAsync();
+
+            var toCreate = testUsers
+                .Where(x => !existingNames.Contains(x.UserName, StringComparer.OrdinalIgnoreCase))
+                .ToList();
+
+            if (toCreate.Count > 0)
+            {
+                await SeedHelper.InsertWithIdentityAsync(_context, toCreate);
+
+                // 3. 为新创建的账号绑定角色
+                var memberRole = await _context.Set<ApplicationRole>()
+                    .AsNoTracking()
+                    .FirstOrDefaultAsync(x => x.Name == RoleNames.Member)
+                    ?? await _context.Set<ApplicationRole>().AsNoTracking().FirstAsync();
+
+                var userRoles = toCreate.Select(x => new ApplicationUserRole
+                {
+                    UserId = x.Id,
+                    RoleId = memberRole.Id
+                }).ToList();
+                await _context.UserRoles.AddRangeAsync(userRoles);
+                await _context.SaveChangesAsync();
+            }
+        }
+
+        /// <summary>
+        /// 生成基线账号 + 批量测试账号（neat0000 ~ neat0099 共 100 个，不按部门分配）。
+        /// 测试账号均为普通用户角色，方便各业务角色权限验证时作为普通态使用。
+        /// </summary>
+        private List<ApplicationUser> CreateTestUsers()
+        {
             var users = new List<ApplicationUser>
             {
                 CreateUser(1, "superadmin", "Qwe!23", null, DataScopeMode.All, "NEAT 超级管理员"),
@@ -50,18 +82,17 @@ namespace DataAccess.Seeders.System
                 CreateUser(3, "operator", "Qwe!23", 1100, DataScopeMode.OrgAndChild, "NEAT 运维"),
                 CreateUser(4, "auditor", "Qwe!23", 1200, DataScopeMode.OrgOnly, "NEAT 审计员")
             };
-            await SeedHelper.InsertWithIdentityAsync(_context, users);
 
-            // 3. UserRoles（按基线角色的创建顺序对应主键 1~4）
-            var userRoles = new List<ApplicationUserRole>
+            // neat0000 ~ neat0099：100 个普通测试账号，OrgId 不指派（不按部门分配），数据范围仅本人
+            var surname = "测试";
+            for (var i = 0; i < 100; i++)
             {
-                new() { UserId = 1, RoleId = 1 },
-                new() { UserId = 2, RoleId = 2 },
-                new() { UserId = 3, RoleId = 3 },
-                new() { UserId = 4, RoleId = 4 }
-            };
-            await _context.UserRoles.AddRangeAsync(userRoles);
-            await _context.SaveChangesAsync();
+                var id = 1000 + i;
+                var userName = $"neat{i:D4}";
+                users.Add(CreateUser(id, userName, "Qwe!23", null, DataScopeMode.Self, $"{surname}用户{i:D3}"));
+            }
+
+            return users;
         }
 
         /// <summary>
@@ -102,7 +133,12 @@ namespace DataAccess.Seeders.System
             CreateRole(RoleNames.SystemAdmin, "系统管理员", 1, (int)DataScopeMode.All, 2),
             CreateRole("Operator", "运维人员", 0, (int)DataScopeMode.OrgAndChild, 3),
             CreateRole("Auditor", "审计人员", 0, (int)DataScopeMode.OrgOnly, 4),
-            CreateRole(RoleNames.Member, "普通用户", 1, (int)DataScopeMode.Self, 5)
+            CreateRole(RoleNames.Member, "普通用户", 1, (int)DataScopeMode.Self, 5),
+            // 业务角色（最小可用权限由 BusinessRoleClaimSeeder 按角色补齐；仅开发/演示场景使用）
+            CreateRole("Dev", "技术研发", 0, (int)DataScopeMode.OrgAndChild, 6),
+            CreateRole("Finance", "财务人员", 0, (int)DataScopeMode.OrgOnly, 7),
+            CreateRole("Support", "客服人员", 0, (int)DataScopeMode.OrgOnly, 8),
+            CreateRole("Sales", "销售人员", 0, (int)DataScopeMode.OrgOnly, 9)
         };
 
         private static ApplicationRole CreateRole(string name, string title, byte isSystem, int dataScope, int sortOrder)

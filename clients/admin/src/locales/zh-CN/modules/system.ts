@@ -532,7 +532,6 @@ export default {
     editTitle: '编辑授权平台',
     searchKeywordLabel: '关键字',
     searchKeywordPlaceholder: '应用标题',
-    colId: 'ID',
     colTitle: '应用标题',
     colType: '应用类型',
     typeWeb: '网页',

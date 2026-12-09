@@ -532,7 +532,6 @@ export default {
     editTitle: 'Edit Provider',
     searchKeywordLabel: 'Keyword',
     searchKeywordPlaceholder: 'App title',
-    colId: 'ID',
     colTitle: 'App Title',
     colType: 'App Type',
     typeWeb: 'Web',

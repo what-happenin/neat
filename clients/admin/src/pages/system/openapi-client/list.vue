@@ -255,11 +255,7 @@ onMounted(() => {
 
         <!-- 表格列定义 -->
         <el-table-column type="selection" width="50" />
-        <el-table-column label="ID" prop="id" width="80">
-          <template #default="scope">
-            <span class="grey">{{ scope.row.id }}</span>
-          </template>
-        </el-table-column>
+        <el-table-column type="index" :label="$t('common.index')" width="70" align="center" :index="(i: number) => (p.pageIndex - 1) * p.pageSize + i + 1" />
         <el-table-column :label="$t('system.app.name')" prop="name" min-width="180" />
         <el-table-column :label="$t('system.app.appKey')" prop="appKey" min-width="180" />
         <el-table-column :label="$t('system.app.permissions')" min-width="200" show-overflow-tooltip>

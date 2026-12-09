@@ -242,7 +242,7 @@ onUnmounted(() => {
         </template>
 
         <!-- 列定义 -->
-        <el-table-column :label="$t('jobs.id')" prop="id" width="100" sortable="custom" />
+        <el-table-column type="index" :label="$t('common.index')" width="70" align="center" :index="(i: number) => (p.pageIndex - 1) * p.pageSize + i + 1" />
         <el-table-column :label="$t('jobs.displayName')" prop="jobCategory">
           <template #default="scope">
             {{ $t(getJobCategoryText(scope.row.jobCategory)) }}

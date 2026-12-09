@@ -399,7 +399,7 @@ watch(() => props.id, async () => {
         </template>
 
         <!-- 列定义 -->
-        <el-table-column :label="$t('jobs.item.id')" prop="id" width="80" />
+        <el-table-column type="index" :label="$t('common.index')" width="70" align="center" :index="(i: number) => (p.pageIndex - 1) * p.pageSize + i + 1" />
         <el-table-column :label="$t('jobs.item.status')" prop="status" width="80">
           <template #default="scope">
             <el-tag :type="getJobItemStatusTagType(scope.row.status)">

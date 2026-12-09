@@ -38,7 +38,6 @@ export default {
   },
 
   item: {
-    id: 'ID',
     status: 'Status',
     statusPlaceholder: 'Item status',
     type: 'Question Type',
