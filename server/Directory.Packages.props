@@ -41,7 +41,11 @@
     <PackageVersion Include="xunit.runner.visualstudio" Version="2.5.3" />
   </ItemGroup>
   <ItemGroup Label="EF Core / 数据库驱动（src/DataAccess、tests/IntegrationTests）">
-    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.0" />
+    <!-- GHSA-47j5-f64q-w7xc（中危，CVE-2026-136581，ASP.NET Core 拒绝服务，影响 10.0.0-10.0.15）：
+         升级 Identity.EntityFrameworkCore 到首个修复版 10.0.16；并显式 Pin 传递依赖
+         Microsoft.Extensions.Identity.Core 到 10.0.16（NuGet audit 会沿依赖树告警） -->
+    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Identity.Core" Version="10.0.16" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.InMemory" Version="10.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.0" />
@@ -55,9 +59,11 @@
     <PackageVersion Include="MySqlConnector" Version="2.6.1" />
   </ItemGroup>
   <ItemGroup Label="ASP.NET Core 扩展（src/Web、src/Contracts、src/Services）">
+    <!-- GHSA-ffhp-5cmr-mj35（高危，CVE-2026-133292，NewtonsoftJson 反序列化 DoS，影响 <10.0.16）：
+         升级到首个修复版 10.0.16 -->
     <PackageVersion Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
     <PackageVersion Include="Microsoft.AspNetCore.JsonPatch" Version="10.0.0" />
-    <PackageVersion Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.0" />
+    <PackageVersion Include="Microsoft.AspNetCore.Mvc.NewtonsoftJson" Version="10.0.16" />
     <PackageVersion Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.0" />
   </ItemGroup>
   <ItemGroup Label="DI / 映射 / 模板 / 任务调度（src/Web、src/Domain、src/Services）">
