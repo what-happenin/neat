@@ -7,6 +7,8 @@ import { useEcharts } from '@/composables/useEcharts'
 export interface ChartPieDataItem {
   name: string
   value: number
+  /** 自定义切片颜色（可选）；缺省用统一色板 */
+  color?: string
 }
 
 /** 饼图标题配置 */
@@ -77,7 +79,9 @@ const { setOption } = useEcharts(chartRef, {
         name: props.title.text,
         type: 'pie',
         radius: props.radius,
-        data: props.data,
+        data: props.data.map(item => item.color
+          ? { ...item, itemStyle: { color: item.color } }
+          : item),
         emphasis: {
           itemStyle: {
             shadowBlur: 10,

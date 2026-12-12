@@ -9,13 +9,14 @@ import type { ServerDiskDto } from '@/api/generated/system/model/server-disk-dto
 import type { ServerMemoryDto } from '@/api/generated/system/model/server-memory-dto'
 import type { ServerNodeDto } from '@/api/generated/system/model/server-node-dto'
 import type { ServerOverviewDto } from '@/api/generated/system/model/server-overview-dto'
-import { Refresh } from '@element-plus/icons-vue'
+import { Box, Coin, Cpu, FolderOpened, Monitor, Refresh } from '@element-plus/icons-vue'
 import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { ServerMonitorApi } from '@/api/generated/system'
 import ChartPie from '@/components/chart/ChartPie.vue'
 import PageContainer from '@/components/layout/PageContainer.vue'
+import InfoGrid from '@/components/monitor/InfoGrid.vue'
 
 type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
 
@@ -37,6 +38,16 @@ return 'normal'
 return 'warning'
   return 'danger'
 }
+
+/** 状态位 → 主色（进度条/图标/环形图统一口径，与 status-tag 视觉一致） */
+const STATUS_COLOR: Record<StatusLevel, string> = {
+  normal: '#67C23A',
+  warning: '#E6A23C',
+  danger: '#F56C6C',
+}
+
+/** 环形图「空闲/剩余」段色：浅灰白近背景，一眼区分已占用与空闲 */
+const IDLE_COLOR = '#F2F6FC'
 
 /** 字节 → 人读单位 */
 function formatBytes(bytes: number | null | undefined): string {
@@ -85,51 +96,75 @@ const overall = computed(() => {
   return isWarn ? 'warning' : 'normal'
 })
 
-// 概览四卡
+// 概览四卡：percent 为进度条显示值（阈值钳制+取整），展示值在 script 派生，模板只读
 const statCards = computed(() => [
   {
     title: t('monitor.server.cpu'),
+    icon: Cpu,
     status: judgeStatus(overview.value.cpuUsage),
     value: overview.value.cpuUsage ?? 0,
+    percent: Math.min(100, Math.round(overview.value.cpuUsage ?? 0)),
     unit: '%',
     detail: `${overview.value.cpuCores ?? 0} ${t('monitor.server.cores')} · ${t('monitor.server.sys')} ${overview.value.cpuSystem ?? 0}%`,
   },
   {
     title: t('monitor.server.memory'),
+    icon: Coin,
     status: judgeStatus(overview.value.memoryUsage),
     value: overview.value.memoryUsage ?? 0,
+    percent: Math.min(100, Math.round(overview.value.memoryUsage ?? 0)),
     unit: '%',
     detail: `${formatBytes(overview.value.memoryUsed)} / ${formatBytes(overview.value.memoryTotal)}`,
   },
   {
     title: t('monitor.server.diskMax'),
+    icon: FolderOpened,
     status: judgeStatus(overview.value.diskMaxUsage),
     value: overview.value.diskMaxUsage ?? 0,
+    percent: Math.min(100, Math.round(overview.value.diskMaxUsage ?? 0)),
     unit: '%',
     detail: `${overview.value.diskMountCount ?? 0} ${t('monitor.server.mounts')} · ${t('monitor.server.max')} ${overview.value.diskMaxUsage ?? 0}%`,
   },
   {
     title: t('monitor.server.appMem'),
+    icon: Box,
     status: judgeStatus(overview.value.appProcessUsage),
     value: overview.value.appProcessUsage ?? 0,
+    percent: Math.min(100, Math.round(overview.value.appProcessUsage ?? 0)),
     unit: '%',
     detail: `${formatBytes(overview.value.appProcessMemory)}`,
   },
 ])
 
-// CPU 环形图数据（用户/系统/空闲）
-const cpuPieData = computed(() => [
-  { name: t('monitor.server.user'), value: cpu.value.user ?? 0 },
-  { name: t('monitor.server.sys'), value: cpu.value.system ?? 0 },
-  { name: t('monitor.server.idle'), value: cpu.value.idle ?? 0 },
+// CPU 图下信息网格（label/value 展示值在 script 派生，模板只读）
+const cpuInfoItems = computed(() => [
+  { label: t('monitor.server.cores'), value: `${cpu.value.cores ?? 0}` },
+  { label: t('monitor.server.user'), value: `${(cpu.value.user ?? 0).toFixed(1)}%` },
+  { label: t('monitor.server.sys'), value: `${(cpu.value.system ?? 0).toFixed(1)}%` },
+  { label: t('monitor.server.idle'), value: `${(cpu.value.idle ?? 0).toFixed(1)}%` },
 ])
 
-// 内存环形图数据（已用/空闲）
+// 内存图下信息网格
+const memoryInfoItems = computed(() => [
+  { label: t('monitor.server.total'), value: formatBytes(memory.value.total) },
+  { label: t('monitor.server.used'), value: formatBytes(memory.value.used) },
+  { label: t('monitor.server.free'), value: formatBytes(memory.value.free) },
+  { label: t('monitor.server.appMem'), value: formatBytes(memory.value.app) },
+])
+
+// CPU 环形图数据（用户/系统/空闲）：用户态蓝、系统态绿、空闲浅灰白
+const cpuPieData = computed(() => [
+  { name: t('monitor.server.user'), value: cpu.value.user ?? 0, color: '#409EFF' },
+  { name: t('monitor.server.sys'), value: cpu.value.system ?? 0, color: '#67C23A' },
+  { name: t('monitor.server.idle'), value: cpu.value.idle ?? 0, color: IDLE_COLOR },
+])
+
+// 内存环形图数据（已用/空闲）：已用蓝、空闲浅灰白
 const memoryPieData = computed(() => {
   const used = memory.value.usage ?? 0
   return [
-    { name: t('monitor.server.used'), value: used },
-    { name: t('monitor.server.free'), value: Math.max(0, 100 - used) },
+    { name: t('monitor.server.used'), value: used, color: '#409EFF' },
+    { name: t('monitor.server.free'), value: Math.max(0, 100 - used), color: IDLE_COLOR },
   ]
 })
 
@@ -237,12 +272,24 @@ onBeforeUnmount(() => {
       <el-col v-for="card in statCards" :key="card.title" :xs="12" :sm="12" :md="6">
         <el-card shadow="hover" class="stat-card">
           <div class="stat-card__top">
-            <span class="stat-card__title">{{ card.title }}</span>
+            <div class="stat-card__title-wrap">
+              <el-icon class="stat-card__icon" aria-hidden="true" :class="`is-${card.status}`">
+                <component :is="card.icon" />
+              </el-icon>
+              <span class="stat-card__title">{{ card.title }}</span>
+            </div>
             <span class="status-tag" :class="`is-${card.status}`">{{ t(`monitor.status.${card.status}`) }}</span>
           </div>
           <div class="stat-card__value">
             {{ card.value.toFixed(1) }}<span class="stat-card__unit">{{ card.unit }}</span>
           </div>
+          <el-progress
+            class="stat-card__bar"
+            :percentage="card.percent"
+            :stroke-width="6"
+            :show-text="false"
+            :color="STATUS_COLOR[card.status]"
+          />
           <div class="stat-card__detail">
             {{ card.detail }}
           </div>
@@ -255,25 +302,29 @@ onBeforeUnmount(() => {
       <el-col :xs="24" :md="12">
         <el-card shadow="never" class="detail-card">
           <template #header>
-            <span>{{ t('monitor.server.cpuDetail') }}</span>
+            <span class="detail-card__header-title">
+              <el-icon aria-hidden="true"><Cpu /></el-icon>
+              <span>{{ t('monitor.server.cpuDetail') }}</span>
+            </span>
           </template>
           <div class="detail-card__body">
-            <ChartPie
-              :title="{ text: `${cpuUsageText}` }"
-              :data="cpuPieData"
-              :radius="['55%', '75%']"
-              title-center
-              hide-legend
-              height="200px"
-            />
-            <div class="detail-card__text">
-              <div>{{ t('monitor.server.cores') }}：{{ cpu.cores ?? 0 }}</div>
-              <div>{{ t('monitor.server.user') }} {{ cpu.user ?? 0 }}% · {{ t('monitor.server.sys') }} {{ cpu.system ?? 0 }}% · {{ t('monitor.server.idle') }} {{ cpu.idle ?? 0 }}%</div>
+            <div class="detail-card__chart">
+              <ChartPie
+                :title="{ text: `${cpuUsageText}` }"
+                :data="cpuPieData"
+                :radius="['55%', '75%']"
+                title-center
+                hide-legend
+                height="200px"
+              />
             </div>
-            <div class="threshold-bar">
-              <span class="threshold-bar__item is-normal">{{ t('monitor.status.normal') }} &lt;60%</span>
-              <span class="threshold-bar__item is-warning">{{ t('monitor.status.warning') }} 60–80%</span>
-              <span class="threshold-bar__item is-danger">{{ t('monitor.status.danger') }} &gt;80%</span>
+            <div class="detail-card__side">
+              <InfoGrid :items="cpuInfoItems" :columns="2" />
+              <div class="threshold-bar">
+                <span class="threshold-bar__item is-normal">{{ t('monitor.status.normal') }} &lt;60%</span>
+                <span class="threshold-bar__item is-warning">{{ t('monitor.status.warning') }} 60–80%</span>
+                <span class="threshold-bar__item is-danger">{{ t('monitor.status.danger') }} &gt;80%</span>
+              </div>
             </div>
           </div>
         </el-card>
@@ -281,25 +332,29 @@ onBeforeUnmount(() => {
       <el-col :xs="24" :md="12">
         <el-card shadow="never" class="detail-card">
           <template #header>
-            <span>{{ t('monitor.server.memoryDetail') }}</span>
+            <span class="detail-card__header-title">
+              <el-icon aria-hidden="true"><Coin /></el-icon>
+              <span>{{ t('monitor.server.memoryDetail') }}</span>
+            </span>
           </template>
           <div class="detail-card__body">
-            <ChartPie
-              :title="{ text: `${memory.usage ?? 0}%` }"
-              :data="memoryPieData"
-              :radius="['55%', '75%']"
-              title-center
-              hide-legend
-              height="200px"
-            />
-            <div class="detail-card__text">
-              <div>{{ t('monitor.server.total') }} {{ formatBytes(memory.total) }} · {{ t('monitor.server.used') }} {{ formatBytes(memory.used) }} · {{ t('monitor.server.free') }} {{ formatBytes(memory.free) }}</div>
-              <div>{{ t('monitor.server.appMem') }} {{ formatBytes(memory.app) }}</div>
+            <div class="detail-card__chart">
+              <ChartPie
+                :title="{ text: `${memory.usage ?? 0}%` }"
+                :data="memoryPieData"
+                :radius="['55%', '75%']"
+                title-center
+                hide-legend
+                height="200px"
+              />
             </div>
-            <div class="threshold-bar">
-              <span class="threshold-bar__item is-normal">{{ t('monitor.status.normal') }} &lt;60%</span>
-              <span class="threshold-bar__item is-warning">{{ t('monitor.status.warning') }} 60–80%</span>
-              <span class="threshold-bar__item is-danger">{{ t('monitor.status.danger') }} &gt;80%</span>
+            <div class="detail-card__side">
+              <InfoGrid :items="memoryInfoItems" :columns="2" />
+              <div class="threshold-bar">
+                <span class="threshold-bar__item is-normal">{{ t('monitor.status.normal') }} &lt;60%</span>
+                <span class="threshold-bar__item is-warning">{{ t('monitor.status.warning') }} 60–80%</span>
+                <span class="threshold-bar__item is-danger">{{ t('monitor.status.danger') }} &gt;80%</span>
+              </div>
             </div>
           </div>
         </el-card>
@@ -309,12 +364,15 @@ onBeforeUnmount(() => {
     <!-- 磁盘使用情况表 -->
     <el-card shadow="never" class="monitor-row">
       <template #header>
-        <span>{{ t('monitor.server.disk') }}</span>
+        <span class="detail-card__header-title">
+          <el-icon aria-hidden="true"><FolderOpened /></el-icon>
+          <span>{{ t('monitor.server.disk') }}</span>
+        </span>
         <span class="disk-header-sub">{{ disks.length }} {{ t('monitor.server.mounts') }} · {{ t('monitor.server.max') }} {{ overview.diskMaxUsage ?? 0 }}%</span>
       </template>
       <el-table :data="disks" stripe empty-text="--" size="default">
         <el-table-column prop="path" :label="t('monitor.server.diskPath')" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="fileSystem" :label="t('monitor.server.fs')" width="100" />
+        <el-table-column prop="fileSystem" :label="t('monitor.server.fs')" min-width="140" show-overflow-tooltip />
         <el-table-column :label="t('monitor.server.usage')" width="120">
           <template #default="{ row }">
             <span>{{ (row.usage ?? 0).toFixed(1) }}%</span>
@@ -343,7 +401,10 @@ onBeforeUnmount(() => {
     <!-- 节点信息 -->
     <el-card shadow="never" class="monitor-row">
       <template #header>
-        <span>{{ t('monitor.server.nodeInfo') }}</span>
+        <span class="detail-card__header-title">
+          <el-icon aria-hidden="true"><Monitor /></el-icon>
+          <span>{{ t('monitor.server.nodeInfo') }}</span>
+        </span>
       </template>
       <el-descriptions :column="2" border>
         <el-descriptions-item v-for="item in nodeItems" :key="item.label" :label="item.label">
@@ -383,21 +444,38 @@ onBeforeUnmount(() => {
 .status-tag.is-danger { color: #F56C6C; background: #fef0f0; }
 
 .monitor-row { margin-bottom: 16px; }
-.stat-card { min-height: 110px; }
+.stat-card { min-height: 128px; }
 .stat-card__top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.stat-card__title-wrap { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.stat-card__icon { font-size: 16px; }
+.stat-card__icon.is-normal { color: #67C23A; }
+.stat-card__icon.is-warning { color: #E6A23C; }
+.stat-card__icon.is-danger { color: #F56C6C; }
 .stat-card__title { color: #909399; font-size: 14px; line-height: 1.5; }
-.stat-card__value { font-size: 30px; font-weight: 600; margin: 14px 0 8px; color: #303133; line-height: 1.2; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+.stat-card__value { font-size: 30px; font-weight: 600; margin: 14px 0 10px; color: #303133; line-height: 1.2; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
 .stat-card__unit { font-size: 14px; font-weight: 400; color: #909399; margin-left: 3px; }
+.stat-card__bar { margin-bottom: 10px; }
 .stat-card__detail { color: #909399; font-size: 12px; line-height: 1.5; }
 
-.detail-card__body { text-align: center; padding-top: 8px; }
-.detail-card__header-note { color: #909399; font-size: 12px; font-weight: 400; margin-left: 8px; }
-.detail-card__text { color: #606266; font-size: 13px; line-height: 1.7; margin: 8px 0 14px; }
-.threshold-bar { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.detail-card__header-title { display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+.detail-card__header-title .el-icon { font-size: 16px; color: #409EFF; }
+
+/* 图左 + 信息右两栏：环形图不再孤立居中，右侧信息+阈值色带填满空间 */
+.detail-card__body { display: flex; align-items: center; gap: 20px; padding-top: 8px; }
+.detail-card__chart { flex: 0 0 42%; min-width: 0; }
+.detail-card__side { flex: 1 1 58%; min-width: 0; }
+
+.threshold-bar { display: flex; justify-content: flex-start; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .threshold-bar__item { font-size: 12px; color: #909399; padding: 3px 10px; border-radius: 4px; line-height: 1.5; white-space: nowrap; }
 .threshold-bar__item.is-normal { background: #f0f9eb; color: #67C23A; }
 .threshold-bar__item.is-warning { background: #fdf6ec; color: #E6A23C; }
 .threshold-bar__item.is-danger { background: #fef0f0; color: #F56C6C; }
+
+@media (max-width: 992px) {
+  .detail-card__body { flex-direction: column; align-items: stretch; gap: 0; }
+  .detail-card__chart { flex: none; }
+  .threshold-bar { justify-content: center; }
+}
 
 .disk-header-sub { margin-left: 12px; color: #909399; font-size: 12px; font-weight: 400; }
 .disk-danger { color: #F56C6C; font-weight: 600; }
