@@ -399,46 +399,6 @@ export const AreaApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
-         * @summary 查询文件导入作业进度（兼容旧入口，新版前端已改实时事件订阅，不再轮询）  示例：/admin/area/import/status?taskId=xxx
-         * @param {string} [taskId] 
-         * @param {*} [options] Override http request option.
-         * @deprecated
-         * @throws {RequiredError}
-         */
-        apiAdminSystemAreasImportStatusGet: async (taskId?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
-            const localVarPath = `/api/admin/system/areas/import/status`;
-            // use dummy base URL string because the URL constructor only accepts absolute URLs.
-            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
-            let baseOptions;
-            if (configuration) {
-                baseOptions = configuration.baseOptions;
-            }
-
-            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
-            const localVarHeaderParameter = {} as any;
-            const localVarQueryParameter = {} as any;
-
-            // authentication Bearer required
-            // http bearer authentication required
-            await setBearerAuthToObject(localVarHeaderParameter, configuration)
-
-            if (taskId !== undefined) {
-                localVarQueryParameter['taskId'] = taskId;
-            }
-
-
-    
-            setSearchParams(localVarUrlObj, localVarQueryParameter);
-            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
-            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
-
-            return {
-                url: toPathString(localVarUrlObj),
-                options: localVarRequestOptions,
-            };
-        },
-        /**
-         * 
          * @summary 新增一条地区  示例：/admin/area/
          * @param {AreasEditDto} [areasEditDto] 
          * @param {*} [options] Override http request option.
@@ -920,20 +880,6 @@ export const AreaApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 查询文件导入作业进度（兼容旧入口，新版前端已改实时事件订阅，不再轮询）  示例：/admin/area/import/status?taskId=xxx
-         * @param {string} [taskId] 
-         * @param {*} [options] Override http request option.
-         * @deprecated
-         * @throws {RequiredError}
-         */
-        async apiAdminSystemAreasImportStatusGet(taskId?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemAreasImportStatusGet(taskId, options);
-            const index = configuration?.serverIndex ?? 0;
-            const operationBasePath = operationServerMap['AreaApi.apiAdminSystemAreasImportStatusGet']?.[index]?.url;
-            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
-        },
-        /**
-         * 
          * @summary 新增一条地区  示例：/admin/area/
          * @param {AreasEditDto} [areasEditDto] 
          * @param {*} [options] Override http request option.
@@ -1138,17 +1084,6 @@ export const AreaApiFactory = function (configuration?: Configuration, basePath?
         },
         /**
          * 
-         * @summary 查询文件导入作业进度（兼容旧入口，新版前端已改实时事件订阅，不再轮询）  示例：/admin/area/import/status?taskId=xxx
-         * @param {string} [taskId] 
-         * @param {*} [options] Override http request option.
-         * @deprecated
-         * @throws {RequiredError}
-         */
-        apiAdminSystemAreasImportStatusGet(taskId?: string, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminSystemAreasImportStatusGet(taskId, options).then((request) => request(axios, basePath));
-        },
-        /**
-         * 
          * @summary 新增一条地区  示例：/admin/area/
          * @param {AreasEditDto} [areasEditDto] 
          * @param {*} [options] Override http request option.
@@ -1347,19 +1282,6 @@ export class AreaApi extends BaseAPI {
      */
     public apiAdminSystemAreasImportPost(areasImportEditDto?: AreasImportEditDto, options?: AxiosRequestConfig) {
         return AreaApiFp(this.configuration).apiAdminSystemAreasImportPost(areasImportEditDto, options).then((request) => request(this.axios, this.basePath));
-    }
-
-    /**
-     * 
-     * @summary 查询文件导入作业进度（兼容旧入口，新版前端已改实时事件订阅，不再轮询）  示例：/admin/area/import/status?taskId=xxx
-     * @param {string} [taskId] 
-     * @param {*} [options] Override http request option.
-     * @deprecated
-     * @throws {RequiredError}
-     * @memberof AreaApi
-     */
-    public apiAdminSystemAreasImportStatusGet(taskId?: string, options?: AxiosRequestConfig) {
-        return AreaApiFp(this.configuration).apiAdminSystemAreasImportStatusGet(taskId, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -14,6 +14,8 @@ export default {
   ai_chat: 'AI 对话',
   ai_image: '生图工坊',
   sys_root: '系统管理',
+  monitor_root: '监控管理',
+  monitor_server: '主机监控',
   sys_identity: '身份管理',
   sys_manager: '账号管理',
   sys_manager_edit: '账号编辑',

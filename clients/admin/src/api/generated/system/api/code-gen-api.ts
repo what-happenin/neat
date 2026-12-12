@@ -65,7 +65,7 @@ export const CodeGenApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
-         * @summary 执行代码生成
+         * @summary 执行代码生成（写文件，需单独的 execute 权限）
          * @param {CodeGenConfigDto} [codeGenConfigDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -103,7 +103,7 @@ export const CodeGenApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
-         * @summary 预览代码生成
+         * @summary 预览代码生成（只读：仅拼装内容返回，不写文件）
          * @param {CodeGenConfigDto} [codeGenConfigDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -201,7 +201,7 @@ export const CodeGenApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 执行代码生成
+         * @summary 执行代码生成（写文件，需单独的 execute 权限）
          * @param {CodeGenConfigDto} [codeGenConfigDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -214,7 +214,7 @@ export const CodeGenApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 预览代码生成
+         * @summary 预览代码生成（只读：仅拼装内容返回，不写文件）
          * @param {CodeGenConfigDto} [codeGenConfigDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -259,7 +259,7 @@ export const CodeGenApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
-         * @summary 执行代码生成
+         * @summary 执行代码生成（写文件，需单独的 execute 权限）
          * @param {CodeGenConfigDto} [codeGenConfigDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -269,7 +269,7 @@ export const CodeGenApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
-         * @summary 预览代码生成
+         * @summary 预览代码生成（只读：仅拼装内容返回，不写文件）
          * @param {CodeGenConfigDto} [codeGenConfigDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -310,7 +310,7 @@ export class CodeGenApi extends BaseAPI {
 
     /**
      * 
-     * @summary 执行代码生成
+     * @summary 执行代码生成（写文件，需单独的 execute 权限）
      * @param {CodeGenConfigDto} [codeGenConfigDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -322,7 +322,7 @@ export class CodeGenApi extends BaseAPI {
 
     /**
      * 
-     * @summary 预览代码生成
+     * @summary 预览代码生成（只读：仅拼装内容返回，不写文件）
      * @param {CodeGenConfigDto} [codeGenConfigDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

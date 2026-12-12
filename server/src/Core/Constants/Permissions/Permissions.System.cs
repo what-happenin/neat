@@ -54,6 +54,11 @@ namespace Core.Constants
                 public const string View = "system:setting:view";
                 public const string Edit = "system:setting:edit";
             }
+
+            public static class Monitor
+            {
+                public const string View = "system:monitor:view";
+            }
         }
     }
 }

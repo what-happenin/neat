@@ -24,6 +24,7 @@ api/org-api.ts
 api/position-api.ts
 api/realtime-api.ts
 api/role-api.ts
+api/server-monitor-api.ts
 api/upload-api.ts
 api/user-message-api.ts
 api/verify-code-api.ts
@@ -38,8 +39,10 @@ model/account-setting-config-dto.ts
 model/ai-chat-message-dto.ts
 model/ai-chat-request-dto.ts
 model/ai-chat-response-dto.ts
+model/ai-config.ts
 model/ai-image-request-dto.ts
 model/ai-image-response-dto.ts
+model/ai-model-group-config.ts
 model/announcement-req-dto.ts
 model/announcement-scope.ts
 model/announcement-status.ts
@@ -85,6 +88,12 @@ model/reset-password-by-email-dto.ts
 model/role-authorize-dto.ts
 model/roles-edit-dto.ts
 model/security-policy-config.ts
+model/server-cpu-dto.ts
+model/server-disk-dto.ts
+model/server-memory-dto.ts
+model/server-monitor-dto.ts
+model/server-node-dto.ts
+model/server-overview-dto.ts
 model/site-base-config.ts
 model/storage-config.ts
 model/string-string-values-key-value-pair.ts

@@ -14,6 +14,8 @@ export default {
   ai_chat: 'AI Chat',
   ai_image: 'AI Image Studio',
   sys_root: 'System',
+  monitor_root: 'Monitoring',
+  monitor_server: 'Host Monitor',
   sys_identity: 'Identity',
   sys_manager: 'Accounts',
   sys_manager_edit: 'Edit Account',

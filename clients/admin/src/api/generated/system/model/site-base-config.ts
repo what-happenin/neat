@@ -82,6 +82,12 @@ export interface SiteBaseConfig {
     'webIcpRecord'?: string | null;
     /**
      * 
+     * @type {string}
+     * @memberof SiteBaseConfig
+     */
+    'webGonganRecord'?: string | null;
+    /**
+     * 
      * @type {number}
      * @memberof SiteBaseConfig
      */
