@@ -13,13 +13,8 @@ namespace DataAccess.Seeders.System
 
         public async Task SeedAsync()
         {
-            // 幂等补缺：按 Code 判断，已存在跳过、缺失插入（保留既有组织与 ID，不重建、不影响外键引用）
-            var existingCodes = await _context.Set<OrgUnit>()
-                .IgnoreQueryFilters()
-                .AsNoTracking()
-                .Select(x => x.Code)
-                .ToListAsync();
-
+            // 幂等补缺：按 Id 判断已存在（不依赖 Code 的写法/大小写），缺失插入、已存在跳过
+            // （保留既有组织与 ID，不重建、不影响外键引用）
             var orgs = new List<OrgUnit>
             {
                 Create(1000, "示例集团", "ROOT", null, OrgType.Company),
@@ -43,9 +38,19 @@ namespace DataAccess.Seeders.System
                 Create(1300, "沙盒环境", "SANDBOX_ENV", 1000, OrgType.Department)
             };
 
-            // 仅保留缺失的组织（按 Code 判断，已存在跳过）
+            // 按 Id 精确判定缺失（避免重复主键插入；修复历史「重启重跑种子时 duplicate key」竞态）
+            var seedIds = orgs.Select(o => o.Id).ToList();
+            var existingIds = await _context.Set<OrgUnit>()
+                .IgnoreQueryFilters()
+                .AsNoTracking()
+                .Where(x => seedIds.Contains(x.Id))
+                .Select(x => x.Id)
+                .ToListAsync();
+            var existingIdSet = existingIds.ToHashSet();
+
+            // 仅保留缺失的组织（按 Id 判断，已存在跳过）
             var missingOrgs = orgs
-                .Where(o => !existingCodes.Contains(o.Code, StringComparer.OrdinalIgnoreCase))
+                .Where(o => !existingIdSet.Contains(o.Id))
                 .ToList();
 
             // 缺失组织的父级可能也是缺失项（如新增部门挂在既有中心下），重新构建完整字典用于路径计算
