@@ -40,6 +40,15 @@ export default {
   tabs: {
     info: 'Basic Information',
   },
+  layoutTabs: {
+    ariaLabel: 'Page tabs',
+    scrollLeft: 'Scroll tabs left',
+    scrollRight: 'Scroll tabs right',
+    refresh: 'Refresh',
+    closeCurrent: 'Close Current',
+    closeOthers: 'Close Others',
+    closeAll: 'Close All',
+  },
   validate: {
     passwordComplexity: 'At least 8 characters including uppercase, lowercase, digits and special characters',
     passwordMedium: 'At least 8 characters including letters and digits',

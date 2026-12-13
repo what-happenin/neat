@@ -4,20 +4,34 @@ import { getCurrentInstance } from 'vue'
 import Footer from '@/components/common/Footer.vue'
 import LangSwitch from '@/components/common/LangSwitch.vue'
 import TreeMenu from '@/components/control/TreeMenu.vue'
+import LayoutTabs from '@/components/layout/LayoutTabs.vue'
 import NotificationBell from '@/components/notification/NotificationBell.vue'
 import { useLayoutData } from '@/composables/useLayoutData'
+import { MAX_KEEP_ALIVE_VIEWS } from '@/stores/tabs'
 
 // 基础布局：app shell（侧栏 + 顶栏 + 内容区 router-view）。
 // 数据与业务逻辑收敛在 useLayoutData，布局只负责呈现与事件转发。
 const {
   datas,
-  routeKey,
+  breadcrumbs,
+  cacheNames,
+  layoutTabs,
+  activeTabName,
   themeStore,
   themePresets,
   handleThemeChange,
   handleLogout,
   toggleCollapse,
   loadMenu,
+  shouldKeepAlive,
+  resolveRouteView,
+  getViewKey,
+  getPlainViewKey,
+  navigateToTab,
+  closeTab,
+  closeOtherTabs,
+  closeAllTabs,
+  refreshTab,
 } = useLayoutData()
 
 /**
@@ -59,7 +73,12 @@ function handleMenuCommand(command: string | number | object) {
     <el-container class="main-container">
       <el-aside class="main-left" :width="datas.isCollapse ? '46px' : '226px'">
         <div v-loading="datas.menuLoading" class="menu-container">
-          <el-scrollbar>
+          <div class="sidebar-brand" :class="{ 'is-collapse': datas.isCollapse }">
+            <img v-if="datas.config.webLogo" :src="$api.loadFile(datas.config.webLogo)" alt="Logo" class="sidebar-brand-logo">
+            <img v-else src="@/assets/images/logo.png" alt="Logo" class="sidebar-brand-logo">
+            <span v-if="!datas.isCollapse" class="sidebar-brand-title">{{ datas.config.webName || '简序 · Neat' }}</span>
+          </div>
+          <el-scrollbar class="sidebar-scrollbar">
             <transition name="el-fade-in-linear">
               <TreeMenu :mini="datas.isCollapse" :size="themeStore.size" :data="datas.listData" class="sidebar-nav" />
             </transition>
@@ -77,12 +96,11 @@ function handleMenuCommand(command: string | number | object) {
               </a>
             </div>
             <div class="head-nav-center">
-              <div v-if="!datas.isCollapse || datas.screenWidth > 800" class="logo">
-                <!-- 站点 LOGO：系统设置里配置了用配置的（走文件服务），否则回退本地品牌标 -->
-                <img v-if="datas.config.webLogo" :src="$api.loadFile(datas.config.webLogo)" alt="Logo">
-                <img v-else src="@/assets/images/logo.png" alt="Logo">
-                <span>{{ datas.config.webName || '简序 · Neat' }}</span>
-              </div>
+              <el-breadcrumb v-if="breadcrumbs.length > 0" class="layout-breadcrumb" separator="/">
+                <el-breadcrumb-item v-for="(item, index) in breadcrumbs" :key="`${item.title}-${index}`" :to="item.to">
+                  {{ item.title }}
+                </el-breadcrumb-item>
+              </el-breadcrumb>
             </div>
             <ul class="head-nav-right">
               <li>
@@ -174,8 +192,39 @@ function handleMenuCommand(command: string | number | object) {
             </ul>
           </div>
         </el-header>
+        <LayoutTabs
+          :tabs="layoutTabs"
+          :active-name="activeTabName"
+          @select="navigateToTab"
+          @close="closeTab"
+          @refresh="refreshTab"
+          @close-others="closeOtherTabs"
+          @close-all="closeAllTabs"
+        />
         <el-main class="main-right">
-          <router-view v-cloak :key="routeKey" :config="datas.config" :user="datas.adminInfo" @load-menu="loadMenu" />
+          <router-view v-slot="{ Component, route: currentRoute }">
+            <template v-if="Component">
+              <KeepAlive :include="cacheNames" :max="MAX_KEEP_ALIVE_VIEWS">
+                <component
+                  :is="resolveRouteView(String(currentRoute.name || currentRoute.path))"
+                  v-if="shouldKeepAlive(currentRoute)"
+                  :key="getViewKey(currentRoute)"
+                  :component="Component"
+                  :config="datas.config"
+                  :user="datas.adminInfo"
+                  @load-menu="loadMenu"
+                />
+              </KeepAlive>
+              <component
+                :is="Component"
+                v-if="!shouldKeepAlive(currentRoute)"
+                :key="getPlainViewKey(currentRoute)"
+                :config="datas.config"
+                :user="datas.adminInfo"
+                @load-menu="loadMenu"
+              />
+            </template>
+          </router-view>
         </el-main>
 
         <!-- 页脚：版权声明 + 备案信息统一收敛于 Footer 组件（固定滚动区外，避免列表页多余滚动条）；版权常驻，备案号有值才显示链接 -->
@@ -283,12 +332,14 @@ function handleMenuCommand(command: string | number | object) {
 			right: 0;
 			bottom: 0;
 			left: 0;
+			display: flex;
+			flex-direction: column;
 			width: 100%;
 			overflow: hidden;
 			box-sizing: border-box;
-			padding: 6px 0; /* 首尾菜单项不贴边 */
 			border-right: 1px solid var(--el-border-color-light);
-			.el-scrollbar {
+			.sidebar-scrollbar {
+				flex: 1;
 				height: 100%;
 			}
 			.el-scrollbar__wrap {
@@ -296,9 +347,36 @@ function handleMenuCommand(command: string | number | object) {
 			}
 		}
 	}
+	.sidebar-brand {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		height: 60px;
+		padding: 0 14px;
+		border-bottom: 1px solid var(--el-border-color-light);
+		background: var(--menu-sidebar-bg);
+		&.is-collapse {
+			justify-content: center;
+			padding: 0;
+		}
+	}
+	.sidebar-brand-logo {
+		width: 36px;
+		height: 36px;
+		border-radius: 10px;
+		flex: 0 0 auto;
+	}
+	.sidebar-brand-title {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 16px;
+		font-weight: 700;
+		color: var(--el-text-color-primary);
+	}
 	.head-nav {
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
 		min-width: 285px;
 		height: 100%; /* Fill header height */
@@ -326,28 +404,18 @@ function handleMenuCommand(command: string | number | object) {
 		}
 		.head-nav-center {
 			flex-grow: 1;
+			min-width: 0;
 			display: flex;
 			align-items: center;
-			justify-content: flex-start; /* Left align */
-			padding-left: 20px;
-			.logo {
-				display: flex;
-				align-items: center;
-				height: 32px;
-				img {
-					height: 100%;
-					margin-right: 10px;
-				}
-				span {
-					font-size: 18px;
-					font-weight: bold;
-					color: var(--el-text-color-primary);
-					white-space: nowrap;
-				}
-			}
+			padding-right: 16px;
 		}
 		.head-nav-right {
 			flex-shrink: 0;
+			display: flex;
+			align-items: center;
+			margin: 0;
+			padding: 0;
+			list-style: none;
 			.theme-trigger {
 				.theme-dot {
 					width: 18px;
@@ -361,10 +429,12 @@ function handleMenuCommand(command: string | number | object) {
 				}
 			}
 			li {
-				float: left;
+				display: flex;
+				align-items: center;
 				h3 {
-					display: inline;
-					line-height: 50px; /* Match new header height */
+					display: inline-flex;
+					align-items: center;
+					height: 50px;
 					color: var(--el-text-color-regular);
 					font-size: 14px;
 					font-weight: 600;
@@ -415,6 +485,26 @@ function handleMenuCommand(command: string | number | object) {
 					}
 				}
 			}
+		}
+	}
+	.layout-breadcrumb {
+		min-width: 0;
+		font-size: 12px;
+		:deep(.el-breadcrumb__item) {
+			display: inline-flex;
+			align-items: center;
+		}
+		:deep(.el-breadcrumb__inner) {
+			color: var(--el-text-color-secondary);
+			font-weight: 400;
+			max-width: 220px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		:deep(.el-breadcrumb__item:last-child .el-breadcrumb__inner) {
+			color: var(--el-text-color-primary);
+			font-weight: 600;
 		}
 	}
 	.main-top,.main-top.el-header {

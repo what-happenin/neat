@@ -124,12 +124,15 @@ const routes: RouteRecordRaw[] = [
     children: [
       {
         path: '/',
+        name: 'DashboardHome',
         props: true,
         component: () => import('../pages/home/dashboard.vue'),
         meta: {
-          title: '管理中心',
-          titleKey: 'common.title.adminCenter',
+          title: '首页',
+          titleKey: 'menu.home',
           requiresAuth: true,
+          icon: 'House',
+          keepAlive: true,
         },
       },
       {

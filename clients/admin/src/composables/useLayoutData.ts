@@ -1,12 +1,18 @@
+import type { Component } from 'vue'
+import type { RouteLocationNormalizedLoaded } from 'vue-router'
 import type { MenuTreeItem } from '../stores/permission'
 import type { SiteBaseConfig } from '@/api/generated/system'
 import type { MenuNode } from '@/components/control/TreeMenu.vue'
 import { useWindowSize } from '@vueuse/core'
-import { computed, reactive, watch } from 'vue'
+import { computed, defineComponent, h, markRaw, nextTick, reactive, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
+import { useRoute } from 'vue-router'
 import { createApi } from '@/api/client-factory'
 import { ConfigApi, IdentityUserApi } from '@/api/generated/system'
+import { useLayoutBreadcrumbs } from '@/composables/useBreadcrumbs'
 import router from '../router'
 import { usePermissionStore } from '../stores/permission'
+import { HOME_TAB_NAME, useTabsStore } from '../stores/tabs'
 import { THEME_PRESETS, useThemeStore } from '../stores/theme'
 import { useUserStore } from '../stores/user'
 
@@ -19,7 +25,7 @@ interface ApiResponse<T> { data: T }
  */
 export interface SiteBaseConfigExt extends SiteBaseConfig {
   /** 公安备案号（格式：浙公网安备XXXXXXXXXXXX号） */
-  webGonganRecord?: string
+  webGonganRecord?: string | null
 }
 
 /** 当前管理员信息（接口返回字段，允许缺失） */
@@ -55,6 +61,35 @@ function writeCollapsePreference(collapsed: boolean) {
   localStorage.setItem(COLLAPSE_STORAGE_KEY, collapsed ? '1' : '0')
 }
 
+const routeViewWrappers = new Map<string, Component>()
+
+function createRouteViewWrapper(routeName: string): Component {
+  const existing = routeViewWrappers.get(routeName)
+  if (existing)
+    return existing
+
+  const wrapper = markRaw(defineComponent({
+    name: routeName,
+    inheritAttrs: false,
+    props: {
+      component: {
+        type: [Object, Function],
+        required: true,
+      },
+    },
+    setup(props, { attrs, slots }) {
+      return () => h(props.component as Component, attrs, slots)
+    },
+  }))
+
+  routeViewWrappers.set(routeName, wrapper)
+  return wrapper
+}
+
+function flattenMenus(menus: MenuTreeItem[]): MenuTreeItem[] {
+  return menus.flatMap(menu => [menu, ...flattenMenus(menu.children || [])])
+}
+
 /**
  * 基础布局（BasicLayout）的数据与业务逻辑。
  * 从原 `pages/home/index.vue` 提取，职责：加载动态菜单、站点配置、管理员信息，
@@ -64,7 +99,10 @@ export function useLayoutData() {
   const userStore = useUserStore()
   const permissionStore = usePermissionStore()
   const themeStore = useThemeStore()
+  const tabsStore = useTabsStore()
   const themePresets = THEME_PRESETS
+  const route = useRoute()
+  const { t, te, locale } = useI18n()
   const { width } = useWindowSize()
 
   const configApi = createApi(ConfigApi)
@@ -102,8 +140,40 @@ export function useLayoutData() {
     return list as unknown as MenuNode[]
   }
 
-  // 计算属性：当前路由 path，作为 router-view 的 key 强制重渲染
-  const routeKey = computed(() => router.currentRoute.value.path)
+  const breadcrumbs = useLayoutBreadcrumbs()
+  const flatMenus = computed(() => flattenMenus(permissionStore.menuList))
+  const refreshingRouteNames = reactive<Record<string, boolean>>({})
+  const cacheNames = computed(() => tabsStore.cacheNames.filter(name => !refreshingRouteNames[name]))
+  const activeTabName = computed(() => tabsStore.activeName)
+
+  function resolveMenuTitle(menu: MenuTreeItem) {
+    if (menu.nameKey && te(menu.nameKey))
+      return t(menu.nameKey)
+
+    return menu.text || menu.name || ''
+  }
+
+  function resolveRouteTitle(routeName: string) {
+    const menu = flatMenus.value.find(item => item.code === routeName)
+    if (menu)
+      return resolveMenuTitle(menu)
+
+    const matched = router.getRoutes().find(item => String(item.name || '') === routeName)
+    if (matched?.meta.titleKey && te(String(matched.meta.titleKey)))
+      return t(String(matched.meta.titleKey))
+
+    return String(matched?.meta.title || routeName)
+  }
+
+  const layoutTabs = computed(() => tabsStore.items.map(tab => ({
+    name: tab.name,
+    path: tab.path,
+    title: resolveRouteTitle(tab.name),
+    icon: flatMenus.value.find(item => item.code === tab.name)?.icon
+      || router.getRoutes().find(item => String(item.name || '') === tab.name)?.meta.icon
+      || null,
+    closable: !tab.affix,
+  })))
 
   // 监听窗口大小自动折叠菜单（窄屏自动折叠视为临时态，不覆盖用户手动偏好）
   watch(width, (val) => {
@@ -134,6 +204,75 @@ export function useLayoutData() {
   // 切换主题色（写入根元素属性并持久化）
   function handleThemeChange(key: string) {
     themeStore.setTheme(key)
+  }
+
+  function shouldTrackRoute(currentRoute: RouteLocationNormalizedLoaded) {
+    return currentRoute.meta.requiresAuth !== false && !!currentRoute.name
+  }
+
+  function shouldKeepAlive(currentRoute: RouteLocationNormalizedLoaded) {
+    const routeName = String(currentRoute.name || '')
+    return !!routeName && currentRoute.meta.keepAlive !== false && tabsStore.isCached(routeName)
+  }
+
+  function resolveRouteView(routeName: string) {
+    return createRouteViewWrapper(routeName)
+  }
+
+  function getViewKey(currentRoute: RouteLocationNormalizedLoaded) {
+    const routeName = String(currentRoute.name || currentRoute.path)
+    return `${routeName}:${tabsStore.getRefreshKey(routeName)}`
+  }
+
+  function getPlainViewKey(currentRoute: RouteLocationNormalizedLoaded) {
+    return currentRoute.fullPath
+  }
+
+  async function navigateToTab(name: string) {
+    const target = tabsStore.getTab(name)
+    if (!target)
+      return
+
+    tabsStore.setActive(name)
+    await router.push(target.fullPath)
+  }
+
+  function findTabIndex(name: string) {
+    return tabsStore.items.findIndex(item => item.name === name)
+  }
+
+  async function closeTab(name: string) {
+    const target = tabsStore.getTab(name)
+    if (!target || target.affix)
+      return
+
+    const isCurrent = tabsStore.activeName === name
+    const currentIndex = findTabIndex(name)
+    const fallback = tabsStore.items[currentIndex + 1]
+      || tabsStore.items[currentIndex - 1]
+      || tabsStore.getTab(HOME_TAB_NAME)
+
+    tabsStore.removeTab(name)
+
+    if (isCurrent && fallback)
+      await navigateToTab(fallback.name)
+  }
+
+  async function closeOtherTabs(name: string) {
+    tabsStore.closeOthers(name)
+    await navigateToTab(name)
+  }
+
+  async function closeAllTabs() {
+    tabsStore.closeAll()
+    await navigateToTab(HOME_TAB_NAME)
+  }
+
+  async function refreshTab(name: string) {
+    refreshingRouteNames[name] = true
+    await nextTick()
+    tabsStore.bumpRefreshKey(name)
+    delete refreshingRouteNames[name]
   }
 
   // 加载目录
@@ -178,6 +317,7 @@ export function useLayoutData() {
 
   // 退出登录
   function handleLogout() {
+    tabsStore.reset()
     userStore.logout()
   }
 
@@ -187,19 +327,50 @@ export function useLayoutData() {
     if (newToken?.accessToken && newToken.accessToken !== oldToken?.accessToken) {
       loadMenu()
     }
+    else if (!newToken?.accessToken && oldToken?.accessToken) {
+      tabsStore.reset()
+    }
   }, { deep: true })
 
   // 初始加载
+  tabsStore.init()
   initData()
+
+  watch(
+    () => route.fullPath,
+    () => {
+      if (shouldTrackRoute(route))
+        tabsStore.syncRoute(route)
+    },
+    { immediate: true },
+  )
+
+  watch(locale, () => {
+    if (shouldTrackRoute(route))
+      tabsStore.syncRoute(route)
+  })
 
   return {
     datas,
-    routeKey,
+    breadcrumbs,
+    cacheNames,
+    layoutTabs,
+    activeTabName,
     themeStore,
+    tabsStore,
     themePresets,
     handleThemeChange,
     handleLogout,
     toggleCollapse,
     loadMenu,
+    shouldKeepAlive,
+    resolveRouteView,
+    getViewKey,
+    getPlainViewKey,
+    navigateToTab,
+    closeTab,
+    closeOtherTabs,
+    closeAllTabs,
+    refreshTab,
   }
 }

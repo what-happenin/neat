@@ -42,6 +42,15 @@ export default {
   tabs: {
     info: '基本信息',
   },
+  layoutTabs: {
+    ariaLabel: '页面标签',
+    scrollLeft: '向左滚动标签',
+    scrollRight: '向右滚动标签',
+    refresh: '刷新',
+    closeCurrent: '关闭当前',
+    closeOthers: '关闭其他',
+    closeAll: '关闭全部',
+  },
   validate: {
     passwordComplexity: '8位以上，包含大小写字母、数字及特殊符号',
     passwordMedium: '密码长度不少于8位，且需包含字母和数字',

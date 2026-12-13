@@ -24,6 +24,8 @@ export const STORAGE_KEYS = {
   menuExpandedIds: 'admin_menu_expanded_ids',
   /** 当前展开的顶级菜单 ID */
   activeRootMenuId: 'admin_active_root_menu_id',
+  /** 顶部多标签页 */
+  layoutTabs: 'admin_layout_tabs',
 }
 
 /** 读取字符串 */
