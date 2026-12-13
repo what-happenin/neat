@@ -5,7 +5,8 @@ import { computed, nextTick, onBeforeUnmount, onMounted, reactive, resolveDynami
 
 /** 单个标签页的展示模型：标题、图标与是否允许关闭都由布局层提前算好。 */
 export interface LayoutTabViewItem {
-  name: string
+  key: string
+  routeName: string
   title: string
   path: string
   icon?: string | null
@@ -29,7 +30,7 @@ interface ScrollState {
 
 const props = defineProps<{
   tabs: LayoutTabViewItem[]
-  activeName: string
+  activeKey: string
 }>()
 
 const emit = defineEmits<{
@@ -57,7 +58,7 @@ let resizeObserver: ResizeObserver | null = null
 let rafId = 0
 let scrollTimer = 0
 
-const contextTab = computed(() => props.tabs.find(tab => tab.name === contextMenu.targetName) || null)
+const contextTab = computed(() => props.tabs.find(tab => tab.key === contextMenu.targetName) || null)
 /** 只有真正溢出时才显示左右滚动按钮，避免无意义占位。 */
 const showScrollActions = computed(() => scrollState.hasOverflow)
 
@@ -183,7 +184,7 @@ onBeforeUnmount(() => {
 })
 
 watch(
-  () => props.tabs.map(tab => `${tab.name}:${tab.title}`).join('|'),
+  () => props.tabs.map(tab => `${tab.key}:${tab.title}`).join('|'),
   async () => {
     await nextTick()
     scrollActiveTabIntoView()
@@ -193,7 +194,7 @@ watch(
 )
 
 watch(
-  () => props.activeName,
+  () => props.activeKey,
   async () => {
     await nextTick()
     scrollActiveTabIntoView()
@@ -208,18 +209,18 @@ watch(
       <div class="layout-tabs-list" role="tablist" :aria-label="$t('common.layoutTabs.ariaLabel')">
         <div
           v-for="tab in props.tabs"
-          :key="tab.name"
+          :key="tab.key"
           class="layout-tab-item"
-          :class="{ 'is-active': tab.name === props.activeName, 'is-closable': tab.closable }"
-          @contextmenu="handleContextMenu(tab.name, $event)"
+          :class="{ 'is-active': tab.key === props.activeKey, 'is-closable': tab.closable }"
+          @contextmenu="handleContextMenu(tab.key, $event)"
         >
           <button
             type="button"
             class="layout-tab-trigger"
             role="tab"
-            :aria-selected="tab.name === props.activeName"
-            :tabindex="tab.name === props.activeName ? 0 : -1"
-            @click="emit('select', tab.name)"
+            :aria-selected="tab.key === props.activeKey"
+            :tabindex="tab.key === props.activeKey ? 0 : -1"
+            @click="emit('select', tab.key)"
           >
             <component :is="resolveIcon(tab.icon)" v-if="tab.icon" class="layout-tab-icon" />
             <span class="layout-tab-title">{{ tab.title }}</span>
@@ -229,7 +230,7 @@ watch(
             type="button"
             class="layout-tab-close"
             :aria-label="`${$t('common.layoutTabs.closeCurrent')}: ${tab.title}`"
-            @click.stop="emit('close', tab.name)"
+            @click.stop="emit('close', tab.key)"
           >
             <el-icon><Close /></el-icon>
           </button>
@@ -264,7 +265,7 @@ watch(
       :style="{ left: `${contextMenu.x}px`, top: `${contextMenu.y}px` }"
       @click.stop
     >
-      <button type="button" class="context-menu-item" @click="emit('refresh', contextTab.name); hideContextMenu()">
+      <button type="button" class="context-menu-item" @click="emit('refresh', contextTab.key); hideContextMenu()">
         <el-icon><RefreshRight /></el-icon>
         {{ $t('common.layoutTabs.refresh') }}
       </button>
@@ -272,12 +273,12 @@ watch(
         type="button"
         class="context-menu-item"
         :disabled="!contextTab.closable"
-        @click="emit('close', contextTab.name); hideContextMenu()"
+        @click="emit('close', contextTab.key); hideContextMenu()"
       >
         <el-icon><Remove /></el-icon>
         {{ $t('common.layoutTabs.closeCurrent') }}
       </button>
-      <button type="button" class="context-menu-item" @click="emit('closeOthers', contextTab.name); hideContextMenu()">
+      <button type="button" class="context-menu-item" @click="emit('closeOthers', contextTab.key); hideContextMenu()">
         <el-icon><Close /></el-icon>
         {{ $t('common.layoutTabs.closeOthers') }}
       </button>

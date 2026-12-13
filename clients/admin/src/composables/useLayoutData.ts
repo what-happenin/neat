@@ -12,7 +12,7 @@ import { ConfigApi, IdentityUserApi } from '@/api/generated/system'
 import { useLayoutBreadcrumbs } from '@/composables/useBreadcrumbs'
 import router from '../router'
 import { usePermissionStore } from '../stores/permission'
-import { HOME_TAB_NAME, useTabsStore } from '../stores/tabs'
+import { HOME_TAB_KEY, HOME_TAB_NAME, useTabsStore } from '../stores/tabs'
 import { THEME_PRESETS, useThemeStore } from '../stores/theme'
 import { useUserStore } from '../stores/user'
 
@@ -144,7 +144,7 @@ export function useLayoutData() {
   const flatMenus = computed(() => flattenMenus(permissionStore.menuList))
   const refreshingRouteNames = reactive<Record<string, boolean>>({})
   const cacheNames = computed(() => tabsStore.cacheNames.filter(name => !refreshingRouteNames[name]))
-  const activeTabName = computed(() => tabsStore.activeName)
+  const activeTabKey = computed(() => tabsStore.activeKey)
 
   function resolveMenuTitle(menu: MenuTreeItem) {
     if (menu.nameKey && te(menu.nameKey))
@@ -166,11 +166,12 @@ export function useLayoutData() {
   }
 
   const layoutTabs = computed(() => tabsStore.items.map(tab => ({
-    name: tab.name,
+    key: tab.key,
+    routeName: tab.routeName,
     path: tab.path,
-    title: resolveRouteTitle(tab.name),
-    icon: flatMenus.value.find(item => item.code === tab.name)?.icon
-      || router.getRoutes().find(item => String(item.name || '') === tab.name)?.meta.icon
+    title: resolveRouteTitle(tab.routeName),
+    icon: flatMenus.value.find(item => item.code === tab.routeName)?.icon
+      || router.getRoutes().find(item => String(item.name || '') === tab.routeName)?.meta.icon
       || null,
     closable: !tab.affix,
   })))
@@ -220,59 +221,62 @@ export function useLayoutData() {
   }
 
   function getViewKey(currentRoute: RouteLocationNormalizedLoaded) {
-    const routeName = String(currentRoute.name || currentRoute.path)
-    return `${routeName}:${tabsStore.getRefreshKey(routeName)}`
+    return `${currentRoute.fullPath}:${tabsStore.getRefreshKey(currentRoute.fullPath)}`
   }
 
   function getPlainViewKey(currentRoute: RouteLocationNormalizedLoaded) {
     return currentRoute.fullPath
   }
 
-  async function navigateToTab(name: string) {
-    const target = tabsStore.getTab(name)
+  async function navigateToTab(key: string) {
+    const target = tabsStore.getTab(key)
     if (!target)
       return
 
-    tabsStore.setActive(name)
+    tabsStore.setActive(key)
     await router.push(target.fullPath)
   }
 
-  function findTabIndex(name: string) {
-    return tabsStore.items.findIndex(item => item.name === name)
+  function findTabIndex(key: string) {
+    return tabsStore.items.findIndex(item => item.key === key)
   }
 
-  async function closeTab(name: string) {
-    const target = tabsStore.getTab(name)
+  async function closeTab(key: string) {
+    const target = tabsStore.getTab(key)
     if (!target || target.affix)
       return
 
-    const isCurrent = tabsStore.activeName === name
-    const currentIndex = findTabIndex(name)
+    const isCurrent = tabsStore.activeKey === key
+    const currentIndex = findTabIndex(key)
     const fallback = tabsStore.items[currentIndex + 1]
       || tabsStore.items[currentIndex - 1]
       || tabsStore.getTab(HOME_TAB_NAME)
 
-    tabsStore.removeTab(name)
+    tabsStore.removeTab(key)
 
     if (isCurrent && fallback)
-      await navigateToTab(fallback.name)
+      await navigateToTab(fallback.key)
   }
 
-  async function closeOtherTabs(name: string) {
-    tabsStore.closeOthers(name)
-    await navigateToTab(name)
+  async function closeOtherTabs(key: string) {
+    tabsStore.closeOthers(key)
+    await navigateToTab(key)
   }
 
   async function closeAllTabs() {
     tabsStore.closeAll()
-    await navigateToTab(HOME_TAB_NAME)
+    await navigateToTab(HOME_TAB_KEY)
   }
 
-  async function refreshTab(name: string) {
-    refreshingRouteNames[name] = true
+  async function refreshTab(key: string) {
+    const target = tabsStore.getTab(key)
+    if (!target)
+      return
+
+    refreshingRouteNames[target.routeName] = true
     await nextTick()
-    tabsStore.bumpRefreshKey(name)
-    delete refreshingRouteNames[name]
+    tabsStore.bumpRefreshKey(key)
+    delete refreshingRouteNames[target.routeName]
   }
 
   // 加载目录
@@ -355,7 +359,7 @@ export function useLayoutData() {
     breadcrumbs,
     cacheNames,
     layoutTabs,
-    activeTabName,
+    activeTabKey,
     themeStore,
     tabsStore,
     themePresets,

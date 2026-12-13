@@ -16,7 +16,7 @@ const {
   breadcrumbs,
   cacheNames,
   layoutTabs,
-  activeTabName,
+  activeTabKey,
   themeStore,
   themePresets,
   handleThemeChange,
@@ -194,7 +194,7 @@ function handleMenuCommand(command: string | number | object) {
         </el-header>
         <LayoutTabs
           :tabs="layoutTabs"
-          :active-name="activeTabName"
+          :active-key="activeTabKey"
           @select="navigateToTab"
           @close="closeTab"
           @refresh="refreshTab"
