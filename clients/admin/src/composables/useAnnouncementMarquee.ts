@@ -106,7 +106,7 @@ export function useAnnouncementMarquee(enabled: Readonly<Ref<boolean | null | un
       // 同日新公告是否显示则由下方“签名是否一致”决定，不能直接用 hiddenByUser 短路。
       if (
         currentRequestId !== requestId
-        || enabled.value === false
+        || !enabled.value
       ) {
         return
       }
