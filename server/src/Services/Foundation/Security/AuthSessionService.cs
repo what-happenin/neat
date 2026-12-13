@@ -143,15 +143,23 @@ namespace Services.Foundation.Security
         /// <summary>
         /// 查询全部在线会话（管理员视角，跨用户聚合）
         /// 枚举 <c>v1:auth:sessions:*</c> 的全部用户键 → 合并字典 → 过滤过期 → 按登录时间倒序
+        /// 并行取回各用户会话：避免用户键多时（如压测/缓存堆积）逐键串行拉取造成明显延迟（N 次 Redis 往返 → 并为一趟）
         /// </summary>
         public async Task<List<AuthSessionDto>> GetAllSessionsAsync()
         {
             var sessionKeys = await _cacheService.GetKeysByPatternAsync(AuthCacheKeys.SessionsPrefix);
 
             var all = new List<AuthSessionDto>();
-            foreach (var key in sessionKeys)
+            if (sessionKeys.Count == 0)
             {
-                var dict = await _cacheService.GetAsync<Dictionary<string, AuthSessionDto>>(key);
+                return all;
+            }
+
+            var dicts = await Task.WhenAll(
+                sessionKeys.Select(key => _cacheService.GetAsync<Dictionary<string, AuthSessionDto>>(key)));
+
+            foreach (var dict in dicts)
+            {
                 if (dict == null || dict.Count == 0)
                 {
                     continue;
