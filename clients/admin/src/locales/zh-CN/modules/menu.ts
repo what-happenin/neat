@@ -16,6 +16,7 @@ export default {
   sys_root: '系统管理',
   monitor_root: '监控管理',
   monitor_server: '主机监控',
+  monitor_online: '在线用户',
   sys_identity: '身份管理',
   sys_manager: '账号管理',
   sys_manager_edit: '账号编辑',

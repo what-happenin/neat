@@ -136,6 +136,7 @@ namespace DataAccess.Seeders.System
             };
 
             root.AddChild(new MenuNode(951, "主机监控", "monitor_server", Permissions.System.Monitor.View, "/monitor/server", "Odometer", "monitor/server.vue", "/monitor/server", "Monitor", "show,view") { SortOrder = 100 });
+            root.AddChild(new MenuNode(952, "在线用户", "monitor_online", Permissions.System.Monitor.View, "/monitor/online", "User", "monitor/online.vue", "/monitor/online", "Monitor", "show,view,kick") { SortOrder = 200 });
 
             return new List<MenuNode> { root };
         }

@@ -141,6 +141,32 @@ namespace Services.Foundation.Security
         }
 
         /// <summary>
+        /// 查询全部在线会话（管理员视角，跨用户聚合）
+        /// 枚举 <c>v1:auth:sessions:*</c> 的全部用户键 → 合并字典 → 过滤过期 → 按登录时间倒序
+        /// </summary>
+        public async Task<List<AuthSessionDto>> GetAllSessionsAsync()
+        {
+            var sessionKeys = await _cacheService.GetKeysByPatternAsync(AuthCacheKeys.SessionsPrefix);
+
+            var all = new List<AuthSessionDto>();
+            foreach (var key in sessionKeys)
+            {
+                var dict = await _cacheService.GetAsync<Dictionary<string, AuthSessionDto>>(key);
+                if (dict == null || dict.Count == 0)
+                {
+                    continue;
+                }
+
+                all.AddRange(dict.Values);
+            }
+
+            return all
+                .Where(x => x.ExpiredTime > _timeProvider.GetLocalNow())
+                .OrderByDescending(x => x.LoginTime)
+                .ToList();
+        }
+
+        /// <summary>
         /// 踢出指定会话：移除列表并写会话级吊销标记
         /// </summary>
         public async Task<bool> RevokeSessionAsync(int userId, string sessionId)

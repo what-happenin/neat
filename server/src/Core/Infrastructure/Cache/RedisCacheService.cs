@@ -201,6 +201,62 @@ namespace Core.Infrastructure.Cache
         }
 
         /// <summary>
+        /// 按模式枚举缓存键（包含语义，逻辑键不含实例前缀）
+        /// 使用 SCAN 游标逐批扫描（KEYS 命令会阻塞 Redis，禁止在生产使用）
+        /// </summary>
+        public async Task<IReadOnlyList<string>> GetKeysByPatternAsync(string pattern)
+        {
+            try
+            {
+                if (_connection == null || !_connection.IsConnected)
+                {
+                    // 无可用连接句柄时无法扫描：回退内存实现（与 GetAsync/RemovePatternAsync 的故障语义一致），
+                    // 避免"在线会话统计在 Redis 掉线时静默归零"。
+                    if (_fallback != null)
+                    {
+                        return await _fallback.GetKeysByPatternAsync(pattern);
+                    }
+
+                    return [];
+                }
+
+                var database = _connection.GetDatabase();
+                var server = _connection.GetServer(_connection.GetEndPoints().First());
+
+                // 与 IDistributedCache 的 Key 前缀对齐，按「包含」语义匹配（与内存实现的 Regex 行为保持一致）
+                var matchPattern = $"{_keyPrefix}*{pattern}*";
+                var keys = new List<string>();
+
+                await foreach (var key in server.KeysAsync(database: database.Database, pattern: matchPattern, pageSize: 500))
+                {
+                    // 共享实例中可能存在同名前缀的其他应用数据，仅返回本实例命名空间内的 Key
+                    if (!string.IsNullOrEmpty(_keyPrefix)
+                        && !key.ToString().StartsWith(_keyPrefix, StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    // 返回逻辑键（剥掉实例前缀），与 GetAsync/SetAsync 使用的键一致
+                    keys.Add(string.IsNullOrEmpty(_keyPrefix)
+                        ? key.ToString()
+                        : key.ToString()[_keyPrefix.Length..]);
+                }
+
+                return keys;
+            }
+            catch (Exception ex)
+            {
+                LogFailure(ex, nameof(GetKeysByPatternAsync), pattern);
+                if (_fallback != null)
+                {
+                    return await _fallback.GetKeysByPatternAsync(pattern);
+                }
+
+                throw;
+            }
+        }
+
+        /// <summary>
         /// 记录 Redis 故障日志（含处置结论）
         /// </summary>
         private void LogFailure(Exception ex, string operation, string detail)

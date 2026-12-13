@@ -149,6 +149,21 @@ namespace Core.Infrastructure.Cache
             }
             return Task.CompletedTask;
         }
+
+        /// <summary>
+        /// 按模式枚举缓存键（包含语义，与 Redis 实现行为一致）
+        /// 直接遍历 Key 集合按「包含」过滤（Redis 实现为 SCAN 包含匹配，两边对齐）
+        /// </summary>
+        public Task<IReadOnlyList<string>> GetKeysByPatternAsync(string pattern)
+        {
+            if (string.IsNullOrEmpty(pattern))
+            {
+                return Task.FromResult<IReadOnlyList<string>>(_allKeys.Keys.ToList());
+            }
+
+            var keys = _allKeys.Keys.Where(k => k.Contains(pattern, StringComparison.Ordinal)).ToList();
+            return Task.FromResult<IReadOnlyList<string>>(keys);
+        }
     }
 }
 

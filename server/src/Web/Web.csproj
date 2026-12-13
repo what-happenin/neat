@@ -55,6 +55,13 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- ip2region 离线 IP 库（约 11MB）：随输出目录复制，运行时经 AppContext.BaseDirectory/Data 定位 -->
+    <None Update="Data\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Core\Core.csproj" />
     <ProjectReference Include="..\DataAccess\DataAccess.csproj" />
     <ProjectReference Include="..\Contracts\Contracts.csproj" />

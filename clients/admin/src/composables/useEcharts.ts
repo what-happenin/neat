@@ -1,9 +1,10 @@
 import type { EChartsOption } from 'echarts'
 import type { Ref } from 'vue'
-import { BarChart, HeatmapChart, LineChart, PieChart, RadarChart } from 'echarts/charts'
+import { BarChart, HeatmapChart, LineChart, MapChart, PieChart, RadarChart } from 'echarts/charts'
 import {
   CalendarComponent,
   DataZoomComponent,
+  GeoComponent,
   GraphicComponent,
   GridComponent,
   LegendComponent,
@@ -18,20 +19,22 @@ import { nextTick, onMounted, onUnmounted, shallowRef } from 'vue'
 
 // 按需注册项目用到的图表/组件/渲染器（避免整包引入 echarts，显著缩小 chunk）
 echarts.use([
-  BarChart, 
-HeatmapChart, 
-LineChart, 
-PieChart, 
-RadarChart,
-  CalendarComponent, 
-DataZoomComponent, 
-GraphicComponent,
-  GridComponent, 
-LegendComponent, 
-RadarComponent, 
-TitleComponent, 
-TooltipComponent, 
-VisualMapComponent,
+  BarChart,
+  HeatmapChart,
+  LineChart,
+  MapChart,
+  PieChart,
+  RadarChart,
+  CalendarComponent,
+  DataZoomComponent,
+  GeoComponent,
+  GraphicComponent,
+  GridComponent,
+  LegendComponent,
+  RadarComponent,
+  TitleComponent,
+  TooltipComponent,
+  VisualMapComponent,
   CanvasRenderer,
 ])
 

@@ -134,6 +134,8 @@
     <PackageVersion Include="StackExchange.Redis" Version="2.7.33" />
     <!-- 全局唯一 ID 生成（Snowflake 封装） -->
     <PackageVersion Include="IdGen" Version="3.0.7" />
+    <!-- 离线 IP 归属查询（OnlineUserMonitor 地图/位置列；ip2region_v4.xdb 数据文件自行引入，无联网依赖） -->
+    <PackageVersion Include="IP2Region.Net" Version="3.0.2" />
   </ItemGroup>
   <ItemGroup Label="事件总线 RabbitMQ（src/Core）">
     <!-- RabbitMQ.Client 6.x：同步 API，轻量，贴合本项目手写 InMemoryEventBus 的风格；

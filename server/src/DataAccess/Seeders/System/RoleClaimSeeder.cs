@@ -117,6 +117,8 @@ namespace DataAccess.Seeders.System
             Permissions.System.DevTool.Components,
             Permissions.System.Setting.View,
             Permissions.System.Setting.Edit,
+            Permissions.System.Monitor.View,
+            Permissions.System.Monitor.OnlineKick,
 
             // Notification 域
             Permissions.Notification.Announcement.View,

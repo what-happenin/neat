@@ -32,6 +32,7 @@ export * from './api/menu-api';
 export * from './api/notify-template-api';
 export * from './api/oauth-login-record-api';
 export * from './api/oauth-provider-api';
+export * from './api/online-user-monitor-api';
 export * from './api/open-api-client-api';
 export * from './api/org-api';
 export * from './api/position-api';

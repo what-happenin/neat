@@ -58,6 +58,11 @@ namespace Core.Constants
             public static class Monitor
             {
                 public const string View = "system:monitor:view";
+
+                /// <summary>
+                /// 在线用户强退（危险操作，与查看分离）
+                /// </summary>
+                public const string OnlineKick = "system:monitor:online:kick";
             }
         }
     }

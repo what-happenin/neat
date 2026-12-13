@@ -19,6 +19,7 @@ api/menu-api.ts
 api/notify-template-api.ts
 api/oauth-login-record-api.ts
 api/oauth-provider-api.ts
+api/online-user-monitor-api.ts
 api/open-api-client-api.ts
 api/org-api.ts
 api/position-api.ts
@@ -49,8 +50,10 @@ model/announcement-status.ts
 model/areas-edit-dto.ts
 model/areas-import-edit-dto.ts
 model/batch-status-dto.ts
+model/city-map-dto.ts
 model/client-log-entry-dto.ts
 model/code-gen-config-dto.ts
+model/country-map-dto.ts
 model/create-file-asset-dto.ts
 model/dashboard-overview-dto.ts
 model/data-scope-mode.ts
@@ -68,6 +71,8 @@ model/message-priority.ts
 model/notify-template-req-dto.ts
 model/notify-template-type.ts
 model/oauth-providers-edit-dto.ts
+model/online-monitor-map-dto.ts
+model/online-monitor-stats-dto.ts
 model/open-api-client-dto.ts
 model/open-api-client-req-dto.ts
 model/operation-type.ts
@@ -82,6 +87,7 @@ model/position-dto.ts
 model/position-req-dto.ts
 model/problem-details.ts
 model/profile-update-dto.ts
+model/province-map-dto.ts
 model/realtime-event-dto.ts
 model/realtime-stats-dto.ts
 model/reset-password-by-email-dto.ts
