@@ -56,6 +56,16 @@ echarts.use([
 export function useEcharts(chartRef: Ref<HTMLDivElement | null>, options: { buildOption: () => EChartsOption }) {
   const instance = shallowRef<echarts.ECharts | null>(null)
   let resizeObserver: ResizeObserver | null = null
+  let resizeFrame = 0
+
+  function resizeChart(chart: echarts.ECharts): void {
+    const el = chartRef.value
+    if (!el || el.clientWidth <= 0 || el.clientHeight <= 0) {
+      return
+    }
+
+    chart.resize()
+  }
 
   /** 重绘图表：无参走 buildOption，或直接传入 option 覆盖 */
   function setOption(option?: EChartsOption): void {
@@ -78,7 +88,10 @@ export function useEcharts(chartRef: Ref<HTMLDivElement | null>, options: { buil
 
     // 容器为 flex 布局，真实高度要等布局完成后才确定；用 ResizeObserver 同步
     // （侧边栏折叠、窗口缩放都会触发 resize，避免图表初始化时被压扁）
-    resizeObserver = new ResizeObserver(() => chart.resize())
+    resizeObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame)
+      resizeFrame = requestAnimationFrame(() => resizeChart(chart))
+    })
     resizeObserver.observe(el)
   })
 
@@ -86,6 +99,8 @@ export function useEcharts(chartRef: Ref<HTMLDivElement | null>, options: { buil
     // 卸载必须清理：Observer 断开 + 实例 dispose，否则内存泄漏
     resizeObserver?.disconnect()
     resizeObserver = null
+    cancelAnimationFrame(resizeFrame)
+    resizeFrame = 0
     instance.value?.dispose()
     instance.value = null
   })

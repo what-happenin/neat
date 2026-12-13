@@ -8,7 +8,7 @@ import type { ComponentPublicInstance } from 'vue'
 import { Aim, Avatar, Connection, Failed, Monitor, Refresh, User } from '@element-plus/icons-vue'
 import * as echarts from 'echarts/core'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { computed, getCurrentInstance, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, getCurrentInstance, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { OnlineUserMonitorApi } from '@/api/generated/system'
@@ -166,6 +166,7 @@ function fitTableHeight() {
 const mapData = ref<OnlineMapData>({})
 const mapView = ref<'china' | 'world'>('china')
 const mapLoading = ref(false)
+const mapRenderError = ref(false)
 // 全球视图国家名默认隐藏（密集难看），开关打开才显示
 const showWorldLabels = ref(false)
 const mapChartRef = ref<HTMLDivElement | null>(null)
@@ -209,6 +210,8 @@ const MAIN_COUNTRIES = [
 
 /** 当前视图是否有可展示数据（无则地图区显示降级文案，不报错）。全球视图常显主流国名，不需要降级文案 */
 const hasMapData = computed(() => {
+  if (mapRenderError.value)
+    return false
   if (mapView.value === 'world')
     return true
   const list = mapData.value.china ?? []
@@ -217,6 +220,10 @@ const hasMapData = computed(() => {
 
 /** 热门位置（取 Top 省份 + 其头部城市/运营商，供地图下热门提示行） */
 const hotPlaces = computed(() => {
+  if (mapRenderError.value || mapView.value !== 'china') {
+    return []
+  }
+
   return (mapData.value.china ?? [])
     .slice(0, 4)
     .map((p) => {
@@ -322,7 +329,6 @@ async function loadMapData() {
   try {
     const res = await onlineUserMonitorApi.apiAdminMonitorOnlineMapDataGet()
     mapData.value = (res.data ?? {}) as OnlineMapData
-    mapSetOption()
   }
   catch {
     proxy.$message?.({ type: 'warning', message: t('monitor.online.map.loadFail'), duration: 2000 })
@@ -330,6 +336,8 @@ async function loadMapData() {
   finally {
     mapLoading.value = false
   }
+
+  await renderMapOption()
 }
 
 /** 构建地图 EChartsOption（读 mapData/mapView 实时数据） */
@@ -457,12 +465,30 @@ function toWorldChinese(name: string): string {
 
 /** 切换中国/全球视图：全量替换 option（notMerge 避免旧中心/缩放在切换后残留，也不触发 restore 弹回） */
 function switchMapView() {
-  mapInstance.value?.setOption(buildMapOption(), true)
+  void renderMapOption(true)
 }
 
 /** 重置地图缩放/平移（恢复到当前视图的初始 zoom/center） */
 function resetMapView() {
   mapInstance.value?.dispatchAction({ type: 'restore' })
+}
+
+/** 单独收敛地图重绘：渲染异常不再误报成接口失败，并在成功重绘后清空降级状态。 */
+async function renderMapOption(notMerge = false) {
+  try {
+    await nextTick()
+    if (notMerge) {
+      mapInstance.value?.setOption(buildMapOption(), true)
+    }
+    else {
+      mapSetOption()
+    }
+    mapRenderError.value = false
+  }
+  catch (error) {
+    mapRenderError.value = true
+    console.error('[monitor.online] map render failed', error)
+  }
 }
 
 /** 强退指定会话（危险操作，二次确认 + kick 权限；后端按 sessionId 反查归属） */
@@ -609,7 +635,7 @@ onBeforeUnmount(() => {
               size="small"
               inline-prompt
               :active-text="t('monitor.online.map.showAllLabels')"
-              @change="mapSetOption()"
+              @change="renderMapOption()"
             />
             <div class="map-bar__right">
               <span class="map-legend" aria-hidden="true">
@@ -622,15 +648,17 @@ onBeforeUnmount(() => {
               </el-button>
             </div>
           </div>
-          <div ref="mapChartRef" class="map-chart" />
+          <div
+            v-show="hasMapData"
+            ref="mapChartRef"
+            class="map-chart"
+          />
           <div v-if="!hasMapData" class="map-empty">
             {{ t('monitor.online.map.empty') }}
           </div>
-          <div class="map-hot">
-            <template v-if="hotPlaces.length">
-              <span class="map-hot__label">{{ t('monitor.online.map.hot') }}:</span>
-              <span v-for="item in hotPlaces" :key="item.key" class="map-hot__item">{{ item.text }}</span>
-            </template>
+          <div v-if="hasMapData && hotPlaces.length" class="map-hot">
+            <span class="map-hot__label">{{ t('monitor.online.map.hot') }}:</span>
+            <span v-for="item in hotPlaces" :key="item.key" class="map-hot__item">{{ item.text }}</span>
           </div>
         </el-card>
       </el-col>
@@ -912,5 +940,11 @@ onBeforeUnmount(() => {
   .map-card, .list-card { height: auto; }
   .map-card :deep(.el-card__body) { display: block; }
   .map-chart { flex: none; height: 320px; }
+}
+
+@media (min-height: 900px) {
+  .map-chart {
+    min-height: 360px;
+  }
 }
 </style>

@@ -16,6 +16,11 @@ export default {
     latestLimit: 'Showing latest {count}',
     total: '{count} messages in total',
   },
+  marquee: {
+    label: 'Announcement',
+    detailTitle: 'Announcement Detail',
+    closeForToday: 'Hide for Today',
+  },
   inbox: {
     title: 'My Messages',
     tabsAll: 'All',

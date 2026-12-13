@@ -80,6 +80,11 @@ namespace Domain.Dtos.Config
         public string? WebCloseReason { get; set; }
 
         /// <summary>
+        /// 是否启用后台公告跑马灯
+        /// </summary>
+        public bool WebAnnouncementEnabled { get; set; } = true;
+
+        /// <summary>
         /// SEO 标题（站点头部 meta title 与浏览器标签页标题）
         /// </summary>
         [Display(Name = "SEO标题")]

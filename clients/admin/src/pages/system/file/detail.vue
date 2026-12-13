@@ -69,7 +69,7 @@ function copyLink() {
               <el-icon :size="36">
                 <PictureFilled />
               </el-icon>
-              <span class="image-fallback__text">{{ $t('system.file.detail.loadFailed') }}</span>
+              <span class="image-fallback-text">{{ $t('system.file.detail.loadFailed') }}</span>
               <el-button size="small" text type="primary" icon="Download" @click="openFile">
                 {{ $t('system.file.actions.download') }}
               </el-button>
@@ -192,10 +192,10 @@ function copyLink() {
     min-height: 200px;
     width: 100%;
     color: var(--el-text-color-secondary);
+  }
 
-    &__text {
-      font-size: 13px;
-    }
+  .image-fallback-text {
+    font-size: 13px;
   }
 }
 

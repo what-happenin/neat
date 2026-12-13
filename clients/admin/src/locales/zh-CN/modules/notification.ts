@@ -16,6 +16,11 @@ export default {
     latestLimit: '最近展示 {count} 条',
     total: '共 {count} 条消息',
   },
+  marquee: {
+    label: '公告',
+    detailTitle: '公告详情',
+    closeForToday: '今日关闭',
+  },
   inbox: {
     title: '我的消息',
     tabsAll: '全部',

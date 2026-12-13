@@ -5,6 +5,7 @@ import Footer from '@/components/common/Footer.vue'
 import LangSwitch from '@/components/common/LangSwitch.vue'
 import TreeMenu from '@/components/control/TreeMenu.vue'
 import LayoutTabs from '@/components/layout/LayoutTabs.vue'
+import AnnouncementMarquee from '@/components/notification/AnnouncementMarquee.vue'
 import NotificationBell from '@/components/notification/NotificationBell.vue'
 import { useLayoutData } from '@/composables/useLayoutData'
 import { MAX_KEEP_ALIVE_VIEWS } from '@/stores/tabs'
@@ -202,6 +203,9 @@ function handleMenuCommand(command: string | number | object) {
           @close-all="closeAllTabs"
         />
         <el-main class="main-right">
+          <div class="layout-marquee">
+            <AnnouncementMarquee :enabled="datas.config.webAnnouncementEnabled" />
+          </div>
           <router-view v-slot="{ Component, route: currentRoute }">
             <template v-if="Component">
               <KeepAlive :include="cacheNames" :max="MAX_KEEP_ALIVE_VIEWS">
@@ -521,6 +525,14 @@ function handleMenuCommand(command: string | number | object) {
 		overflow: hidden !important;
 		-webkit-overflow-scrolling: touch !important;
 		overflow-y: auto !important;
+	}
+	.layout-marquee {
+		padding: 8px 16px 6px;
+		background: transparent;
+	}
+	.layout-marquee:empty {
+		display: none;
+		padding: 0;
 	}
 	/* 页脚（备案信息）：位于 el-main 滚动区之外，随内层 el-container 列布局固定底部，不参与内容滚动 */
 	.app-footer {
