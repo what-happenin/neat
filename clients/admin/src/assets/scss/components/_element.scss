@@ -50,26 +50,61 @@
 }
 
 /* ========== 全局滚动条优化 START ========== */
+/* 滚动条配色统一走 CSS 变量，方便整体调整饱和度/明度 */
+:root {
+  /* Element Plus el-scrollbar 默认用 --el-scrollbar-thumb-color；覆盖为更深的灰，浅色背景默认态即可辨 */
+  --el-scrollbar-thumb-color: rgba(31, 41, 55, 0.68);
+  --el-scrollbar-thumb-hover-color: rgba(31, 41, 55, 0.85);
+  --el-scrollbar-track-color: rgba(15, 23, 42, 0.08);
+}
+
 /* 1) 统一弹框内滚动：让 .el-dialog__body 成为唯一滚动容器 */
 .el-dialog__body {
   max-height: 70vh; /* 可按需调整全局弹框内容高度 */
   overflow-y: auto;
   overflow-x: hidden;
-  /* Firefox 细滚动条 */
-  scrollbar-width: medium;
-  scrollbar-color: rgba(0, 0, 0, 0.25) transparent;
+  /* Firefox：滚动条加粗并加深，浅色背景也清晰可辨 */
+  scrollbar-width: auto;
+  scrollbar-color: var(--el-scrollbar-thumb-color) var(--el-scrollbar-track-color);
 }
-/* WebKit 细滚动条 */
-.el-dialog__body::-webkit-scrollbar { width: 8px; height: 8px; }
-.el-dialog__body::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.25); border-radius: 4px; }
-.el-dialog__body::-webkit-scrollbar-track { background: transparent; }
+/* WebKit：弹框内滚动条加粗 + 加深，默认态即足够深（不依赖 hover） */
+.el-dialog__body::-webkit-scrollbar { width: 10px; height: 10px; }
+.el-dialog__body::-webkit-scrollbar-thumb { background: var(--el-scrollbar-thumb-color); border-radius: 999px; }
+.el-dialog__body::-webkit-scrollbar-thumb:hover { background: var(--el-scrollbar-thumb-hover-color); }
+.el-dialog__body::-webkit-scrollbar-track { background: var(--el-scrollbar-track-color); border-radius: 999px; }
 
 
-/* 3) 主体区域的滚动条也细化（可选） */
-.mainbody { scrollbar-width: medium; scrollbar-color: rgba(0,0,0,0.25) transparent; }
-.mainbody::-webkit-scrollbar { width: 8px; height: 8px; }
-.mainbody::-webkit-scrollbar-thumb { background: rgba(0,0,0,0.25); border-radius: 4px; }
-.mainbody::-webkit-scrollbar-track { background: transparent; }
+/* 3) 主体区域的滚动条也加深（默认态即明显） */
+.mainbody { scrollbar-width: auto; scrollbar-color: var(--el-scrollbar-thumb-color) var(--el-scrollbar-track-color); }
+.mainbody::-webkit-scrollbar { width: 10px; height: 10px; }
+.mainbody::-webkit-scrollbar-thumb { background: var(--el-scrollbar-thumb-color); border-radius: 999px; }
+.mainbody::-webkit-scrollbar-thumb:hover { background: var(--el-scrollbar-thumb-hover-color); }
+.mainbody::-webkit-scrollbar-track { background: var(--el-scrollbar-track-color); border-radius: 999px; }
+
+/* PageContainer / el-scrollbar 纵向滚动条：统一加粗与对比度，避免监控页、列表页内容区滚动条过细过浅 */
+.el-scrollbar__bar.is-vertical {
+  width: 10px;
+  right: 2px;
+}
+
+.el-scrollbar__bar.is-vertical .el-scrollbar__thumb {
+  background: var(--el-scrollbar-thumb-color);
+  border-radius: 999px;
+}
+
+.el-scrollbar__bar.is-vertical:hover .el-scrollbar__thumb {
+  background: var(--el-scrollbar-thumb-hover-color);
+}
+
+/* 横向滚动条（如标签栏）同样加深，双轴观感一致 */
+.el-scrollbar__bar.is-horizontal .el-scrollbar__thumb {
+  background: var(--el-scrollbar-thumb-color);
+  border-radius: 999px;
+}
+
+.el-scrollbar__bar.is-horizontal:hover .el-scrollbar__thumb {
+  background: var(--el-scrollbar-thumb-hover-color);
+}
 /* ========== 全局滚动条优化 END ========== */
 
 /* ========== 纯净模式 Tabs (Pure Tabs) ========== */

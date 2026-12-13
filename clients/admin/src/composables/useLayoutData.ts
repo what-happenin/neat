@@ -27,7 +27,7 @@ export interface SiteBaseConfigExt extends SiteBaseConfig {
   /** 公安备案号（格式：浙公网安备XXXXXXXXXXXX号） */
   webGonganRecord?: string | null
   /** 后台公告跑马灯总开关 */
-  webAnnouncementEnabled?: boolean | null
+  webAnnouncementEnabled?: boolean
 }
 
 /** 当前管理员信息（接口返回字段，允许缺失） */

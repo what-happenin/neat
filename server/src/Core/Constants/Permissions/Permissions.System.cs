@@ -60,6 +60,11 @@ namespace Core.Constants
                 public const string View = "system:monitor:view";
 
                 /// <summary>
+                /// 缓存键管理（危险操作：单删 / 批量删 / 清空匹配）。
+                /// </summary>
+                public const string Cache = "system:monitor:cache";
+
+                /// <summary>
                 /// 在线用户强退（危险操作，与查看分离）
                 /// </summary>
                 public const string OnlineKick = "system:monitor:online:kick";

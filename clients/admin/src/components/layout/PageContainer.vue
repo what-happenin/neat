@@ -58,11 +58,20 @@ usePageBreadcrumbs(breadcrumbItems)
   overflow: hidden;
   width: 100%;
 
+  :deep(.el-scrollbar) {
+    height: 100%;
+  }
+
+  :deep(.el-scrollbar__wrap) {
+    overflow-x: hidden;
+  }
+
   .page-content-inner {
     padding: 14px 16px 16px 16px;
     display: flex;
     flex-direction: column;
     gap: 0;
+    min-height: 100%;
 
     :deep(.search-card) {
       position: sticky;

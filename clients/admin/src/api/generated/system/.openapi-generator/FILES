@@ -5,6 +5,7 @@ api/ai-api.ts
 api/announcement-api.ts
 api/area-api.ts
 api/audit-log-api.ts
+api/cache-monitor-api.ts
 api/client-log-api.ts
 api/code-gen-api.ts
 api/common-api.ts
@@ -50,6 +51,16 @@ model/announcement-status.ts
 model/areas-edit-dto.ts
 model/areas-import-edit-dto.ts
 model/batch-status-dto.ts
+model/cache-command-stat-dto.ts
+model/cache-database-dto.ts
+model/cache-key-batch-delete-request.ts
+model/cache-key-flush-request.ts
+model/cache-key-group-dto.ts
+model/cache-key-item-dto.ts
+model/cache-key-list-dto.ts
+model/cache-key-mutation-result-dto.ts
+model/cache-monitor-dto.ts
+model/cache-overview-dto.ts
 model/city-map-dto.ts
 model/client-log-entry-dto.ts
 model/code-gen-config-dto.ts

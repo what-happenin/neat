@@ -116,6 +116,45 @@ export const OnlineUserMonitorApiAxiosParamCreator = function (configuration?: C
         },
         /**
          * 
+         * @summary 注入测试会话数据（仅开发调试用）：向会话缓存写入一批分布在国内各省/海外的在线会话，  便于在线用户监控页的中国/全球地图观察分布效果。生产环境请勿调用。  示例：GET /api/admin/monitor/online/seed-test —— 默认 seed（写 200 条并返回可定位分布）        GET /api/admin/monitor/online/seed-test?mode=clear —— 清空全部测试会话        GET /api/admin/monitor/online/seed-test?mode=stats —— 仅统计当前会话数
+         * @param {string} [mode] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminMonitorOnlineSeedTestGet: async (mode?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/monitor/online/seed-test`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (mode !== undefined) {
+                localVarQueryParameter['mode'] = mode;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary 在线会话列表（跨用户聚合，支持 IP / 位置筛选 + 分页）  示例：GET /api/admin/monitor/online/sessions?pageIndex=1&pageSize=10&ip=192.168
          * @param {string} [ip] 
          * @param {string} [location] 
@@ -279,6 +318,19 @@ export const OnlineUserMonitorApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 注入测试会话数据（仅开发调试用）：向会话缓存写入一批分布在国内各省/海外的在线会话，  便于在线用户监控页的中国/全球地图观察分布效果。生产环境请勿调用。  示例：GET /api/admin/monitor/online/seed-test —— 默认 seed（写 200 条并返回可定位分布）        GET /api/admin/monitor/online/seed-test?mode=clear —— 清空全部测试会话        GET /api/admin/monitor/online/seed-test?mode=stats —— 仅统计当前会话数
+         * @param {string} [mode] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminMonitorOnlineSeedTestGet(mode?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminMonitorOnlineSeedTestGet(mode, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['OnlineUserMonitorApi.apiAdminMonitorOnlineSeedTestGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 在线会话列表（跨用户聚合，支持 IP / 位置筛选 + 分页）  示例：GET /api/admin/monitor/online/sessions?pageIndex=1&pageSize=10&ip=192.168
          * @param {string} [ip] 
          * @param {string} [location] 
@@ -351,6 +403,16 @@ export const OnlineUserMonitorApiFactory = function (configuration?: Configurati
         },
         /**
          * 
+         * @summary 注入测试会话数据（仅开发调试用）：向会话缓存写入一批分布在国内各省/海外的在线会话，  便于在线用户监控页的中国/全球地图观察分布效果。生产环境请勿调用。  示例：GET /api/admin/monitor/online/seed-test —— 默认 seed（写 200 条并返回可定位分布）        GET /api/admin/monitor/online/seed-test?mode=clear —— 清空全部测试会话        GET /api/admin/monitor/online/seed-test?mode=stats —— 仅统计当前会话数
+         * @param {string} [mode] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminMonitorOnlineSeedTestGet(mode?: string, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminMonitorOnlineSeedTestGet(mode, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 在线会话列表（跨用户聚合，支持 IP / 位置筛选 + 分页）  示例：GET /api/admin/monitor/online/sessions?pageIndex=1&pageSize=10&ip=192.168
          * @param {string} [ip] 
          * @param {string} [location] 
@@ -414,6 +476,18 @@ export class OnlineUserMonitorApi extends BaseAPI {
      */
     public apiAdminMonitorOnlineMapDataGet(options?: AxiosRequestConfig) {
         return OnlineUserMonitorApiFp(this.configuration).apiAdminMonitorOnlineMapDataGet(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 注入测试会话数据（仅开发调试用）：向会话缓存写入一批分布在国内各省/海外的在线会话，  便于在线用户监控页的中国/全球地图观察分布效果。生产环境请勿调用。  示例：GET /api/admin/monitor/online/seed-test —— 默认 seed（写 200 条并返回可定位分布）        GET /api/admin/monitor/online/seed-test?mode=clear —— 清空全部测试会话        GET /api/admin/monitor/online/seed-test?mode=stats —— 仅统计当前会话数
+     * @param {string} [mode] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof OnlineUserMonitorApi
+     */
+    public apiAdminMonitorOnlineSeedTestGet(mode?: string, options?: AxiosRequestConfig) {
+        return OnlineUserMonitorApiFp(this.configuration).apiAdminMonitorOnlineSeedTestGet(mode, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

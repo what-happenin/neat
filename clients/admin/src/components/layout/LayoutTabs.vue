@@ -317,7 +317,8 @@ watch(
   }
 
   :deep(.el-scrollbar__thumb) {
-    background-color: color-mix(in srgb, var(--el-text-color-secondary) 38%, transparent);
+    /* 与全局滚动条变量保持一致：加深可见度，默认态不依赖 hover */
+    background-color: var(--el-scrollbar-thumb-color);
     border-radius: 999px;
   }
 }

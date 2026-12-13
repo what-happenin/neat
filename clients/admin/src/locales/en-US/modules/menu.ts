@@ -16,6 +16,7 @@ export default {
   sys_root: 'System',
   monitor_root: 'Monitoring',
   monitor_server: 'Host Monitor',
+  monitor_cache: 'Cache Monitor',
   monitor_online: 'Online Users',
   sys_identity: 'Identity',
   sys_manager: 'Accounts',

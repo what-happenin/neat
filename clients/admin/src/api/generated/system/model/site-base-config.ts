@@ -100,6 +100,12 @@ export interface SiteBaseConfig {
     'webCloseReason'?: string | null;
     /**
      * 
+     * @type {boolean}
+     * @memberof SiteBaseConfig
+     */
+    'webAnnouncementEnabled'?: boolean;
+    /**
+     * 
      * @type {string}
      * @memberof SiteBaseConfig
      */

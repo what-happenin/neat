@@ -519,16 +519,21 @@ function handleMenuCommand(command: string | number | object) {
 		z-index: 2;
 	}
 	.main-right {
-		display: block;
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
 		position: relative;
 		padding: 0 !important;
 		overflow: hidden !important;
-		-webkit-overflow-scrolling: touch !important;
-		overflow-y: auto !important;
 	}
 	.layout-marquee {
+		flex: 0 0 auto;
 		padding: 8px 16px 6px;
 		background: transparent;
+	}
+	.main-right > :not(.layout-marquee) {
+		flex: 1 1 auto;
+		min-height: 0;
 	}
 	.layout-marquee:empty {
 		display: none;

@@ -120,9 +120,9 @@ namespace DataAccess.Seeders.System
         }
 
         /// <summary>
-        /// 监控管理菜单（父级「监控管理」+ 子级「主机监控」）
+        /// 监控管理菜单（父级「监控管理」+ 子级「主机监控 / 缓存监控 / 在线用户」）
         /// 与「系统管理」平级，但排在「系统管理」之前（SortOrder 3000 < 4000）；
-        /// 缓存监控 / 在线用户等后续挂本组下（本次只建「主机监控」）。
+        /// 子菜单统一挂在本组下，顺序固定为「主机监控 → 缓存监控 → 在线用户」。
         /// 子菜单组件路径对应 pages/monitor/server.vue，由前端 import.meta.glob 懒加载。
         /// 命名说明：用「主机」而非「服务」——服务易与 redis/文件服务等业务服务混淆，
         /// 本页监控对象是服务器主机本身（CPU/内存/磁盘/节点）。英文 Host Monitor。
@@ -136,10 +136,10 @@ namespace DataAccess.Seeders.System
             };
 
             root.AddChild(new MenuNode(951, "主机监控", "monitor_server", Permissions.System.Monitor.View, "/monitor/server", "Odometer", "monitor/server.vue", "/monitor/server", "Monitor", "show,view") { SortOrder = 100 });
+            root.AddChild(new MenuNode(953, "缓存监控", "monitor_cache", Permissions.System.Monitor.View, "/monitor/cache", "Coin", "monitor/cache.vue", "/monitor/cache", "Monitor", "show,view,cache") { SortOrder = 150 });
             root.AddChild(new MenuNode(952, "在线用户", "monitor_online", Permissions.System.Monitor.View, "/monitor/online", "User", "monitor/online.vue", "/monitor/online", "Monitor", "show,view,kick") { SortOrder = 200 });
 
             return new List<MenuNode> { root };
         }
     }
 }
-
