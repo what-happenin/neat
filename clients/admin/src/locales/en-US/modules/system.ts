@@ -120,6 +120,7 @@ export default {
       email: 'Email Settings',
       upload: 'Upload Settings',
       ai: 'AI Settings',
+      login: 'Login Settings',
     },
     ai: {
       chatGroup: 'Chat',
@@ -580,6 +581,35 @@ export default {
       deleteConfirm: 'Delete this record?',
       updateSuccess: 'Provider updated successfully',
       addSuccess: 'Provider added successfully',
+    },
+  },
+  // ========== Login Settings (login page background/slogan/login method switches) ==========
+  login: {
+    appearanceGroup: 'Appearance',
+    methodGroup: 'Login Methods',
+    oauthProvidersGroup: 'Third-party Providers',
+    backgroundImage: 'Login Background Image',
+    brandSlogan: 'Brand Slogan',
+    placeholder: {
+      slogan: 'A one-line slogan shown on the left of the login page',
+    },
+    resetDefaults: 'Restore Defaults',
+    passwordEnabled: 'Account & Password',
+    phoneEnabled: 'Phone Login',
+    oauthEnabled: 'Third-party Login',
+    weChatEnabled: 'WeChat',
+    qqEnabled: 'QQ',
+    githubEnabled: 'GitHub',
+    googleEnabled: 'Google',
+    captchaEnabled: 'Graphic Captcha',
+    tips: {
+      password: 'Enable account and password login on the login page',
+      phone: 'Enable phone number and SMS code login (SMS sending relies on the notification module contract, currently a TODO)',
+      oauth: 'Global switch for third-party login; hides all provider icons when off',
+      captcha: 'Hide the graphic captcha field on the login page (reserved for future slider captcha)',
+    },
+    validate: {
+      formInvalid: 'Please fix the form before saving.',
     },
   },
 }

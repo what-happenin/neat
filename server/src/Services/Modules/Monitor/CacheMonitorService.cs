@@ -116,6 +116,7 @@ namespace Services.Modules.Monitor
                         Type = x.Type,
                         TtlMilliseconds = x.TtlMilliseconds,
                         SizeBytes = x.SizeBytes,
+                        Value = x.Value,
                     })
                     .ToList(),
                 Groups = result.Groups

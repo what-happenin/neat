@@ -21,5 +21,9 @@ namespace Domain.Enums.System
         /// 第三方登录设置（登录页开关）
         /// </summary>
         OAuthLogin,
+        /// <summary>
+        /// 登录页配置（背景图 / 标语 / 登录方式开关 / 验证码开关）
+        /// </summary>
+        LoginPage,
     }
 }

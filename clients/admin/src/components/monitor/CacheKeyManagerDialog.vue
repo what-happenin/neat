@@ -21,6 +21,11 @@ interface GroupItem {
   label: string
 }
 
+/** 扩展生成的 DTO 以包含键值预览 */
+interface CacheKeyItemWithValue extends CacheKeyItemDto {
+  value?: string | null
+}
+
 /**
  * 缓存键管理弹窗：
  * 1. 只展示键名 / 类型 / TTL / 大小，不回显键值，避免敏感数据外泄；
@@ -55,8 +60,8 @@ const visible = computed({
 
 const loading = ref(false)
 const operating = ref(false)
-const rows = ref<CacheKeyItemDto[]>([])
-const selectedRows = ref<CacheKeyItemDto[]>([])
+const rows = ref<CacheKeyItemWithValue[]>([])
+const selectedRows = ref<CacheKeyItemWithValue[]>([])
 const groupCounts = ref<CacheKeyGroupDto[]>([])
 const totalCount = ref(0)
 const loadedCount = ref(0)
@@ -185,7 +190,7 @@ function formatTtl(ttlMilliseconds?: number | null): string {
 }
 
 // “加载更多”会返回后续游标页，按 key 去重后并回现有列表，避免重复显示同一条记录。
-function mergeRows(existing: CacheKeyItemDto[], incoming: CacheKeyItemDto[]): CacheKeyItemDto[] {
+function mergeRows(existing: CacheKeyItemWithValue[], incoming: CacheKeyItemWithValue[]): CacheKeyItemWithValue[] {
   const map = new Map(existing.map(item => [item.key ?? '', item]))
   for (const item of incoming) {
     if (!item.key) {
@@ -201,7 +206,7 @@ function asCursor(value: CacheKeyListDto['nextCursor']): number {
 }
 
 // 记录当前选中的行，供批量删除按钮直接消费。
-function handleSelectionChange(selection: CacheKeyItemDto[]) {
+function handleSelectionChange(selection: CacheKeyItemWithValue[]) {
   selectedRows.value = selection
 }
 
@@ -223,7 +228,7 @@ function handleManualFilterChange() {
   void loadKeys(true)
 }
 
-// reset=true 表示从游标 0 重新扫；false 表示基于 nextCursor 继续加载下一页。
+    // reset=true 表示从游标 0 重新扫；false 表示基于 nextCursor 继续加载下一页。
 async function loadKeys(reset: boolean) {
   loading.value = true
   try {
@@ -237,9 +242,14 @@ async function loadKeys(reset: boolean) {
     )
     const data = (response.data ?? {}) as CacheKeyListDto
     rows.value = reset ? (data.items ?? []) : mergeRows(rows.value, data.items ?? [])
-    if (reset || (data.groups?.length ?? 0) > 0) {
+
+    // 只有在全局扫描（没有选中具体分组）时才更新侧边栏分组统计，
+    // 避免点击分组后，因为结果集缩小导致侧边栏其他分组消失。
+    const isFullScan = !filters.group
+    if (isFullScan && (reset || (data.groups?.length ?? 0) > 0)) {
       groupCounts.value = data.groups ?? []
     }
+
     if (reset || data.totalCount !== undefined) {
       totalCount.value = Number(data.totalCount ?? rows.value.length)
     }
@@ -290,7 +300,7 @@ async function confirmDanger(message: string, title: string): Promise<boolean> {
 }
 
 // 单键删除：只在用户二次确认后发送，并带上后端要求的确认头。
-async function handleDeleteKey(row: CacheKeyItemDto) {
+async function handleDeleteKey(row: CacheKeyItemWithValue) {
   const confirmed = await confirmDanger(
     t('monitor.cache.keys.deleteSinglePrompt', { key: row.key ?? '--' }),
     t('monitor.cache.keys.deleteSingleTitle'),
@@ -375,7 +385,7 @@ async function handleFlushMatched() {
   <el-dialog
     v-model="visible"
     :title="t('monitor.cache.keys.title')"
-    width="1180px"
+    width="1240px"
     top="6vh"
     append-to-body
   >
@@ -469,7 +479,18 @@ async function handleFlushMatched() {
             @sort-change="handleSortChange"
           >
             <el-table-column type="selection" width="48" />
-            <el-table-column prop="key" :label="t('monitor.cache.keys.columns.key')" min-width="340" sortable="custom" show-overflow-tooltip />
+            <el-table-column prop="key" :label="t('monitor.cache.keys.columns.key')" min-width="340" sortable="custom">
+              <template #default="{ row }">
+                <div class="key-name-cell">
+                  <div class="key-name-cell__key" :title="row.key">
+                    {{ row.key }}
+                  </div>
+                  <div v-if="row.value" class="key-name-cell__value" :title="row.value">
+                    {{ row.value }}
+                  </div>
+                </div>
+              </template>
+            </el-table-column>
             <el-table-column prop="type" :label="t('monitor.cache.keys.columns.type')" width="110" sortable="custom" />
             <el-table-column prop="ttlMilliseconds" :label="t('monitor.cache.keys.columns.ttl')" width="160" sortable="custom">
               <template #default="{ row }">
@@ -513,31 +534,43 @@ async function handleFlushMatched() {
 .cache-key-dialog__toolbar {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   gap: 16px;
 }
 
-.cache-key-dialog__filters,
+.cache-key-dialog__filters {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 10px;
+}
+
 .cache-key-dialog__actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-shrink: 0;
   gap: 10px;
 }
 
 .toolbar-item--db {
-  width: 100px;
+  width: 90px;
+  flex-shrink: 0;
 }
 
 .toolbar-item--pattern {
-  width: 260px;
+  width: 200px;
+  flex: 1;
+  min-width: 140px;
 }
 
 .toolbar-item--type {
-  width: 120px;
+  width: 110px;
+  flex-shrink: 0;
 }
 
 .toolbar-item--keyword {
-  width: 180px;
+  width: 160px;
+  flex: 1;
+  min-width: 120px;
 }
 
 .cache-key-dialog__meta {
@@ -615,6 +648,29 @@ async function handleFlushMatched() {
 .table-panel {
   flex: 1;
   min-width: 0;
+}
+
+.key-name-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 4px 0;
+}
+
+.key-name-cell__key {
+  color: #303133;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.key-name-cell__value {
+  font-size: 12px;
+  color: #909399;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 @media (max-width: 1280px) {

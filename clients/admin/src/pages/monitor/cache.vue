@@ -22,6 +22,16 @@ const cacheMonitorApi = createApi(CacheMonitorApi)
 const NORMAL_MAX = 60
 const WARNING_MAX = 80
 
+/** 状态位 → 主色（进度条/图标统一口径，与 status-tag 视觉一致） */
+const STATUS_COLOR: Record<StatusLevel, string> = {
+  normal: '#67C23A',
+  warning: '#E6A23C',
+  danger: '#F56C6C',
+}
+
+/** 首载遮罩最小展示时长：本地接口太快时保证用户能感知到 loading（参考主机监控页） */
+const MIN_INITIAL_LOADING_MS = 400
+
 const overview = ref<CacheOverviewDto>({ databases: [] })
 const commandStats = ref<CacheCommandStatDto[]>([])
 const available = ref(true)
@@ -36,6 +46,8 @@ let timer: number | null = null
 
 const initialLoading = computed(() => loading.value && !loadedOnce.value)
 const canManageCache = computed(() => proxyPermission.hasPermission('system:monitor:cache'))
+/** v-loading 遮罩文案（Element Plus 指令属性） */
+const loadingText = computed(() => t('monitor.cache.loading'))
 const chartRef = ref<HTMLDivElement | null>(null)
 
 function judgeStatus(usage: number | null | undefined): StatusLevel {
@@ -161,15 +173,19 @@ const commandSummary = computed(() => {
 })
 
 function buildCommandChart(): EChartsOption {
-  const items = commandStats.value.slice(0, 8)
+  // Top 8 命令，按调用量降序排列（后端已排序，此处取前 8 并反转用于横向柱状图从上到下展示）
+  const items = commandStats.value.slice(0, 8).reverse()
   const isEmpty = items.length === 0
   return {
     tooltip: {
       trigger: 'axis',
       axisPointer: { type: 'shadow' },
       formatter(params: unknown) {
-        const first = (params as Array<{ name: string, value: number }>)[0]
-        return `${first?.name ?? '--'}<br/>${t('monitor.cache.commands.calls')}: ${first?.value ?? 0}`
+        const list = params as Array<{ name: string, value: number, marker: string }>
+        if (!list || list.length === 0)
+          return '--'
+        const first = list[0]
+        return `${first.marker} ${first.name}<br/>${t('monitor.cache.commands.calls')}: <b>${first.value.toLocaleString()}</b>`
       },
     },
     // 无数据时给一张「空图表」而不是替换成卡片：保留坐标轴与背景，仪表面板观感一致
@@ -247,6 +263,8 @@ async function loadData(manual = false) {
   if (manual)
     refreshing.value = true
 
+  const startedAt = Date.now()
+
   try {
     const res = await cacheMonitorApi.apiAdminMonitorCacheGet(overview.value.currentDatabase ?? 0)
     const data = (res.data ?? {}) as CacheMonitorDto
@@ -275,6 +293,13 @@ async function loadData(manual = false) {
     }
   }
   finally {
+    // 首载遮罩至少展示 MIN_INITIAL_LOADING_MS，避免接口过快时 loading 一闪而过看不到
+    if (!loadedOnce.value) {
+      const elapsed = Date.now() - startedAt
+      const remain = MIN_INITIAL_LOADING_MS - elapsed
+      if (remain > 0)
+        await new Promise<void>(resolve => setTimeout(resolve, remain))
+    }
     loading.value = false
     refreshing.value = false
     loadedOnce.value = true
@@ -320,6 +345,10 @@ onBeforeUnmount(() => {
   <PageContainer :title="t('monitor.cache.title')">
     <div class="monitor-header">
       <div class="monitor-header__left">
+        <span class="redis-brand">
+          <span class="redis-brand__logo" aria-hidden="true">R</span>
+          <span class="redis-brand__name">Redis</span>
+        </span>
         <span class="status-tag" :class="`is-${statusLevel()}`">
           {{ statusText() }}
         </span>
@@ -352,7 +381,12 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <div v-loading="initialLoading" class="cache-content">
+    <div
+      v-loading="initialLoading"
+      :element-loading-text="loadingText"
+      element-loading-background="rgba(255, 255, 255, 0.7)"
+      class="cache-content"
+    >
       <template v-if="available">
         <div class="stat-row monitor-row">
           <el-card
@@ -411,13 +445,36 @@ onBeforeUnmount(() => {
           <el-col :xs="24" :lg="10" class="detail-col">
             <el-card shadow="never" class="detail-card detail-card--summary">
               <template #header>
-                <span class="detail-card__header-title">
-                  <el-icon aria-hidden="true"><Coin /></el-icon>
-                  <span>{{ t('monitor.cache.summary.title') }}</span>
-                </span>
+                <div class="card-header-flex">
+                  <span class="detail-card__header-title">
+                    <el-icon aria-hidden="true"><Coin /></el-icon>
+                    <span>{{ t('monitor.cache.summary.title') }}</span>
+                  </span>
+                  <span class="status-tag" :class="`is-${judgeStatus(overview.memoryUsagePercent)}`">
+                    {{ t(`monitor.status.${judgeStatus(overview.memoryUsagePercent)}`) }}
+                  </span>
+                </div>
               </template>
               <div class="summary-card__body">
-                <InfoGrid :items="summaryItems" :columns="2" />
+                <div class="memory-overview">
+                  <div class="memory-overview__label">
+                    {{ t('monitor.cache.summary.memoryUsed') }}
+                  </div>
+                  <div class="memory-overview__value">
+                    {{ formatBytes(overview.usedMemoryBytes) }}
+                  </div>
+                  <div class="memory-overview__limit">
+                    {{ t('monitor.cache.summary.memoryLimit') }} {{ overview.maxMemoryBytes ? formatBytes(overview.maxMemoryBytes) : t('monitor.cache.unlimited') }}
+                  </div>
+                  <el-progress
+                    class="memory-overview__bar"
+                    :percentage="Math.min(100, Math.round(overview.memoryUsagePercent ?? 0))"
+                    :stroke-width="8"
+                    :show-text="false"
+                    :color="STATUS_COLOR[judgeStatus(overview.memoryUsagePercent)]"
+                  />
+                </div>
+                <InfoGrid :items="summaryItems.slice(2)" :columns="2" />
                 <div class="threshold-bar">
                   <span class="threshold-bar__item is-normal">{{ t('monitor.status.normal') }} &lt;60%</span>
                   <span class="threshold-bar__item is-warning">{{ t('monitor.status.warning') }} 60-80%</span>
@@ -430,10 +487,22 @@ onBeforeUnmount(() => {
 
         <el-card shadow="never" class="monitor-row">
           <template #header>
-            <span class="detail-card__header-title">
-              <el-icon aria-hidden="true"><Connection /></el-icon>
-              <span>{{ t('monitor.cache.instance.title') }}</span>
-            </span>
+            <div class="card-header-flex">
+              <span class="detail-card__header-title">
+                <el-icon aria-hidden="true"><Connection /></el-icon>
+                <span>{{ t('monitor.cache.instance.title') }}</span>
+              </span>
+              <div class="header-status-group">
+                <span class="status-dot-item" :class="{ 'is-active': overview.aofEnabled }">
+                  <span class="status-dot" />
+                  <span>AOF {{ overview.aofEnabled ? t('monitor.status.enabled') : t('monitor.status.disabled') }}</span>
+                </span>
+                <span class="status-dot-item" :class="{ 'is-active': overview.rdbStatus?.toLowerCase().includes('ok') || overview.rdbStatus?.toLowerCase().includes('normal') }">
+                  <span class="status-dot" />
+                  <span>RDB {{ overview.rdbStatus || '--' }}</span>
+                </span>
+              </div>
+            </div>
           </template>
           <InfoGrid :items="instanceItems" :columns="4" />
         </el-card>
@@ -491,6 +560,38 @@ onBeforeUnmount(() => {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+/* Redis 品牌标识：红色圆标 + 字标，让用户一眼认出这是 Redis 监控 */
+.redis-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 4px;
+}
+
+.redis-brand__logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: #fff;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(135deg, #ff5a3c 0%, #d92c1f 100%);
+  box-shadow: 0 2px 6px rgb(217 44 31 / 28%);
+}
+
+.redis-brand__name {
+  color: #303133;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.4px;
+  line-height: 1.2;
 }
 
 .monitor-header__summary {
@@ -613,6 +714,73 @@ onBeforeUnmount(() => {
   font-weight: 600;
 }
 
+.card-header-flex {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.header-status-group {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.status-dot-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: #909399;
+  font-weight: 400;
+}
+
+.status-dot-item.is-active {
+  color: #606266;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #dcdfe6;
+}
+
+.status-dot-item.is-active .status-dot {
+  background-color: #67C23A;
+  box-shadow: 0 0 6px rgba(103, 194, 58, 0.4);
+}
+
+.memory-overview {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.memory-overview__label {
+  font-size: 13px;
+  color: #909399;
+}
+
+.memory-overview__value {
+  font-size: 32px;
+  font-weight: 700;
+  color: #1f2937;
+  margin: 8px 0 4px;
+  line-height: 1;
+}
+
+.memory-overview__limit {
+  font-size: 13px;
+  color: #606266;
+  margin-bottom: 12px;
+}
+
+.memory-overview__bar {
+  margin-top: 8px;
+}
+
 .detail-card__header-title .el-icon {
   color: #409EFF;
 }
@@ -638,6 +806,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 14px;
+  height: 100%;
 }
 
 .command-chart__summary {

@@ -104,6 +104,7 @@ export default {
     unavailableMessage: '缓存监控需 Redis 缓存提供程序，请将 CacheSettings:Provider 设为 Redis。',
     unavailableHint: '顶部菜单与刷新能力保留；切换到 Redis 后重新进入本页即可查看概览与键管理。',
     loadFail: '缓存监控加载失败，请稍后重试',
+    loading: '缓存监控加载中…',
     updatedAt: '更新于',
     autoRefresh: '30 秒自动刷新',
     refresh: '刷新',
@@ -195,5 +196,7 @@ export default {
     normal: '正常',
     warning: '警告',
     danger: '危险',
+    enabled: '开启',
+    disabled: '未开启',
   },
 }

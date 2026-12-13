@@ -18,6 +18,14 @@ namespace Core.Constants
         private const string Version = "v1";
 
         /// <summary>
+        /// 权限码集版本：权限码声明变更（新增/删除权限码）时必须升此版本，
+        /// 否则权限缓存（12h）中的旧列表会继续下发，导致新增按钮权限不生效
+        /// （典型：超管看不到新加的「缓存键管理」入口）。
+        /// 键 = {Version}:auth:perms:{PermissionsSchemaVersion}:{userId}
+        /// </summary>
+        public const string PermissionsSchemaVersion = "v2";
+
+        /// <summary>
         /// 全局踢出时间戳（值：Unix 秒），键 = v1:auth:kickout:user:{userId}
         /// </summary>
         public const string KickoutPrefix = Version + ":auth:kickout:user:";
@@ -33,9 +41,10 @@ namespace Core.Constants
         public const string SessionsPrefix = Version + ":auth:sessions:";
 
         /// <summary>
-        /// 用户权限码缓存（值：List&lt;string&gt;），键 = v1:auth:perms:{userId}
+        /// 用户权限码缓存（值：List&lt;string&gt;），键 = v1:auth:perms:v2:{userId}
+        /// （v2 为权限码集版本，权限码新增/删除时升版本，使旧缓存自动失配）
         /// </summary>
-        public const string PermissionsPrefix = Version + ":auth:perms:";
+        public const string PermissionsPrefix = Version + ":auth:perms:" + PermissionsSchemaVersion + ":";
 
         /// <summary>
         /// 登录失败计数器（值：int），键 = v1:auth:login:fail:{guardKey}

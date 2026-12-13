@@ -290,6 +290,11 @@ namespace Domain.Dtos.Monitor
         /// 内存占用（字节）。
         /// </summary>
         public long? SizeBytes { get; set; }
+
+        /// <summary>
+        /// 键值预览（脱敏/截断）。
+        /// </summary>
+        public string? Value { get; set; }
     }
 
     /// <summary>

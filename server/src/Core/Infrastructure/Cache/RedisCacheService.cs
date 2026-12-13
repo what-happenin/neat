@@ -262,9 +262,9 @@ namespace Core.Infrastructure.Cache
         /// </summary>
         public async Task<RedisCacheInfoSnapshot> GetInfoSnapshotAsync(int database = 0)
         {
-            var (_, db, server) = GetMonitorHandles(database);
+            var (_, db, _) = GetMonitorHandles(database);
             var info = await ExecuteInfoAsync(db);
-            var commandStatsInfo = await GetCommandStatsInfoAsync(server, info);
+            var commandStatsInfo = await GetCommandStatsInfoAsync(db, info);
 
             var databases = ParseDatabaseInfos(info);
             var currentDb = databases.FirstOrDefault(x => x.Db == database) ?? new RedisDatabaseInfo { Db = database };
@@ -422,26 +422,21 @@ namespace Core.Infrastructure.Cache
         }
 
         /// <summary>
-        /// 通过 IServer 读取指定 INFO 分段。
-        /// 对 commandstats 这类服务端统计信息，优先走服务端接口比数据库命令更稳。
-        /// </summary>
-        private static async Task<Dictionary<string, string>> ExecuteInfoAsync(IServer server, string section)
-        {
-            var result = await server.InfoRawAsync(section);
-            return ParseInfo(result);
-        }
-
-        /// <summary>
         /// 防御性获取命令统计：
-        /// 1. 优先走 IServer.InfoRawAsync("commandstats")；
+        /// 1. 优先走显式 <c>INFO commandstats</c> 分段；
         /// 2. 该分段为空或取数异常时，回退到全量 INFO 中解析 cmdstat_*；
         /// 保证 Redis 已产生命令统计时概览图始终有数据，而不让单段异常拖垮整体概览。
         /// </summary>
-        private static async Task<Dictionary<string, string>> GetCommandStatsInfoAsync(IServer server, IReadOnlyDictionary<string, string> allInfo)
+        /// <remarks>
+        /// 注意：必须走 <see cref="IDatabase.ExecuteAsync(string, object)"/>（数据库连接）而非
+        /// <see cref="IServer.InfoRawAsync(string)"/>——后者要求 connect 开启 AllowAdmin，否则抛
+        /// RedisCommandException（实测 Redis 5.0 Windows 环境），导致命令统计永远为空。
+        /// </remarks>
+        private static async Task<IReadOnlyDictionary<string, string>> GetCommandStatsInfoAsync(IDatabase database, IReadOnlyDictionary<string, string> allInfo)
         {
             try
             {
-                var section = await ExecuteInfoAsync(server, "commandstats");
+                var section = await ExecuteInfoAsync(database, "commandstats");
                 if (section.Count > 0)
                 {
                     return section;
@@ -638,18 +633,92 @@ namespace Core.Infrastructure.Cache
 
                 await Task.WhenAll(typeTask, ttlTask, sizeTask);
 
+                var type = typeTask.Result.ToString().ToLowerInvariant();
+                var value = await TryGetValuePreviewAsync(database, physicalKey, type);
+
                 return new RedisScannedKey
                 {
                     Key = logicalKeys[index],
-                    Type = typeTask.Result.ToString().ToLowerInvariant(),
+                    Type = type,
                     TtlMilliseconds = ttlTask.Result.HasValue
                         ? (long)Math.Max(-1, ttlTask.Result.Value.TotalMilliseconds)
                         : -1,
                     SizeBytes = sizeTask.Result,
+                    Value = value,
                 };
             });
 
             return (await Task.WhenAll(detailTasks)).ToList();
+        }
+
+        /// <summary>
+        /// 按类型读取键值的预览片段（string→原文；hash→前几对字段值；list/set/zset→前几个成员）。
+        /// 一律走小批量读取命令（HSCAN/LRANGE/SRANDMEMBER/ZRANGE），绝不对大键全量拉取；失败静默返回 null。
+        /// </summary>
+        private static async Task<string?> TryGetValuePreviewAsync(IDatabase database, RedisKey key, string type)
+        {
+            try
+            {
+                const int maxLength = 256;
+                var preview = type switch
+                {
+                    "string" => (await database.StringGetAsync(key)).ToString(),
+                    "hash" => await PreviewHashAsync(database, key),
+                    "list" => string.Join("  ", (await database.ListRangeAsync(key, 0, 4)).Select(static v => v.ToString())),
+                    "set" => await PreviewSetAsync(database, key),
+                    "zset" => string.Join("  ", (await database.SortedSetRangeByRankAsync(key, 0, 4)).Select(static v => v.ToString())),
+                    _ => null,
+                };
+
+                if (string.IsNullOrEmpty(preview))
+                {
+                    return null;
+                }
+
+                return preview.Length <= maxLength ? preview : preview[..maxLength] + "...";
+            }
+            catch
+            {
+                // 预览失败不影响列表展示
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// 读取 Hash 前几对字段值（HSCAN COUNT 5，不阻塞、不整键拉取）。
+        /// </summary>
+        private static async Task<string?> PreviewHashAsync(IDatabase database, RedisKey key)
+        {
+            var result = await database.ExecuteAsync("HSCAN", key, 0, "COUNT", 5);
+            if (result.IsNull)
+            {
+                return null;
+            }
+
+            var rows = (RedisResult[])result!;
+            var fields = rows[1].IsNull ? Array.Empty<RedisResult>() : (RedisResult[])rows[1]!;
+            var parts = new List<string>();
+            for (var i = 0; i + 1 < fields.Length && parts.Count < 5; i += 2)
+            {
+                parts.Add($"{fields[i].ToString()}={fields[i + 1].ToString()}");
+            }
+
+            return parts.Count > 0 ? string.Join("  ", parts) : null;
+        }
+
+        /// <summary>
+        /// 读取 Set 前几个成员（SRANDMEMBER 5；成员不足时返回全部）。
+        /// </summary>
+        private static async Task<string?> PreviewSetAsync(IDatabase database, RedisKey key)
+        {
+            var result = await database.ExecuteAsync("SRANDMEMBER", key, 5);
+            if (result.IsNull)
+            {
+                return null;
+            }
+
+            var members = (RedisResult[])result!;
+            return members.Length > 0 ? string.Join("  ", members.Select(static v => v.ToString())) : null;
         }
 
         /// <summary>

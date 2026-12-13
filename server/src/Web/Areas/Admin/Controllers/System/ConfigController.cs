@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
 using Core.Exceptions;
+using Domain.Dtos.Config;
 using Web.Filters;
 
 namespace Web.Areas.Admin.Controllers.System
@@ -159,6 +160,59 @@ namespace Web.Areas.Admin.Controllers.System
         {
             await _configService.SaveConfigAsync(config);
             return Ok();
+        }
+
+        /// <summary>
+        /// 获取登录页配置（背景图 / 标语 / 登录方式开关 / 验证码开关）
+        /// </summary>
+        [HttpGet("login-page")]
+        [PermissionAuthorize(Permissions.System.Setting.View)]
+        public async Task<IActionResult> GetLoginPage()
+        {
+            var config = await _configService.GetAsync<LoginPageConfig>();
+            return Ok(config);
+        }
+
+        /// <summary>
+        /// 保存登录页配置
+        /// </summary>
+        /// <remarks>
+        /// login-page 为登录页面配置唯一事实源；第三方总开关由 <c>OAuthController</c> 统一读取，
+        /// 保存时不再单独写旧 OAuthLogin 行（读取侧做兼容回退）。
+        /// </remarks>
+        [HttpPost("login-page")]
+        [PermissionAuthorize(Permissions.System.Setting.Edit)]
+        public async Task<IActionResult> SaveLoginPage([FromBody] LoginPageConfig config)
+        {
+            await _configService.SaveConfigAsync(config);
+            return Ok();
+        }
+
+        /// <summary>
+        /// 登录页公开配置（免鉴权）：仅返回登录页展示必需字段（背景图 / 标语 / 各登录方式开关）。
+        /// </summary>
+        /// <remarks>
+        /// [公开接口] 与 footprint 同理，只下发展示用字段，避免把整份可编辑配置暴露给匿名访问；
+        /// 安全策略（防爆破、短信真实发送 TODO 等）不在此接口承接。
+        /// </remarks>
+        [HttpGet("login-page-public")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetLoginPagePublic()
+        {
+            var config = await _configService.GetAsync<LoginPageConfig>();
+            return Ok(new
+            {
+                backgroundImage = config.BackgroundImage,
+                brandSlogan = config.BrandSlogan,
+                passwordEnabled = config.PasswordEnabled,
+                phoneEnabled = config.PhoneEnabled,
+                oauthEnabled = config.OAuthEnabled,
+                weChatEnabled = config.WeChatEnabled,
+                qqEnabled = config.QQEnabled,
+                gitHubEnabled = config.GitHubEnabled,
+                googleEnabled = config.GoogleEnabled,
+                captchaEnabled = config.CaptchaEnabled,
+            });
         }
     }
 }

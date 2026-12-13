@@ -218,6 +218,11 @@ namespace Core.Infrastructure.Cache
         /// 键占用内存（字节，Redis 不支持时为空）。
         /// </summary>
         public long? SizeBytes { get; set; }
+
+        /// <summary>
+        /// 键值预览。
+        /// </summary>
+        public string? Value { get; set; }
     }
 
     /// <summary>

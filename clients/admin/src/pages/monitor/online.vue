@@ -208,14 +208,11 @@ const MAIN_COUNTRIES = [
 'Turkey',
 ]
 
-/** 当前视图是否有可展示数据（无则地图区显示降级文案，不报错）。全球视图常显主流国名，不需要降级文案 */
+/** 当前视图是否有可展示数据（无则地图区显示降级文案，不报错）。始终返回 true 以展示地图底图，避免空数据时显得突兀 */
 const hasMapData = computed(() => {
   if (mapRenderError.value)
     return false
-  if (mapView.value === 'world')
-    return true
-  const list = mapData.value.china ?? []
-  return (mapData.value.locatedSessions ?? 0) > 0 && list.length > 0
+  return true
 })
 
 /** 热门位置（取 Top 省份 + 其头部城市/运营商，供地图下热门提示行） */

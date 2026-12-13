@@ -104,6 +104,7 @@ export default {
     unavailableMessage: 'Cache monitoring requires the Redis cache provider. Please set CacheSettings:Provider to Redis.',
     unavailableHint: 'The page shell stays available. Switch back to Redis and reopen this page to view overview and key management.',
     loadFail: 'Failed to load cache monitor. Please retry later.',
+    loading: 'Loading cache monitor…',
     updatedAt: 'Updated at',
     autoRefresh: '30s Auto Refresh',
     refresh: 'Refresh',
@@ -194,6 +195,8 @@ export default {
   status: {
     normal: 'Normal',
     warning: 'Warning',
-    danger: 'Critical',
+    danger: 'Danger',
+    enabled: 'Enabled',
+    disabled: 'Disabled',
   },
 }
