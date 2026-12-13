@@ -86,6 +86,10 @@ const autoRefresh = ref(true)
 const updatedAt = ref('')
 let timer: number | null = null
 
+// 已成功完成过至少一次加载（首载用遮罩避免"空数据闪现"，之后刷新不遮罩、避免每 30s 闪烁）
+const loadedOnce = ref(false)
+const initialLoading = computed(() => loading.value && !loadedOnce.value)
+
 // CPU 环形图中心数字：使用率（用户态 + 系统态），与概览四卡口径一致
 const cpuUsageText = computed(() => `${((cpu.value.user ?? 0) + (cpu.value.system ?? 0)).toFixed(1)}%`)
 
@@ -206,6 +210,7 @@ refreshing.value = true
   finally {
     loading.value = false
     refreshing.value = false
+    loadedOnce.value = true
   }
 }
 
@@ -267,155 +272,161 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- 四个概览卡片 -->
-    <el-row :gutter="16" class="monitor-row">
-      <el-col v-for="card in statCards" :key="card.title" :xs="12" :sm="12" :md="6">
-        <el-card shadow="hover" class="stat-card">
-          <div class="stat-card__top">
-            <div class="stat-card__title-wrap">
-              <el-icon class="stat-card__icon" aria-hidden="true" :class="`is-${card.status}`">
-                <component :is="card.icon" />
-              </el-icon>
-              <span class="stat-card__title">{{ card.title }}</span>
+    <!-- 页面主体：首次加载显示遮罩，避免接口返回前空数据闪现 -->
+    <div v-loading="initialLoading" class="server-content">
+      <!-- 四个概览卡片 -->
+      <el-row :gutter="16" class="monitor-row">
+        <el-col v-for="card in statCards" :key="card.title" :xs="12" :sm="12" :md="6">
+          <el-card shadow="hover" class="stat-card">
+            <div class="stat-card__top">
+              <div class="stat-card__title-wrap">
+                <el-icon class="stat-card__icon" aria-hidden="true" :class="`is-${card.status}`">
+                  <component :is="card.icon" />
+                </el-icon>
+                <span class="stat-card__title">{{ card.title }}</span>
+              </div>
+              <span class="status-tag" :class="`is-${card.status}`">{{ t(`monitor.status.${card.status}`) }}</span>
             </div>
-            <span class="status-tag" :class="`is-${card.status}`">{{ t(`monitor.status.${card.status}`) }}</span>
-          </div>
-          <div class="stat-card__value">
-            {{ card.value.toFixed(1) }}<span class="stat-card__unit">{{ card.unit }}</span>
-          </div>
-          <el-progress
-            class="stat-card__bar"
-            :percentage="card.percent"
-            :stroke-width="6"
-            :show-text="false"
-            :color="STATUS_COLOR[card.status]"
-          />
-          <div class="stat-card__detail">
-            {{ card.detail }}
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+            <div class="stat-card__value">
+              {{ card.value.toFixed(1) }}<span class="stat-card__unit">{{ card.unit }}</span>
+            </div>
+            <el-progress
+              class="stat-card__bar"
+              :percentage="card.percent"
+              :stroke-width="6"
+              :show-text="false"
+              :color="STATUS_COLOR[card.status]"
+            />
+            <div class="stat-card__detail">
+              {{ card.detail }}
+            </div>
+          </el-card>
+        </el-col>
+      </el-row>
 
-    <!-- CPU / 内存明细 -->
-    <el-row :gutter="16" class="monitor-row">
-      <el-col :xs="24" :md="12">
-        <el-card shadow="never" class="detail-card">
-          <template #header>
-            <span class="detail-card__header-title">
-              <el-icon aria-hidden="true"><Cpu /></el-icon>
-              <span>{{ t('monitor.server.cpuDetail') }}</span>
-            </span>
-          </template>
-          <div class="detail-card__body">
-            <div class="detail-card__chart">
-              <ChartPie
-                :title="{ text: `${cpuUsageText}` }"
-                :data="cpuPieData"
-                :radius="['55%', '75%']"
-                title-center
-                hide-legend
-                height="200px"
-              />
-            </div>
-            <div class="detail-card__side">
-              <InfoGrid :items="cpuInfoItems" :columns="2" />
-              <div class="threshold-bar">
-                <span class="threshold-bar__item is-normal">{{ t('monitor.status.normal') }} &lt;60%</span>
-                <span class="threshold-bar__item is-warning">{{ t('monitor.status.warning') }} 60–80%</span>
-                <span class="threshold-bar__item is-danger">{{ t('monitor.status.danger') }} &gt;80%</span>
+      <!-- CPU / 内存明细 -->
+      <el-row :gutter="16" class="monitor-row">
+        <el-col :xs="24" :md="12">
+          <el-card shadow="never" class="detail-card">
+            <template #header>
+              <span class="detail-card__header-title">
+                <el-icon aria-hidden="true"><Cpu /></el-icon>
+                <span>{{ t('monitor.server.cpuDetail') }}</span>
+              </span>
+            </template>
+            <div class="detail-card__body">
+              <div class="detail-card__chart">
+                <ChartPie
+                  :title="{ text: `${cpuUsageText}` }"
+                  :data="cpuPieData"
+                  :radius="['55%', '75%']"
+                  title-center
+                  hide-legend
+                  height="200px"
+                />
+              </div>
+              <div class="detail-card__side">
+                <InfoGrid :items="cpuInfoItems" :columns="2" />
+                <div class="threshold-bar">
+                  <span class="threshold-bar__item is-normal">{{ t('monitor.status.normal') }} &lt;60%</span>
+                  <span class="threshold-bar__item is-warning">{{ t('monitor.status.warning') }} 60–80%</span>
+                  <span class="threshold-bar__item is-danger">{{ t('monitor.status.danger') }} &gt;80%</span>
+                </div>
               </div>
             </div>
-          </div>
-        </el-card>
-      </el-col>
-      <el-col :xs="24" :md="12">
-        <el-card shadow="never" class="detail-card">
-          <template #header>
-            <span class="detail-card__header-title">
-              <el-icon aria-hidden="true"><Coin /></el-icon>
-              <span>{{ t('monitor.server.memoryDetail') }}</span>
-            </span>
-          </template>
-          <div class="detail-card__body">
-            <div class="detail-card__chart">
-              <ChartPie
-                :title="{ text: `${memory.usage ?? 0}%` }"
-                :data="memoryPieData"
-                :radius="['55%', '75%']"
-                title-center
-                hide-legend
-                height="200px"
-              />
-            </div>
-            <div class="detail-card__side">
-              <InfoGrid :items="memoryInfoItems" :columns="2" />
-              <div class="threshold-bar">
-                <span class="threshold-bar__item is-normal">{{ t('monitor.status.normal') }} &lt;60%</span>
-                <span class="threshold-bar__item is-warning">{{ t('monitor.status.warning') }} 60–80%</span>
-                <span class="threshold-bar__item is-danger">{{ t('monitor.status.danger') }} &gt;80%</span>
+          </el-card>
+        </el-col>
+        <el-col :xs="24" :md="12">
+          <el-card shadow="never" class="detail-card">
+            <template #header>
+              <span class="detail-card__header-title">
+                <el-icon aria-hidden="true"><Coin /></el-icon>
+                <span>{{ t('monitor.server.memoryDetail') }}</span>
+              </span>
+            </template>
+            <div class="detail-card__body">
+              <div class="detail-card__chart">
+                <ChartPie
+                  :title="{ text: `${memory.usage ?? 0}%` }"
+                  :data="memoryPieData"
+                  :radius="['55%', '75%']"
+                  title-center
+                  hide-legend
+                  height="200px"
+                />
+              </div>
+              <div class="detail-card__side">
+                <InfoGrid :items="memoryInfoItems" :columns="2" />
+                <div class="threshold-bar">
+                  <span class="threshold-bar__item is-normal">{{ t('monitor.status.normal') }} &lt;60%</span>
+                  <span class="threshold-bar__item is-warning">{{ t('monitor.status.warning') }} 60–80%</span>
+                  <span class="threshold-bar__item is-danger">{{ t('monitor.status.danger') }} &gt;80%</span>
+                </div>
               </div>
             </div>
-          </div>
-        </el-card>
-      </el-col>
-    </el-row>
+          </el-card>
+        </el-col>
+      </el-row>
 
-    <!-- 磁盘使用情况表 -->
-    <el-card shadow="never" class="monitor-row">
-      <template #header>
-        <span class="detail-card__header-title">
-          <el-icon aria-hidden="true"><FolderOpened /></el-icon>
-          <span>{{ t('monitor.server.disk') }}</span>
-        </span>
-        <span class="disk-header-sub">{{ disks.length }} {{ t('monitor.server.mounts') }} · {{ t('monitor.server.max') }} {{ overview.diskMaxUsage ?? 0 }}%</span>
-      </template>
-      <el-table :data="disks" stripe empty-text="--" size="default">
-        <el-table-column prop="path" :label="t('monitor.server.diskPath')" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="fileSystem" :label="t('monitor.server.fs')" min-width="140" show-overflow-tooltip />
-        <el-table-column :label="t('monitor.server.usage')" width="120">
-          <template #default="{ row }">
-            <span>{{ (row.usage ?? 0).toFixed(1) }}%</span>
-          </template>
-        </el-table-column>
-        <el-table-column :label="t('monitor.server.status')" width="100">
-          <template #default="{ row }">
-            <span class="status-tag" :class="`is-${judgeStatus(row.usage)}`">
-              {{ t(`monitor.status.${judgeStatus(row.usage)}`) }}
-            </span>
-          </template>
-        </el-table-column>
-        <el-table-column :label="t('monitor.server.usedTotal')" min-width="150">
-          <template #default="{ row }">
-            {{ formatBytes(row.used) }} / {{ formatBytes(row.total) }}
-          </template>
-        </el-table-column>
-        <el-table-column :label="t('monitor.server.available')" width="110">
-          <template #default="{ row }">
-            <span :class="{ 'disk-danger': judgeStatus(row.usage) === 'danger' }">{{ formatBytes(row.free) }}</span>
-          </template>
-        </el-table-column>
-      </el-table>
-    </el-card>
+      <!-- 磁盘使用情况表 -->
+      <el-card shadow="never" class="monitor-row">
+        <template #header>
+          <span class="detail-card__header-title">
+            <el-icon aria-hidden="true"><FolderOpened /></el-icon>
+            <span>{{ t('monitor.server.disk') }}</span>
+          </span>
+          <span class="disk-header-sub">{{ disks.length }} {{ t('monitor.server.mounts') }} · {{ t('monitor.server.max') }} {{ overview.diskMaxUsage ?? 0 }}%</span>
+        </template>
+        <el-table :data="disks" stripe empty-text="--" size="default">
+          <el-table-column prop="path" :label="t('monitor.server.diskPath')" min-width="180" show-overflow-tooltip />
+          <el-table-column prop="fileSystem" :label="t('monitor.server.fs')" min-width="140" show-overflow-tooltip />
+          <el-table-column :label="t('monitor.server.usage')" width="120">
+            <template #default="{ row }">
+              <span>{{ (row.usage ?? 0).toFixed(1) }}%</span>
+            </template>
+          </el-table-column>
+          <el-table-column :label="t('monitor.server.status')" width="100">
+            <template #default="{ row }">
+              <span class="status-tag" :class="`is-${judgeStatus(row.usage)}`">
+                {{ t(`monitor.status.${judgeStatus(row.usage)}`) }}
+              </span>
+            </template>
+          </el-table-column>
+          <el-table-column :label="t('monitor.server.usedTotal')" min-width="150">
+            <template #default="{ row }">
+              {{ formatBytes(row.used) }} / {{ formatBytes(row.total) }}
+            </template>
+          </el-table-column>
+          <el-table-column :label="t('monitor.server.available')" width="110">
+            <template #default="{ row }">
+              <span :class="{ 'disk-danger': judgeStatus(row.usage) === 'danger' }">{{ formatBytes(row.free) }}</span>
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-card>
 
-    <!-- 节点信息 -->
-    <el-card shadow="never" class="monitor-row">
-      <template #header>
-        <span class="detail-card__header-title">
-          <el-icon aria-hidden="true"><Monitor /></el-icon>
-          <span>{{ t('monitor.server.nodeInfo') }}</span>
-        </span>
-      </template>
-      <el-descriptions :column="2" border>
-        <el-descriptions-item v-for="item in nodeItems" :key="item.label" :label="item.label">
-          <span class="node-value" :title="item.value">{{ item.value }}</span>
-        </el-descriptions-item>
-      </el-descriptions>
-    </el-card>
+      <!-- 节点信息 -->
+      <el-card shadow="never" class="monitor-row">
+        <template #header>
+          <span class="detail-card__header-title">
+            <el-icon aria-hidden="true"><Monitor /></el-icon>
+            <span>{{ t('monitor.server.nodeInfo') }}</span>
+          </span>
+        </template>
+        <el-descriptions :column="2" border>
+          <el-descriptions-item v-for="item in nodeItems" :key="item.label" :label="item.label">
+            <span class="node-value" :title="item.value">{{ item.value }}</span>
+          </el-descriptions-item>
+        </el-descriptions>
+      </el-card>
+    </div>
   </PageContainer>
 </template>
 
 <style scoped>
+/* 首载遮罩容器：需定位（v-loading 遮罩 absolute 填满） */
+.server-content { position: relative; }
+
 .monitor-header {
   display: flex;
   justify-content: space-between;

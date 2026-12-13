@@ -210,7 +210,36 @@ namespace Services.Modules.Monitor
             };
         }
 
-        /// <summary>全球视图国家名：中国 → China（world.json 英文名），其余透传（ip2region 海外记录本身为英文）</summary>
+        /// <summary>
+        /// 全球视图国家名归一：中文名（ip2region 标准库的 country 字段为中文）→ world.json 英文 feature name，
+        /// 保证 ECharts 能落到图中；已是英文名则透传；未收录的中文例外保持原样（tooltip 仍可显示）。
+        /// 注：匹配不区分大小写——ip2region 对部分国家返回 "united States"（小写 u）等非标准写法。
+        /// </summary>
+        private static readonly Dictionary<string, string> CountryEnglishName = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ["中国"] = "China", ["美国"] = "United States", ["日本"] = "Japan",
+            ["英国"] = "United Kingdom", ["德国"] = "Germany", ["法国"] = "France",
+            ["意大利"] = "Italy", ["西班牙"] = "Spain", ["葡萄牙"] = "Portugal",
+            ["荷兰"] = "Netherlands", ["比利时"] = "Belgium", ["瑞士"] = "Switzerland",
+            ["奥地利"] = "Austria", ["瑞典"] = "Sweden", ["挪威"] = "Norway",
+            ["芬兰"] = "Finland", ["丹麦"] = "Denmark", ["波兰"] = "Poland",
+            ["乌克兰"] = "Ukraine", ["希腊"] = "Greece", ["爱尔兰"] = "Ireland",
+            ["匈牙利"] = "Hungary", ["俄罗斯"] = "Russia", ["俄罗斯联邦"] = "Russia",
+            ["土耳其"] = "Turkey", ["韩国"] = "Korea", ["朝鲜"] = "North Korea",
+            ["蒙古"] = "Mongolia", ["蒙古国"] = "Mongolia", ["哈萨克斯坦"] = "Kazakhstan",
+            ["印度"] = "India", ["巴基斯坦"] = "Pakistan", ["孟加拉国"] = "Bangladesh",
+            ["尼泊尔"] = "Nepal", ["斯里兰卡"] = "Sri Lanka", ["缅甸"] = "Myanmar",
+            ["泰国"] = "Thailand", ["越南"] = "Vietnam", ["菲律宾"] = "Philippines",
+            ["马来西亚"] = "Malaysia", ["印度尼西亚"] = "Indonesia", ["新加坡"] = "Singapore",
+            ["伊朗"] = "Iran", ["沙特阿拉伯"] = "Saudi Arabia", ["以色列"] = "Israel",
+            ["阿联酋"] = "United Arab Emirates", ["阿拉伯联合酋长国"] = "United Arab Emirates",
+            ["埃及"] = "Egypt", ["南非"] = "South Africa", ["加拿大"] = "Canada",
+            ["墨西哥"] = "Mexico", ["巴西"] = "Brazil", ["阿根廷"] = "Argentina",
+            ["智利"] = "Chile", ["哥伦比亚"] = "Colombia", ["秘鲁"] = "Peru",
+            ["古巴"] = "Cuba", ["澳大利亚"] = "Australia", ["新西兰"] = "New Zealand",
+            ["冰岛"] = "Iceland", ["卢森堡"] = "Luxembourg",
+        };
+
         private static string? NormalizeCountry(string? country)
         {
             if (string.IsNullOrWhiteSpace(country) || country == "0")
@@ -218,7 +247,7 @@ namespace Services.Modules.Monitor
                 return null;
             }
 
-            return country == "中国" ? "China" : country;
+            return CountryEnglishName.TryGetValue(country, out var english) ? english : country;
         }
 
         /// <summary>

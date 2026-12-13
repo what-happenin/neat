@@ -14,6 +14,7 @@ import { initClientLogging, logger } from './utils/logger'
 import routerNav from './utils/router'
 import { removeItem, STORAGE_KEYS } from './utils/storage'
 import 'element-plus/dist/index.css'
+import 'nprogress/nprogress.css'
 import './assets/scss/style.scss'
 import 'vue3-json-viewer/dist/vue3-json-viewer.css'
 

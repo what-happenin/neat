@@ -2,6 +2,7 @@ import type { AxiosError, AxiosResponse, InternalAxiosRequestConfig } from 'axio
 import type { Tokens } from '../api/generated/auth'
 import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import NProgress from 'nprogress'
 import { getBaseApi } from '@/config'
 import { Configuration as AuthConfiguration, AuthorizeApi } from '../api/generated/auth'
 import { AUTH_API_PATHS } from '../constants/api'
@@ -17,6 +18,13 @@ import { getItem, STORAGE_KEYS } from '../utils/storage'
  * 3. 异常处理：Token 过期自动刷新、401/403/423 状态码处理、错误消息提取
  * 4. 调试日志：开发环境输出请求详情
  */
+
+// 页面统一加载进度条：顶部细进度条（跳过监控轮询接口，避免 30s 自动刷新每轮闪动，监控页有自己的加载态）
+NProgress.configure({ showSpinner: false })
+const MONITOR_URL_PREFIX = '/api/admin/monitor/'
+function shouldShowNProgress(url?: string): boolean {
+  return !url || !url.includes(MONITOR_URL_PREFIX)
+}
 
 // 状态标记
 let isRelogging = false
@@ -97,6 +105,10 @@ const service = axios.create({
 // ========================================================================================
 service.interceptors.request.use(
   (config) => {
+    // 0. 顶部进度条（监控轮询接口不开，避免每 30s 闪动）
+    if (shouldShowNProgress(config.url))
+      NProgress.start()
+
     // 1. 注入 Token
     const tokenObj = getToken()
     if (tokenObj && tokenObj.accessToken) {
@@ -124,6 +136,9 @@ service.interceptors.request.use(
 // ========================================================================================
 service.interceptors.response.use(
   (response: AxiosResponse) => {
+    // 0. 顶部进度条完成
+    NProgress.done()
+
     // 0. 特殊处理：如果配置了 returnRaw: true，则直接返回原始响应对象
     if (response.config.returnRaw) {
       return response
@@ -140,6 +155,9 @@ service.interceptors.response.use(
   },
   (error: AxiosError) => {
     const resp = error.response
+    // 顶部进度条完成（请求异常时也收尾，避免进度条卡在半路）
+    NProgress.done()
+
     // 错误响应体的形状不固定（对象 / 字符串），这里按运行期形状收窄，访问方式与旧代码一致
     const data = resp?.data as ApiErrorBody | undefined
 
