@@ -5,7 +5,7 @@ import { reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
-import Footer from '@/components/common/Footer.vue'
+import AuthSplitLayout from '@/components/common/AuthSplitLayout.vue'
 import { Validators } from '@/utils/validate'
 import { useUserStore } from '../../stores/user'
 
@@ -93,52 +93,42 @@ function submitForm() {
 </script>
 
 <template>
-  <div class="account-body">
-    <div class="bg-blur" />
-    <div class="box">
-      <el-card class="login-card">
-        <div class="title">
-          {{ $t('account.auth.forceTitle') }}
-        </div>
-        <el-alert
-          :closable="false"
-          type="warning"
-          show-icon
-          class="mb10"
-          :title="$t('account.auth.forceTip')"
-        />
-        <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" @submit.prevent>
-          <el-form-item prop="password">
-            <el-input v-model="datas.model.password" type="password" show-password :placeholder="$t('account.auth.forceCurrentPlaceholder')" prefix-icon="Lock" />
-          </el-form-item>
-          <el-form-item prop="newPassword">
-            <el-input v-model="datas.model.newPassword" type="password" show-password :placeholder="$t('account.auth.forceNewPlaceholder')" prefix-icon="Lock" />
-          </el-form-item>
-          <el-form-item prop="confirmPassword">
-            <el-input v-model="datas.model.confirmPassword" type="password" show-password :placeholder="$t('account.auth.forceConfirmPlaceholder')" prefix-icon="Lock" />
-          </el-form-item>
-          <el-form-item>
-            <el-button :loading="datas.loading" type="primary" native-type="submit" @click="submitForm">
-              {{ $t('account.auth.forceSubmit') }}
-            </el-button>
-          </el-form-item>
-        </el-form>
-        <div class="helper-links">
-          <el-button link @click="logout">
-            {{ $t('account.auth.forceBackLogin') }}
-          </el-button>
-        </div>
-      </el-card>
+  <AuthSplitLayout :title="$t('account.auth.forceTitle')">
+    <el-alert
+      :closable="false"
+      type="warning"
+      show-icon
+      class="mb10"
+      :title="$t('account.auth.forceTip')"
+    />
+    <el-form ref="editFormRef" :model="datas.model" :rules="datas.rules" @submit.prevent>
+      <el-form-item prop="password">
+        <el-input v-model="datas.model.password" type="password" show-password :placeholder="$t('account.auth.forceCurrentPlaceholder')" prefix-icon="Lock" />
+      </el-form-item>
+      <el-form-item prop="newPassword">
+        <el-input v-model="datas.model.newPassword" type="password" show-password :placeholder="$t('account.auth.forceNewPlaceholder')" prefix-icon="Lock" />
+      </el-form-item>
+      <el-form-item prop="confirmPassword">
+        <el-input v-model="datas.model.confirmPassword" type="password" show-password :placeholder="$t('account.auth.forceConfirmPlaceholder')" prefix-icon="Lock" />
+      </el-form-item>
+      <el-form-item>
+        <el-button :loading="datas.loading" type="primary" class="submit-btn" @click="submitForm">
+          {{ $t('account.auth.forceSubmit') }}
+        </el-button>
+      </el-form-item>
+    </el-form>
+    <div class="helper-links">
+      <el-button link @click="logout">
+        {{ $t('account.auth.forceBackLogin') }}
+      </el-button>
     </div>
-    <!-- 页面底部备案信息（共享组件：公安部 logo + ICP 文字；位于 .box 外，锚定 .account-body 底部铺底） -->
-    <div class="account-footer">
-      <Footer />
-    </div>
-  </div>
+  </AuthSplitLayout>
 </template>
 
 <style lang="scss" scoped>
-.mb10 {
+.login-page {
+  :deep(.mb10) {
     margin-bottom: 20px;
+  }
 }
 </style>

@@ -104,7 +104,7 @@ export default {
   // ========== 登录 / 注册 / 找回密码 / 强制改密（公共认证页） ==========
   auth: {
     // 登录页（login.vue）
-    loginTitle: '管理员登录',
+    loginTitle: '欢迎回来',
     loginBrandName: '简序 · Neat',
     loginBrandSloganDefault: '高效协作，安全可靠',
     loginMethodPassword: '账号密码',

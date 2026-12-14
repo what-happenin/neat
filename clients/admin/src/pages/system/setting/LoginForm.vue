@@ -52,8 +52,11 @@ const model = reactive<LoginPageSettingDto>({ ...DEFAULT_MODEL })
 async function load() {
   try {
     const res = await httpClient.get(CONFIG_LOGIN_PAGE_URL)
-    const data = (Array.isArray(res) ? {} : res ?? {}) as Partial<LoginPageSettingDto>
-    Object.assign(model, DEFAULT_MODEL, data)
+    // 兼容后端历史序列化键 oAuthEnabled（A 大写；新后端经 JsonPropertyName 输出 oauthEnabled）
+    const data = ((Array.isArray(res) ? {} : res) ?? {}) as Record<string, unknown>
+    if (typeof data.oAuthEnabled === 'boolean')
+      data.oauthEnabled = data.oAuthEnabled
+    Object.assign(model, DEFAULT_MODEL, data as Partial<LoginPageSettingDto>)
   }
   catch {
     // 接口异常保持默认值，不阻塞 Tab 页面

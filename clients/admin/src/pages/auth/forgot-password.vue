@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { createApi } from '@/api/client-factory'
 import { IdentityUserApi } from '@/api/generated/system'
-import Footer from '@/components/common/Footer.vue'
+import AuthSplitLayout from '@/components/common/AuthSplitLayout.vue'
 import { Validators } from '@/utils/validate'
 
 /** 异步验证器回调（与 element-plus / async-validator 兼容） */
@@ -106,7 +106,7 @@ function onReset() {
     })
       .then(() => {
         ElMessage.success(t('account.auth.forgotResetSuccess'))
-        router.push('/account/login')
+        router.push('/auth/login')
       })
       .catch(() => {
         // 错误提示由 http.js 统一处理
@@ -117,7 +117,7 @@ function onReset() {
   })
 }
 
-const goLogin = () => router.push('/account/login')
+const goLogin = () => router.push('/auth/login')
 
 function hydrateFromQuery() {
   queryEmail.value = (route.query.email || '').toString()
@@ -138,80 +138,82 @@ watch(() => route.query, () => {
 </script>
 
 <template>
-  <div class="account-body">
-    <div class="bg-blur" />
-    <div class="box">
-      <el-card>
-        <div class="title">
-          {{ $t('account.auth.forgotTitle') }}
-        </div>
+  <AuthSplitLayout :title="$t('account.auth.forgotTitle')">
+    <!-- Step 1：发起重置（无 token 时显示） -->
+    <el-form v-if="!hasToken" ref="emailFormRef" :model="emailModel" :rules="emailRules" @submit.prevent>
+      <el-form-item prop="email">
+        <el-input v-model="emailModel.email" :placeholder="$t('account.auth.forgotEmailPlaceholder')" prefix-icon="Message" />
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" :loading="sending" :disabled="countdown > 0" class="submit-btn" @click="onSend">
+          {{ countdown > 0 ? $t('account.auth.forgotSent', { count: countdown }) : $t('account.auth.forgotSend') }}
+        </el-button>
+      </el-form-item>
+      <div class="tips">
+        {{ $t('account.auth.forgotTip') }}
+      </div>
+    </el-form>
 
-        <!-- Step 1：发起重置（无 token 时显示） -->
-        <el-form v-if="!hasToken" ref="emailFormRef" :model="emailModel" :rules="emailRules" @submit.prevent>
-          <el-form-item prop="email">
-            <el-input v-model="emailModel.email" :placeholder="$t('account.auth.forgotEmailPlaceholder')" prefix-icon="Message" />
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" :loading="sending" :disabled="countdown > 0" @click="onSend">
-              {{ countdown > 0 ? $t('account.auth.forgotSent', { count: countdown }) : $t('account.auth.forgotSend') }}
-            </el-button>
-            <el-button link type="primary" @click="goLogin">
-              {{ $t('account.auth.forgotBackLogin') }}
-            </el-button>
-          </el-form-item>
-          <div class="tips">
-            {{ $t('account.auth.forgotTip') }}
-          </div>
-        </el-form>
+    <!-- Step 2：重置密码（当 URL 携带 email+token 时显示） -->
+    <el-form v-else ref="resetFormRef" :model="resetModel" :rules="resetRules" @submit.prevent>
+      <el-alert
+        :closable="false"
+        type="info"
+        show-icon
+        class="mb8"
+        :title="$t('account.auth.forgotResetTip')"
+      />
+      <el-form-item>
+        <el-input v-model="resetModel.email" disabled prefix-icon="Message" />
+      </el-form-item>
+      <el-form-item prop="newPassword">
+        <el-input v-model="resetModel.newPassword" :type="showPwd ? 'text' : 'password'" :placeholder="$t('account.auth.forgotNewPasswordPlaceholder')" prefix-icon="Lock">
+          <template #suffix>
+            <el-icon class="clickable" @click="showPwd = !showPwd">
+              <component :is="showPwd ? 'View' : 'Hide'" />
+            </el-icon>
+          </template>
+        </el-input>
+      </el-form-item>
+      <el-form-item prop="confirmPassword">
+        <el-input v-model="resetModel.confirmPassword" :type="showConfirm ? 'text' : 'password'" :placeholder="$t('account.auth.forgotConfirmPasswordPlaceholder')" prefix-icon="Lock">
+          <template #suffix>
+            <el-icon class="clickable" @click="showConfirm = !showConfirm">
+              <component :is="showConfirm ? 'View' : 'Hide'" />
+            </el-icon>
+          </template>
+        </el-input>
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" :loading="resetting" class="submit-btn" @click="onReset">
+          {{ $t('account.auth.forgotSubmit') }}
+        </el-button>
+      </el-form-item>
+    </el-form>
 
-        <!-- Step 2：重置密码（当 URL 携带 email+token 时显示） -->
-        <el-form v-else ref="resetFormRef" :model="resetModel" :rules="resetRules" @submit.prevent>
-          <el-alert
-            :closable="false"
-            type="info"
-            show-icon
-            class="mb8"
-            :title="$t('account.auth.forgotResetTip')"
-          />
-          <el-form-item>
-            <el-input v-model="resetModel.email" disabled prefix-icon="Message" />
-          </el-form-item>
-          <el-form-item prop="newPassword">
-            <el-input v-model="resetModel.newPassword" :type="showPwd ? 'text' : 'password'" :placeholder="$t('account.auth.forgotNewPasswordPlaceholder')" prefix-icon="Lock">
-              <template #suffix>
-                <el-icon class="clickable" @click="showPwd = !showPwd">
-                  <component :is="showPwd ? 'View' : 'Hide'" />
-                </el-icon>
-              </template>
-            </el-input>
-          </el-form-item>
-          <el-form-item prop="confirmPassword">
-            <el-input v-model="resetModel.confirmPassword" :type="showConfirm ? 'text' : 'password'" :placeholder="$t('account.auth.forgotConfirmPasswordPlaceholder')" prefix-icon="Lock">
-              <template #suffix>
-                <el-icon class="clickable" @click="showConfirm = !showConfirm">
-                  <component :is="showConfirm ? 'View' : 'Hide'" />
-                </el-icon>
-              </template>
-            </el-input>
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" :loading="resetting" @click="onReset">
-              {{ $t('account.auth.forgotSubmit') }}
-            </el-button>
-            <el-button link type="primary" @click="goLogin">
-              {{ $t('account.auth.forgotBackLogin') }}
-            </el-button>
-          </el-form-item>
-        </el-form>
-      </el-card>
+    <div class="helper-links">
+      <el-button link type="primary" @click="goLogin">
+        {{ $t('account.auth.forgotBackLogin') }}
+      </el-button>
     </div>
-    <!-- 页面底部备案信息（共享组件：公安部 logo + ICP 文字；位于 .box 外，锚定 .account-body 底部铺底） -->
-    <div class="account-footer">
-      <Footer />
-    </div>
-  </div>
+  </AuthSplitLayout>
 </template>
 
 <style lang="scss" scoped>
+.login-page {
+  :deep(.mb8) {
+    margin-bottom: 8px;
+  }
 
+  :deep(.tips) {
+    font-size: 12px;
+    color: #666;
+    text-align: left;
+    margin-top: -8px;
+  }
+
+  :deep(.clickable) {
+    cursor: pointer;
+  }
+}
 </style>

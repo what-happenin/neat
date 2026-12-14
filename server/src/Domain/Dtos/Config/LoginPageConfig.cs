@@ -1,4 +1,6 @@
+using Newtonsoft.Json;
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace Domain.Dtos.Config
 {
@@ -39,7 +41,15 @@ namespace Domain.Dtos.Config
 
         /// <summary>
         /// 第三方登录总开关（收敛登录页第三方总开关；与旧 OAuthLogin 配置映射）
+        /// <para>
+        /// 固定 JSON 键名 oauthEnabled：camelCase 策略会把缩写 OAuth 序列化为 oAuth（A 大写），
+        /// 与前端 LoginPageSettingDto 的全小写键不一致导致读回失败。
+        /// <br/>System.Text.Json 用 <see cref="JsonPropertyNameAttribute"/>、MVC 响应用 Newtonsoft 走
+        /// <see cref="JsonPropertyAttribute"/>，两套都钉住键名，保证读写一致。
+        /// </para>
         /// </summary>
+        [JsonPropertyName("oauthEnabled")]
+        [Newtonsoft.Json.JsonProperty("oauthEnabled")]
         [Display(Name = "第三方登录")]
         public bool OAuthEnabled { get; set; }
 

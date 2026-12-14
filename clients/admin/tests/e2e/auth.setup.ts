@@ -14,7 +14,7 @@ const userFile = fileURLToPath(new URL('./.auth/user.json', import.meta.url))
 const LOGIN_BUTTON = /登\s*录/
 
 setup('登录并存 storageState', async ({ page }) => {
-  await page.goto('/#/account/login')
+  await page.goto('/#/auth/login')
   await page.getByPlaceholder('请输入账户名').fill(process.env.E2E_USER ?? 'superadmin')
   await page.getByPlaceholder('请输入密码').fill(process.env.E2E_PASSWORD ?? 'Qwe!23')
   await page.getByPlaceholder('请输入验证码').fill('8888')

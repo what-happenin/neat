@@ -104,7 +104,7 @@ export default {
   // ========== Login / Register / Forgot Password / Force Password (public auth pages) ==========
   auth: {
     // Login page (login.vue)
-    loginTitle: 'Admin Login',
+    loginTitle: 'Welcome Back',
     loginBrandName: 'Neat',
     loginBrandSloganDefault: 'Efficient collaboration, secure and reliable',
     loginMethodPassword: 'Account & Password',

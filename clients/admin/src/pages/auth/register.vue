@@ -6,7 +6,7 @@ import { useI18n } from 'vue-i18n'
 import { useRouter } from 'vue-router'
 import { createAuthApi } from '@/api/client-factory'
 import { AuthorizeApi } from '@/api/generated/auth'
-import Footer from '@/components/common/Footer.vue'
+import AuthSplitLayout from '@/components/common/AuthSplitLayout.vue'
 import { useUserStore } from '@/stores/user'
 import { Validators } from '@/utils/validate'
 
@@ -66,7 +66,7 @@ async function onSubmit() {
 
     // 审核开启：账号待审核，不带令牌；跳登录页并预填用户名
     ElMessage.success(t('account.auth.registerPending'))
-    router.push({ path: '/account/login', query: { userName: model.userName } })
+    router.push({ path: '/auth/login', query: { userName: model.userName } })
   }
   catch {
     // 错误提示已由 http.js 统一处理
@@ -78,46 +78,31 @@ async function onSubmit() {
 </script>
 
 <template>
-  <div class="account-body">
-    <div class="bg-blur" />
-    <div class="box">
-      <el-card>
-        <div class="title">
-          {{ $t('account.auth.registerTitle') }}
-        </div>
-        <el-form ref="formRef" :model="model" :rules="rules" autocomplete="off" @submit.prevent>
-          <el-form-item prop="userName">
-            <el-input v-model="model.userName" :placeholder="$t('account.auth.registerUserNamePlaceholder')" prefix-icon="User" autocomplete="off" />
-          </el-form-item>
-          <el-form-item prop="password">
-            <el-input
-              v-model="model.password"
-              show-password
-              type="password"
-              :placeholder="$t('account.auth.registerPasswordPlaceholder')"
-              prefix-icon="Lock"
-              autocomplete="new-password"
-            />
-          </el-form-item>
-          <el-form-item>
-            <el-button type="primary" :loading="loading" @click="onSubmit">
-              {{ $t('account.auth.registerSubmit') }}
-            </el-button>
-          </el-form-item>
-        </el-form>
-        <div class="helper-links">
-          <router-link to="/account/login">
-            {{ $t('account.auth.registerGoLogin') }}
-          </router-link>
-        </div>
-      </el-card>
+  <AuthSplitLayout :title="$t('account.auth.registerTitle')">
+    <el-form ref="formRef" :model="model" :rules="rules" autocomplete="off" @submit.prevent>
+      <el-form-item prop="userName">
+        <el-input v-model="model.userName" :placeholder="$t('account.auth.registerUserNamePlaceholder')" prefix-icon="User" autocomplete="off" />
+      </el-form-item>
+      <el-form-item prop="password">
+        <el-input
+          v-model="model.password"
+          show-password
+          type="password"
+          :placeholder="$t('account.auth.registerPasswordPlaceholder')"
+          prefix-icon="Lock"
+          autocomplete="new-password"
+        />
+      </el-form-item>
+      <el-form-item>
+        <el-button type="primary" :loading="loading" class="submit-btn" @click="onSubmit">
+          {{ $t('account.auth.registerSubmit') }}
+        </el-button>
+      </el-form-item>
+    </el-form>
+    <div class="helper-links">
+      <router-link to="/auth/login">
+        {{ $t('account.auth.registerGoLogin') }}
+      </router-link>
     </div>
-    <!-- 页面底部备案信息（共享组件：公安部 logo + ICP 文字；位于 .box 外，锚定 .account-body 底部铺底） -->
-    <div class="account-footer">
-      <Footer />
-    </div>
-  </div>
+  </AuthSplitLayout>
 </template>
-
-<style lang="scss" scoped>
-</style>

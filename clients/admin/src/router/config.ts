@@ -1,6 +1,6 @@
 import type { RouteRecordRaw } from 'vue-router'
 import BasicLayout from '../layouts/BasicLayout.vue'
-import AccountLogin from '../pages/account/login.vue'
+import AuthLogin from '../pages/auth/login.vue'
 
 /**
  * 路由 meta 自定义字段声明（仅声明代码中实际写入/读取的字段）
@@ -22,12 +22,12 @@ declare module 'vue-router' {
   }
 }
 
-// 账户相关路由
-const accountRoutes: RouteRecordRaw[] = [
+// 公开认证路由（登录/注册/找回密码/强制改密）
+const authRoutes: RouteRecordRaw[] = [
   {
-    path: '/account/login',
-    name: 'AccountLogin',
-    component: AccountLogin,
+    path: '/auth/login',
+    name: 'AuthLogin',
+    component: AuthLogin,
     meta: {
       title: '管理员登录',
       titleKey: 'common.title.login',
@@ -35,9 +35,9 @@ const accountRoutes: RouteRecordRaw[] = [
     },
   },
   {
-    path: '/account/register',
-    name: 'AccountRegister',
-    component: () => import('../pages/account/register.vue'),
+    path: '/auth/register',
+    name: 'AuthRegister',
+    component: () => import('../pages/auth/register.vue'),
     meta: {
       title: '管理员注册',
       titleKey: 'common.title.register',
@@ -45,9 +45,9 @@ const accountRoutes: RouteRecordRaw[] = [
     },
   },
   {
-    path: '/account/forgot-password',
-    name: 'AccountForgotPassword',
-    component: () => import('../pages/account/forgot-password.vue'),
+    path: '/auth/forgot-password',
+    name: 'AuthForgotPassword',
+    component: () => import('../pages/auth/forgot-password.vue'),
     meta: {
       title: '找回密码',
       titleKey: 'common.title.forgotPassword',
@@ -55,9 +55,9 @@ const accountRoutes: RouteRecordRaw[] = [
     },
   },
   {
-    path: '/account/force-password',
-    name: 'AccountForcePassword',
-    component: () => import('../pages/account/force-password.vue'),
+    path: '/auth/force-password',
+    name: 'AuthForcePassword',
+    component: () => import('../pages/auth/force-password.vue'),
     meta: {
       title: '强制修改密码',
       titleKey: 'common.title.forcePassword',
@@ -70,15 +70,15 @@ const accountRoutes: RouteRecordRaw[] = [
 const redirectRoutes: RouteRecordRaw[] = [
   {
     path: '/login',
-    redirect: '/account/login',
+    redirect: '/auth/login',
   },
   {
     path: '/register',
-    redirect: '/account/register',
+    redirect: '/auth/register',
   },
   {
     path: '/forgot-password',
-    redirect: '/account/forgot-password',
+    redirect: '/auth/forgot-password',
   },
 ]
 
@@ -167,7 +167,7 @@ const routes: RouteRecordRaw[] = [
       },
     ],
   },
-  ...accountRoutes,
+  ...authRoutes,
   ...redirectRoutes,
   ...errorRoutes,
 ]

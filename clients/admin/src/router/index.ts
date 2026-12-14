@@ -65,8 +65,8 @@ router.beforeEach(async (to) => {
   }
 
   // 被要求强制改密时，除改密页外一律先跳改密页
-  if (userStore.token.forceChangePassword && to.path !== '/account/force-password') {
-    return '/account/force-password'
+  if (userStore.token.forceChangePassword && to.path !== '/auth/force-password') {
+    return '/auth/force-password'
   }
 
   return true

@@ -371,6 +371,35 @@ export default {
         formInvalid: '表单校验未通过',
       },
     },
+    // ========== 登录设置（登录页背景/标语/登录方式开关） ==========
+    login: {
+      appearanceGroup: '外观',
+      methodGroup: '登录方式',
+      oauthProvidersGroup: '第三方平台开关',
+      backgroundImage: '登录页背景图',
+      brandSlogan: '品牌标语',
+      placeholder: {
+        slogan: '登录页左侧展示的一句话标语',
+      },
+      resetDefaults: '恢复默认',
+      passwordEnabled: '账号密码登录',
+      phoneEnabled: '手机号登录',
+      oauthEnabled: '第三方登录',
+      weChatEnabled: '微信',
+      qqEnabled: 'QQ',
+      githubEnabled: 'GitHub',
+      googleEnabled: 'Google',
+      captchaEnabled: '图形验证码',
+      tips: {
+        password: '开启后登录页支持账号 + 密码方式',
+        phone: '开启后登录页支持手机号 + 短信验证码方式（短信发送依赖通知模块契约，当前为 TODO）',
+        oauth: '第三方登录总开关；关闭后登录页不展示任何第三方图标',
+        captcha: '关闭后登录页不展示图形验证码字段（为后续滑块验证码形态留位）',
+      },
+      validate: {
+        formInvalid: '请先修正表单再保存',
+      },
+    },
   },
   area: {
     name: '地区名称',
@@ -581,35 +610,6 @@ export default {
       deleteConfirm: '确认要删除该记录吗？',
       updateSuccess: '修改授权平台已成功',
       addSuccess: '新增授权平台已成功',
-    },
-  },
-  // ========== 登录设置（登录页背景/标语/登录方式开关） ==========
-  login: {
-    appearanceGroup: '外观',
-    methodGroup: '登录方式',
-    oauthProvidersGroup: '第三方平台开关',
-    backgroundImage: '登录页背景图',
-    brandSlogan: '品牌标语',
-    placeholder: {
-      slogan: '登录页左侧展示的一句话标语',
-    },
-    resetDefaults: '恢复默认',
-    passwordEnabled: '账号密码登录',
-    phoneEnabled: '手机号登录',
-    oauthEnabled: '第三方登录',
-    weChatEnabled: '微信',
-    qqEnabled: 'QQ',
-    githubEnabled: 'GitHub',
-    googleEnabled: 'Google',
-    captchaEnabled: '图形验证码',
-    tips: {
-      password: '开启后登录页支持账号 + 密码方式',
-      phone: '开启后登录页支持手机号 + 短信验证码方式（短信发送依赖通知模块契约，当前为 TODO）',
-      oauth: '第三方登录总开关；关闭后登录页不展示任何第三方图标',
-      captcha: '关闭后登录页不展示图形验证码字段（为后续滑块验证码形态留位）',
-    },
-    validate: {
-      formInvalid: '请先修正表单再保存',
     },
   },
 }

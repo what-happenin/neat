@@ -164,8 +164,8 @@ test.describe('账号管理改密锁定与强制改密', () => {
       }
     })
     await page.reload()
-    // 守卫应跳转强制改密页（含 /account/force-password 前缀）
-    await expect(page).toHaveURL(/#\/account\/force-password/, { timeout: 15_000 })
+    // 守卫应跳转强制改密页（含 /auth/force-password 前缀）
+    await expect(page).toHaveURL(/#\/auth\/force-password/, { timeout: 15_000 })
     await expect(page.getByText('强制修改密码')).toBeVisible()
   })
 
@@ -183,7 +183,7 @@ test.describe('账号管理改密锁定与强制改密', () => {
     // reload 让 Pinia store 重读 localStorage（SPA 内直接 goto 不会重建 store）
     await page.reload()
     // 强制改密标记下访问任意受保护路由都应被守卫拦回改密页
-    await expect(page).toHaveURL(/#\/account\/force-password/, { timeout: 15_000 })
+    await expect(page).toHaveURL(/#\/auth\/force-password/, { timeout: 15_000 })
   })
 
   test('E2E-ACC-09 设置页账号配置字段渲染', async ({ page }) => {

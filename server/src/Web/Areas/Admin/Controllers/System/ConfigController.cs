@@ -189,30 +189,18 @@ namespace Web.Areas.Admin.Controllers.System
         }
 
         /// <summary>
-        /// 登录页公开配置（免鉴权）：仅返回登录页展示必需字段（背景图 / 标语 / 各登录方式开关）。
+        /// 登录页公开配置（免鉴权）：仅返回登录页展示必需字段。
+        /// <para>
+        /// [公开接口] 复用 LoginPageConfig 序列化输出（JsonPropertyName 已钉住键名），
+        /// 与带鉴权接口 login-page 同一份契约，避免匿名类型手写键导致前后端键名散落失配。
+        /// </para>
         /// </summary>
-        /// <remarks>
-        /// [公开接口] 与 footprint 同理，只下发展示用字段，避免把整份可编辑配置暴露给匿名访问；
-        /// 安全策略（防爆破、短信真实发送 TODO 等）不在此接口承接。
-        /// </remarks>
         [HttpGet("login-page-public")]
         [AllowAnonymous]
         public async Task<IActionResult> GetLoginPagePublic()
         {
             var config = await _configService.GetAsync<LoginPageConfig>();
-            return Ok(new
-            {
-                backgroundImage = config.BackgroundImage,
-                brandSlogan = config.BrandSlogan,
-                passwordEnabled = config.PasswordEnabled,
-                phoneEnabled = config.PhoneEnabled,
-                oauthEnabled = config.OAuthEnabled,
-                weChatEnabled = config.WeChatEnabled,
-                qqEnabled = config.QQEnabled,
-                gitHubEnabled = config.GitHubEnabled,
-                googleEnabled = config.GoogleEnabled,
-                captchaEnabled = config.CaptchaEnabled,
-            });
+            return Ok(config);
         }
     }
 }
