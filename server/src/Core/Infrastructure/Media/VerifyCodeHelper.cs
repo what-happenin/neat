@@ -55,7 +55,8 @@ namespace Core.Infrastructure.Media
                 var cIndex = random.Next(colors.Length);
                 var fIndex = random.Next(fonts.Length);
                 var font = SKTypeface.FromFamilyName(fonts[fIndex]);
-                var fontSize = height / 2;
+                // 字号 = 高度 × 0.55：比 height/2 更大更清晰，配合 120×44 画布（字符槽位约 20px）
+                var fontSize = height * 0.55f;
                 using var textPaint = new SKPaint
                 {
                     Color = colors[cIndex],

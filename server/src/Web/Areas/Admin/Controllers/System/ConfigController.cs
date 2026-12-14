@@ -21,10 +21,11 @@ namespace Web.Areas.Admin.Controllers.System
         private readonly IConfiguration _configuration = configuration;
 
         /// <summary>
-        /// 备案信息公开接口（免鉴权）：供登录页等未登录页面展示 ICP / 公安备案号。
+        /// 备案信息公开接口（免鉴权）：供登录页等未登录页面展示 ICP / 公安备案号；
+        /// 同时下发主站名与版本号（登录页左上角品牌区展示用）。
         /// </summary>
         /// <remarks>
-        /// [公开接口] 只返回备案展示必需字段，避免把可编辑的整份 SiteBase 配置暴露给匿名访问；
+        /// [公开接口] 只返回备案 + 品牌展示必需字段，避免把可编辑的整份 SiteBase 配置暴露给匿名访问；
         /// 链接目标（工信部 / 公安平台）由前端固定拼接，不随配置下发。
         /// </remarks>
         [HttpGet("footprint")]
@@ -34,6 +35,8 @@ namespace Web.Areas.Admin.Controllers.System
             var config = await _configService.GetAsync<SiteBaseConfig>();
             return Ok(new
             {
+                webName = config.WebName,
+                webVersion = config.WebVersion,
                 icpRecord = config.WebIcpRecord,
                 gonganRecord = config.WebGonganRecord,
                 company = config.WebCompany,

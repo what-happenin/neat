@@ -1,14 +1,25 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import type { BeianFootprint } from '@/components/common/Footer.vue'
+import type { LoginPanelAlign } from '@/composables/useLoginPanelAlign'
+import { Check } from '@element-plus/icons-vue'
+import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import brandLogo from '@/assets/images/logo.png'
 import Footer from '@/components/common/Footer.vue'
 import LangSwitch from '@/components/common/LangSwitch.vue'
+import { LOGIN_PANEL_ALIGN_OPTIONS, useLoginPanelAlign } from '@/composables/useLoginPanelAlign'
+import httpClient from '@/request/http'
+import { THEME_PRESETS, useThemeStore } from '@/stores/theme'
 import { loadFile } from '@/utils/url/file-url'
 
 /**
  * 账号页统一分栏布局（登录/注册/忘记密码/强制改密共用）：
  * 左侧为品牌展示区（配置背景图或默认渐变 + 装饰 + 标语），右侧为白底表单面板。
  * 各页面只需通过默认 slot 提供自己的表单内容，左侧视觉与整体氛围全量复用。
+ *
+ * 顶栏：左侧品牌区（logo + 系统配置主站名 + 版本号），右上悬浮胶囊（调色盘切主题色 + 布局对齐切换 + 语言）。
+ * 布局对齐本地持久化，右=插画左表单右（默认）、左=对调、中=隐藏插画全宽居中悬浮。
+ * 左品牌区配色全部取 --el-color-primary 系列（color-mix 混色），随主题切换联动变色。
  */
 const props = defineProps<{
   /** 右侧面板主标题 */
@@ -19,16 +30,143 @@ const props = defineProps<{
   backgroundImage?: string | null
 }>()
 
+const { t } = useI18n()
+const themeStore = useThemeStore()
+const { panelAlign } = useLoginPanelAlign()
+
+/** 调色盘展开态：hover 之外提供 click 通道（键盘/纯触屏设备可点开） */
+const paletteOpen = ref(false)
+
 /** 左区背景图（配置优先，未配置回退 CSS 渐变） */
 const brandBg = computed(() => loadFile(props.backgroundImage || ''))
+
+/** 站点信息（匿名 footprint 接口：主站名/版本/备案；登录页未登录读取） */
+const siteInfo = ref<BeianFootprint>({})
+
+/** 顶栏主站名：系统配置优先，缺省回退内置品牌名 */
+const siteName = computed(() => siteInfo.value.webName?.trim() || t('account.auth.loginBrandName'))
+
+/** 加载站点信息（匿名接口，失败静默，不影响页面渲染） */
+async function loadSiteInfo() {
+  try {
+    const res = await httpClient.get('/api/admin/system/config/footprint')
+    siteInfo.value = Array.isArray(res) ? {} : ((res as BeianFootprint) ?? {})
+  }
+  catch {
+    siteInfo.value = {}
+  }
+}
+
+onMounted(loadSiteInfo)
+
+/** 布局对齐选项（value 与持久化键一致，label 走 i18n） */
+const alignOptions = LOGIN_PANEL_ALIGN_OPTIONS.map(value => ({
+  value,
+  labelKey: `account.auth.panelAlign${value.charAt(0).toUpperCase()}${value.slice(1)}` as const,
+}))
+
+/** 布局对齐图标（FastAPIAdmin 同款 Remix linear 图标，内联 SVG，填色跟随主题色） */
+const ALIGN_ICONS: Record<LoginPanelAlign, string> = {
+  left: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21 3C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H21ZM20 5H4V19H20V5ZM8 7V17H6V7H8Z"/></svg>',
+  center: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M11 5H5V19H11V5ZM13 5V19H19V5H13ZM4 3H20C20.5523 3 21 3.44772 21 4V20C21 20.5523 20.5523 21 20 21H4C3.44772 21 3 20.5523 3 20V4C3 3.44772 3.44772 3 4 3Z"/></svg>',
+  right: '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M21 3C21.5523 3 22 3.44772 22 4V20C22 20.5523 21.5523 21 21 21H3C2.44772 21 2 20.5523 2 20V4C2 3.44772 2.44772 3 3 3H21ZM20 5H4V19H20V5ZM18 7V17H16V7H18Z"/></svg>',
+}
+
+/** 调色盘图标（FastAPIAdmin 同款 Remix palette-line，内联 SVG） */
+const PALETTE_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M12 2C17.5222 2 22 5.97778 22 10.8889C22 13.9556 19.5111 16.4444 16.4444 16.4444H14.4778C13.5556 16.4444 12.8111 17.1889 12.8111 18.1111C12.8111 18.5333 12.9778 18.9222 13.2333 19.2111C13.5 19.5111 13.6667 19.9 13.6667 20.3333C13.6667 21.2556 12.9 22 12 22C6.47778 22 2 17.5222 2 12C2 6.47778 6.47778 2 12 2ZM10.8111 18.1111C10.8111 16.0843 12.451 14.4444 14.4778 14.4444H16.4444C18.4065 14.4444 20 12.851 20 10.8889C20 7.1392 16.4677 4 12 4C7.58235 4 4 7.58235 4 12C4 16.19 7.2226 19.6285 11.324 19.9718C10.9948 19.4168 10.8111 18.7761 10.8111 18.1111ZM7.5 12C6.67157 12 6 11.3284 6 10.5C6 9.67157 6.67157 9 7.5 9C8.32843 9 9 9.67157 9 10.5C9 11.3284 8.32843 12 7.5 12ZM16.5 12C15.6716 12 15 11.3284 15 10.5C15 9.67157 15.6716 9 16.5 9C17.3284 9 18 9.67157 18 10.5C18 11.3284 17.3284 12 16.5 12ZM12 9C11.1716 9 10.5 8.32843 10.5 7.5C10.5 6.67157 11.1716 6 12 6C12.8284 6 13.5 6.67157 13.5 7.5C13.5 8.32843 12.8284 9 12 9Z"/></svg>'
+
+function onPanelAlign(command: string | number | object) {
+  if ((LOGIN_PANEL_ALIGN_OPTIONS as string[]).includes(command as string)) {
+    panelAlign.value = command as LoginPanelAlign
+  }
+}
+
+/** 下拉图标：选中态钩。用 v-html 渲染内联 SVG 字符串 */
+function alignIcon(align: LoginPanelAlign): string {
+  return ALIGN_ICONS[align]
+}
 </script>
 
 <template>
-  <div class="login-page">
+  <div class="login-page" :class="`login-page--${panelAlign}`">
+    <!-- 顶栏：左侧品牌区（主站名+版本号）+ 右上悬浮操作胶囊（主题配色 + 布局对齐 + 语言） -->
+    <header class="auth-topbar">
+      <div class="auth-topbar__brand">
+        <img :src="brandLogo" alt="logo" class="auth-topbar__logo">
+        <span class="auth-topbar__site-name">{{ siteName }}</span>
+        <span v-if="siteInfo.webVersion" class="auth-topbar__version">{{ siteInfo.webVersion }}</span>
+      </div>
+      <div class="auth-topbar__actions">
+        <!-- 主题配色：悬停或点击展开色点 -->
+        <div class="color-picker-expandable">
+          <div
+            id="theme-color-dots"
+            class="color-dots"
+            :class="{ 'is-open': paletteOpen }"
+            role="group"
+            :aria-label="t('theme.label')"
+          >
+            <button
+              v-for="preset in THEME_PRESETS"
+              :key="preset.key"
+              type="button"
+              class="color-dot"
+              :class="{ active: themeStore.current === preset.key }"
+              :style="{ background: preset.color }"
+              :aria-label="t(preset.i18nKey)"
+              :aria-pressed="themeStore.current === preset.key"
+              @click="themeStore.setTheme(preset.key)"
+            >
+              <el-icon v-if="themeStore.current === preset.key">
+                <Check />
+              </el-icon>
+            </button>
+          </div>
+          <button
+            class="auth-topbar__action palette-btn"
+            type="button"
+            :aria-label="t('theme.label')"
+            :aria-expanded="paletteOpen"
+            aria-controls="theme-color-dots"
+            @click="paletteOpen = !paletteOpen"
+          >
+            <span class="palette-icon" v-html="PALETTE_ICON" />
+          </button>
+        </div>
+
+        <!-- 布局对齐：左 / 中 / 右 -->
+        <el-dropdown trigger="click" popper-class="auth-layout-dropdown" @command="onPanelAlign">
+          <button class="auth-topbar__action layout-btn" type="button" :aria-label="t('account.auth.panelAlignLabel')">
+            <span class="layout-icon" v-html="alignIcon(panelAlign)" />
+          </button>
+          <template #dropdown>
+            <el-dropdown-menu>
+              <el-dropdown-item
+                v-for="opt in alignOptions"
+                :key="opt.value"
+                :command="opt.value"
+                :class="{ 'is-active': panelAlign === opt.value }"
+              >
+                <span class="align-item__icon" v-html="alignIcon(opt.value)" />
+                <span class="align-item__label">{{ t(opt.labelKey) }}</span>
+                <el-icon v-if="panelAlign === opt.value" class="align-item__check">
+                  <Check />
+                </el-icon>
+              </el-dropdown-item>
+            </el-dropdown-menu>
+          </template>
+        </el-dropdown>
+
+        <!-- 语言切换 -->
+        <LangSwitch color-class="auth-topbar__lang" />
+      </div>
+    </header>
+
     <!-- 左图右表单：桌面端左右分栏，窄屏上下堆叠 -->
     <div class="login-split">
-      <!-- 左：品牌图区 -->
+      <!-- 左：品牌图区（居中布局隐藏） -->
       <section
+        v-if="panelAlign !== 'center'"
         class="login-brand"
         :class="{ 'is-image': !!brandBg }"
         :style="brandBg ? { backgroundImage: `url('${brandBg}')` } : {}"
@@ -41,11 +179,6 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
           <span class="decor-square decor-square-right" />
         </div>
         <div class="brand-inner">
-          <div class="brand-head">
-            <div class="brand-logo">
-              <img :src="brandLogo" alt="logo" class="brand-logo-img">
-            </div>
-          </div>
           <div class="brand-stage" aria-hidden="true">
             <div class="stage-window">
               <span class="stage-window-frame" />
@@ -66,12 +199,8 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
         </div>
       </section>
 
-      <!-- 右：表单面板 -->
+      <!-- 右：表单面板（卡片垂直居中，底部版权/备案贴表单下方） -->
       <main class="login-panel">
-        <div class="lang-switch-container">
-          <LangSwitch color-class="login-lang-switch" />
-        </div>
-
         <div class="login-card">
           <div class="title-block">
             <div class="title">
@@ -82,12 +211,17 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
           <!-- 页面自定义的表单内容 -->
           <slot />
         </div>
-      </main>
-    </div>
 
-    <!-- 页面底部备案信息（共享组件：公安部 logo + ICP 文字；锚定底部铺底） -->
-    <div class="account-footer">
-      <Footer />
+        <!-- 底部备案信息（共享组件：公安部 logo + ICP 文字 + 版权）：位于表单下方，非背景图下 -->
+        <div class="account-footer">
+          <!-- 用 null（而非空串）传递：Footer 内部 ?? 回退链（prop → 自行拉取 footprint → 内置名）仍可生效 -->
+          <Footer
+            :web-name="siteInfo.webName ?? null"
+            :icp-record="siteInfo.icpRecord ?? null"
+            :gongan-record="siteInfo.gonganRecord ?? null"
+          />
+        </div>
+      </main>
     </div>
   </div>
 </template>
@@ -96,30 +230,227 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
 @use '@/assets/scss/utils/variables' as *;
 
 .login-page {
-  // 全屏铺满：账号页独占根容器（原复用 _account.scss 的 .account-body 基座，已并入本组件）
-  position: relative; // 供 .account-footer 绝对定位锚定
+  // 全屏铺满：账号页独占根容器（flex column sticky-footer：分栏吃满剩余高度，底部备案/版权贴底可见）
+  display: flex;
+  flex-direction: column;
   min-height: 100dvh;
   width: 100%;
   padding: 0;
   margin: 0;
   background: #fff;
   text-align: left;
-
-  // 左图右表单分栏（无中间卡片框）
-  align-items: stretch;
-  justify-content: flex-start;
-  // 内容超高时兜底可滚动（避免短视口下表单/文案被硬裁剪）
   overflow-y: auto;
 
+  // ============ 顶栏：左侧品牌区 + 右上角悬浮操作胶囊 ============
+  .auth-topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 20px;
+    pointer-events: none; // 不挡表单操作，仅品牌区/胶囊本体可点
+  }
+
+  // 左：品牌区（logo + 主站名 + 版本徽章）
+  .auth-topbar__brand {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .auth-topbar__logo {
+    height: 30px;
+    object-fit: contain;
+    flex: none;
+  }
+
+  .auth-topbar__site-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #1c1c1c;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  // 版本徽章（仿 FastAPIAdmin：主色文字 + 主色浅底 + 描边圆角胶囊）
+  .auth-topbar__version {
+    flex: none;
+    padding: 2px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    color: var(--el-color-primary);
+    background: color-mix(in srgb, var(--el-color-primary) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--el-color-primary) 22%, transparent);
+    border-radius: 999px;
+  }
+
+  .auth-topbar__actions {
+    pointer-events: auto;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 8px;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1px solid rgba(28, 28, 28, 0.08);
+    border-radius: 999px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+    backdrop-filter: blur(10px);
+  }
+
+  .auth-topbar__action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: none;
+    border-radius: 999px;
+    background: transparent;
+    cursor: pointer;
+    color: var(--el-color-primary);
+    transition: background-color 0.2s, color 0.2s;
+
+    &:hover {
+      background: rgba(28, 28, 28, 0.06);
+    }
+  }
+
+  .layout-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .palette-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  :deep(.auth-topbar__lang) {
+    color: var(--el-color-primary);
+    padding: 0 6px;
+
+    &:hover {
+      color: var(--el-color-primary);
+    }
+  }
+
+  // ---- 主题配色：悬停展开色点 ----
+  .color-picker-expandable {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  .color-dots {
+    position: absolute;
+    right: calc(100% + 8px);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    background: #fff;
+    border-radius: 999px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(8px);
+    transition: opacity 0.2s, transform 0.2s;
+  }
+
+  // hover 桥：按钮与色点条之间隔着 8px 间隙，光标移到色点上时祖先不再匹配 :hover，
+  // 需让 .color-dots 自身悬停也保持展开，避免「移过去即闪灭」
+  .color-picker-expandable:hover .color-dots,
+  .color-picker-expandable .color-dots:hover,
+  .color-picker-expandable:focus-within .color-dots,
+  .color-picker-expandable .color-dots.is-open {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(0);
+  }
+
+  .color-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.18s;
+
+    &:hover {
+      transform: scale(1.18);
+    }
+
+    &.active {
+      border-color: rgba(0, 0, 0, 0.35);
+      box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06);
+    }
+
+    :deep(.el-icon) {
+      font-size: 12px;
+      font-weight: 700;
+    }
+  }
+
   // ============ 全屏左右分栏（无中间卡片框） ============
+  // flex: 1 撑满 .login-page 剩余高度（扣除顶栏滚动区与底部 footer），footer 贴底可见
   .login-split {
     position: relative;
     z-index: 1;
     display: flex;
+    flex: 1 0 auto;
     width: 100%;
-    min-height: 100dvh;
+    min-height: 0;
     margin: 0;
     background: #fff;
+  }
+
+  // 布局对齐：左 = 插画右表单左（对调）
+  &.login-page--left .login-split {
+    flex-direction: row-reverse;
+  }
+
+  // 布局对齐：中 = 隐藏插画，全宽居中悬浮（背景渐变随主题联动）
+  &.login-page--center {
+    .login-split {
+      background:
+        radial-gradient(circle at 78% 8%, rgba(255, 255, 255, 0.7) 0, rgba(255, 255, 255, 0.7) 34px, transparent 35px),
+        color-mix(in srgb, var(--el-color-primary-light-9) 100%, #fff);
+    }
+
+    .login-panel {
+      flex: 1 1 auto;
+      padding: 96px 24px 40px;
+      background: transparent;
+    }
+
+    .login-card {
+      max-width: 460px;
+      padding: 40px 38px 26px;
+      background: rgba(255, 255, 255, 0.94);
+      border-radius: 22px;
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.08);
+    }
   }
 
   // ---- 左：品牌图区 ----
@@ -129,10 +460,11 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
     display: flex;
     flex-direction: column;
     justify-content: space-between;
+    // 背景随主题色联动：基础色 = primary-light-9 混白，装饰环/方块取自 primary 透明混色
     background:
       radial-gradient(circle at 78% 8%, rgba(255, 255, 255, 0.78) 0, rgba(255, 255, 255, 0.78) 34px, transparent 35px),
-      radial-gradient(circle at 74% 8%, rgba(28, 28, 28, 0.05) 0, rgba(28, 28, 28, 0.05) 182px, transparent 183px),
-      #f5f5f5;
+      radial-gradient(circle at 74% 8%, color-mix(in srgb, var(--el-color-primary) 5%, transparent) 0, color-mix(in srgb, var(--el-color-primary) 5%, transparent) 182px, transparent 183px),
+      color-mix(in srgb, var(--el-color-primary-light-9) 100%, #fff);
     background-size: cover;
     background-position: center;
     padding: 28px 36px 44px;
@@ -167,7 +499,7 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
     }
 
     .decor-circle {
-      border: 1px solid rgba(28, 28, 28, 0.08);
+      border: 1px solid color-mix(in srgb, var(--el-color-primary) 9%, transparent);
       border-radius: 50%;
     }
 
@@ -183,12 +515,12 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
       left: 60px;
       width: 12px;
       height: 12px;
-      background: rgba(28, 28, 28, 0.08);
+      background: color-mix(in srgb, var(--el-color-primary) 9%, transparent);
       border: 0;
     }
 
     .decor-square {
-      background: rgba(28, 28, 28, 0.04);
+      background: color-mix(in srgb, var(--el-color-primary) 5%, transparent);
       transform: rotate(24deg);
     }
 
@@ -216,22 +548,6 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
       color: #1c1c1c;
     }
 
-    .brand-head {
-      display: flex;
-      align-items: center;
-    }
-
-    .brand-logo {
-      display: flex;
-      align-items: center;
-      margin-bottom: 22px;
-    }
-
-    .brand-logo-img {
-      height: 34px;
-      object-fit: contain;
-    }
-
     .brand-stage {
       position: relative;
       flex: 1;
@@ -246,17 +562,17 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
       position: relative;
       width: min(340px, 48%);
       aspect-ratio: 1.12;
-      border: 2px solid rgba(28, 28, 28, 0.1);
+      border: 2px solid color-mix(in srgb, var(--el-color-primary) 10%, transparent);
       border-radius: 22px 22px 28px 28px;
       background: rgba(255, 255, 255, 0.78);
-      box-shadow: 0 24px 50px rgba(28, 28, 28, 0.06);
+      box-shadow: 0 24px 50px color-mix(in srgb, var(--el-color-primary) 8%, transparent);
       transform: perspective(680px) rotateX(18deg) rotateY(-22deg);
     }
 
     .stage-window-frame {
       position: absolute;
       inset: 24px;
-      border: 2px solid rgba(28, 28, 28, 0.09);
+      border: 2px solid color-mix(in srgb, var(--el-color-primary) 9%, transparent);
       border-radius: 14px;
     }
 
@@ -267,7 +583,7 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
       bottom: 28px;
       height: 14px;
       border-radius: 999px;
-      background: rgba(28, 28, 28, 0.08);
+      background: color-mix(in srgb, var(--el-color-primary) 9%, transparent);
     }
 
     .stage-window-block {
@@ -277,17 +593,17 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
       width: 96px;
       height: 72px;
       border-radius: 18px;
-      background: #1c1c1c;
+      background: var(--el-color-primary);
       transform: translate(-50%, -50%);
-      box-shadow: 0 16px 28px rgba(28, 28, 28, 0.12);
+      box-shadow: 0 16px 28px color-mix(in srgb, var(--el-color-primary) 16%, transparent);
     }
 
     .stage-card {
       position: absolute;
-      border: 1px solid rgba(28, 28, 28, 0.08);
+      border: 1px solid color-mix(in srgb, var(--el-color-primary) 9%, transparent);
       border-radius: 22px;
       background: rgba(255, 255, 255, 0.92);
-      box-shadow: 0 18px 32px rgba(28, 28, 28, 0.06);
+      box-shadow: 0 18px 32px color-mix(in srgb, var(--el-color-primary) 8%, transparent);
     }
 
     .stage-card-main {
@@ -311,8 +627,8 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
       top: 50%;
       width: 42px;
       height: 22px;
-      border-bottom: 6px solid #1c1c1c;
-      border-left: 6px solid #1c1c1c;
+      border-bottom: 6px solid var(--el-color-primary);
+      border-left: 6px solid var(--el-color-primary);
       transform: translate(-50%, -58%) rotate(-45deg);
     }
 
@@ -327,7 +643,7 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
       height: 4px;
       margin-bottom: 20px;
       border-radius: 999px;
-      background: #1c1c1c;
+      background: var(--el-color-primary);
     }
 
     .brand-slogan {
@@ -339,45 +655,27 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
     }
   }
 
-  // ---- 右：表单面板 ----
+  // ---- 右：表单面板（column：卡片 flex:1 垂直居中 + 底部版权/备案贴表单下方） ----
   .login-panel {
     position: relative;
     flex: 0 0 clamp(570px, 50vw, 740px);
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 88px 52px 52px;
+    padding: 88px 52px 40px;
     background: #fff;
-  }
-
-  .lang-switch-container {
-    position: absolute;
-    top: 22px;
-    right: 24px;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    min-height: 44px;
-    padding: 0 14px;
-    border: 1px solid rgba(28, 28, 28, 0.08);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.96);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.04);
-  }
-
-  :deep(.login-lang-switch) {
-    color: #1c1c1c;
-    font-size: 14px;
-
-    &:hover {
-      color: var(--el-color-primary);
-    }
   }
 
   .login-card {
     width: 100%;
-    // 卡片随面板加宽：内容（表单/按钮）同步变宽
+    // 卡片随面板加宽：内容（表单/按钮）同步变宽；flex:1 吃掉剩余高度，foot 贴底
     max-width: 480px;
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-height: 0;
   }
 
   .title-block {
@@ -399,20 +697,14 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
   }
 
   .account-footer {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 18px;
+    // 文档流贴底（Flexbox sticky-footer 的固定尾部）：紧跟表单卡片之后，
+    // 不受背景图（左）影响；不再 pointer-events:none，ICP/公安链接可点击跳转
+    flex: 0 0 auto;
+    width: 100%;
     display: flex;
     justify-content: center;
-    padding: 0 16px;
-    color: rgba(28, 28, 28, 0.5);
-    pointer-events: none; // 备案信息不挡表单操作
-
-    // 共享 Footer 组件：窄屏不挤压，链接弱化但不至不可见
-    :deep(.beian-footer) {
-      color: inherit;
-    }
+    padding: 14px 0 4px;
+    color: rgba(28, 28, 28, 0.68);
   }
 }
 
@@ -423,8 +715,19 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
     overflow-y: auto;
     padding: 0;
 
+    .auth-topbar {
+      padding: 10px 14px;
+    }
+
+    // 触屏无 hover，主题配色展开依赖悬停 → 隐藏（纯触屏设备：手机/平板，含 992px+ 横屏平板）
+    @media (hover: none) {
+      .color-picker-expandable {
+        display: none;
+      }
+    }
+
     .login-split {
-      flex-direction: column;
+      flex-direction: column !important; // 覆盖左/右对调，窄屏统一上下
       width: 100%;
       min-height: 0;
     }
@@ -482,11 +785,6 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
       padding: 56px 24px 32px;
     }
 
-    .lang-switch-container {
-      top: 12px;
-      right: 16px;
-    }
-
     .title {
       font-size: 28px;
     }
@@ -518,11 +816,8 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
 
     .login-card {
       max-width: 100%;
-    }
-
-    .account-footer {
-      position: static;
-      margin-top: 16px;
+      // 窄屏不强制弹性拉伸（表单内容自然高度），版权贴内容尾部即可
+      flex: none;
     }
   }
 }
@@ -577,11 +872,11 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
     }
   }
 
-  // 图形验证码（细边框让图片与浅底输入框区分开）
+  // 图形验证码（细边框让图片与浅底输入框区分开；120×44 与后端生成画布 1:1 贴合，显示更清晰）
   .code {
     flex: none;
-    width: 108px;
-    height: 42px;
+    width: 112px;
+    height: 44px;
     border: 1px solid rgba(28, 28, 28, 0.16);
     border-radius: 10px;
     box-sizing: border-box;
@@ -615,7 +910,7 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
     letter-spacing: 0.02em;
   }
 
-  // ---- 辅助链接（去注册/去登录等）：字号 14、颜色加深至 0.78，保证可躲性（对比度 ≥4.5:1）
+  // ---- 辅助链接（去注册/去登录等）：字号 14、颜色加深至 0.78，保证可读性（对比度 ≥4.5:1）
   .helper-links {
     display: flex;
     justify-content: space-between;
@@ -637,6 +932,33 @@ const brandBg = computed(() => loadFile(props.backgroundImage || ''))
         text-underline-offset: 2px;
       }
     }
+  }
+}
+
+// 布局对齐下拉菜单（popper 挂在 body 下，需全局样式）
+.auth-layout-dropdown {
+  .el-dropdown-menu__item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    &.is-active {
+      color: var(--el-color-primary);
+      font-weight: 600;
+    }
+  }
+
+  .align-item__icon {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .align-item__label {
+    flex: 1;
+  }
+
+  .align-item__check {
+    font-size: 14px;
   }
 }
 

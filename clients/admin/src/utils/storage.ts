@@ -26,6 +26,8 @@ export const STORAGE_KEYS = {
   activeRootMenuId: 'admin_active_root_menu_id',
   /** 顶部多标签页 */
   layoutTabs: 'admin_layout_tabs',
+  /** 登录区布局对齐（left/center/right，方案见 AuthSplitLayout） */
+  loginPanelAlign: 'admin_login_panel_align',
 }
 
 /** 读取字符串 */

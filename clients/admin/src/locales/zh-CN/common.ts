@@ -20,6 +20,7 @@ export default {
   error: '操作失败',
   createdTime: '创建时间',
   index: '序号',
+  copyrightSuffix: '版权所有',
 
   selectAll: '全选',
   unselectAll: '取消全选',

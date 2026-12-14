@@ -11,11 +11,16 @@
  *   2. 未传 prop 时组件自行拉取匿名 footprint 接口（认证页未登录场景）。
  */
 import { computed, onMounted, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import mpsLogo from '@/assets/images/beian-mps-logo.png'
 import httpClient from '@/request/http'
 
 /** footprint 公开接口返回体（与后端匿名接口契约保持一致） */
 export interface BeianFootprint {
+  /** 主站名称（登录页左上角品牌区 + 版权主体） */
+  webName?: string
+  /** 系统版本号（登录页左上角展示） */
+  webVersion?: string
   icpRecord?: string
   gonganRecord?: string
   company?: string
@@ -23,6 +28,8 @@ export interface BeianFootprint {
 
 /** Footer 属性：传入则直接用，不传则内部拉取匿名接口 */
 export interface FooterProps {
+  /** 主站名称（版权主体；缺省回退内置品牌名） */
+  webName?: string | null
   /** ICP 备案号（如 浙ICP备18047156号-3）；生成类型可空，允许 null */
   icpRecord?: string | null
   /** 公安备案号（如 浙公网安备33070202666860号）；生成类型可空，允许 null */
@@ -31,11 +38,19 @@ export interface FooterProps {
 
 const props = defineProps<FooterProps>()
 
-/** 版权声明：个人项目不写公司/团队名，直接以项目名作为主体 */
-const COPYRIGHT = '© 2026-present 简序 · Neat'
+const { t } = useI18n()
+
+/** 版权声明：主体取系统配置主站名，未配置回退内置品牌名（个人项目不写公司/团队名） */
+const COPYRIGHT_FALLBACK = '简序 · Neat'
 
 /** 内置数据源（prop 未提供时经匿名接口拉取；默认空对象不影响渲染判断） */
 const footprint = ref<BeianFootprint>({})
+
+/** 版权主体：外部 prop 优先，其次接口返回，最后内置品牌名 */
+const brandName = computed(() => props.webName ?? footprint.value.webName ?? COPYRIGHT_FALLBACK)
+
+/** 版权行：© 年份范围 主站名 版权所有（主站名可配置，随系统设置联动） */
+const COPYRIGHT = computed(() => `© 2026–present ${brandName.value} ${t('common.copyrightSuffix')}`)
 
 /** 用于渲染的备案信息：外部 prop 优先，其次接口返回 */
 const display = computed<Required<Pick<BeianFootprint, 'icpRecord' | 'gonganRecord'>>>(() => ({

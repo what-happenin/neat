@@ -53,7 +53,7 @@ namespace Web.Areas.Admin.Controllers.System
         public async Task<IActionResult> GetCode()
         {
             var code = VerifyCodeHelper.RandomCode(4);
-            using var stream = VerifyCodeHelper.Create(code, 80, 30);
+            using var stream = VerifyCodeHelper.Create(code, 120, 44);
             var key = Guid.NewGuid().ToString();
             await _cacheService.SetAsync(key, code, TimeSpan.FromSeconds(120));
             return Ok(new

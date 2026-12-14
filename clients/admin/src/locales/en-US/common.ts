@@ -20,6 +20,7 @@ export default {
   error: 'Operation Failed',
   createdTime: 'Created Time',
   index: 'No.',
+  copyrightSuffix: 'All rights reserved',
 
   selectAll: 'Select All',
   unselectAll: 'Unselect All',

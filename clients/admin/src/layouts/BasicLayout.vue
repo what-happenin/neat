@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { ThemeSize } from '@/stores/theme'
 import { getCurrentInstance } from 'vue'
-import Footer from '@/components/common/Footer.vue'
 import LangSwitch from '@/components/common/LangSwitch.vue'
 import TreeMenu from '@/components/control/TreeMenu.vue'
 import LayoutTabs from '@/components/layout/LayoutTabs.vue'
@@ -230,16 +229,6 @@ function handleMenuCommand(command: string | number | object) {
             </template>
           </router-view>
         </el-main>
-
-        <!-- 页脚：版权声明 + 备案信息统一收敛于 Footer 组件（固定滚动区外，避免列表页多余滚动条）；版权常驻，备案号有值才显示链接 -->
-        <footer
-          class="app-footer"
-        >
-          <Footer
-            :icp-record="datas.config.webIcpRecord"
-            :gongan-record="datas.config.webGonganRecord"
-          />
-        </footer>
       </el-container>
     </el-container>
   </div>
@@ -538,19 +527,5 @@ function handleMenuCommand(command: string | number | object) {
 	.layout-marquee:empty {
 		display: none;
 		padding: 0;
-	}
-	/* 页脚（备案信息）：位于 el-main 滚动区之外，随内层 el-container 列布局固定底部，不参与内容滚动 */
-	.app-footer {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		align-items: center;
-		gap: 2px 16px;
-		padding: 12px 16px;
-		flex: 0 0 auto;
-		border-top: 1px solid var(--el-border-color-lighter);
-		background: var(--el-bg-color);
-		font-size: 12px;
-		color: var(--el-text-color-secondary);
 	}
 </style>
