@@ -11,6 +11,7 @@ import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
 import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination, usePatchField } from '@/composables/useListHelpers'
+import { formatDateTime } from '@/utils/format'
 import EditDialog from './edit.vue'
 
 /** 补上 element-plus 的全局属性 $message/$confirm 类型（运行期由 ElementPlus 安装注入） */
@@ -233,7 +234,7 @@ onMounted(async () => {
         <el-table-column prop="name" :label="$t('identity.position.name')" min-width="140" show-overflow-tooltip />
         <el-table-column prop="code" :label="$t('identity.position.code')" min-width="120" show-overflow-tooltip />
         <el-table-column prop="description" :label="$t('identity.position.description')" min-width="180" show-overflow-tooltip />
-        <el-table-column prop="sortOrder" :label="$t('identity.position.sortOrder')" width="120" align="center" sortable="custom" />
+        <el-table-column prop="sortOrder" :label="$t('identity.position.sortOrder')" width="110" align="center" sortable="custom" />
         <el-table-column prop="isActive" :label="$t('identity.position.isActive')" width="100" align="center">
           <template #default="scope">
             <el-switch
@@ -244,7 +245,16 @@ onMounted(async () => {
             />
           </template>
         </el-table-column>
-        <el-table-column prop="createdTime" :label="$t('identity.position.createdTime')" width="160" sortable="custom" />
+        <el-table-column prop="createdTime" :label="$t('identity.position.createdTime')" width="170" sortable="custom">
+          <template #default="scope">
+            {{ formatDateTime(scope.row.createdTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="modifiedTime" :label="$t('identity.position.modifiedTime')" width="170" sortable="custom">
+          <template #default="scope">
+            {{ formatDateTime(scope.row.modifiedTime) }}
+          </template>
+        </el-table-column>
 
         <el-table-column fixed="right" :label="$t('common.operator')" width="120" align="center">
           <template #default="scope">

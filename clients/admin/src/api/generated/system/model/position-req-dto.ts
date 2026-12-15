@@ -25,7 +25,7 @@ export interface PositionReqDto {
      * @type {string}
      * @memberof PositionReqDto
      */
-    'name'?: string | null;
+    'name': string;
     /**
      * 
      * @type {string}

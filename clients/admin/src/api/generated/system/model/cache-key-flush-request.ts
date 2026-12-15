@@ -44,5 +44,11 @@ export interface CacheKeyFlushRequest {
      * @memberof CacheKeyFlushRequest
      */
     'keyword'?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof CacheKeyFlushRequest
+     */
+    'group'?: string | null;
 }
 

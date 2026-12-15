@@ -290,6 +290,7 @@ export default {
     sortOrder: '显示排序',
     isActive: '状态',
     createdTime: '创建时间',
+    modifiedTime: '更新时间',
     field: {
       status: '状态',
     },

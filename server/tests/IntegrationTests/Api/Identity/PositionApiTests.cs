@@ -191,6 +191,24 @@ namespace IntegrationTests.Api.Identity
         }
 
         [Fact]
+        public async Task GetOptions_Status1_ShouldExcludeDisabledPositions()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+            await CreatePositionAsync("启用岗位-下拉");
+            var disabled = await CreateDisabledPositionAsync("禁用岗位-下拉");
+
+            // 用户编辑页岗位下拉传 status=1（只取启用岗位）：禁用岗位不得出现在候选中
+            var response = await Client.GetAsync("/api/admin/identity/positions/options?limit=1000&status=1");
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            var options = await response.ReadAsJsonAsync();
+            var items = options.GetProperty("items");
+            items.EnumerateArray()
+                .Select(x => x.GetProperty("id").GetInt32())
+                .Should().NotContain(disabled);
+        }
+
+        [Fact]
         public async Task GetList_WithoutPermission_ShouldReturn403()
         {
             // Auditor 角色无 identity:position:* 权限码

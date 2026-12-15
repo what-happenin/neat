@@ -44,5 +44,11 @@ export interface CacheKeyItemDto {
      * @memberof CacheKeyItemDto
      */
     'sizeBytes'?: number | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof CacheKeyItemDto
+     */
+    'value'?: string | null;
 }
 

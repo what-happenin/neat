@@ -19,6 +19,12 @@ namespace Domain.Dtos.Identity
         /// </summary>
         [Display(Name = "创建时间")]
         public DateTime CreatedTime { get; set; }
+
+        /// <summary>
+        /// 最后修改时间（更新时间）
+        /// </summary>
+        [Display(Name = "最后修改时间")]
+        public DateTime? ModifiedTime { get; set; }
     }
 
     /// <summary>

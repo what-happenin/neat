@@ -186,16 +186,6 @@ onMounted(async () => {
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item :label="$t('identity.position.description')" prop="description">
-                  <el-input
-                    v-model="datas.model.description"
-                    type="textarea"
-                    :rows="3"
-                    :placeholder="$t('identity.position.descriptionPlaceholder')"
-                  />
-                </el-form-item>
-              </el-col>
-              <el-col :span="12">
                 <el-form-item :label="$t('identity.position.sortOrder')" prop="sortOrder">
                   <el-input-number
                     v-model="datas.model.sortOrder"
@@ -213,6 +203,16 @@ onMounted(async () => {
                 </el-form-item>
               </el-col>
             </el-row>
+
+            <!-- 岗位描述：内容可能较多，单独占一行置于表单底部 -->
+            <el-form-item :label="$t('identity.position.description')" prop="description" style="margin-top: 4px">
+              <el-input
+                v-model="datas.model.description"
+                type="textarea"
+                :rows="5"
+                :placeholder="$t('identity.position.descriptionPlaceholder')"
+              />
+            </el-form-item>
           </div>
         </el-form>
       </PageForm>

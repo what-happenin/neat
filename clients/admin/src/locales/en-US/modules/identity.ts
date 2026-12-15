@@ -290,6 +290,7 @@ export default {
     sortOrder: 'Display Order',
     isActive: 'Status',
     createdTime: 'Created Time',
+    modifiedTime: 'Updated Time',
     field: {
       status: 'Status',
     },

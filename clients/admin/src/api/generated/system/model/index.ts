@@ -39,6 +39,7 @@ export * from './forgot-password-dto';
 export * from './identity-users-edit-dto';
 export * from './job';
 export * from './job-status';
+export * from './login-page-config';
 export * from './menus-edit-dto';
 export * from './message-priority';
 export * from './notify-template-req-dto';

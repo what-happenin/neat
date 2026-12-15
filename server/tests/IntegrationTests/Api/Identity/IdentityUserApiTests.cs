@@ -202,7 +202,80 @@ namespace IntegrationTests.Api.Identity
             return (await response.ReadAsJsonAsync()).GetRequiredInt32("id");
         }
 
-        private async Task CreateAdminWithPositionAsync(string userName, int positionId)
+        [Fact]
+        public async Task Update_User_ChangePositionId_ShouldPersistNewPosition()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+            var posA = await CreatePositionAsync("岗位A-改岗前");
+            var posB = await CreatePositionAsync("岗位B-改岗后");
+            var userName = NewUserName("p0changepos");
+            var created = await CreateAdminWithPositionAsync(userName, posA);
+            var id = created.GetRequiredInt32("id");
+
+            var response = await Client.PutAsJsonAsync($"/api/admin/identity/IdentityUsers/{id}", new
+            {
+                userName,
+                email = $"{userName}@neat.test",
+                roleId = SystemAdminRoleId,
+                realName = "改岗测试",
+                status = 0,
+                positionId = posB
+            });
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent, await response.Content.ReadAsStringAsync());
+
+            var detail = await (await Client.GetAsync($"/api/admin/identity/IdentityUsers/{id}")).ReadAsJsonAsync();
+            detail.GetRequiredInt32("positionId").Should().Be(posB);
+            detail.GetStringOrNull("positionTitle").Should().Be("岗位B-改岗后");
+        }
+
+        [Fact]
+        public async Task Update_User_ClearPositionId_ShouldSetNull()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+            var pos = await CreatePositionAsync("岗位-待清空");
+            var userName = NewUserName("p0clearpos");
+            var created = await CreateAdminWithPositionAsync(userName, pos);
+            var id = created.GetRequiredInt32("id");
+
+            // 显式传 positionId=null（清空岗位），语义与前端「清空岗位下拉」一致
+            var response = await Client.PutAsJsonAsync($"/api/admin/identity/IdentityUsers/{id}", new
+            {
+                userName,
+                email = $"{userName}@neat.test",
+                roleId = SystemAdminRoleId,
+                realName = "清空岗位测试",
+                status = 0,
+                positionId = (long?)null
+            });
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent, await response.Content.ReadAsStringAsync());
+
+            var detail = await (await Client.GetAsync($"/api/admin/identity/IdentityUsers/{id}")).ReadAsJsonAsync();
+            detail.TryGetProperty("positionId", out var posIdProp).Should().BeTrue();
+            posIdProp.ValueKind.Should().Be(JsonValueKind.Null);
+            detail.GetStringOrNull("positionTitle").Should().BeNull();
+        }
+
+        [Fact]
+        public async Task Create_User_WithUnknownPositionId_ShouldReturn400()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+
+            var response = await Client.PostAsJsonAsync("/api/admin/identity/IdentityUsers", new
+            {
+                userName = NewUserName("p0badpos"),
+                email = $"p0badpos{TestId.UniqueSuffix()}@neat.test",
+                password = TestPassword,
+                roleId = SystemAdminRoleId,
+                realName = "岗位不存在测试",
+                status = 0,
+                positionId = 999999999L
+            });
+
+            // 服务层抛 PositionNotFound → 全局异常中间件返回 400（而不是落外键失败 500）
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest, await response.Content.ReadAsStringAsync());
+        }
+
+        private async Task<JsonElement> CreateAdminWithPositionAsync(string userName, int positionId)
         {
             var response = await Client.PostAsJsonAsync("/api/admin/identity/IdentityUsers", new
             {
@@ -215,6 +288,7 @@ namespace IntegrationTests.Api.Identity
                 positionId
             });
             response.StatusCode.Should().Be(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+            return await response.ReadAsJsonAsync();
         }
 
         [Fact]

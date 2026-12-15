@@ -159,12 +159,13 @@ export const CacheMonitorApiAxiosParamCreator = function (configuration?: Config
          * @param {string} [pattern] 
          * @param {string} [type] 
          * @param {string} [keyword] 
+         * @param {string} [group] 
          * @param {number} [cursor] 
          * @param {number} [count] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminMonitorCacheKeysGet: async (db?: number, pattern?: string, type?: string, keyword?: string, cursor?: number, count?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiAdminMonitorCacheKeysGet: async (db?: number, pattern?: string, type?: string, keyword?: string, group?: string, cursor?: number, count?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/admin/monitor/cache/keys`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -195,6 +196,10 @@ export const CacheMonitorApiAxiosParamCreator = function (configuration?: Config
 
             if (keyword !== undefined) {
                 localVarQueryParameter['Keyword'] = keyword;
+            }
+
+            if (group !== undefined) {
+                localVarQueryParameter['Group'] = group;
             }
 
             if (cursor !== undefined) {
@@ -315,13 +320,14 @@ export const CacheMonitorApiFp = function(configuration?: Configuration) {
          * @param {string} [pattern] 
          * @param {string} [type] 
          * @param {string} [keyword] 
+         * @param {string} [group] 
          * @param {number} [cursor] 
          * @param {number} [count] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminMonitorCacheKeysGet(db?: number, pattern?: string, type?: string, keyword?: string, cursor?: number, count?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CacheKeyListDto>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminMonitorCacheKeysGet(db, pattern, type, keyword, cursor, count, options);
+        async apiAdminMonitorCacheKeysGet(db?: number, pattern?: string, type?: string, keyword?: string, group?: string, cursor?: number, count?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<CacheKeyListDto>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminMonitorCacheKeysGet(db, pattern, type, keyword, group, cursor, count, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['CacheMonitorApi.apiAdminMonitorCacheKeysGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
@@ -387,13 +393,14 @@ export const CacheMonitorApiFactory = function (configuration?: Configuration, b
          * @param {string} [pattern] 
          * @param {string} [type] 
          * @param {string} [keyword] 
+         * @param {string} [group] 
          * @param {number} [cursor] 
          * @param {number} [count] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminMonitorCacheKeysGet(db?: number, pattern?: string, type?: string, keyword?: string, cursor?: number, count?: number, options?: any): AxiosPromise<CacheKeyListDto> {
-            return localVarFp.apiAdminMonitorCacheKeysGet(db, pattern, type, keyword, cursor, count, options).then((request) => request(axios, basePath));
+        apiAdminMonitorCacheKeysGet(db?: number, pattern?: string, type?: string, keyword?: string, group?: string, cursor?: number, count?: number, options?: any): AxiosPromise<CacheKeyListDto> {
+            return localVarFp.apiAdminMonitorCacheKeysGet(db, pattern, type, keyword, group, cursor, count, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -459,14 +466,15 @@ export class CacheMonitorApi extends BaseAPI {
      * @param {string} [pattern] 
      * @param {string} [type] 
      * @param {string} [keyword] 
+     * @param {string} [group] 
      * @param {number} [cursor] 
      * @param {number} [count] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
      * @memberof CacheMonitorApi
      */
-    public apiAdminMonitorCacheKeysGet(db?: number, pattern?: string, type?: string, keyword?: string, cursor?: number, count?: number, options?: AxiosRequestConfig) {
-        return CacheMonitorApiFp(this.configuration).apiAdminMonitorCacheKeysGet(db, pattern, type, keyword, cursor, count, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminMonitorCacheKeysGet(db?: number, pattern?: string, type?: string, keyword?: string, group?: string, cursor?: number, count?: number, options?: AxiosRequestConfig) {
+        return CacheMonitorApiFp(this.configuration).apiAdminMonitorCacheKeysGet(db, pattern, type, keyword, group, cursor, count, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
