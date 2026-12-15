@@ -43,6 +43,7 @@ export default {
   sys_log: '请求日志',
   sys_login_log: '登录日志',
   sys_config: '系统设置',
+  sys_dict: '字典管理',
   devtool: '开发者工具',
   devtool_components: '组件库',
   devtool_swagger: '接口文档',

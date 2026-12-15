@@ -237,6 +237,7 @@ async function loadKeys(reset: boolean) {
       effectivePattern.value,
       filters.type || undefined,
       filters.keyword || undefined,
+      filters.group || undefined,
       reset ? 0 : asCursor(nextCursor.value),
       100,
     )

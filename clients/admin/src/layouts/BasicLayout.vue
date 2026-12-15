@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import type { ThemeSize } from '@/stores/theme'
-import { getCurrentInstance } from 'vue'
+import { getCurrentInstance, ref } from 'vue'
 import LangSwitch from '@/components/common/LangSwitch.vue'
 import TreeMenu from '@/components/control/TreeMenu.vue'
 import LayoutTabs from '@/components/layout/LayoutTabs.vue'
+import LockConfirmDialog from '@/components/layout/LockConfirmDialog.vue'
+import LockScreen from '@/components/layout/LockScreen.vue'
 import AnnouncementMarquee from '@/components/notification/AnnouncementMarquee.vue'
 import NotificationBell from '@/components/notification/NotificationBell.vue'
 import { useLayoutData } from '@/composables/useLayoutData'
@@ -56,12 +58,18 @@ const instanceProxy = getCurrentInstance()!.proxy as {
 }
 
 /**
- * 右上角更多菜单：整行可点（command 路由/退出）。
+ * 右上角更多菜单：整行可点（command 路由/退出/锁屏）。
  * $nav 为运行时全局属性，直接调用 linkUrl 跳转（与旧版 el-link 行为一致）。
  */
+const lockConfirmVisible = ref(false)
+
 function handleMenuCommand(command: string | number | object) {
   if (command === 'logout') {
     handleLogout()
+    return
+  }
+  if (command === 'lock') {
+    lockConfirmVisible.value = true
     return
   }
   instanceProxy.$nav.linkUrl(String(command))
@@ -181,6 +189,10 @@ function handleMenuCommand(command: string | number | object) {
                         <el-icon><Monitor /></el-icon>
                         <span>{{ $t('menu.sessions') }}</span>
                       </el-dropdown-item>
+                      <el-dropdown-item command="lock">
+                        <el-icon><Lock /></el-icon>
+                        <span>{{ $t('account.lock.menu') }}</span>
+                      </el-dropdown-item>
                       <el-dropdown-item divided command="logout">
                         <el-icon><SwitchButton /></el-icon>
                         <span>{{ $t('menu.logout') }}</span>
@@ -231,6 +243,11 @@ function handleMenuCommand(command: string | number | object) {
         </el-main>
       </el-container>
     </el-container>
+
+    <!-- 锁屏入口第一步：确认对话框（更多菜单「锁定屏幕」触发） -->
+    <LockConfirmDialog v-model="lockConfirmVisible" />
+    <!-- 锁屏态：全屏覆盖层（非路由，锁定期间页面组件保持挂载） -->
+    <LockScreen />
   </div>
 </template>
 

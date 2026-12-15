@@ -43,6 +43,7 @@ export default {
   sys_log: 'Request Logs',
   sys_login_log: 'Login Logs',
   sys_config: 'Settings',
+  sys_dict: 'Dicts',
   devtool: 'Dev Tools',
   devtool_components: 'Components',
   devtool_swagger: 'API Docs',

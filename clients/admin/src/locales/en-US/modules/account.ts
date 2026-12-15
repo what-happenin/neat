@@ -1,5 +1,16 @@
 export default {
   crumbAccount: 'Account',
+  // ========== Lock Screen (LockScreen.vue + BasicLayout lock entry) ==========
+  lock: {
+    menu: 'Lock Screen',
+    dialogTitle: 'Lock Screen',
+    dialogDesc: 'After locking, click to unlock the screen to continue',
+    lockBtn: 'Lock',
+    unlockTip: 'Click anywhere or press any key to unlock',
+    unlockHint: 'Click to Unlock',
+    logout: 'Logout',
+    dateFormat: '{weekday}, {date}',
+  },
   // ========== Profile (profile.vue + LoginLogs.vue + PasswordForm.vue) ==========
   profile: {
     crumbTitle: 'Profile',

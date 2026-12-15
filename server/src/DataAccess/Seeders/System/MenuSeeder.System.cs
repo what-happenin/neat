@@ -99,6 +99,9 @@ namespace DataAccess.Seeders.System
             root.AddChild(new MenuNode(864, "请求日志", "sys_log", Permissions.System.Log.View, "/system/log/list", "Document", "system/log/list.vue", "/system/log/list", "ManagerLog", "show,view,delete") { SortOrder = 800 });
             root.AddChild(new MenuNode(865, "登录日志", "sys_login_log", Permissions.System.Log.View, "/system/login-log/list", "Tickets", "system/login-log/list.vue", "/system/login-log/list", "LoginLog", "show,view") { SortOrder = 900 });
 
+            // 字典管理：数据库维护「字典类型 + 字典数据」，业务页可直接按类型码引用下拉/标签
+            root.AddChild(new MenuNode(866, "字典管理", "sys_dict", Permissions.System.Dict.View, "/system/dict/list", "CollectionTag", "system/dict/list.vue", "/system/dict/list", "Dict", "show,view,add,edit,delete") { SortOrder = 950 });
+
             root.AddChild(new MenuNode(880, "系统设置", "sys_config", Permissions.System.Setting.View, "/system/config", "Tools", "system/config.vue", "/system/config", "Setting@SysConfig", "show,view,edit") { SortOrder = 1000 });
 
             root.AddChild(new MenuNode(870, "开发者工具", "devtool", Permissions.System.DevTool.View, "", "Cpu", "ParentView", "", "DevTool", "show")

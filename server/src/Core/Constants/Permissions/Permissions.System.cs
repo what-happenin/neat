@@ -36,6 +36,14 @@ namespace Core.Constants
                 public const string Delete = "system:file:delete";
             }
 
+            public static class Dict
+            {
+                public const string View = "system:dict:view";
+                public const string Add = "system:dict:add";
+                public const string Edit = "system:dict:edit";
+                public const string Delete = "system:dict:delete";
+            }
+
             public static class DevTool
             {
                 public const string View = "system:devtool:view";

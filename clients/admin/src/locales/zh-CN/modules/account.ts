@@ -1,5 +1,16 @@
 export default {
   crumbAccount: '账户管理',
+  // ========== 锁屏（LockScreen.vue + BasicLayout 锁定入口） ==========
+  lock: {
+    menu: '锁定屏幕',
+    dialogTitle: '锁定屏幕',
+    dialogDesc: '锁定后需点击解锁屏幕才能继续使用',
+    lockBtn: '锁定屏幕',
+    unlockTip: '点击任意位置或按任意键解锁',
+    unlockHint: '点击解锁',
+    logout: '退出登录',
+    dateFormat: '{date} {weekday}',
+  },
   // ========== 个人资料（profile.vue + LoginLogs.vue + PasswordForm.vue） ==========
   profile: {
     crumbTitle: '个人资料',
