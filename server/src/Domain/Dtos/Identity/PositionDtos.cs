@@ -22,7 +22,7 @@ namespace Domain.Dtos.Identity
     }
 
     /// <summary>
-    /// 岗位表（新增/修改）DTO
+    /// 岗位（新增/修改）DTO
     /// </summary>
     public class PositionReqDto
     {
@@ -31,11 +31,12 @@ namespace Domain.Dtos.Identity
         /// 岗位名称
         /// </summary>
         [Display(Name = "岗位名称")]
+        [Required(ErrorMessage = "岗位名称不能为空")]
         [StringLength(100, ErrorMessage = "岗位名称长度不能超过100个字符")]
         public string? Name { get; set; } = string.Empty;
 
         /// <summary>
-        /// 岗位编码
+        /// 岗位编码（建议唯一）
         /// </summary>
         [Display(Name = "岗位编码")]
         [StringLength(50, ErrorMessage = "岗位编码长度不能超过50个字符")]
@@ -57,12 +58,12 @@ namespace Domain.Dtos.Identity
         public int SortOrder { get; set; } = default;
 
         /// <summary>
-        /// 状态
+        /// 状态（新增默认启用）
         /// </summary>
         [Display(Name = "状态")]
         [Required]
-        // 注：值类型字段默认注值为 default(0/false)。若 0 有业务含义（如 Status=0 表示禁用），请将该字段改为可空类型（int?/bool?）避免新建时误带默认值
-        public bool IsActive { get; set; } = default;
+        // 新建岗位默认启用；如需默认停用请改为 default(false)（反直觉，不建议）
+        public bool IsActive { get; set; } = true;
     }
 
     /// <summary>

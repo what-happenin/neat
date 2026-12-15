@@ -14,6 +14,13 @@ namespace DataAccess.Configurations
         public void Configure(EntityTypeBuilder<Position> builder)
         {
             builder.ToTable("Position");
+
+            // 岗位编码唯一（过滤索引口径：空编码允许多条，与新增/更新"空编码跳过校验"对齐）。
+            // 并发场景由数据库兜底拦截重复编码（服务层 ExistsAsync 为软校验）。
+            builder.HasIndex(x => x.Code)
+                .IsUnique()
+                .HasDatabaseName("IX_Position_Code")
+                .HasFilter("[Code] IS NOT NULL AND [Code] <> ''");
         }
     }
 }

@@ -1,18 +1,19 @@
 <script setup lang="ts">
-import type { FormInstance, FormRules } from 'element-plus'
+import type { FormInstance } from 'element-plus'
 import type { ComponentPublicInstance } from 'vue'
 import type { PositionReqDto } from '@/api/generated/system'
-import { computed, getCurrentInstance, onMounted, reactive, ref, watch } from 'vue'
+import { computed, getCurrentInstance, nextTick, onMounted, reactive, ref, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { PositionApi } from '@/api/generated/system'
 import PageForm from '@/components/layout/PageForm.vue'
 import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import { DIALOG_WIDTH } from '@/constants/layout'
 
-/** 补上 element-plus 全局属性类型（项目未引入 element-plus/global） */
-type ProxyWithMessage = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
+/** 补上 element-plus 的全局属性 $message 类型（运行期由 ElementPlus 安装注入） */
+type PageProxy = ComponentPublicInstance & { $message: typeof import('element-plus')['ElMessage'] }
 
-/** 岗位表表单模型：生成 DTO + 页面既有的 id 字段 */
+/** 岗位表单模型：生成 DTO + 页面既有的 id 字段 */
 type PositionFormModel = PositionReqDto & {
   id: number
 }
@@ -33,21 +34,10 @@ const emits = defineEmits<{
   'closed': []
 }>()
 
-const positionApi = createApi(PositionApi)
-
-// ---------------------------------------------------------------------------
-// ⚠️ 生成产物警告（必读）：
-// 1. 本文件由 CodeGen 生成，属 CRUD 脚手架，复杂业务请手动补齐。
-// 2. 下方所有 positionApi.xxx 调用均为【占位方法名】，需先运行
-//    `pnpm gen:system`（刷新 generated 契约）后，对照实际方法名修正，否则编译报错/运行时报错。
-// 3. 弹窗宽度、字段控件、校验规则按需调整。
-// ---------------------------------------------------------------------------
-// 岗位表 编辑弹窗（CodeGen 生成，对齐 openapi-client/edit.vue 形态）
-// 替换规则：方法名形如 apiAdminIdentityPositionsIdGet / ...IdPut / ...Post。
-// ---------------------------------------------------------------------------
-
-const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
+const proxy = getCurrentInstance()!.proxy as PageProxy
+const { t } = useI18n()
 const { formLabelWidth } = useFormLabelWidth()
+const positionApi = createApi(PositionApi)
 const formRef = ref<FormInstance | null>(null)
 const dialogVisible = computed({
   get: () => props.modelValue,
@@ -61,29 +51,33 @@ function createDefaultModel(id = 0): PositionFormModel {
     code: '',
     description: '',
     sortOrder: 0,
-    isActive: false,
+    isActive: true,
   }
 }
 
 const datas = reactive<{
   loading: boolean
   model: PositionFormModel
-  rules: FormRules
 }>({
   loading: false,
   model: createDefaultModel(props.id),
-  rules: {
-    sortOrder: [
-      { required: true, message: '显示排序不能为空', trigger: 'blur' },
-    ],
-    isActive: [
-      { required: true, message: '状态不能为空', trigger: 'blur' },
-    ],
-  },
 })
 
+// 规则依赖 i18n，用 computed 保持语言切换时自动刷新（对齐 role/edit.vue 写法）
+const rules = computed(() => ({
+  name: [
+    { required: true, message: t('identity.position.validate.inputName'), trigger: 'blur' },
+  ],
+  code: [
+    { required: true, message: t('identity.position.validate.inputCode'), trigger: 'blur' },
+  ],
+  sortOrder: [
+    { required: true, message: t('identity.position.validate.inputSortOrder'), trigger: 'blur' },
+  ],
+}))
+
 const dialogTitle = computed(() =>
-  datas.model.id > 0 ? '编辑岗位表' : '新增岗位表',
+  datas.model.id > 0 ? t('identity.position.editTitle') : t('identity.position.addTitle'),
 )
 
 const currentId = computed(() => props.id || 0)
@@ -93,9 +87,9 @@ async function initData() {
   if (currentId.value) {
     datas.loading = true
     try {
-      // 生成说明 >>> 对齐契约后改为：await positionApi.apiAdminIdentityPositionsIdGet(currentId.value)
-      const res: any = await positionApi.apiAdminIdentityPositionsIdGet(currentId.value)
-      datas.model = (res?.data ?? res) as unknown as PositionFormModel
+      const res = await positionApi.apiAdminIdentityPositionsIdGet(currentId.value)
+        .then(r => r.data as unknown as Partial<PositionFormModel>)
+      Object.assign(datas.model, res)
     }
     finally {
       datas.loading = false
@@ -106,10 +100,10 @@ async function initData() {
 // 提交
 async function submitForm() {
   if (!formRef.value)
-return
+    return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid)
-return
+    return
 
   const payload = { ...datas.model }
   const isEdit = Boolean(currentId.value || (datas.model.id && datas.model.id > 0))
@@ -118,20 +112,20 @@ return
   datas.loading = true
   try {
     if (isEdit) {
-      // 生成说明 >>> 对齐契约后改为：await positionApi.apiAdminIdentityPositionsIdPut(targetId, payload)
       await positionApi.apiAdminIdentityPositionsIdPut(targetId, payload)
+      proxy.$message.success(t('identity.position.tips.saveSuccess'))
     }
     else {
-      // 生成说明 >>> 对齐契约后改为：await positionApi.apiAdminIdentityPositionsPost(payload)
-      const res: any = await positionApi.apiAdminIdentityPositionsPost(payload)
-      datas.model = (res?.data ?? res) as unknown as PositionFormModel
+      await positionApi.apiAdminIdentityPositionsPost(payload)
+      proxy.$message.success(t('identity.position.tips.addSuccess'))
     }
-    proxy.$message.success('保存成功')
     emits('saved', payload)
-    closeDialog()
+    nextTick(() => {
+      closeDialog()
+    })
   }
   catch {
-    // 错误处理由全局拦截器负责
+    // 错误处理由全局拦截器负责（含重复编码提示）
   }
   finally {
     datas.loading = false
@@ -172,47 +166,49 @@ onMounted(async () => {
       @closed="handleClosed"
     >
       <PageForm pure>
-        <el-form ref="formRef" :model="datas.model" :rules="datas.rules" :label-width="formLabelWidth" @submit.prevent>
+        <el-form ref="formRef" :model="datas.model" :rules="rules" :label-width="formLabelWidth" @submit.prevent>
           <div class="form-wrapper">
             <el-row :gutter="20">
               <el-col :span="12">
-                <el-form-item label="岗位名称" prop="name">
+                <el-form-item :label="$t('identity.position.name')" prop="name">
                   <el-input
                     v-model="datas.model.name"
-                    placeholder="请输入岗位名称"
+                    :placeholder="$t('identity.position.namePlaceholder')"
                   />
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item label="岗位编码" prop="code">
+                <el-form-item :label="$t('identity.position.code')" prop="code">
                   <el-input
                     v-model="datas.model.code"
-                    placeholder="请输入岗位编码"
+                    :placeholder="$t('identity.position.codePlaceholder')"
                   />
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item label="岗位描述" prop="description">
+                <el-form-item :label="$t('identity.position.description')" prop="description">
                   <el-input
                     v-model="datas.model.description"
                     type="textarea"
                     :rows="3"
-                    placeholder="请输入岗位描述"
+                    :placeholder="$t('identity.position.descriptionPlaceholder')"
                   />
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item label="显示排序" prop="sortOrder">
+                <el-form-item :label="$t('identity.position.sortOrder')" prop="sortOrder">
                   <el-input-number
                     v-model="datas.model.sortOrder"
                     :min="0"
+                    :max="9999"
+                    :step="1"
                     :precision="0"
                     style="width: 100%"
                   />
                 </el-form-item>
               </el-col>
               <el-col :span="12">
-                <el-form-item label="状态" prop="isActive">
+                <el-form-item :label="$t('identity.position.isActive')" prop="isActive">
                   <el-switch v-model="datas.model.isActive" :active-value="true" :inactive-value="false" />
                 </el-form-item>
               </el-col>
@@ -224,10 +220,10 @@ onMounted(async () => {
       <template #footer>
         <div class="dialog-footer">
           <el-button @click="closeDialog">
-            取消
+            {{ $t('common.cancel') }}
           </el-button>
           <el-button type="primary" :loading="datas.loading" @click="submitForm">
-            确定
+            {{ $t('common.save') }}
           </el-button>
         </div>
       </template>

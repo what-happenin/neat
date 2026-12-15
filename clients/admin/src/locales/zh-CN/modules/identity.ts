@@ -44,6 +44,8 @@ export default {
   user: {
     org: '归属组织',
     role: '角色',
+    position: '岗位',
+    positionPlaceholder: '请选择岗位（选填）',
     accountStatusLabel: '账号状态',
     lockStatus: '锁定状态',
     contact: '联系方式',
@@ -279,10 +281,15 @@ export default {
     },
   },
   position: {
+    title: '岗位列表',
+    addTitle: '新增岗位',
+    editTitle: '编辑岗位',
     name: '岗位名称',
     code: '岗位编码',
     description: '岗位描述',
     sortOrder: '显示排序',
+    isActive: '状态',
+    createdTime: '创建时间',
     field: {
       status: '状态',
     },
@@ -292,6 +299,9 @@ export default {
       code: '请输入岗位编码',
       description: '请输入岗位描述',
     },
+    namePlaceholder: '岗位名称，如 开发工程师',
+    codePlaceholder: '岗位编码，唯一标识',
+    descriptionPlaceholder: '岗位职责说明',
     dialog: {
       addTitle: '新增岗位',
       editTitle: '编辑岗位',
@@ -299,9 +309,15 @@ export default {
     validate: {
       sortOrderRequired: '显示排序不能为空',
       statusRequired: '状态不能为空',
+      inputName: '请输入岗位名称',
+      inputCode: '请输入岗位编码',
+      inputSortOrder: '请输入显示排序',
     },
     tips: {
-      selectDelete: '请先选择要删除的记录',
+      selectDelete: '请选择要删除的记录',
+      deleteSuccess: '删除成功',
+      saveSuccess: '保存成功',
+      addSuccess: '新增成功',
     },
   },
 }

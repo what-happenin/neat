@@ -154,6 +154,7 @@ namespace Services.Modules.Identity
             return await _repository.Query<ApplicationUser>()
                 .Include(x => x.UserRoles)
                 .ThenInclude(ur => ur.Role)
+                .Include(x => x.Position)
                 .FirstOrDefaultAsync(x => x.Id == id);
 #pragma warning restore CS8620
         }
@@ -189,6 +190,13 @@ namespace Services.Modules.Identity
                 //检查角色是否存在
                 var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
                     ?? throw new ResponseException(_textProvider.Get("Identity.User.RoleNotFound"));
+
+                // 岗位存在性校验：PositionId 非空时岗位必须存在（避免 FK 失败抛 500，改为明确 400）
+                if (modelDto.PositionId.HasValue
+                    && !await _repository.ExistsAsync<Position>(x => x.Id == modelDto.PositionId.Value))
+                {
+                    throw new ResponseException(_textProvider.Get("Identity.User.PositionNotFound"));
+                }
 
                 // 初始密码解析：公开注册用提交密码（空白直接拒绝，防回落默认密码造成弱口令接管），管理端建号回退默认密码（D-1）
                 var initialPassword = modelDto.Password;
@@ -237,6 +245,7 @@ namespace Services.Modules.Identity
                     PhoneNumber = modelDto.Phone,
                     Status = modelDto.Status,
                     OrgId = modelDto.OrgId,
+                    PositionId = modelDto.PositionId,
                     RealName = modelDto.RealName,
                     Avatar = modelDto.Avatar,
                     IsAudit = modelDto.IsAudit,
@@ -312,6 +321,13 @@ namespace Services.Modules.Identity
                 ?? throw new ResponseException(_textProvider.Get("Common.UserNotFound"));
             var role = await _roleManager.FindByIdAsync(modelDto.RoleId.ToString())
                 ?? throw new ResponseException(_textProvider.Get("Identity.User.RoleNotFound"));
+
+            // 岗位存在性校验：与 AddAsync 同口径，避免 FK 失败抛 500
+            if (modelDto.PositionId.HasValue
+                && !await _repository.ExistsAsync<Position>(x => x.Id == modelDto.PositionId.Value))
+            {
+                throw new ResponseException(_textProvider.Get("Identity.User.PositionNotFound"));
+            }
 
             var ownsTransaction = await BeginTransactionIfNeededAsync();
             try
@@ -886,7 +902,8 @@ namespace Services.Modules.Identity
             // 包含关联数据
 #pragma warning disable CS8620 // 参数类型的引用类型可为 null 性存在差异
             q = q.Include(x => x.UserRoles).ThenInclude(ur => ur.Role)
-                 .Include(x => x.Org);
+                 .Include(x => x.Org)
+                 .Include(x => x.Position);
 #pragma warning restore CS8620
 
             if (searchParam == null)
@@ -914,6 +931,12 @@ namespace Services.Modules.Identity
             if (searchParam.OrgId.HasValue)
             {
                 q = q.Where(x => x.OrgId == searchParam.OrgId.Value);
+            }
+
+            // 岗位筛选（主归属岗位）
+            if (searchParam.PositionId.HasValue)
+            {
+                q = q.Where(x => x.PositionId == searchParam.PositionId.Value);
             }
 
             // 状态筛选
@@ -1034,6 +1057,7 @@ namespace Services.Modules.Identity
 
             user.Status = modelDto.Status;
             user.OrgId = modelDto.OrgId;
+            user.PositionId = modelDto.PositionId;
             user.RealName = modelDto.RealName;
             user.Avatar = modelDto.Avatar;
             user.IsAudit = modelDto.IsAudit;

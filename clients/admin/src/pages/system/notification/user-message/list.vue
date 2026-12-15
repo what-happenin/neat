@@ -222,6 +222,7 @@ async function searchUsers(keyword: string) {
     const res = await identityUserApi.apiAdminIdentityIdentityUsersGet(
       undefined, // roleId
       undefined, // orgId
+      undefined, // positionId
       undefined, // createTimeStart
       undefined, // createTimeEnd
       undefined, // loginTimeStart

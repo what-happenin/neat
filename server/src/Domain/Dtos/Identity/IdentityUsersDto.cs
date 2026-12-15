@@ -46,6 +46,18 @@ namespace Domain.Dtos.Identity
         public string? RoleTitle { get; set; }
 
         /// <summary>
+        /// [主归属] 岗位ID（选填）
+        /// </summary>
+        [Display(Name = "主归属岗位")]
+        public long? PositionId { get; set; }
+
+        /// <summary>
+        /// 岗位名称 (显示)
+        /// </summary>
+        [Display(Name = "岗位")]
+        public string? PositionTitle { get; set; }
+
+        /// <summary>
         /// 归属组织名称
         /// </summary>
         [Display(Name = "归属组织")]
@@ -167,6 +179,12 @@ namespace Domain.Dtos.Identity
         /// </summary>
         [Display(Name = "归属组织")]
         public long? OrgId { get; set; }
+
+        /// <summary>
+        /// [主归属] 岗位ID（选填，兼容存量账号）
+        /// </summary>
+        [Display(Name = "主归属岗位")]
+        public long? PositionId { get; set; }
 
         /// <summary>
         /// 状态(0正常1待验证2待审核3禁用)

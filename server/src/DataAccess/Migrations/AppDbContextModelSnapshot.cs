@@ -17,7 +17,7 @@ namespace DataAccess.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.0")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -251,6 +251,10 @@ namespace DataAccess.Migrations
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("bit");
 
+                    b.Property<long?>("PositionId")
+                        .HasColumnType("bigint")
+                        .HasComment("主归属岗位ID");
+
                     b.Property<string>("RealName")
                         .HasMaxLength(30)
                         .HasColumnType("nvarchar(30)")
@@ -298,6 +302,8 @@ namespace DataAccess.Migrations
                         .HasFilter("[NormalizedUserName] IS NOT NULL");
 
                     b.HasIndex("OrgId");
+
+                    b.HasIndex("PositionId");
 
                     b.HasIndex("Status");
 
@@ -774,6 +780,11 @@ namespace DataAccess.Migrations
                         .HasComment("显示排序");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Position_Code")
+                        .HasFilter("[Code] IS NOT NULL AND [Code] <> ''");
 
                     b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
 
@@ -2020,7 +2031,13 @@ namespace DataAccess.Migrations
                         .WithMany()
                         .HasForeignKey("OrgId");
 
+                    b.HasOne("Domain.Entities.Identity.Position", "Position")
+                        .WithMany()
+                        .HasForeignKey("PositionId");
+
                     b.Navigation("Org");
+
+                    b.Navigation("Position");
                 });
 
             modelBuilder.Entity("Domain.Entities.Identity.ApplicationUserClaim", b =>

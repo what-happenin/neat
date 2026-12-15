@@ -1,9 +1,12 @@
 using System.Net;
 using System.Net.Http.Json;
+using DataAccess.Database;
 using FluentAssertions;
 using IntegrationTests.Data;
 using IntegrationTests.Helpers;
 using IntegrationTests.Setup;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace IntegrationTests.Api.Identity
 {
@@ -214,6 +217,160 @@ namespace IntegrationTests.Api.Identity
             response.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
         }
 
+        [Fact]
+        public async Task Create_WithDuplicateCode_ShouldReturnError()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+            var code = "DUP" + TestId.UniqueSuffix();
+            await CreatePositionAsync("首个岗位", code);
+
+            var response = await Client.PostAsJsonAsync("/api/admin/identity/positions", new
+            {
+                name = "重复编码岗位",
+                code,
+                sortOrder = 1,
+                isActive = true
+            });
+
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest, await response.Content.ReadAsStringAsync());
+        }
+
+        [Fact]
+        public async Task Update_WithDuplicateCode_ShouldReturnError()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+            var code = "DUPU" + TestId.UniqueSuffix();
+            var id1 = await CreatePositionAsync("更新目标岗位");
+            await CreatePositionAsync("编码占用岗位", code);
+
+            var response = await Client.PutAsJsonAsync($"/api/admin/identity/positions/{id1}", new
+            {
+                name = "更新目标岗位",
+                code,
+                sortOrder = 10,
+                isActive = true
+            });
+
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest, await response.Content.ReadAsStringAsync());
+        }
+
+        [Fact]
+        public async Task GetPage_StatusFilter_ShouldOnlyReturnMatchingActiveState()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+            await CreatePositionAsync("启用岗位-筛选");
+            var disabled = await CreateDisabledPositionAsync("禁用岗位-筛选");
+
+            // 状态 = 1（启用）→ 只应返回启用岗位（不能出现 isActive=false）
+            var enabled = await Client.GetAsync("/api/admin/identity/positions?status=1&pageIndex=1&pageSize=50");
+            enabled.StatusCode.Should().Be(HttpStatusCode.OK);
+            var enabledList = await enabled.ReadAsJsonAsync();
+            enabledList.EnumerateArray().Should().NotBeEmpty();
+            enabledList.EnumerateArray().Select(x => x.GetBoolOrDefault("isActive")).Should().AllBeEquivalentTo(true);
+
+            // 状态 = 0（禁用）→ 被筛到的岗位 id 包含 disabled
+            var disabledList = await Client.GetAsync("/api/admin/identity/positions?status=0&pageIndex=1&pageSize=50");
+            disabledList.StatusCode.Should().Be(HttpStatusCode.OK);
+            var disabledItems = await disabledList.ReadAsJsonAsync();
+            disabledItems.EnumerateArray().Select(x => x.GetProperty("id").GetInt32()).Should().Contain(disabled);
+        }
+
+        [Fact]
+        public async Task Delete_ReferencedByUser_ShouldReject_AndKeepData()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+            var positionId = await CreatePositionAsync("被引用岗位");
+            // 建一个用户挂该岗位（用系统管理员角色，见 IdentityUserApiTests 同口径）
+            var userName = "p0pos" + TestId.UniqueSuffix();
+            var createUser = await Client.PostAsJsonAsync("/api/admin/identity/IdentityUsers", new
+            {
+                userName,
+                email = $"{userName}@neat.test",
+                password = "P0Smoke!2345",
+                roleId = 2,
+                realName = "岗位引用测试",
+                status = 0,
+                positionId
+            });
+            createUser.StatusCode.Should().Be(HttpStatusCode.OK, await createUser.Content.ReadAsStringAsync());
+
+            // 单个删除被拒绝
+            var delete = await Client.DeleteAsync($"/api/admin/identity/positions/{positionId}");
+            delete.StatusCode.Should().Be(HttpStatusCode.BadRequest, await delete.Content.ReadAsStringAsync());
+
+            // 数据仍在：详情可查
+            var detail = await Client.GetAsync($"/api/admin/identity/positions/{positionId}");
+            detail.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        [Fact]
+        public async Task DeleteBatch_WithReferencedPosition_ShouldRejectWholeBatch()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+            var freePos = await CreatePositionAsync("可删岗位");
+            var usedPos = await CreatePositionAsync("被引用岗位-批量");
+
+            var userName = "p0batch" + TestId.UniqueSuffix();
+            var createUser = await Client.PostAsJsonAsync("/api/admin/identity/IdentityUsers", new
+            {
+                userName,
+                email = $"{userName}@neat.test",
+                password = "P0Smoke!2345",
+                roleId = 2,
+                realName = "批量引用测试",
+                status = 0,
+                positionId = usedPos
+            });
+            createUser.StatusCode.Should().Be(HttpStatusCode.OK, await createUser.Content.ReadAsStringAsync());
+
+            // 整批拒绝：被引用岗位存在时，即使里面有可删岗位也整批失败
+            var response = await Client.DeleteAsyncByBody("/api/admin/identity/positions/batch", new[] { freePos, usedPos });
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest, await response.Content.ReadAsStringAsync());
+
+            // 未被引用的岗位也保留（整批拒绝的口径）
+            var freeDetail = await Client.GetAsync($"/api/admin/identity/positions/{freePos}");
+            freeDetail.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
+        [Fact]
+        public async Task Delete_ReferencedBySoftDeletedUser_ShouldReject_AndKeepData()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+            var positionId = await CreatePositionAsync("被注销用户引用岗位");
+
+            var userName = "p0deleted" + TestId.UniqueSuffix();
+            var createUser = await Client.PostAsJsonAsync("/api/admin/identity/IdentityUsers", new
+            {
+                userName,
+                email = $"{userName}@neat.test",
+                password = "P0Smoke!2345",
+                roleId = 2,
+                realName = "注销引用测试",
+                status = 0,
+                positionId
+            });
+            createUser.StatusCode.Should().Be(HttpStatusCode.OK, await createUser.Content.ReadAsStringAsync());
+            var userId = (await createUser.ReadAsJsonAsync()).GetRequiredInt32("userId");
+
+            // 模拟注销（软删 IsDeleted=true 且保留 PositionId）——删除保护必须把注销用户也算作引用
+            await WithScope(async sp =>
+            {
+                var db = sp.GetRequiredService<AppDbContext>();
+                db.BypassQueryFilters = true;
+                var user = await db.Users.FirstAsync(u => u.Id == userId);
+                user.IsDeleted = true;
+                user.DeletedTime = DateTime.Now;
+                await db.SaveChangesAsync();
+            });
+
+            var delete = await Client.DeleteAsync($"/api/admin/identity/positions/{positionId}");
+            delete.StatusCode.Should().Be(HttpStatusCode.BadRequest, await delete.Content.ReadAsStringAsync());
+
+            // 数据仍在
+            var detail = await Client.GetAsync($"/api/admin/identity/positions/{positionId}");
+            detail.StatusCode.Should().Be(HttpStatusCode.OK);
+        }
+
         /// <summary>
         /// 创建一个岗位，返回其 Id。
         /// </summary>
@@ -226,6 +383,23 @@ namespace IntegrationTests.Api.Identity
                 description = "测试岗位",
                 sortOrder = 30,
                 isActive = true
+            });
+            response.StatusCode.Should().Be(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
+            return (await response.ReadAsJsonAsync()).GetRequiredInt32("id");
+        }
+
+        /// <summary>
+        /// 创建一个禁用岗位，返回其 Id。
+        /// </summary>
+        private async Task<int> CreateDisabledPositionAsync(string name)
+        {
+            var response = await Client.PostAsJsonAsync("/api/admin/identity/positions", new
+            {
+                name,
+                code = "POSD" + TestId.UniqueSuffix(),
+                description = "测试岗位",
+                sortOrder = 30,
+                isActive = false
             });
             response.StatusCode.Should().Be(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
             return (await response.ReadAsJsonAsync()).GetRequiredInt32("id");

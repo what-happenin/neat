@@ -609,7 +609,7 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminIdentityIdentityUsersGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiAdminIdentityIdentityUsersGet: async (roleId?: number, orgId?: number, positionId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/admin/identity/IdentityUsers`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -632,6 +632,10 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
 
             if (orgId !== undefined) {
                 localVarQueryParameter['OrgId'] = orgId;
+            }
+
+            if (positionId !== undefined) {
+                localVarQueryParameter['PositionId'] = positionId;
             }
 
             if (createTimeStart !== undefined) {
@@ -1402,8 +1406,8 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminIdentityIdentityUsersGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityIdentityUsersGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
+        async apiAdminIdentityIdentityUsersGet(roleId?: number, orgId?: number, positionId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityIdentityUsersGet(roleId, orgId, positionId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityIdentityUsersGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
@@ -1737,8 +1741,8 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminIdentityIdentityUsersGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminIdentityIdentityUsersGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
+        apiAdminIdentityIdentityUsersGet(roleId?: number, orgId?: number, positionId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityIdentityUsersGet(roleId, orgId, positionId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -2058,8 +2062,8 @@ export class IdentityUserApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof IdentityUserApi
      */
-    public apiAdminIdentityIdentityUsersGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
-        return IdentityUserApiFp(this.configuration).apiAdminIdentityIdentityUsersGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminIdentityIdentityUsersGet(roleId?: number, orgId?: number, positionId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityIdentityUsersGet(roleId, orgId, positionId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

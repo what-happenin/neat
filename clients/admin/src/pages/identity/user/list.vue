@@ -11,7 +11,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 
 import { createApi } from '@/api/client-factory'
-import { IdentityUserApi, OrgApi, RoleApi } from '@/api/generated/system'
+import { IdentityUserApi, OrgApi, PositionApi, RoleApi } from '@/api/generated/system'
 import DateRangePicker from '@/components/control/DateRangePicker.vue'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import ImportDialog from '@/components/import/ImportDialog.vue'
@@ -42,6 +42,12 @@ interface RoleOption {
   title?: string
 }
 
+/** 岗位下拉选项 */
+interface PositionOption {
+  id: number
+  name?: string
+}
+
 /** 账号列表行数据 */
 interface UserRow {
   id: number
@@ -60,6 +66,7 @@ interface UserRow {
   phoneNumberConfirmed?: boolean
   email?: string | null
   emailConfirmed?: boolean
+  positionTitle?: string | null
   status?: number
   lastLoginTime?: string | null
   lastLoginIp?: string | null
@@ -73,6 +80,7 @@ interface UserSearchParam {
   keyword: string
   roleId: number | null
   orgId: number | null
+  positionId: number | null
   status: number | null
   isLocked: boolean | null
   createTimeRange: DateRangeValue
@@ -83,6 +91,7 @@ interface UserQuery {
   Keyword: string
   RoleId: number | null
   OrgId: number | null
+  PositionId: number | null
   Status: number | null
   IsLocked: boolean | null
   OrderBy: string
@@ -102,6 +111,7 @@ const tableRef = ref<{ clearSelection: () => void }>()
 const identityUserApi = createApi(IdentityUserApi)
 const roleApi = createApi(RoleApi)
 const orgApi = createApi(OrgApi)
+const positionApi = createApi(PositionApi)
 const enumStore = useEnumStore()
 
 // 用户状态前端映射（P0-2：后端枚举 label 为中文，改用 i18n key 渲染，对齐登录日志标杆）
@@ -129,6 +139,7 @@ const datas = reactive<{
   searchParam: UserSearchParam
   roleList: RoleOption[]
   orgList: DropdownSelectNode[]
+  positionList: PositionOption[]
   listData: UserRow[]
   multipleSelection: UserRow[]
   orderBy: string
@@ -143,12 +154,14 @@ const datas = reactive<{
     keyword: '',
     roleId: null,
     orgId: null,
+    positionId: null,
     status: null,
     isLocked: null,
     createTimeRange: [],
   },
   roleList: [],
   orgList: [],
+  positionList: [],
   listData: [],
   multipleSelection: [],
   orderBy: '',
@@ -158,11 +171,18 @@ const datas = reactive<{
 // 此处一次性收窄，模板层不再写 as 断言（避免 Trae 对模板内类型断言的语法高亮异常）
 const searchModel = computed<SearchFormModel>(() => datas.searchParam as unknown as SearchFormModel)
 
-// 搜索栏配置：6 个条件 → 自动走 grid + 折叠
+// 搜索栏配置：7 个条件 → 自动走 grid + 折叠
 const searchColumns = computed<SearchFormColumn[]>(() => [
   { prop: 'keyword', label: t('common.keyword'), placeholder: t('identity.user.placeholder.keyword') },
 
   { prop: 'orgId', label: t('identity.user.org'), slot: 'orgId', placeholder: t('common.placeholder.select'), width: 160 },
+  {
+    prop: 'positionId',
+    label: t('identity.user.position'),
+    type: 'select',
+    placeholder: t('common.placeholder.select'),
+    options: (datas.positionList || []).map(item => ({ label: item.name as string, value: item.id })),
+  },
   {
     prop: 'roleId',
     label: t('identity.user.role'),
@@ -216,6 +236,18 @@ async function loadRoles() {
   }
 }
 
+// 加载岗位选项（含启用+禁用，供筛选与展示；仅返回 id/name 轻量数据）
+async function loadPositions() {
+  try {
+    const res = await positionApi.apiAdminIdentityPositionsOptionsGet(1000)
+      .then(r => r.data as unknown as { items?: PositionOption[] })
+    datas.positionList = res?.items || []
+  }
+  catch (e) {
+    console.error(e)
+  }
+}
+
 // 排序变化
 function onSortChange({ prop, order }: SortChange) {
   const orderBy = buildOrderByFromSort(
@@ -247,6 +279,7 @@ function buildListParams(): UserQuery {
     Keyword: s.keyword,
     RoleId: s.roleId,
     OrgId: s.orgId,
+    PositionId: s.positionId,
     Status: s.status,
     IsLocked: s.isLocked,
     OrderBy: datas.orderBy,
@@ -265,6 +298,7 @@ async function initData() {
     apiMethod: params => identityUserApi.apiAdminIdentityIdentityUsersGet(
       params.RoleId as number | undefined,
       params.OrgId as number | undefined,
+      params.PositionId as number | undefined,
       params.CreateTimeStart as string | undefined,
       params.CreateTimeEnd as string | undefined,
       params.LoginTimeStart as string | undefined,
@@ -298,6 +332,7 @@ function resetSearch() {
     keyword: '',
     roleId: null,
     orgId: null,
+    positionId: null,
     status: null,
     isLocked: null,
     createTimeRange: [],
@@ -425,6 +460,7 @@ onMounted(() => {
   Promise.all([
     loadRoles(),
     loadOrgList(),
+    loadPositions(),
     enumStore.getEnum('DataScopeMode'),
   ]).then(() => {
     initData()
@@ -570,6 +606,14 @@ function getStatusType(val: number) {
         <el-table-column prop="orgName" :label="$t('identity.user.org')" width="150" show-overflow-tooltip>
           <template #default="scope">
             <span>{{ scope.row.orgName || '-' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="positionTitle" :label="$t('identity.user.position')" width="120" show-overflow-tooltip>
+          <template #default="scope">
+            <el-tag v-if="scope.row.positionTitle" type="primary" size="small" effect="plain">
+              {{ scope.row.positionTitle }}
+            </el-tag>
+            <span v-else>-</span>
           </template>
         </el-table-column>
         <el-table-column :label="$t('identity.user.contact')" width="230" show-overflow-tooltip>
