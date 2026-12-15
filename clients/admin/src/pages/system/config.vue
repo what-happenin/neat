@@ -112,7 +112,7 @@ onMounted(() => {
       </el-tabs>
 
       <template #footer>
-        <el-button type="primary" @click="saveCurrentTab">
+        <el-button v-permission="'system:setting:edit'" type="primary" @click="saveCurrentTab">
           {{ $t('system.config.confirmSave') }}
         </el-button>
         <el-button plain @click="$nav.back()">

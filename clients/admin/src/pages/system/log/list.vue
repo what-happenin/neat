@@ -263,7 +263,7 @@ onMounted(() => {
       >
         <!-- 工具栏 -->
         <template #toolbar-right>
-          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+          <el-button v-permission="'system:log:delete'" type="danger" plain icon="Delete" @click="deleteCheckAll">
             {{ $t('system.requestLog.clear') }}
           </el-button>
         </template>

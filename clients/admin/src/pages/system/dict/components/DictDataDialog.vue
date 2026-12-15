@@ -94,9 +94,9 @@ function validateValue(_: unknown, val: string, callback: (err?: Error) => void)
 }
 
 const rules = computed(() => ({
-  label: [{ validator: validateLabel, trigger: 'blur' }],
-  value: [{ validator: validateValue, trigger: 'blur' }],
-  sortOrder: [{ required: true, message: t('system.dict.validateSort'), trigger: 'blur' }],
+  label: [{ required: true, message: t('system.dict.validateDataLabel'), trigger: 'blur' }, { validator: validateLabel, trigger: 'blur' }],
+  value: [{ required: true, message: t('system.dict.validateDataValue'), trigger: 'blur' }, { validator: validateValue, trigger: 'blur' }],
+  sortOrder: [{ required: true, message: t('system.dict.validateSort'), trigger: 'change' }],
 }))
 
 function createDefault(): typeof model {
@@ -173,7 +173,7 @@ async function submitForm() {
   <el-dialog
     v-model="visible"
     :title="dialogTitle"
-    width="540px"
+    width="640px"
     append-to-body
     destroy-on-close
     top="18vh"
@@ -193,7 +193,7 @@ async function submitForm() {
         </el-col>
         <el-col :span="12">
           <el-form-item :label="$t('system.dict.fieldIsDefault')" prop="isDefault">
-            <el-radio-group v-model="model.isDefault">
+            <el-radio-group v-model="model.isDefault" class="dict-radio-inline">
               <el-radio :value="true">
                 {{ $t('system.dict.isDefaultYes') }}
               </el-radio>
@@ -228,3 +228,21 @@ async function submitForm() {
     </template>
   </el-dialog>
 </template>
+
+<style scoped lang="scss">
+// 「是否默认」radio 组：列内防压缩换行，强制 single-line
+.dict-radio-inline {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+  width: 100%;
+
+  :deep(.el-radio) {
+    margin-right: 16px;
+
+    &:last-child {
+      margin-right: 0;
+    }
+  }
+}
+</style>

@@ -522,16 +522,23 @@ function getStatusType(val: number) {
       >
         <!-- 工具栏：统一靠右（新增/删除在前，导入导出等次要操作在后） -->
         <template #toolbar-right>
-          <el-button type="primary" icon="Plus" @click="$nav.linkUrl('/identity/user/edit')">
+          <el-button v-permission="'identity:user:add'" type="primary" icon="Plus" @click="$nav.linkUrl('/identity/user/edit')">
             {{ $t('common.add') }}
           </el-button>
-          <el-button type="danger" plain icon="Delete" :disabled="!datas.multipleSelection.length" @click="deleteCheckAll">
+          <el-button
+            v-permission="'identity:user:delete'"
+            type="danger"
+            plain
+            icon="Delete"
+            :disabled="!datas.multipleSelection.length"
+            @click="deleteCheckAll"
+          >
             {{ $t('common.delete') }}
           </el-button>
-          <el-button type="warning" plain :disabled="!datas.multipleSelection.length" @click="openBatchStatusDialog">
+          <el-button v-permission="'identity:user:edit'" type="warning" plain :disabled="!datas.multipleSelection.length" @click="openBatchStatusDialog">
             {{ $t('identity.user.action.batchStatus') }}
           </el-button>
-          <el-button type="warning" plain icon="Upload" @click="openImport">
+          <el-button v-permission="'identity:user:add'" type="warning" plain icon="Upload" @click="openImport">
             {{ $t('identity.user.action.import') }}
           </el-button>
           <el-button type="success" :loading="datas.exportLoading" icon="Download" @click="handleExport('xlsx')">
@@ -669,28 +676,26 @@ function getStatusType(val: number) {
           <template #default="scope">
             <TableActionGroup>
               <!-- 高频操作保留行内直达：编辑（带当前页码，保存返回后回原页） -->
-              <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="$nav.linkUrl(`/identity/user/edit/${scope.row.id}`, editPageQuery())" />
+              <el-button v-permission="'identity:user:edit'" size="small" icon="Edit" :title="$t('common.edit')" @click="$nav.linkUrl(`/identity/user/edit/${scope.row.id}`, editPageQuery())" />
               <!-- 复合操作收纳进「更多」下拉（重置密码 / 锁定解锁 / 踢出 / 删除） -->
               <el-dropdown trigger="click" @command="(cmd: string) => onAction(scope.row, cmd)">
-                <el-button size="small" icon="MoreFilled" :title="$t('identity.user.action.more')" />
+                <el-button v-permission="`${['identity:user:reset', 'identity:user:edit', 'identity:user:delete'].join(',')}`" size="small" icon="MoreFilled" :title="$t('identity.user.action.more')" />
                 <template #dropdown>
-                  <el-dropdown-menu>
-                    <el-dropdown-item command="reset-password" icon="Key">
-                      {{ $t('identity.user.action.resetPassword') }}
-                    </el-dropdown-item>
-                    <el-dropdown-item v-if="isManualOrAutoLocked(scope.row)" command="unlock" icon="Unlock">
-                      {{ $t('identity.user.action.unlock') }}
-                    </el-dropdown-item>
-                    <el-dropdown-item v-else command="lock" icon="Lock">
-                      {{ $t('identity.user.action.lock') }}
-                    </el-dropdown-item>
-                    <el-dropdown-item command="kickout" icon="SwitchButton">
-                      {{ $t('identity.user.action.kickout') }}
-                    </el-dropdown-item>
-                    <el-dropdown-item command="delete" divided icon="Delete" style="color: var(--el-color-danger);">
-                      {{ $t('common.delete') }}
-                    </el-dropdown-item>
-                  </el-dropdown-menu>
+                  <el-dropdown-item v-permission="'identity:user:reset'" command="reset-password" icon="Key">
+                    {{ $t('identity.user.action.resetPassword') }}
+                  </el-dropdown-item>
+                  <el-dropdown-item v-if="isManualOrAutoLocked(scope.row)" v-permission="'identity:user:edit'" command="unlock" icon="Unlock">
+                    {{ $t('identity.user.action.unlock') }}
+                  </el-dropdown-item>
+                  <el-dropdown-item v-else v-permission="'identity:user:edit'" command="lock" icon="Lock">
+                    {{ $t('identity.user.action.lock') }}
+                  </el-dropdown-item>
+                  <el-dropdown-item v-permission="'identity:user:edit'" command="kickout" icon="SwitchButton">
+                    {{ $t('identity.user.action.kickout') }}
+                  </el-dropdown-item>
+                  <el-dropdown-item v-permission="'identity:user:delete'" command="delete" divided icon="Delete" style="color: var(--el-color-danger);">
+                    {{ $t('common.delete') }}
+                  </el-dropdown-item>
                 </template>
               </el-dropdown>
             </TableActionGroup>

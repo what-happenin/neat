@@ -3,11 +3,11 @@ export default {
   // ========== 锁屏（LockScreen.vue + BasicLayout 锁定入口） ==========
   lock: {
     menu: '锁定屏幕',
-    dialogTitle: '锁定屏幕',
-    dialogDesc: '锁定后需点击解锁屏幕才能继续使用',
-    lockBtn: '锁定屏幕',
-    unlockTip: '点击任意位置或按任意键解锁',
     unlockHint: '点击解锁',
+    passwordPlaceholder: '请输入登录密码',
+    unlockBtn: '解锁',
+    passwordRequired: '请输入登录密码',
+    backHint: '返回',
     logout: '退出登录',
     dateFormat: '{date} {weekday}',
   },

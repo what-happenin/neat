@@ -147,7 +147,7 @@ onMounted(() => {
           <el-button icon="Back" @click="$nav.linkUrl('/system/oauth/list')">
             {{ $t('common.back') }}
           </el-button>
-          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+          <el-button v-permission="'oauth:record:delete'" type="danger" plain icon="Delete" @click="deleteCheckAll">
             {{ $t('common.delete') }}
           </el-button>
         </template>
@@ -162,6 +162,7 @@ onMounted(() => {
         <el-table-column fixed="right" :label="$t('common.operator')" width="110" align="center">
           <template #default="scope">
             <el-button
+              v-permission="'oauth:record:delete'"
               size="small"
               type="danger"
               plain

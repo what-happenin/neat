@@ -3,11 +3,11 @@ export default {
   // ========== Lock Screen (LockScreen.vue + BasicLayout lock entry) ==========
   lock: {
     menu: 'Lock Screen',
-    dialogTitle: 'Lock Screen',
-    dialogDesc: 'After locking, click to unlock the screen to continue',
-    lockBtn: 'Lock',
-    unlockTip: 'Click anywhere or press any key to unlock',
     unlockHint: 'Click to Unlock',
+    passwordPlaceholder: 'Enter login password',
+    unlockBtn: 'Unlock',
+    passwordRequired: 'Please enter your login password',
+    backHint: 'Back',
     logout: 'Logout',
     dateFormat: '{weekday}, {date}',
   },

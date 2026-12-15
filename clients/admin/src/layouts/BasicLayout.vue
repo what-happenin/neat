@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import type { ThemeSize } from '@/stores/theme'
-import { getCurrentInstance, ref } from 'vue'
+import { getCurrentInstance } from 'vue'
 import LangSwitch from '@/components/common/LangSwitch.vue'
 import TreeMenu from '@/components/control/TreeMenu.vue'
 import LayoutTabs from '@/components/layout/LayoutTabs.vue'
-import LockConfirmDialog from '@/components/layout/LockConfirmDialog.vue'
 import LockScreen from '@/components/layout/LockScreen.vue'
 import AnnouncementMarquee from '@/components/notification/AnnouncementMarquee.vue'
 import NotificationBell from '@/components/notification/NotificationBell.vue'
 import { useLayoutData } from '@/composables/useLayoutData'
+import { useLockStore } from '@/stores/lock'
 import { MAX_KEEP_ALIVE_VIEWS } from '@/stores/tabs'
 
 // 基础布局：app shell（侧栏 + 顶栏 + 内容区 router-view）。
@@ -60,16 +60,15 @@ const instanceProxy = getCurrentInstance()!.proxy as {
 /**
  * 右上角更多菜单：整行可点（command 路由/退出/锁屏）。
  * $nav 为运行时全局属性，直接调用 linkUrl 跳转（与旧版 el-link 行为一致）。
+ * 锁屏不弹二次确认框：点击「锁定屏幕」直接进入全屏锁屏态。
  */
-const lockConfirmVisible = ref(false)
-
 function handleMenuCommand(command: string | number | object) {
   if (command === 'logout') {
     handleLogout()
     return
   }
   if (command === 'lock') {
-    lockConfirmVisible.value = true
+    useLockStore().lock()
     return
   }
   instanceProxy.$nav.linkUrl(String(command))
@@ -244,9 +243,7 @@ function handleMenuCommand(command: string | number | object) {
       </el-container>
     </el-container>
 
-    <!-- 锁屏入口第一步：确认对话框（更多菜单「锁定屏幕」触发） -->
-    <LockConfirmDialog v-model="lockConfirmVisible" />
-    <!-- 锁屏态：全屏覆盖层（非路由，锁定期间页面组件保持挂载） -->
+    <!-- 锁屏态：全屏覆盖层（非路由，锁定期间页面组件保持挂载；点击菜单直接进入，无二次确认） -->
     <LockScreen />
   </div>
 </template>

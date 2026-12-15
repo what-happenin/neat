@@ -232,10 +232,10 @@ onMounted(() => {
       >
         <!-- 工具栏 -->
         <template #toolbar-right>
-          <el-button type="primary" icon="Plus" @click="openAdd">
+          <el-button v-permission="'notification:notify_template:add'" type="primary" icon="Plus" @click="openAdd">
             {{ $t('common.add') }}
           </el-button>
-          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+          <el-button v-permission="'notification:notify_template:delete'" type="danger" plain icon="Delete" @click="deleteCheckAll">
             {{ $t('common.delete') }}
           </el-button>
         </template>
@@ -265,8 +265,9 @@ onMounted(() => {
 
         <el-table-column fixed="right" :label="$t('common.operator')" width="120" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
+            <el-button v-permission="'notification:notify_template:edit'" size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
             <el-button
+              v-permission="'notification:notify_template:delete'"
               size="small"
               type="danger"
               plain

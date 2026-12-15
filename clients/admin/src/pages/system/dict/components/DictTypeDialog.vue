@@ -73,7 +73,8 @@ function validateCode(_: unknown, value: string, callback: (err?: Error) => void
 
 const rules = computed(() => ({
   name: [{ required: true, message: t('system.dict.validateName'), trigger: 'blur' }],
-  code: [{ validator: validateCode, trigger: 'blur' }],
+  code: [{ required: true, message: t('system.dict.validateCode'), trigger: 'blur' }, { validator: validateCode, trigger: 'blur' }],
+  sortOrder: [{ required: true, message: t('system.dict.validateSort'), trigger: 'change' }],
 }))
 
 function createDefault(): typeof model {
@@ -136,7 +137,7 @@ async function submitForm() {
   <el-dialog
     v-model="visible"
     :title="dialogTitle"
-    width="520px"
+    width="600px"
     append-to-body
     destroy-on-close
     top="18vh"
@@ -149,7 +150,7 @@ async function submitForm() {
         <el-input v-model="model.code" :placeholder="$t('system.dict.placeholderCode')" maxlength="50" clearable />
       </el-form-item>
       <el-form-item :label="$t('system.dict.fieldStatus')" prop="status">
-        <el-radio-group v-model="model.status">
+        <el-radio-group v-model="model.status" class="dict-radio-inline">
           <el-radio :value="1">
             {{ $t('system.dict.statusEnable') }}
           </el-radio>
@@ -159,7 +160,7 @@ async function submitForm() {
         </el-radio-group>
       </el-form-item>
       <el-form-item :label="$t('system.dict.fieldSort')" prop="sortOrder">
-        <el-input-number v-model="model.sortOrder" :min="0" :max="9999" />
+        <el-input-number v-model="model.sortOrder" :min="0" :max="9999" style="width: 100%" />
       </el-form-item>
       <el-form-item :label="$t('system.dict.fieldDescription')" prop="description">
         <el-input v-model="model.description" type="textarea" :rows="3" maxlength="200" :placeholder="$t('system.dict.placeholderDescription')" />
@@ -175,3 +176,20 @@ async function submitForm() {
     </template>
   </el-dialog>
 </template>
+
+<style scoped lang="scss">
+// radio 组防压缩换行
+.dict-radio-inline {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  white-space: nowrap;
+
+  :deep(.el-radio) {
+    margin-right: 16px;
+
+    &:last-child {
+      margin-right: 0;
+    }
+  }
+}
+</style>

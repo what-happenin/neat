@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { computed, onMounted, reactive } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import { usePagination } from '@/composables/useListHelpers'
@@ -44,6 +44,12 @@ const mockTypes = reactive<DictTypeRow[]>([
   { id: 3, name: '帐号状态', code: 'sys_user_status', status: 1, description: '用户账号状态', sortOrder: 3 },
   { id: 4, name: '岗位类型', code: 'sys_position_type', status: 1, description: '岗位类型字典', sortOrder: 4 },
   { id: 5, name: '学历', code: 'sys_education', status: 0, description: '学历字典（演示停用态）', sortOrder: 5 },
+  { id: 6, name: '登录方式', code: 'sys_login_type', status: 1, description: '登录类型字典', sortOrder: 6 },
+  { id: 7, name: '是否', code: 'sys_yes_no', status: 1, description: '通用是否字典', sortOrder: 7 },
+  { id: 8, name: '通用状态', code: 'sys_common_status', status: 1, description: '通用状态字典', sortOrder: 8 },
+  { id: 9, name: '菜单可见', code: 'sys_menu_visible', status: 1, description: '菜单显示/隐藏', sortOrder: 9 },
+  { id: 10, name: '文件类型', code: 'sys_file_type', status: 1, description: '文件类型字典', sortOrder: 10 },
+  { id: 11, name: '操作类型', code: 'sys_oper_type', status: 1, description: '操作日志类型', sortOrder: 11 },
 ])
 
 const mockData = reactive<DictDataRow[]>([
@@ -84,13 +90,22 @@ const datas = reactive<{
   dataEditId: 0,
 })
 
-// ==================== 左侧类型列表（搜索 + 选中） ====================
+// ==================== 左侧类型列表（搜索 + 分页 + 选中） ====================
+const typePageIndex = ref(1)
+const typePageSize = 10
+
 const filteredTypes = computed<DictTypeRow[]>(() => {
   const kw = datas.typeKeyword.trim().toLowerCase()
   return mockTypes
     .filter(x => !kw || x.name.toLowerCase().includes(kw) || x.code.toLowerCase().includes(kw))
     .slice()
     .sort((a, b) => a.sortOrder - b.sortOrder)
+})
+
+/** 当前页类型行（类型分页 10 条/页） */
+const paginatedTypes = computed<DictTypeRow[]>(() => {
+  const start = (typePageIndex.value - 1) * typePageSize
+  return filteredTypes.value.slice(start, start + typePageSize)
 })
 
 const activeType = computed<DictTypeRow | null>(
@@ -106,6 +121,13 @@ function selectType(code: string) {
 
 function resetTypeFilter() {
   datas.typeKeyword = ''
+  typePageIndex.value = 1
+}
+
+/** 类型行状态切换（放入「更多」菜单） */
+function toggleTypeStatus(row: DictTypeRow) {
+  row.status = row.status === 1 ? 0 : 1
+  ElMessage.success(row.status === 1 ? t('system.dict.statusEnable') : t('system.dict.statusDisable'))
 }
 
 // ==================== 右侧字典数据（搜索 + 分页） ====================
@@ -180,6 +202,8 @@ async function deleteType(row: DictTypeRow) {
 function onMoreCommand(cmd: string, row: DictTypeRow) {
   if (cmd === 'edit')
     openTypeEdit(row)
+  else if (cmd === 'status')
+    toggleTypeStatus(row)
   else if (cmd === 'delete')
     deleteType(row)
 }
@@ -231,11 +255,11 @@ onMounted(() => {
 <template>
   <PageContainer :breadcrumbs="[{ title: $t('menu.sys_root') }, { title: $t('system.dict.title') }]">
     <div class="dict-layout">
-      <!-- 左侧：字典类型面板（300px，搜索 + 列表 + 选中高亮） -->
+      <!-- 左侧：字典类型面板（400px，搜索 + 分页列表 + 选中高亮） -->
       <el-card shadow="never" class="dict-types">
         <div class="dict-types__head">
           <span class="dict-types__title">{{ $t('system.dict.typePanelTitle') }}</span>
-          <el-button type="primary" size="small" icon="Plus" @click="openTypeAdd">
+          <el-button v-permission="'system:dict:add'" type="primary" icon="Plus" @click="openTypeAdd">
             {{ $t('system.dict.typeAdd') }}
           </el-button>
         </div>
@@ -244,15 +268,15 @@ onMounted(() => {
             v-model="datas.typeKeyword"
             :placeholder="$t('system.dict.typePlaceholderCode')"
             clearable
-            @input="ensureDataPage"
-            @keyup.enter="ensureDataPage"
+            @input="typePageIndex = 1"
+            @keyup.enter="typePageIndex = 1"
           />
-          <el-button icon="Search" @click="ensureDataPage" />
+          <el-button icon="Search" @click="typePageIndex = 1" />
           <el-button icon="RefreshLeft" @click="resetTypeFilter" />
         </div>
         <el-scrollbar class="dict-types__list">
           <div
-            v-for="row in filteredTypes"
+            v-for="row in paginatedTypes"
             :key="row.id"
             class="dict-type-item"
             :class="{ 'is-active': activeType?.id === row.id }"
@@ -269,20 +293,20 @@ onMounted(() => {
                 {{ row.code }}
               </div>
             </div>
-            <el-tag v-if="row.status === 0" size="small" type="info" effect="plain">
-              {{ $t('system.dict.statusDisable') }}
-            </el-tag>
             <el-dropdown trigger="click" class="dict-type-item__more" @command="(cmd: string) => onMoreCommand(cmd, row)">
               <el-icon class="dict-type-item__more-icon">
                 <MoreFilled />
               </el-icon>
               <template #dropdown>
                 <el-dropdown-menu>
-                  <el-dropdown-item command="edit" icon="Edit">
+                  <el-dropdown-item v-permission="'system:dict:edit'" command="edit" icon="Edit">
                     {{ $t('system.dict.edit') }}
                   </el-dropdown-item>
-                  <el-dropdown-item command="delete" icon="Delete" divided>
+                  <el-dropdown-item v-permission="'system:dict:delete'" command="delete" icon="Delete">
                     {{ $t('system.dict.delete') }}
+                  </el-dropdown-item>
+                  <el-dropdown-item v-permission="'system:dict:edit'" command="status" :icon="row.status === 1 ? 'CircleClose' : 'CircleCheck'" divided>
+                    {{ row.status === 1 ? $t('system.dict.statusDisable') : $t('system.dict.statusEnable') }}
                   </el-dropdown-item>
                 </el-dropdown-menu>
               </template>
@@ -292,6 +316,15 @@ onMounted(() => {
             {{ $t('system.dict.noTypes') }}
           </div>
         </el-scrollbar>
+        <div class="dict-types__pagination">
+          <el-pagination
+            v-model:current-page="typePageIndex"
+            :page-size="typePageSize"
+            :total="filteredTypes.length"
+            layout="prev, pager, next, total"
+            small
+          />
+        </div>
       </el-card>
 
       <!-- 右侧：字典数据卡片 -->
@@ -302,7 +335,7 @@ onMounted(() => {
               {{ $t('system.dict.dataPanelTitle') }}
               <span v-if="activeType" class="dict-data__head-code">{{ activeType.name }}（{{ activeType.code }}）</span>
             </span>
-            <el-button type="primary" size="small" icon="Plus" @click="openDataAdd">
+            <el-button v-permission="'system:dict:add'" type="primary" icon="Plus" @click="openDataAdd">
               {{ $t('system.dict.dataAdd') }}
             </el-button>
           </div>
@@ -357,8 +390,9 @@ onMounted(() => {
           <el-table-column prop="description" :label="$t('system.dict.columnDescription')" min-width="140" show-overflow-tooltip />
           <el-table-column fixed="right" :label="$t('common.operator')" width="130" align="center">
             <template #default="scope">
-              <el-button size="small" icon="Edit" :title="$t('system.dict.edit')" @click="openDataEdit(scope.row)" />
+              <el-button v-permission="'system:dict:edit'" size="small" icon="Edit" :title="$t('system.dict.edit')" @click="openDataEdit(scope.row)" />
               <el-button
+                v-permission="'system:dict:delete'"
                 size="small"
                 type="danger"
                 plain
@@ -406,7 +440,7 @@ onMounted(() => {
 <style scoped lang="scss">
 .dict-layout {
   display: grid;
-  grid-template-columns: 300px minmax(0, 1fr);
+  grid-template-columns: 400px minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -443,7 +477,7 @@ onMounted(() => {
   }
 
   &__list {
-    max-height: calc(100vh - 300px);
+    max-height: calc(100vh - 360px);
   }
 
   &__empty {
@@ -451,6 +485,13 @@ onMounted(() => {
     text-align: center;
     font-size: 13px;
     color: var(--el-text-color-secondary);
+  }
+
+  &__pagination {
+    display: flex;
+    justify-content: center;
+    border-top: 1px solid var(--el-border-color-lighter);
+    padding-top: 10px;
   }
 }
 

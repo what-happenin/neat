@@ -375,13 +375,13 @@ initData()
           />
         </template>
         <template #actions>
-          <el-button type="primary" icon="Plus" @click="openAddChild(null)">
+          <el-button v-permission="'system:area:add'" type="primary" icon="Plus" @click="openAddChild(null)">
             {{ $t('common.add') }}
           </el-button>
-          <el-button icon="Upload" @click="datas.showImportDialog = true">
+          <el-button v-permission="'system:area:add'" icon="Upload" @click="datas.showImportDialog = true">
             {{ $t('system.area.import') }}
           </el-button>
-          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+          <el-button v-permission="'system:area:delete'" type="danger" plain icon="Delete" @click="deleteCheckAll">
             {{ $t('common.delete') }}
           </el-button>
         </template>
@@ -462,9 +462,10 @@ initData()
 
         <el-table-column fixed="right" :label="$t('common.operator')" width="160" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
-            <el-button size="small" icon="Plus" :title="$t('system.area.addChild')" @click="openAddChild(scope.row.id, scope.row.name)" />
+            <el-button v-permission="'system:area:edit'" size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
+            <el-button v-permission="'system:area:add'" size="small" icon="Plus" :title="$t('system.area.addChild')" @click="openAddChild(scope.row.id, scope.row.name)" />
             <el-button
+              v-permission="'system:area:delete'"
               size="small"
               type="danger"
               plain

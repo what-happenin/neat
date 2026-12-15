@@ -1,5 +1,5 @@
 import * as ElIcon from '@element-plus/icons-vue'
-import ElementPlus from 'element-plus'
+import ElementPlus, { ElDialog } from 'element-plus'
 import { createApp } from 'vue'
 import JsonViewer from 'vue3-json-viewer'
 import App from './App.vue'
@@ -17,6 +17,11 @@ import 'element-plus/dist/index.css'
 import 'nprogress/nprogress.css'
 import './assets/scss/style.scss'
 import 'vue3-json-viewer/dist/vue3-json-viewer.css'
+
+// 全局弹框约定：点击遮罩不关闭（表单防误触，需点 X / 取消 / 业务按钮才关闭）。
+// 个别弹窗需要点击遮罩即关时，可显式传 :close-on-click-modal="true" 覆盖默认。
+// Element Plus 类型未开放 props 默认值修改，此处为全局统一约定
+ElDialog.props.closeOnClickModal.default = false
 
 // 全局属性类型声明：$api（兼容层）与 $nav（导航工具）
 declare module 'vue' {
