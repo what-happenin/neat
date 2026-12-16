@@ -69,4 +69,11 @@ export default {
     forgotPassword: 'Forgot Password',
     forcePassword: 'Force Change Password',
   },
+  globalSearch: {
+    placeholder: 'Search menu, path (Ctrl+K)',
+    empty: 'No matching menu found',
+    navigate: 'Navigate',
+    confirm: 'Open',
+    shortcut: 'Toggle search',
+  },
 }

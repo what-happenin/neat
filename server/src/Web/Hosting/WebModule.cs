@@ -64,6 +64,13 @@ namespace Web.Hosting
             services.AddCustomRateLimiter(configuration);
             services.AddHealthCheckModule();
             services.AddForwardedHeadersConfiguration();
+            services.AddResponseCompression(static options =>
+            {
+                // 显式 MIME 白名单（与 nginx gzip_types 对齐）：
+                // 仅压缩文本类/JSON/JS/CSS/SVG；SSE(text/event-stream) 等流式类型天然不在白名单内，不会被压缩破坏。
+                options.EnableForHttps = true; // 生产经 nginx 前置由 nginx 压；直连 https 场景后端兜底
+                options.MimeTypes = ["text/plain", "text/css", "application/json", "application/javascript", "application/xml", "text/xml", "image/svg+xml"];
+            });
 
             // 业务服务（反射批量注册）
             services.AddProjectServices();
@@ -81,6 +88,10 @@ namespace Web.Hosting
 
             // 1.5) 安全响应头（在代理头之后、任何业务端点之前，保证 200/401/404/健康检查全链路都有头）
             app.UseMiddleware<SecurityHeadersMiddleware>();
+
+            // 1.6) 响应压缩（gzip，性能 P1 官方立项）：置于静态文件/路由之前对响应生效；
+            //     MIME 白名单不含 text/event-stream，SSE 实时通道不被压缩破坏。
+            app.UseResponseCompression();
 
             // 2) RequestId 链路追踪
             app.Use(static async (context, next) =>

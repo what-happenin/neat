@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { ThemeSize } from '@/stores/theme'
-import { getCurrentInstance } from 'vue'
+import { getCurrentInstance, ref } from 'vue'
 import LangSwitch from '@/components/common/LangSwitch.vue'
 import TreeMenu from '@/components/control/TreeMenu.vue'
+import GlobalSearch from '@/components/layout/GlobalSearch.vue'
 import LayoutTabs from '@/components/layout/LayoutTabs.vue'
 import LockScreen from '@/components/layout/LockScreen.vue'
 import AnnouncementMarquee from '@/components/notification/AnnouncementMarquee.vue'
@@ -73,6 +74,14 @@ function handleMenuCommand(command: string | number | object) {
   }
   instanceProxy.$nav.linkUrl(String(command))
 }
+
+/** 全局搜索浮层引用（顶栏搜索按钮唤起，与 Ctrl+K 共用 entry） */
+const globalSearchRef = ref<InstanceType<typeof GlobalSearch> | null>(null)
+
+/** 顶栏搜索按钮点击：唤起全局搜索浮层 */
+function openGlobalSearch() {
+  globalSearchRef.value?.open()
+}
 </script>
 
 <template>
@@ -112,6 +121,11 @@ function handleMenuCommand(command: string | number | object) {
             <ul class="head-nav-right">
               <li>
                 <LangSwitch style="padding: 0 10px;" />
+              </li>
+              <li>
+                <span class="el-dropdown-link search-trigger" :title="$t('common.globalSearch.placeholder')" @click="openGlobalSearch">
+                  <el-icon class="search-icon"><Search /></el-icon>
+                </span>
               </li>
               <li>
                 <el-dropdown trigger="click" @command="handleSizeChange">
@@ -245,6 +259,9 @@ function handleMenuCommand(command: string | number | object) {
 
     <!-- 锁屏态：全屏覆盖层（非路由，锁定期间页面组件保持挂载；点击菜单直接进入，无二次确认） -->
     <LockScreen />
+
+    <!-- 全局搜索（Ctrl+K / Cmd+K 唤起或顶栏按钮，纯前端匹配已授权菜单） -->
+    <GlobalSearch ref="globalSearchRef" />
   </div>
 </template>
 
@@ -489,6 +506,10 @@ function handleMenuCommand(command: string | number | object) {
 						svg{
 							height: 20px;
 						}
+					}
+					/* 顶栏搜索按钮（el-icon 包裹，与其他触发器图标同尺寸） */
+					.search-icon {
+						font-size: 20px;
 					}
 				}
 			}

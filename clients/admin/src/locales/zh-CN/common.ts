@@ -71,4 +71,11 @@ export default {
     forgotPassword: '找回密码',
     forcePassword: '强制修改密码',
   },
+  globalSearch: {
+    placeholder: '搜索菜单、路径（Ctrl+K）',
+    empty: '未找到匹配的菜单',
+    navigate: '选择',
+    confirm: '打开',
+    shortcut: '唤起搜索',
+  },
 }
