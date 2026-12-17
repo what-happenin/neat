@@ -11,6 +11,7 @@ api/code-gen-api.ts
 api/common-api.ts
 api/config-api.ts
 api/dashboard-api.ts
+api/dict-api.ts
 api/file-asset-api.ts
 api/identity-user-api.ts
 api/job-api.ts
@@ -68,6 +69,11 @@ model/country-map-dto.ts
 model/create-file-asset-dto.ts
 model/dashboard-overview-dto.ts
 model/data-scope-mode.ts
+model/dict-data-dto.ts
+model/dict-data-req-dto.ts
+model/dict-option-dto.ts
+model/dict-type-dto.ts
+model/dict-type-req-dto.ts
 model/distribution-item-dto.ts
 model/email-config.ts
 model/enable-status.ts

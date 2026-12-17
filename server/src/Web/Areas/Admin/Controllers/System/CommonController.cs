@@ -1,7 +1,9 @@
 using Core.Extensions;
+using Contracts.Modules.System;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Collections.Concurrent;
+using Core.Constants;
 
 namespace Web.Areas.Admin.Controllers.System
 {
@@ -13,19 +15,23 @@ namespace Web.Areas.Admin.Controllers.System
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
     [Authorize]
-    public class CommonController : ControllerBase
+    public class CommonController(IDictService dictService) : ControllerBase
     {
+        private readonly IDictService _dictService = dictService;
         // Cache: EnumName -> EnumType
         private static readonly ConcurrentDictionary<string, Type> _enumTypeCache = new(StringComparer.OrdinalIgnoreCase);
         private static bool _isInitialized;
         private static readonly object _lock = new();
 
-        public CommonController()
+        /// <summary>
+        /// 枚举反射缓存初始化（幂等，首次调用执行一次；与字典服务无关，仅枚举查询用）
+        /// </summary>
+        static CommonController()
         {
-            Initialize();
+            InitializeCore();
         }
 
-        private void Initialize()
+        private static void InitializeCore()
         {
             if (_isInitialized)
             {
@@ -99,6 +105,31 @@ namespace Web.Areas.Admin.Controllers.System
                     result[trimName] = EnumExtensions.ToList(type);
                 }
             }
+            return Ok(result);
+        }
+
+        /// <summary>
+        /// 按字典类型码取选项列表（业务页下拉/标签；仅返回启用数据，按排序升序）
+        /// 示例：GET /api/admin/system/common/dict/sys_user_sex
+        /// </summary>
+        [HttpGet("dict/{typeCode}")]
+        [ProducesResponseType(typeof(List<Domain.Dtos.System.DictOptionDto>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetDict([FromRoute] string typeCode)
+        {
+            var options = await _dictService.GetOptionsAsync(typeCode);
+            return Ok(options);
+        }
+
+        /// <summary>
+        /// 按多个字典类型码批量取选项列表（逗号分隔，缺省/停用类型不到结果 key）
+        /// 示例：GET /api/admin/system/common/dict/batch?typeCodes=sys_user_sex,sys_user_status
+        /// </summary>
+        [HttpGet("dict/batch")]
+        [ProducesResponseType(typeof(Dictionary<string, List<Domain.Dtos.System.DictOptionDto>>), StatusCodes.Status200OK)]
+        public async Task<IActionResult> GetDictBatch([FromQuery] string typeCodes)
+        {
+            var result = await _dictService.GetOptionsBatchAsync(
+                typeCodes.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
             return Ok(result);
         }
     }

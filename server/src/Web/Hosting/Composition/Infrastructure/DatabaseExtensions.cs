@@ -42,6 +42,9 @@ namespace Web.Hosting.Composition
             // 4.2 业务测试角色最小权限（Dev/Finance/Support/Sales 全菜单 View + Dev 少量编辑，幂等）
             services.AddScoped<IDataSeeder, BusinessRoleClaimSeeder>(); // Order: 13
 
+            // 4.3 字典示例数据（类型/数据两级，幂等，Order: 14 在菜单/角色之后）
+            services.AddScoped<IDataSeeder, DictSeeder>();
+
             // 4. 业务模块 (Business Modules)
             services.AddScoped<IDataSeeder, NotifyTemplatesSeeder>();
 

@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 import type { DictTypeRow } from '../list.vue'
+import type { DictTypeDto, DictTypeReqDto } from '@/api/generated/system'
 import { ElMessage } from 'element-plus'
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { createApi } from '@/api/client-factory'
+import { DictApi } from '@/api/generated/system'
 import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 
 /**
- * 字典类型新增/编辑弹窗（原型阶段：直接写回父层传入的 mock roles 数组）
+ * 字典类型新增/编辑弹窗（对接 DictApi；types 仅用于编辑回显，保存走接口）
  */
 const props = withDefaults(defineProps<{
   modelValue?: boolean
@@ -21,12 +24,15 @@ const props = withDefaults(defineProps<{
 
 const emits = defineEmits<{
   'update:modelValue': [val: boolean]
-  'saved': []
+  'saved': [dto?: DictTypeDto]
 }>()
 
 const { t } = useI18n()
 const { formLabelWidth } = useFormLabelWidth()
 const formRef = ref<FormInstance | null>(null)
+const submitting = ref(false)
+
+const dictApi = createApi(DictApi)
 
 const visible = computed({
   get: () => props.modelValue,
@@ -35,7 +41,7 @@ const visible = computed({
 
 const isEdit = computed(() => props.editId > 0)
 
-/** 编辑时的源行（原型：从 mock roles 中取当前行数据回显） */
+/** 编辑时的源行（从当前页列表回显） */
 const editSource = computed<DictTypeRow | undefined>(
   () => props.types.find(x => x.id === props.editId),
 )
@@ -53,7 +59,7 @@ const dialogTitle = computed(() =>
   isEdit.value ? t('system.dict.typeDialogEdit') : t('system.dict.typeDialogAdd'),
 )
 
-/** 编码唯一校验（新增时全局唯一；编辑时排除自身） */
+/** 编码格式校验（唯一性由后端兜底：重复时返回 400 提示） */
 function validateCode(_: unknown, value: string, callback: (err?: Error) => void) {
   const kw = (value ?? '').trim()
   if (!kw) {
@@ -64,11 +70,7 @@ function validateCode(_: unknown, value: string, callback: (err?: Error) => void
     callback(new Error(t('system.dict.typeCodeUniqueTip')))
     return
   }
-  const dup = props.types.some(x => x.code === kw && x.id !== model.id)
-  if (dup)
-    callback(new Error(t('system.dict.typeCodeUniqueTip')))
-  else
-    callback()
+  callback()
 }
 
 const rules = computed(() => ({
@@ -101,35 +103,45 @@ watch(() => props.modelValue, (vis) => {
   }
 })
 
+function buildReq(): DictTypeReqDto {
+  return {
+    name: model.name.trim(),
+    code: model.code.trim(),
+    isActive: model.status === 1,
+    sortOrder: model.sortOrder,
+    description: model.description.trim() || undefined,
+  }
+}
+
 async function submitForm() {
-  if (!formRef.value)
+  if (submitting.value || !formRef.value)
     return
   const valid = await formRef.value.validate().catch(() => false)
   if (!valid)
     return
 
-  const nextId = isEdit.value
-    ? model.id
-    : Math.max(0, ...props.types.map(x => x.id)) + 1
-  const payload: DictTypeRow = {
-    id: nextId,
-    name: model.name.trim(),
-    code: model.code.trim(),
-    status: model.status,
-    description: model.description.trim() || undefined,
-    sortOrder: model.sortOrder,
+  submitting.value = true
+  try {
+    const payload = buildReq()
+    let saved: DictTypeDto
+    if (isEdit.value) {
+      await dictApi.apiAdminSystemDictsTypesIdPut(model.id, payload)
+      saved = { ...payload, id: model.id }
+    }
+    else {
+      const res = await dictApi.apiAdminSystemDictsTypesPost(payload)
+      saved = res.data
+    }
+    ElMessage.success(isEdit.value ? t('system.dict.saveSuccess') : t('system.dict.addSuccess'))
+    visible.value = false
+    emits('saved', saved)
   }
-
-  // 原型写回：编辑替换 / 新增追加
-  const idx = props.types.findIndex(x => x.id === payload.id)
-  if (idx >= 0)
-    props.types.splice(idx, 1, payload)
-  else
-    props.types.push(payload)
-
-  ElMessage.success(isEdit.value ? t('system.dict.saveSuccess') : t('system.dict.addSuccess'))
-  visible.value = false
-  emits('saved')
+  catch {
+    // 校验/重复等错误提示由 http 拦截器统一弹出
+  }
+  finally {
+    submitting.value = false
+  }
 }
 </script>
 
@@ -170,7 +182,7 @@ async function submitForm() {
       <el-button @click="visible = false">
         {{ $t('common.cancel') }}
       </el-button>
-      <el-button type="primary" @click="submitForm">
+      <el-button type="primary" :loading="submitting" @click="submitForm">
         {{ $t('common.save') }}
       </el-button>
     </template>

@@ -1,7 +1,10 @@
 <script setup lang="ts">
+import type { DictDataDto, DictTypeDto } from '@/api/generated/system'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { computed, onMounted, reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { createApi } from '@/api/client-factory'
+import { DictApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import { usePagination } from '@/composables/useListHelpers'
 import DictDataDialog from './components/DictDataDialog.vue'
@@ -10,7 +13,7 @@ import DictTypeDialog from './components/DictTypeDialog.vue'
 const { t } = useI18n()
 const { p } = usePagination()
 
-// ==================== 字典类型行 ====================
+// ==================== 字典类型行（UI 形态：status 0|1） ====================
 export interface DictTypeRow {
   id: number
   name: string
@@ -20,7 +23,7 @@ export interface DictTypeRow {
   sortOrder: number
 }
 
-// ==================== 字典数据行 ====================
+// ==================== 字典数据行（UI 形态：status 0|1） ====================
 export interface DictDataRow {
   id: number
   typeCode: string
@@ -33,46 +36,55 @@ export interface DictDataRow {
   listClass: string
 }
 
-/**
- * 原型阶段内置 mock 字典数据集（接口上线后替换为 API 调用）。
- * 说明：本次按用户确认「页面内置 mock 数据」交付，搜索/分页/增删改均在内存生效、刷新还原；
- * 数据层独立于视图，后续接真实接口只需替换本区读取与写入。
- */
-const mockTypes = reactive<DictTypeRow[]>([
-  { id: 1, name: '用户性别', code: 'sys_user_sex', status: 1, description: '用户性别字典', sortOrder: 1 },
-  { id: 2, name: '通知类型', code: 'sys_notice_type', status: 1, description: '通知类型字典', sortOrder: 2 },
-  { id: 3, name: '帐号状态', code: 'sys_user_status', status: 1, description: '用户账号状态', sortOrder: 3 },
-  { id: 4, name: '岗位类型', code: 'sys_position_type', status: 1, description: '岗位类型字典', sortOrder: 4 },
-  { id: 5, name: '学历', code: 'sys_education', status: 0, description: '学历字典（演示停用态）', sortOrder: 5 },
-  { id: 6, name: '登录方式', code: 'sys_login_type', status: 1, description: '登录类型字典', sortOrder: 6 },
-  { id: 7, name: '是否', code: 'sys_yes_no', status: 1, description: '通用是否字典', sortOrder: 7 },
-  { id: 8, name: '通用状态', code: 'sys_common_status', status: 1, description: '通用状态字典', sortOrder: 8 },
-  { id: 9, name: '菜单可见', code: 'sys_menu_visible', status: 1, description: '菜单显示/隐藏', sortOrder: 9 },
-  { id: 10, name: '文件类型', code: 'sys_file_type', status: 1, description: '文件类型字典', sortOrder: 10 },
-  { id: 11, name: '操作类型', code: 'sys_oper_type', status: 1, description: '操作日志类型', sortOrder: 11 },
-])
+/** 后端 DTO → 页面行（isActive bool → status 0|1） */
+function toTypeRow(dto: DictTypeDto): DictTypeRow {
+  return {
+    id: dto.id ?? 0,
+    name: dto.name,
+    code: dto.code,
+    status: dto.isActive ? 1 : 0,
+    description: dto.description || undefined,
+    sortOrder: dto.sortOrder ?? 0,
+  }
+}
 
-const mockData = reactive<DictDataRow[]>([
-  { id: 101, typeCode: 'sys_user_sex', label: '男', value: '0', sortOrder: 1, isDefault: true, status: 1, description: '男性', listClass: 'default' },
-  { id: 102, typeCode: 'sys_user_sex', label: '女', value: '1', sortOrder: 2, isDefault: false, status: 1, description: '女性', listClass: 'primary' },
-  { id: 103, typeCode: 'sys_user_sex', label: '未知', value: '2', sortOrder: 3, isDefault: false, status: 1, description: '未知性别', listClass: 'info' },
-  { id: 111, typeCode: 'sys_notice_type', label: '通知', value: '0', sortOrder: 1, isDefault: true, status: 1, description: '普通通知', listClass: 'primary' },
-  { id: 112, typeCode: 'sys_notice_type', label: '公告', value: '1', sortOrder: 2, isDefault: false, status: 1, description: '全站公告', listClass: 'warning' },
-  { id: 113, typeCode: 'sys_notice_type', label: '紧急', value: '2', sortOrder: 3, isDefault: false, status: 1, description: '紧急通知', listClass: 'danger' },
-  { id: 121, typeCode: 'sys_user_status', label: '正常', value: '0', sortOrder: 1, isDefault: true, status: 1, description: '正常状态', listClass: 'success' },
-  { id: 122, typeCode: 'sys_user_status', label: '停用', value: '1', sortOrder: 2, isDefault: false, status: 1, description: '停用状态', listClass: 'info' },
-  { id: 123, typeCode: 'sys_user_status', label: '锁定', value: '2', sortOrder: 3, isDefault: false, status: 1, description: '锁定状态', listClass: 'danger' },
-  { id: 124, typeCode: 'sys_user_status', label: '注销', value: '3', sortOrder: 4, isDefault: false, status: 0, description: '已注销', listClass: 'danger' },
-  { id: 131, typeCode: 'sys_position_type', label: '管理岗', value: '0', sortOrder: 1, isDefault: true, status: 1, description: '管理类岗位', listClass: 'warning' },
-  { id: 132, typeCode: 'sys_position_type', label: '技术岗', value: '1', sortOrder: 2, isDefault: false, status: 1, description: '技术类岗位', listClass: 'primary' },
-  { id: 133, typeCode: 'sys_position_type', label: '职能岗', value: '2', sortOrder: 3, isDefault: false, status: 1, description: '职能类岗位', listClass: 'info' },
-  { id: 141, typeCode: 'sys_education', label: '本科', value: '1', sortOrder: 1, isDefault: true, status: 1, description: '本科学历', listClass: 'primary' },
-])
+/** 后端 DTO → 页面行（isActive bool → status 0|1） */
+function toDataRow(dto: DictDataDto): DictDataRow {
+  return {
+    id: dto.id ?? 0,
+    typeCode: dto.typeCode,
+    label: dto.label,
+    value: dto.value,
+    sortOrder: dto.sortOrder ?? 0,
+    isDefault: dto.isDefault ?? false,
+    status: dto.isActive ? 1 : 0,
+    description: dto.description || undefined,
+    listClass: dto.listClass || 'default',
+  }
+}
+
+/** 解析 x-pagination 响应头的 totalCount */
+function parseTotal(res: { headers?: Record<string, unknown> }): number {
+  const raw = res.headers?.['x-pagination']
+  if (!raw)
+    return 0
+  try {
+    const obj = JSON.parse(String(raw)) as { totalCount?: number }
+    return obj.totalCount ?? 0
+  }
+  catch {
+    return 0
+  }
+}
+
+const dictApi = createApi(DictApi)
 
 // ==================== 状态 ====================
 const datas = reactive<{
+  typeLoading: boolean
   typeKeyword: string
   activeTypeCode: string
+  dataLoading: boolean
   dataKeyword: string
   dataStatus: number | null
   typeDialogVisible: boolean
@@ -80,8 +92,10 @@ const datas = reactive<{
   dataDialogVisible: boolean
   dataEditId: number
 }>({
+  typeLoading: false,
   typeKeyword: '',
   activeTypeCode: '',
+  dataLoading: false,
   dataKeyword: '',
   dataStatus: null,
   typeDialogVisible: false,
@@ -90,77 +104,154 @@ const datas = reactive<{
   dataEditId: 0,
 })
 
-// ==================== 左侧类型列表（搜索 + 分页 + 选中） ====================
+// ==================== 左侧类型列表（服务端搜索 + 分页） ====================
 const typePageIndex = ref(1)
 const typePageSize = 10
+const typesList = ref<DictTypeRow[]>([])
+const typeTotal = ref(0)
+// 请求序号守卫：快速搜索/翻页时丢弃过期响应，避免旧数据覆盖新数据
+let typesReqSeq = 0
 
-const filteredTypes = computed<DictTypeRow[]>(() => {
-  const kw = datas.typeKeyword.trim().toLowerCase()
-  return mockTypes
-    .filter(x => !kw || x.name.toLowerCase().includes(kw) || x.code.toLowerCase().includes(kw))
-    .slice()
-    .sort((a, b) => a.sortOrder - b.sortOrder)
-})
+const activeType = ref<DictTypeRow | null>(null)
 
-/** 当前页类型行（类型分页 10 条/页） */
-const paginatedTypes = computed<DictTypeRow[]>(() => {
-  const start = (typePageIndex.value - 1) * typePageSize
-  return filteredTypes.value.slice(start, start + typePageSize)
-})
+async function loadTypes(): Promise<void> {
+  const seq = ++typesReqSeq
+  datas.typeLoading = true
+  try {
+    const res = await dictApi.apiAdminSystemDictsTypesGet(
+      typePageIndex.value,
+      typePageSize,
+      datas.typeKeyword.trim() || undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    )
+    if (seq !== typesReqSeq)
+      return
+    typesList.value = (res.data ?? []).map(toTypeRow)
+    typeTotal.value = parseTotal(res)
+    // 同步激活类型：优先保持现有选中；选中行不在当前页（翻页/搜索过滤）时回退首个可见行；列表空则清空
+    const prevCode = datas.activeTypeCode
+    const found = typesList.value.find(r => r.code === datas.activeTypeCode)
+    if (!datas.activeTypeCode)
+      datas.activeTypeCode = typesList.value[0]?.code ?? ''
+    else if (!found && typesList.value.length > 0)
+      datas.activeTypeCode = typesList.value[0]!.code
+    else if (typesList.value.length === 0)
+      datas.activeTypeCode = ''
+    activeType.value = typesList.value.find(r => r.code === datas.activeTypeCode) ?? null
+    if (prevCode !== datas.activeTypeCode)
+      await loadData()
+  }
+  catch {
+    if (seq !== typesReqSeq)
+      return
+    typesList.value = []
+    typeTotal.value = 0
+  }
+  finally {
+    if (seq === typesReqSeq)
+      datas.typeLoading = false
+  }
+}
 
-const activeType = computed<DictTypeRow | null>(
-  () => filteredTypes.value.find(x => x.code === datas.activeTypeCode) ?? filteredTypes.value[0] ?? null,
-)
-
-function selectType(code: string) {
-  datas.activeTypeCode = code
-  datas.dataKeyword = ''
-  datas.dataStatus = null
-  p.pageIndex = 1
+function searchTypes() {
+  typePageIndex.value = 1
+  loadTypes()
 }
 
 function resetTypeFilter() {
   datas.typeKeyword = ''
   typePageIndex.value = 1
+  loadTypes()
 }
 
-/** 类型行状态切换（放入「更多」菜单） */
-function toggleTypeStatus(row: DictTypeRow) {
-  row.status = row.status === 1 ? 0 : 1
-  ElMessage.success(row.status === 1 ? t('system.dict.statusEnable') : t('system.dict.statusDisable'))
+function selectType(code: string) {
+  const found = typesList.value.find(r => r.code === code)
+  if (!found)
+    return
+  datas.activeTypeCode = code
+  activeType.value = found
+  datas.dataKeyword = ''
+  datas.dataStatus = null
+  p.pageIndex = 1
+  loadData()
 }
 
-// ==================== 右侧字典数据（搜索 + 分页） ====================
-const filteredData = computed<DictDataRow[]>(() => {
-  const code = activeType.value?.code ?? ''
-  const kw = datas.dataKeyword.trim().toLowerCase()
-  return mockData.filter((x) => {
-    if (x.typeCode !== code)
-      return false
-    if (kw && !x.label.toLowerCase().includes(kw))
-      return false
-    if (datas.dataStatus !== null && datas.dataStatus !== undefined && x.status !== datas.dataStatus)
-      return false
-    return true
-  })
-})
-
-const paginatedData = computed<DictDataRow[]>(() => {
-  const start = (p.pageIndex - 1) * p.pageSize
-  return filteredData.value.slice(start, start + p.pageSize)
-})
-
-/** 切换左侧类型时重置右侧分页 */
-function ensureDataPage() {
-  const maxPage = Math.max(1, Math.ceil(filteredData.value.length / p.pageSize))
-  if (p.pageIndex > maxPage)
-    p.pageIndex = maxPage
+/** 类型行状态切换（放入「更多」菜单，PATCH IsActive） */
+async function toggleTypeStatus(row: DictTypeRow) {
+  const next = row.status !== 1
+  try {
+    await dictApi.apiAdminSystemDictsTypesIdPatch(row.id, [{ op: 'replace', path: '/isActive', value: next }])
+    ElMessage.success(next ? t('system.dict.statusEnable') : t('system.dict.statusDisable'))
+    await loadTypes()
+  }
+  catch {
+    // 失败提示由 http 拦截器统一弹出
+  }
 }
 
-// 初始加载：默认选中第一行
-function initData() {
-  datas.activeTypeCode = activeType.value?.code ?? ''
-  ensureDataPage()
+// ==================== 右侧字典数据（服务端搜索 + 分页） ====================
+const dataList = ref<DictDataRow[]>([])
+const dataTotal = ref(0)
+// 请求序号守卫：快速切换类型/搜索时丢弃过期响应
+let dataReqSeq = 0
+
+async function loadData(): Promise<void> {
+  const seq = ++dataReqSeq
+  if (!datas.activeTypeCode) {
+    // 空态：取消旧请求的过期赋值
+    if (seq === dataReqSeq) {
+      dataList.value = []
+      dataTotal.value = 0
+    }
+    return
+  }
+  datas.dataLoading = true
+  try {
+    // Element Plus 清空 select 后值为 ''，需按 number 判定下发；非 number（null/undefined/''）一律不过滤
+    const isActive = typeof datas.dataStatus === 'number' ? datas.dataStatus === 1 : undefined
+    const res = await dictApi.apiAdminSystemDictsDataGet(
+      p.pageIndex,
+      p.pageSize,
+      datas.activeTypeCode,
+      datas.dataKeyword.trim() || undefined,
+      isActive,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    )
+    if (seq !== dataReqSeq)
+      return
+    dataList.value = (res.data ?? []).map(toDataRow)
+    dataTotal.value = parseTotal(res)
+  }
+  catch {
+    if (seq !== dataReqSeq)
+      return
+    dataList.value = []
+    dataTotal.value = 0
+  }
+  finally {
+    if (seq === dataReqSeq)
+      datas.dataLoading = false
+  }
+}
+
+function searchData() {
+  p.pageIndex = 1
+  loadData()
+}
+
+function resetDataSearch() {
+  datas.dataKeyword = ''
+  datas.dataStatus = null
+  p.pageIndex = 1
+  loadData()
 }
 
 // ==================== 类型增删改 ====================
@@ -174,17 +265,18 @@ function openTypeEdit(row: DictTypeRow) {
   datas.typeDialogVisible = true
 }
 
-function handleTypeSaved() {
-  // 新增后自动选中新类型；编辑后保持当前选中
-  ensureDataPage()
+function handleTypeSaved(dto?: DictTypeDto) {
+  // 新类型若落在当前页则自动选中；编辑保持当前选中
+  loadTypes().then(() => {
+    if (dto?.code) {
+      const found = typesList.value.find(r => r.code === dto.code)
+      if (found)
+        selectType(found.code)
+    }
+  })
 }
 
 async function deleteType(row: DictTypeRow) {
-  const hasData = mockData.some(x => x.typeCode === row.code)
-  if (hasData) {
-    ElMessage.error(t('system.dict.deleteTypeWithData'))
-    return
-  }
   const ok = await ElMessageBox.confirm(t('system.dict.confirmDeleteType'), t('common.tips'), {
     confirmButtonText: t('common.confirm'),
     cancelButtonText: t('common.cancel'),
@@ -192,10 +284,18 @@ async function deleteType(row: DictTypeRow) {
   }).then(() => true).catch(() => false)
   if (!ok)
     return
-  const idx = mockTypes.findIndex(x => x.id === row.id)
-  if (idx >= 0)
-    mockTypes.splice(idx, 1)
-  ElMessage.success(t('system.dict.deleteSuccess'))
+  try {
+    await dictApi.apiAdminSystemDictsTypesIdDelete(row.id)
+    if (datas.activeTypeCode === row.code) {
+      datas.activeTypeCode = ''
+      activeType.value = null
+    }
+    ElMessage.success(t('system.dict.deleteSuccess'))
+    await loadTypes()
+  }
+  catch {
+    // 类型下有数据时后端返回 400，拦截提示由 http 拦截器统一弹出
+  }
 }
 
 /** 类型行内「更多」菜单命令 */
@@ -224,8 +324,10 @@ function openDataEdit(row: DictDataRow) {
 }
 
 function handleDataSaved() {
-  p.pageIndex = 1
-  ensureDataPage()
+  const isAdd = datas.dataEditId === 0
+  if (isAdd)
+    p.pageIndex = 1
+  loadData()
 }
 
 async function deleteData(row: DictDataRow) {
@@ -236,10 +338,14 @@ async function deleteData(row: DictDataRow) {
   }).then(() => true).catch(() => false)
   if (!ok)
     return
-  const idx = mockData.findIndex(x => x.id === row.id)
-  if (idx >= 0)
-    mockData.splice(idx, 1)
-  ElMessage.success(t('system.dict.deleteSuccess'))
+  try {
+    await dictApi.apiAdminSystemDictsDataIdDelete(row.id)
+    ElMessage.success(t('system.dict.deleteSuccess'))
+    await loadData()
+  }
+  catch {
+    // 失败提示由 http 拦截器统一弹出
+  }
 }
 
 /** 状态标签（字典数据无 listClass 兜底 default） */
@@ -248,7 +354,7 @@ function statusTagType(status: 0 | 1): 'success' | 'info' {
 }
 
 onMounted(() => {
-  initData()
+  loadTypes()
 })
 </script>
 
@@ -268,15 +374,14 @@ onMounted(() => {
             v-model="datas.typeKeyword"
             :placeholder="$t('system.dict.typePlaceholderCode')"
             clearable
-            @input="typePageIndex = 1"
-            @keyup.enter="typePageIndex = 1"
+            @keyup.enter="searchTypes"
           />
-          <el-button icon="Search" @click="typePageIndex = 1" />
+          <el-button icon="Search" @click="searchTypes" />
           <el-button icon="RefreshLeft" @click="resetTypeFilter" />
         </div>
         <el-scrollbar class="dict-types__list">
           <div
-            v-for="row in paginatedTypes"
+            v-for="row in typesList"
             :key="row.id"
             class="dict-type-item"
             :class="{ 'is-active': activeType?.id === row.id }"
@@ -312,7 +417,7 @@ onMounted(() => {
               </template>
             </el-dropdown>
           </div>
-          <div v-if="!filteredTypes.length" class="dict-types__empty">
+          <div v-if="!typesList.length && !datas.typeLoading" class="dict-types__empty">
             {{ $t('system.dict.noTypes') }}
           </div>
         </el-scrollbar>
@@ -320,9 +425,10 @@ onMounted(() => {
           <el-pagination
             v-model:current-page="typePageIndex"
             :page-size="typePageSize"
-            :total="filteredTypes.length"
+            :total="typeTotal"
             layout="prev, pager, next, total"
             small
+            @current-change="loadTypes"
           />
         </div>
       </el-card>
@@ -348,6 +454,7 @@ onMounted(() => {
             :placeholder="$t('system.dict.dataPlaceholderLabel')"
             clearable
             class="dict-data__search-keyword"
+            @keyup.enter="searchData"
           />
           <el-select
             v-model="datas.dataStatus"
@@ -358,16 +465,16 @@ onMounted(() => {
             <el-option :label="$t('system.dict.statusEnable')" :value="1" />
             <el-option :label="$t('system.dict.statusDisable')" :value="0" />
           </el-select>
-          <el-button type="primary" icon="Search" @click="p.pageIndex = 1">
+          <el-button type="primary" icon="Search" @click="searchData">
             {{ $t('system.dict.searchQuery') }}
           </el-button>
-          <el-button icon="RefreshLeft" @click="datas.dataKeyword = ''; datas.dataStatus = null; p.pageIndex = 1">
+          <el-button icon="RefreshLeft" @click="resetDataSearch">
             {{ $t('system.dict.searchReset') }}
           </el-button>
         </div>
 
         <!-- 数据表格 -->
-        <el-table v-loading="false" :data="paginatedData" border stripe :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }">
+        <el-table v-loading="datas.dataLoading" :data="dataList" border stripe :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }">
           <el-table-column type="index" :label="$t('common.index')" width="70" align="center" :index="(i: number) => (p.pageIndex - 1) * p.pageSize + i + 1" />
           <el-table-column prop="label" :label="$t('system.dict.columnLabel')" min-width="120" show-overflow-tooltip />
           <el-table-column prop="value" :label="$t('system.dict.columnValue')" min-width="120" show-overflow-tooltip />
@@ -412,9 +519,11 @@ onMounted(() => {
           <el-pagination
             v-model:current-page="p.pageIndex"
             v-model:page-size="p.pageSize"
-            :total="filteredData.length"
+            :total="dataTotal"
             :page-sizes="[20, 30, 50]"
             layout="total, sizes, prev, pager, next, jumper"
+            @current-change="loadData"
+            @size-change="loadData"
           />
         </div>
       </el-card>
@@ -424,14 +533,14 @@ onMounted(() => {
     <DictTypeDialog
       v-model="datas.typeDialogVisible"
       :edit-id="datas.typeEditId"
-      :types="mockTypes"
+      :types="typesList"
       @saved="handleTypeSaved"
     />
     <DictDataDialog
       v-model="datas.dataDialogVisible"
       :edit-id="datas.dataEditId"
       :type-code="activeType?.code ?? ''"
-      :data-rows="mockData"
+      :data-rows="dataList"
       @saved="handleDataSaved"
     />
   </PageContainer>

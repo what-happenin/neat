@@ -1,13 +1,16 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
 import type { DictDataRow } from '../list.vue'
+import type { DictDataDto, DictDataReqDto } from '@/api/generated/system'
 import { ElMessage } from 'element-plus'
 import { computed, reactive, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { createApi } from '@/api/client-factory'
+import { DictApi } from '@/api/generated/system'
 import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 
 /**
- * 字典数据新增/编辑弹窗（原型阶段：直接写回父层传入的 mock data 数组）
+ * 字典数据新增/编辑弹窗（对接 DictApi；dataRows 仅用于编辑回显，保存走接口）
  */
 const props = withDefaults(defineProps<{
   modelValue?: boolean
@@ -23,12 +26,15 @@ const props = withDefaults(defineProps<{
 
 const emits = defineEmits<{
   'update:modelValue': [val: boolean]
-  'saved': []
+  'saved': [dto?: DictDataDto]
 }>()
 
 const { t } = useI18n()
 const { formLabelWidth } = useFormLabelWidth()
 const formRef = ref<FormInstance | null>(null)
+const submitting = ref(false)
+
+const dictApi = createApi(DictApi)
 
 const visible = computed({
   get: () => props.modelValue,
@@ -37,7 +43,7 @@ const visible = computed({
 
 const isEdit = computed(() => props.editId > 0)
 
-/** 编辑时的源行（原型：从 mock data 中取当前行数据回显） */
+/** 编辑时的源行（从当前页列表回显） */
 const editSource = computed<DictDataRow | undefined>(
   () => props.dataRows.find(x => x.id === props.editId),
 )
@@ -66,32 +72,20 @@ const dialogTitle = computed(() =>
   isEdit.value ? t('system.dict.dataDialogEdit') : t('system.dict.dataDialogAdd'),
 )
 
-/** 值唯一校验：同一类型下 label 与 value 各自唯一（编辑时排除自身） */
-function validateLabel(_: unknown, val: string, callback: (err?: Error) => void) {
-  const kw = (val ?? '').trim()
-  if (!kw) {
-    callback(new Error(t('system.dict.validateDataLabel')))
-    return
-  }
-  const dup = props.dataRows.some(x => x.typeCode === props.typeCode && x.label === kw && x.id !== model.id)
-  if (dup)
-    callback(new Error(t('system.dict.typeCodeUniqueTip')))
-  else
+/** 标签/值必填校验（同类型下唯一由后端兜底：重复时返回 400 提示） */
+function validateRequired(tipKey: string) {
+  return (_: unknown, val: string, callback: (err?: Error) => void) => {
+    const kw = (val ?? '').trim()
+    if (!kw) {
+      callback(new Error(t(tipKey)))
+      return
+    }
     callback()
+  }
 }
 
-function validateValue(_: unknown, val: string, callback: (err?: Error) => void) {
-  const kw = (val ?? '').trim()
-  if (!kw) {
-    callback(new Error(t('system.dict.validateDataValue')))
-    return
-  }
-  const dup = props.dataRows.some(x => x.typeCode === props.typeCode && x.value === kw && x.id !== model.id)
-  if (dup)
-    callback(new Error(t('system.dict.typeCodeUniqueTip')))
-  else
-    callback()
-}
+const validateLabel = validateRequired('system.dict.validateDataLabel')
+const validateValue = validateRequired('system.dict.validateDataValue')
 
 const rules = computed(() => ({
   label: [{ required: true, message: t('system.dict.validateDataLabel'), trigger: 'blur' }, { validator: validateLabel, trigger: 'blur' }],
@@ -134,38 +128,49 @@ watch(() => props.modelValue, (vis) => {
   }
 })
 
-async function submitForm() {
-  if (!formRef.value)
-    return
-  const valid = await formRef.value.validate().catch(() => false)
-  if (!valid)
-    return
-
-  const nextId = isEdit.value
-    ? model.id
-    : Math.max(0, ...props.dataRows.map(x => x.id)) + 1
-  const payload: DictDataRow = {
-    id: nextId,
+function buildReq(): DictDataReqDto {
+  return {
     typeCode: props.typeCode,
     label: model.label.trim(),
     value: model.value.trim(),
     sortOrder: model.sortOrder,
     isDefault: model.isDefault,
-    status: model.status,
+    isActive: model.status === 1,
+    // 透传列表回显的 listClass（编辑时防止静默重置为 default，DictTag 颜色依赖该字段）
+    listClass: model.listClass || 'default',
     description: model.description.trim() || undefined,
-    listClass: model.listClass,
   }
+}
 
-  // 原型写回：编辑替换 / 新增追加
-  const idx = props.dataRows.findIndex(x => x.id === payload.id)
-  if (idx >= 0)
-    props.dataRows.splice(idx, 1, payload)
-  else
-    props.dataRows.push(payload)
+async function submitForm() {
+  if (submitting.value || !formRef.value)
+    return
+  const valid = await formRef.value.validate().catch(() => false)
+  if (!valid)
+    return
 
-  ElMessage.success(isEdit.value ? t('system.dict.saveSuccess') : t('system.dict.addSuccess'))
-  visible.value = false
-  emits('saved')
+  submitting.value = true
+  try {
+    const payload = buildReq()
+    let saved: DictDataDto
+    if (isEdit.value) {
+      await dictApi.apiAdminSystemDictsDataIdPut(model.id, payload)
+      saved = { ...payload, id: model.id }
+    }
+    else {
+      const res = await dictApi.apiAdminSystemDictsDataPost(payload)
+      saved = res.data
+    }
+    ElMessage.success(isEdit.value ? t('system.dict.saveSuccess') : t('system.dict.addSuccess'))
+    visible.value = false
+    emits('saved', saved)
+  }
+  catch {
+    // 校验/重复等错误提示由 http 拦截器统一弹出
+  }
+  finally {
+    submitting.value = false
+  }
 }
 </script>
 
@@ -222,7 +227,7 @@ async function submitForm() {
       <el-button @click="visible = false">
         {{ $t('common.cancel') }}
       </el-button>
-      <el-button type="primary" @click="submitForm">
+      <el-button type="primary" :loading="submitting" @click="submitForm">
         {{ $t('common.save') }}
       </el-button>
     </template>
