@@ -37,6 +37,7 @@ export default {
   notification_inbox: '我的消息',
   jobs: '异步作业',
   jobs_item: '异步作业详情',
+  sys_timer_task: '定时任务',
   file_list: '文件资产',
   openapi_client: '开放应用',
   area: '地区管理',

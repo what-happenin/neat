@@ -37,6 +37,7 @@ export default {
   notification_inbox: 'My Messages',
   jobs: 'Jobs',
   jobs_item: 'Job Details',
+  sys_timer_task: 'Scheduled Tasks',
   file_list: 'File Assets',
   openapi_client: 'Open API Clients',
   area: 'Regions',

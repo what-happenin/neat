@@ -92,6 +92,10 @@ namespace DataAccess.Seeders.System
             // 隐藏菜单「异步作业详情」：仅注册路由不显示（列表"详情"跳转 /system/jobs/item/:id 用，避免 404），对应 pages/system/jobs/item.vue
             jobs.AddChild(new MenuNode(8601, "异步作业详情", "jobs_item", Permissions.System.Job.View, "/system/jobs/item/:id", "AlarmClock", "system/jobs/item.vue", "/system/jobs/item/:id", "Job", "show") { IsHidden = true, SortOrder = 100 });
             root.AddChild(jobs);
+            // 定时任务：自研任务管理页面（周期任务配置 + 每任务执行日志/统计）。
+            // 权限复用 system:devtool:hangfire（SuperAdmin 直通；Auditor 自动种仅收集 :view 结尾码，不会拿到此菜单）；
+            // 列表页 list.vue（搜索/编辑/删除/启停/执行日志/执行统计弹框），组件路径对应 pages/system/tasks/。
+            root.AddChild(new MenuNode(867, "定时任务", "sys_timer_task", "system:devtool:hangfire", "/system/tasks/list", "Timer", "system/tasks/list.vue", "/system/tasks/list", "TimerTask", "show") { SortOrder = 960 });
             root.AddChild(new MenuNode(861, "文件资产", "file_list", Permissions.System.FileAsset.View, "/system/file/list", "FolderOpened", "system/file/list.vue", "/system/file/list", "FileAsset", "show,view,delete") { SortOrder = 500 });
             root.AddChild(new MenuNode(862, "开放应用", "openapi_client", Permissions.OpenApi.Client.View, "/system/openapi-client/list", "Grid", "system/openapi-client/list.vue", "/system/openapi-client/list", "OpenApiClient", "show,view,add,edit,delete") { SortOrder = 600 });
             var area = new MenuNode(863, "地区管理", "area", Permissions.System.Area.View, "/system/area/list", "Location", "system/area/list.vue", "/system/area/list", "Area", "show,view,add,edit,delete") { SortOrder = 700 };
