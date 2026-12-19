@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-// 消息中心 · 原型页：公告 / 站内信双 tab，写死数据见 data.ts，不对接后端
+// 消息中心 · 原型页：公告 / 站内信双 tab + 未读治理（全部已读/仅未读/免打扰/长按操作）+ tabbar 角标
+// 数据写死见 data.ts，不对接后端；未读状态为内存态，刷新还原
 import type { IAnnouncement, IUserMessage } from './data'
 import {
   announcements,
@@ -9,6 +10,7 @@ import {
   userMessages,
 } from './data'
 import ListSkeleton from '@/components/ListSkeleton.vue'
+import { tabbarList, tabbarStore } from '@/tabbar/store'
 
 definePage({
   style: {
@@ -24,11 +26,11 @@ const activeTab = ref<'announcement' | 'message'>('announcement')
 const skeletonLoading = ref(true)
 
 onLoad(() => {
-  // 1200ms 足够演示骨架屏，又不明显拖慢真实加载观感
   setTimeout(() => {
     skeletonLoading.value = false
     loadAnnouncements()
     loadMessages()
+    syncBadge()
   }, 1200)
 })
 
@@ -37,11 +39,19 @@ const annList = ref<IAnnouncement[]>([])
 const annPage = ref(1)
 const annFinished = computed(() => annList.value.length >= announcements.length)
 
-// ---- 站内信列表（分页切片 + 未读内存态） ----
+// ---- 站内信：工作副本（内存态：已读/删除/免打扰作用于此，刷新还原） ----
+const msgSource = ref<IUserMessage[]>(userMessages.map(item => ({ ...item })))
 const msgList = ref<IUserMessage[]>([])
 const msgPage = ref(1)
-const msgFinished = computed(() => msgList.value.length >= userMessages.length)
-const unread = computed(() => unreadMessageCount(msgList.value))
+const msgFinished = computed(() => msgList.value.length >= msgSource.value.length)
+const unread = computed(() => unreadMessageCount(msgSource.value))
+
+// ---- 未读治理状态 ----
+const unreadOnly = ref(false)
+const dndOn = ref(false)
+const filteredMsgList = computed(() =>
+  unreadOnly.value ? msgList.value.filter(item => !item.read) : msgList.value,
+)
 
 function loadAnnouncements(reset = false) {
   if (reset) {
@@ -59,8 +69,8 @@ function loadMessages(reset = false) {
     msgPage.value = 1
     msgList.value = []
   }
-  const next = userMessages.map(item => ({ ...item })).slice(0, msgPage.value * PAGE_SIZE)
-  msgList.value = next
+  // 切片与 msgSource 共享对象引用，已读/删除全局一致
+  msgList.value = msgSource.value.slice(0, msgPage.value * PAGE_SIZE)
   if (!msgFinished.value)
     msgPage.value += 1
 }
@@ -77,6 +87,48 @@ function readMessage(item: IUserMessage) {
     uni.showToast({ title: '已读', icon: 'none' })
   }
 }
+
+// ---- 未读治理操作 ----
+function markAllRead() {
+  msgSource.value.forEach((item) => {
+    item.read = true
+  })
+  uni.showToast({ title: '已全部标为已读', icon: 'none' })
+}
+
+function deleteMessage(item: IUserMessage) {
+  msgSource.value = msgSource.value.filter(m => m.id !== item.id)
+  const maxPage = Math.max(1, Math.ceil(msgSource.value.length / PAGE_SIZE))
+  if (msgPage.value > maxPage)
+    msgPage.value = maxPage
+  msgList.value = msgSource.value.slice(0, msgPage.value * PAGE_SIZE)
+}
+
+function onMsgLongPress(item: IUserMessage) {
+  uni.showActionSheet({
+    itemList: item.read ? ['删除'] : ['标记已读', '删除'],
+    success: (res) => {
+      if ((item.read && res.tapIndex === 0) || (!item.read && res.tapIndex === 1)) {
+        deleteMessage(item)
+        uni.showToast({ title: '已删除', icon: 'none' })
+      }
+      else if (!item.read && res.tapIndex === 0) {
+        readMessage(item)
+      }
+    },
+  })
+}
+
+// ---- tabbar 角标联动（未读数，免打扰时不展示） ----
+function syncBadge() {
+  const idx = tabbarList.value.findIndex(i => i.pagePath.startsWith('/pages/message/index'))
+  if (idx === -1)
+    return
+  // 0 为假值，TabbarItem 不渲染角标
+  tabbarStore.setTabbarItemBadge(idx, !dndOn.value && unread.value > 0 ? unread.value : 0)
+}
+
+watch(() => [unread.value, dndOn.value] as const, syncBadge)
 
 function onReachBottom() {
   if (activeTab.value === 'announcement') {
@@ -120,7 +172,7 @@ function onPullDownRefresh() {
       </view>
     </view>
 
-    <!-- T8 列表骨架屏：模拟首次加载 500ms 后切入真实列表 -->
+    <!-- T8 列表骨架屏：模拟首次加载后切入真实列表 -->
     <ListSkeleton v-if="skeletonLoading" :rows="5" avatar />
 
     <!-- 公告列表 -->
@@ -149,33 +201,70 @@ function onPullDownRefresh() {
       </view>
     </view>
 
-    <!-- 站内信列表 -->
+    <!-- 站内信列表（未读治理） -->
     <view v-else class="message-list">
-      <view
-        v-for="item in msgList"
-        :key="item.id"
-        class="msg-cell"
-        @click="readMessage(item)"
-      >
-        <view class="msg-dot" :class="{ 'is-read': item.read }" />
-        <view class="msg-body">
-          <view class="msg-title">
-            <text class="msg-type" :class="`is-${item.type}`">
-              {{ messageTypeLabel[item.type] }}
-            </text>
-            <text class="msg-title-text">{{ item.title }}</text>
+      <view class="msg-toolbar">
+        <view class="msg-filter">
+          <view
+            class="msg-filter-item"
+            :class="{ 'is-active': !unreadOnly }"
+            @click="unreadOnly = false"
+          >
+            全部
           </view>
-          <view class="msg-time">
-            {{ item.sendTime }}
+          <view
+            class="msg-filter-item"
+            :class="{ 'is-active': unreadOnly }"
+            @click="unreadOnly = true"
+          >
+            仅未读
           </view>
         </view>
-        <text class="msg-arrow">›</text>
+        <view class="msg-toolbar-right">
+          <view class="msg-mark-all" @click="markAllRead">
+            全部已读
+          </view>
+          <view class="msg-dnd">
+            <text class="msg-dnd-text">免打扰</text>
+            <wd-switch
+              v-model="dndOn"
+              size="18px"
+            />
+          </view>
+        </view>
       </view>
 
-      <view class="message-more">
-        <text v-if="msgFinished">— 没有更多消息 —</text>
-        <text v-else>加载中…</text>
+      <view v-if="filteredMsgList.length === 0" class="msg-empty">
+        该分类下暂无消息
       </view>
+      <template v-else>
+        <view
+          v-for="item in filteredMsgList"
+          :key="item.id"
+          class="msg-cell"
+          @click="readMessage(item)"
+          @longpress="onMsgLongPress(item)"
+        >
+          <view class="msg-dot" :class="{ 'is-read': item.read }" />
+          <view class="msg-body">
+            <view class="msg-title">
+              <text class="msg-type" :class="`is-${item.type}`">
+                {{ messageTypeLabel[item.type] }}
+              </text>
+              <text class="msg-title-text">{{ item.title }}</text>
+            </view>
+            <view class="msg-time">
+              {{ item.sendTime }}
+            </view>
+          </view>
+          <text class="msg-arrow">›</text>
+        </view>
+
+        <view class="message-more">
+          <text v-if="msgFinished">— 没有更多消息 —</text>
+          <text v-else>加载中…</text>
+        </view>
+      </template>
     </view>
   </view>
 </template>
@@ -284,6 +373,62 @@ function onPullDownRefresh() {
     margin-left: 24rpx;
   }
 
+  /* 未读治理工具条 */
+  .msg-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20rpx;
+    border-radius: 16rpx;
+    padding: 14rpx 20rpx;
+    background-color: #fff;
+    box-shadow: 0 4rpx 16rpx rgb(0 0 0 / 4%);
+  }
+
+  .msg-filter {
+    display: flex;
+    border-radius: 999rpx;
+    padding: 4rpx;
+    background-color: #f7f8fa;
+  }
+
+  .msg-filter-item {
+    padding: 8rpx 30rpx;
+    border-radius: 999rpx;
+    font-size: 24rpx;
+    color: #666;
+    transition: all 0.2s;
+
+    &.is-active {
+      background-color: #fff;
+      box-shadow: 0 2rpx 8rpx rgb(0 0 0 / 6%);
+      font-weight: 500;
+      color: var(--wot-color-theme, #1c1c1c);
+    }
+  }
+
+  .msg-toolbar-right {
+    display: flex;
+    align-items: center;
+    gap: 28rpx;
+  }
+
+  .msg-mark-all {
+    font-size: 24rpx;
+    color: var(--wot-color-theme, #1c1c1c);
+  }
+
+  .msg-dnd {
+    display: flex;
+    align-items: center;
+    gap: 8rpx;
+  }
+
+  .msg-dnd-text {
+    font-size: 22rpx;
+    color: #999;
+  }
+
   /* 站内信 cell */
   .msg-cell {
     display: flex;
@@ -292,6 +437,7 @@ function onPullDownRefresh() {
     border-radius: 20rpx;
     padding: 28rpx;
     background-color: #fff;
+    box-shadow: 0 4rpx 16rpx rgb(0 0 0 / 4%);
   }
 
   .msg-dot {
@@ -359,6 +505,13 @@ function onPullDownRefresh() {
     margin-left: 16rpx;
     font-size: 36rpx;
     color: #c8c9cc;
+  }
+
+  .msg-empty {
+    padding: 120rpx 0;
+    font-size: 26rpx;
+    color: #c0c4cc;
+    text-align: center;
   }
 
   .message-more {

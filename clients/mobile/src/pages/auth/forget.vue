@@ -1,12 +1,8 @@
 <script lang="ts" setup>
-// 忘记密码 · 原型（验证码模拟发送，重置成功不落库，数据写死见 data.ts）
+// 忘记密码 · 原型（T5 改版）：两步流程 — ①验证身份（账号+验证码）→ ②设置新密码
+// 验证码模拟发送，重置成功不落库；数据写死见 data.ts，不对接后端
 import { LOGIN_PAGE } from '@/router/config'
-import {
-
-  mockSendCode,
-  validateForget,
-} from './data'
-import type { IForgetFormMock } from './data'
+import { mockSendCode } from './data'
 
 definePage({
   style: {
@@ -14,13 +10,11 @@ definePage({
   },
 })
 
-const form = ref<IForgetFormMock>({
-  username: '',
-  code: '',
-  password: '',
-  confirmPassword: '',
-})
-const loading = ref(false)
+const step = ref<1 | 2>(1)
+
+// ---- 第一步：验证身份 ----
+const account = ref('')
+const code = ref('')
 const countdown = ref(0)
 let timer: ReturnType<typeof setInterval> | undefined
 
@@ -41,37 +35,58 @@ function startCountdown() {
 }
 
 function handleSendCode() {
-  if (!form.value.username?.trim()) {
+  if (!account.value.trim()) {
     uni.showToast({ title: '请先输入账号', icon: 'none' })
     return
   }
   if (countdown.value > 0)
     return
-
-  mockSendCode(form.value.username)
-  uni.showToast({ title: '验证码已发送（原型演示）', icon: 'success' })
+  mockSendCode(account.value)
+  uni.showToast({ title: '验证码已发送', icon: 'success' })
   startCountdown()
 }
 
-function handleReset() {
-  const error = validateForget(form.value)
-  if (error) {
-    uni.showToast({ title: error, icon: 'none' })
+function handleVerify() {
+  if (!account.value.trim()) {
+    uni.showToast({ title: '请输入账号', icon: 'none' })
     return
   }
+  if (!code.value.trim()) {
+    uni.showToast({ title: '请输入验证码', icon: 'none' })
+    return
+  }
+  // 校验通过 → 进入第二步
+  step.value = 2
+}
 
+// ---- 第二步：设置新密码 ----
+const password = ref('')
+const confirmPassword = ref('')
+const loading = ref(false)
+
+function handleReset() {
+  if (!password.value.trim()) {
+    uni.showToast({ title: '请输入新密码', icon: 'none' })
+    return
+  }
+  if (password.value.length < 6) {
+    uni.showToast({ title: '新密码长度至少 6 位', icon: 'none' })
+    return
+  }
+  if (password.value !== confirmPassword.value) {
+    uni.showToast({ title: '两次输入的新密码不一致', icon: 'none' })
+    return
+  }
   loading.value = true
   setTimeout(() => {
     loading.value = false
     uni.showToast({ title: '密码重置成功', icon: 'success' })
     setTimeout(() => {
       const pages = getCurrentPages()
-      if (pages.length > 1) {
+      if (pages.length > 1)
         uni.navigateBack()
-      }
-      else {
+      else
         uni.reLaunch({ url: LOGIN_PAGE })
-      }
     }, 300)
   }, 400)
 }
@@ -84,18 +99,29 @@ function handleReset() {
         重置密码
       </view>
       <view class="forget-desc">
-        通过账号验证后设置新密码
+        {{ step === 1 ? '验证身份后设置新密码' : '验证通过，请设置新密码' }}
+      </view>
+      <!-- 步骤指示 -->
+      <view class="forget-steps">
+        <view class="forget-step" :class="{ 'is-active': step === 1 }">
+          1 验证身份
+        </view>
+        <view class="forget-step-line" />
+        <view class="forget-step" :class="{ 'is-active': step === 2 }">
+          2 设置新密码
+        </view>
       </view>
     </view>
 
-    <view class="forget-card">
+    <!-- 第一步：验证身份 -->
+    <view v-if="step === 1" class="forget-card">
       <view class="forget-field">
         <view class="forget-label">
           账号
         </view>
         <wd-input
-          v-model="form.username"
-          placeholder="请输入登录账号"
+          v-model="account"
+          placeholder="请输入登录账号 / 手机号"
           clearable
         />
       </view>
@@ -106,7 +132,7 @@ function handleReset() {
         </view>
         <view class="forget-code-row">
           <wd-input
-            v-model="form.code"
+            v-model="code"
             class="forget-code-input"
             placeholder="请输入验证码"
             clearable
@@ -123,13 +149,29 @@ function handleReset() {
         </view>
       </view>
 
+      <wd-button
+        round block
+        type="primary"
+        size="large"
+        @click="handleVerify"
+      >
+        下一步
+      </wd-button>
+    </view>
+
+    <!-- 第二步：设置新密码 -->
+    <view v-else class="forget-card">
+      <view class="forget-account-tip">
+        账号：{{ account }}
+      </view>
+
       <view class="forget-field">
         <view class="forget-label">
           新密码
         </view>
         <wd-input
-          v-model="form.password"
-          placeholder="请输入新密码"
+          v-model="password"
+          placeholder="至少 6 位"
           show-password
           clearable
         />
@@ -140,7 +182,7 @@ function handleReset() {
           确认新密码
         </view>
         <wd-input
-          v-model="form.confirmPassword"
+          v-model="confirmPassword"
           placeholder="请再次输入新密码"
           show-password
           clearable
@@ -148,16 +190,18 @@ function handleReset() {
       </view>
 
       <wd-button
-        class="forget-btn"
-
         round block
         type="primary"
         size="large"
         :loading="loading"
         @click="handleReset"
       >
-        重置密码
+        完成重置
       </wd-button>
+
+      <view class="forget-back" @click="step = 1">
+        ‹ 返回上一步
+      </view>
     </view>
   </view>
 </template>
@@ -170,7 +214,7 @@ function handleReset() {
 }
 
 .forget-header {
-  padding: 96rpx 64rpx 64rpx;
+  padding: 96rpx 64rpx 40rpx;
 
   .forget-title {
     font-size: 48rpx;
@@ -182,6 +226,31 @@ function handleReset() {
     margin-top: 16rpx;
     font-size: 26rpx;
     color: #999;
+  }
+
+  .forget-steps {
+    margin-top: 36rpx;
+    display: flex;
+    align-items: center;
+
+    .forget-step {
+      display: flex;
+      align-items: center;
+      font-size: 24rpx;
+      color: #999;
+
+      &.is-active {
+        font-weight: 600;
+        color: var(--wot-color-theme, #1c1c1c);
+      }
+    }
+
+    .forget-step-line {
+      flex: 1;
+      height: 2rpx;
+      margin: 0 20rpx;
+      background-color: #dcdfe6;
+    }
   }
 }
 
@@ -221,7 +290,19 @@ function handleReset() {
   }
 }
 
-.forget-btn {
-  margin-top: 48rpx;
+.forget-account-tip {
+  margin-bottom: 8rpx;
+  padding: 20rpx 24rpx;
+  border-radius: 12rpx;
+  background-color: #f7f8fa;
+  font-size: 24rpx;
+  color: #666;
+}
+
+.forget-back {
+  margin-top: 32rpx;
+  font-size: 26rpx;
+  color: var(--wot-color-theme, #1c1c1c);
+  text-align: center;
 }
 </style>

@@ -31,15 +31,15 @@ export const noticeList: IAnnouncement[] = announcements.slice(0, 2)
 
 /** 快捷功能入口 */
 export const quickEntries: IQuickEntry[] = [
-  { key: 'dashboard', title: '工作台', desc: '数据看板', icon: 'i-carbon-dashboard', target: '/pages/dashboard/index', isTab: false },
   { key: 'message', title: '消息中心', desc: '公告与站内信', icon: 'i-carbon-notification', target: '/pages/message/index', isTab: true },
   { key: 'profile', title: '个人中心', desc: '资料与设置', icon: 'i-carbon-user', target: '/pages/me/me', isTab: true },
   { key: 'settings', title: '设置', desc: '账号与偏好', icon: 'i-carbon-settings', target: '/pages/settings/index', isTab: false },
+  { key: 'feedback', title: '意见反馈', desc: '建议与问题', icon: 'i-carbon-help', target: '/pages/feedback/index', isTab: false },
 ]
 
 /** 最新动态列表 */
 export const feedList: IFeedItem[] = [
-  { id: 1, title: '移动端原型（v0.1）已上线，覆盖登录 / 消息 / 个人中心', time: '2026-12-19 09:30', source: '平台公告', annId: 1 },
+  { id: 1, title: '移动端（v0.1）已上线，覆盖登录 / 消息 / 个人中心', time: '2026-12-19 09:30', source: '平台公告', annId: 1 },
   { id: 2, title: '「定时任务」执行统计看板已部署至管理端', time: '2026-12-17 14:20', source: '运维中心' },
   { id: 3, title: '12 月安全巡检完成，未发现中高危问题', time: '2026-12-16 10:00', source: '安全中心' },
   { id: 4, title: '跨端脚手架（uni-app + wot-ui）内部沉淀文档已归档', time: '2026-12-15 09:00', source: '技术中心' },

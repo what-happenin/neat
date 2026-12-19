@@ -30,7 +30,7 @@ const images = ref<ILocalFile[]>([])
 
 function chooseImages() {
   if (images.value.length >= 3) {
-    uni.showToast({ title: '最多 3 张（演示）', icon: 'none' })
+    uni.showToast({ title: '最多选择 3 张', icon: 'none' })
     return
   }
   uni.chooseImage({
@@ -62,7 +62,7 @@ function handleSubmit() {
     uni.showToast({ title: '请填写反馈描述', icon: 'none' })
     return
   }
-  uni.showToast({ title: '提交成功（原型演示）', icon: 'success' })
+  uni.showToast({ title: '提交成功', icon: 'success' })
   setTimeout(() => {
     uni.navigateBack()
   }, 500)
@@ -151,10 +151,6 @@ function handleSubmit() {
     >
       提交反馈
     </wd-button>
-
-    <view class="fb-tip">
-      所有反馈仅作原型演示，不对接后端
-    </view>
   </view>
 </template>
 
@@ -248,13 +244,5 @@ function handleSubmit() {
 
 .fb-submit {
   margin-top: 8rpx;
-}
-
-.fb-tip {
-  margin-top: 24rpx;
-  margin-bottom: calc(24rpx + env(safe-area-inset-bottom));
-  font-size: 22rpx;
-  color: #c0c4cc;
-  text-align: center;
 }
 </style>

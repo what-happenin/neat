@@ -1,5 +1,10 @@
 import type { Preset } from 'unocss'
 import { FileSystemIconLoader } from '@iconify/utils/lib/loader/node-loaders'
+// 显式引入 carbon 图标集：Windows + pnpm 下 presetIcons 的自动探测走 lstat（不跟随 junction）
+// 会加载失败（历史日志一直报 failed to load icon "carbon-*"），注册进 collections 直接绕过文件解析
+import { icons as carbonIcons } from '@iconify-json/carbon'
+// 品牌图标集（微信/QQ/Apple 等），用于第三方登录等品牌场景
+import { icons as simpleBrandIcons } from '@iconify-json/simple-icons'
 
 // https://www.npmjs.com/package/@uni-helper/unocss-preset-uni
 import { presetUni } from '@uni-helper/unocss-preset-uni'
@@ -25,6 +30,10 @@ export default defineConfig({
         'vertical-align': 'middle',
       },
       collections: {
+        // 显式注册 carbon 集合，避免 Windows/pnpm junction 下自动探测失败
+        'carbon': () => carbonIcons,
+        // 品牌图标（simple-icons）
+        'simple-icons': () => simpleBrandIcons,
         // 注册本地 SVG 图标集合, 从本地文件系统加载图标
         // 在 './src/static/my-icons' 目录下的所有 svg 文件将被注册为图标，
         // my-icons 是图标集合名称，使用 `i-my-icons-图标名` 调用
@@ -85,6 +94,7 @@ export default defineConfig({
     'i-carbon-task',
     'i-carbon-qr-code',
     'i-carbon-security',
+    'i-carbon-help',
     'i-carbon-ibm-watson-language-translator',
     'i-carbon-menu',
   ],

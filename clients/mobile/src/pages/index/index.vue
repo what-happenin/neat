@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 // 首页 · 原型页：问候 + 公告头条 + 快捷入口 + 最新动态，写死数据见 data.ts，不对接后端
-import { storeToRefs } from 'pinia'
+import type { IUserInfoRes } from '@/api/types/login'
 import dayjs from 'dayjs'
 import { useUserStore } from '@/store/user'
 import type { IQuickEntry } from './data'
@@ -20,10 +20,11 @@ definePage({
 })
 
 const userStore = useUserStore()
-const { userInfo } = storeToRefs(userStore)
 
 const greeting = computed(() => {
-  const nickname = userInfo.value.nickname
+  // pinia 2.0.36 的 $state 在编辑器 tsserver 下会把 state ref 误判为嵌套 ref（vue-tsc 正常），
+  // 显式断言为 IUserInfoRes 让两端类型一致；computed 内读取保持响应式
+  const nickname = (userStore.$state.userInfo as unknown as IUserInfoRes)?.nickname
   return nickname ? `你好，${nickname}` : '你好，访客'
 })
 
@@ -61,7 +62,7 @@ function goFeed(item: { annId?: number }) {
     uni.navigateTo({ url: `/pages/message/detail?id=${item.annId}` })
   }
   else {
-    uni.showToast({ title: '原型演示', icon: 'none' })
+    uni.showToast({ title: '详情即将开放', icon: 'none' })
   }
 }
 </script>

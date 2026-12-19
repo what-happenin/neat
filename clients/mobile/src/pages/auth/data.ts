@@ -27,7 +27,7 @@ export interface IForgetFormMock {
 /** 演示账号（原型只做"非空即可进入"校验，不校验账号存在性；这里供界面提示用） */
 export const demoAccounts = [
   { username: 'admin', password: '123456', nickname: '管理员' },
-  { username: 'user', password: '123456', nickname: '演示用户' },
+  { username: 'user', password: '123456', nickname: '体验用户' },
 ] as const
 
 /** 表单校验规则（原型：非空即可 + 密码一致性） */
@@ -88,9 +88,47 @@ export function validateForget(form: IForgetFormMock): string {
   return ''
 }
 
+/** 手机号验证码登录表单 */
+export interface ISmsLoginFormMock {
+  phone: string
+  code: string
+}
+
 /**
- * 模拟登录：任意非空账号即可进入，返回写死的 token
- * expiresIn 给 7 天，保证刷新页面后仍是"已登录"演示态（不接后端）
+ * 校验短信登录表单
+ */
+export function validateSmsLogin(form: ISmsLoginFormMock): string {
+  if (!form.phone?.trim())
+    return '请输入手机号'
+  if (!/^1\d{10}$/.test(form.phone.trim()))
+    return '手机号格式不正确'
+  if (!form.code?.trim())
+    return '请输入验证码'
+  return ''
+}
+
+/**
+ * 模拟登录：任意手机号 + 任意验证码即可进入，返回写死的 token
+ */
+export function mockSmsLogin(_form: ISmsLoginFormMock): IAuthLoginRes {
+  return { token: 'mock-prototype-token', expiresIn: 604800 }
+}
+
+/** 模拟短信登录后的用户信息（昵称取手机尾号） */
+export function mockSmsUserInfo(form: ISmsLoginFormMock): IUserInfoRes {
+  const phone = form.phone.trim()
+  return {
+    userId: 1,
+    username: phone,
+    nickname: `用户${phone.slice(-4)}`,
+    avatar: '',
+    phone,
+  }
+}
+
+/**
+ * 模拟登录：任意非空账号即可进入，返回写死的 token。
+ * expiresIn 给 7 天，保证刷新页面后仍是"已登录"演示态（不接后端）。
  */
 export function mockLogin(_form: ILoginFormMock): IAuthLoginRes {
   // 模拟网络延迟，形成 loading 演示

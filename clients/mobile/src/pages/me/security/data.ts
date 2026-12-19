@@ -1,4 +1,17 @@
-// 账号安全原型数据（写死，不对接后端）
+// 账号安全数据（本地体验态，不对接后端）
+
+/** 安全中心：等级与得分 */
+export interface ISecurityLevel {
+  level: string
+  score: number
+  suggestion: string
+}
+
+export const securityLevel: ISecurityLevel = {
+  level: '中',
+  score: 65,
+  suggestion: '绑定手机并开启登录保护，可提升账号安全等级',
+}
 
 /** 账号绑定项 */
 export interface IBindItem {
@@ -11,6 +24,19 @@ export interface IBindItem {
 export const bindItems: IBindItem[] = [
   { key: 'mobile', label: '手机号', value: '138****8000', bound: true },
   { key: 'email', label: '邮箱', value: '未绑定', bound: false },
+]
+
+/** 安全验证开关 */
+export interface ISecuritySwitch {
+  key: string
+  title: string
+  desc: string
+  enabled: boolean
+}
+
+export const securitySwitches: ISecuritySwitch[] = [
+  { key: 'loginProtect', title: '登录保护', desc: '异地登录需短信验证', enabled: true },
+  { key: 'doubleVerify', title: '双重验证', desc: '登录时需短信验证码', enabled: false },
 ]
 
 /** 登录设备 */

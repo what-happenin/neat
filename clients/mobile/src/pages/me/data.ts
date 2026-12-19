@@ -13,20 +13,35 @@ export interface IMeMenu {
   isTab?: boolean
 }
 
-/** 个人中心菜单列表 */
-export const menuList: IMeMenu[] = [
-  { key: 'message', title: '消息中心', desc: '公告与站内信', icon: 'i-carbon-notification', target: '/pages/message/index', isTab: true },
-  { key: 'announcement', title: '公告', desc: '查看系统公告与发文', icon: 'i-carbon-bullhorn', target: '/pages/message/index', isTab: true },
-  { key: 'security', title: '账号安全', desc: '密码与登录设备', icon: 'i-carbon-security', target: '/pages/me/security/index' },
-  { key: 'settings', title: '设置', desc: '通知与偏好', icon: 'i-carbon-settings', target: '/pages/settings/index' },
-  { key: 'about', title: '关于', desc: '版本与说明', icon: 'i-carbon-information', target: '/pages/about/index' },
+/** 菜单按组分（T3：对齐成熟 App 分组） */
+export interface IMeMenuGroup {
+  title?: string
+  items: IMeMenu[]
+}
+
+export const menuGroups: IMeMenuGroup[] = [
+  {
+    title: '工作与消息',
+    items: [
+      { key: 'message', title: '消息中心', desc: '公告与站内信', icon: 'i-carbon-notification', target: '/pages/message/index', isTab: true },
+      { key: 'announcement', title: '公告', desc: '查看系统公告与发文', icon: 'i-carbon-bullhorn', target: '/pages/message/index', isTab: true },
+    ],
+  },
+  {
+    // 账号安全已收敛到设置页（第三批决策：只放设置）
+    title: '通用',
+    items: [
+      { key: 'settings', title: '设置', desc: '账号与偏好', icon: 'i-carbon-settings', target: '/pages/settings/index' },
+      { key: 'about', title: '关于', desc: '版本与说明', icon: 'i-carbon-information', target: '/pages/about/index' },
+    ],
+  },
 ]
 
 /** 原型版本信息（关于页用） */
 export const appInfo = {
   name: '简序 Neat',
   version: 'v0.1.0',
-  description: 'neat 移动端原型，基于 uni-app Vue3 + wot-ui v2 构建，数据为写死演示、不对接后端。',
+  description: '简序（Neat）企业数字化工作台的移动端客户端，跨端统一体验。',
   techStack: [
     '跨端框架：uni-app（Vue3）',
     'UI 组件库：wot-ui v2',

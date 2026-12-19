@@ -48,7 +48,7 @@ export interface IDashEntry {
 export const dashEntries: IDashEntry[] = [
   { key: 'task', title: '任务中心', desc: '全部任务列表', icon: 'i-carbon-task', target: '/pages/task/list' },
   { key: 'message', title: '消息中心', desc: '公告与站内信', icon: 'i-carbon-notification', target: '/pages/message/index', isTab: true },
-  { key: 'qrcode', title: '扫码', desc: '二维码演示', icon: 'i-carbon-qr-code' },
+  { key: 'qrcode', title: '扫码', desc: '扫码与二维码', icon: 'i-carbon-qr-code' },
 ]
 
 /** 待办/最近更新（点击进任务中心） */

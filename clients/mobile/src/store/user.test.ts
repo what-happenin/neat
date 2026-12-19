@@ -7,12 +7,12 @@ vi.mock('@/api/login', () => ({
 }))
 
 describe('useUserStore', () => {
-  it('初始状态：userId 为 -1，username 为空，avatar 为默认头像', () => {
+  it('初始状态：userId 为 -1，username 为空，avatar 为空（首字占位由组件处理）', () => {
     const store = useUserStore()
     expect(store.userInfo.userId).toBe(-1)
     expect(store.userInfo.username).toBe('')
     expect(store.userInfo.nickname).toBe('')
-    expect(store.userInfo.avatar).toBe('/static/images/default-avatar.png')
+    expect(store.userInfo.avatar).toBe('')
   })
 
   it('setUserInfo：正确更新用户信息', () => {
@@ -28,7 +28,7 @@ describe('useUserStore', () => {
     expect(store.userInfo.avatar).toBe('https://example.com/avatar.png')
   })
 
-  it('setUserInfo：avatar 为空字符串时使用默认头像', () => {
+  it('setUserInfo：avatar 为空字符串时保持为空（占位由组件渲染）', () => {
     const store = useUserStore()
     store.setUserInfo({
       userId: 2,
@@ -36,7 +36,7 @@ describe('useUserStore', () => {
       nickname: 'User2',
       avatar: '',
     })
-    expect(store.userInfo.avatar).toBe('/static/images/default-avatar.png')
+    expect(store.userInfo.avatar).toBe('')
   })
 
   it('setUserAvatar：正确更新头像', () => {

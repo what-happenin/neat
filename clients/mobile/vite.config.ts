@@ -160,8 +160,11 @@ export default defineConfig(({ command, mode }) => {
         },
       ),
       syncManifestPlugin(),
+      // Eruda 移动端调试控制台（右下角浮标）。原型演示默认关闭；
+      // 需要真机调试时可改为下方注释里的开启条件
       vitePluginEruda({
-        open: UNI_PLATFORM === 'h5' && mode === 'development',
+        open: false,
+        // open: UNI_PLATFORM === 'h5' && mode === 'development',
       }),
       // 自动打开开发者工具插件 (必须修改 .env 文件中的 VITE_WX_APPID)
       // 上传时通过 SKIP_OPEN_DEVTOOLS=true 跳过

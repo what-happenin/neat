@@ -35,7 +35,7 @@ function handleRegister() {
   loading.value = true
   setTimeout(() => {
     loading.value = false
-    uni.showToast({ title: '注册成功（原型演示）', icon: 'success' })
+    uni.showToast({ title: '注册成功', icon: 'success' })
     // 注册成功后返回登录页
     setTimeout(() => {
       const pages = getCurrentPages()

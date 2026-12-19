@@ -14,6 +14,10 @@ function goDoc() {
   // 原型占位：正式文档地址后续补充
   uni.showToast({ title: '文档地址后续补充', icon: 'none' })
 }
+
+function goPolicy(_kind: 'user' | 'privacy') {
+  uni.showToast({ title: '功能开发中', icon: 'none' })
+}
 </script>
 
 <template>
@@ -41,6 +45,15 @@ function goDoc() {
         class="about-cell"
       >
         {{ item }}
+      </view>
+    </view>
+
+    <view class="about-group">
+      <view class="about-cell" @click="goPolicy('user')">
+        用户协议 ›
+      </view>
+      <view class="about-cell" @click="goPolicy('privacy')">
+        隐私政策 ›
       </view>
     </view>
 

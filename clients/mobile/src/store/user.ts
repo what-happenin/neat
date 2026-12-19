@@ -6,11 +6,12 @@ import {
 } from '@/api/login'
 
 // 初始化状态
+// avatar 为空字符串 = 无头像，由 UserAvatar 组件统一渲染首字渐变小圆角占位
 const userInfoState: IUserInfoRes = {
   userId: -1,
   username: '',
   nickname: '',
-  avatar: '/static/images/default-avatar.png',
+  avatar: '',
 }
 
 export const useUserStore = defineStore(
@@ -21,10 +22,7 @@ export const useUserStore = defineStore(
     // 设置用户信息
     const setUserInfo = (val: IUserInfoRes) => {
       console.log('设置用户信息', val)
-      // 若头像为空 则使用默认头像
-      if (!val.avatar) {
-        val.avatar = userInfoState.avatar
-      }
+      // 头像为空字符串时保持空，由 UserAvatar 组件渲染首字占位（不兜底默认图）
       userInfo.value = val
     }
     const setUserAvatar = (avatar: string) => {

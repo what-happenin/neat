@@ -13,7 +13,7 @@ export const versionInfo: IAppVersion = {
 
 /** 更新内容摘要 */
 export const updateNotes: string[] = [
-  '修复若干原型界面问题（消息/我的滚动条）',
+  '修复消息 / 我的页面滚动条问题',
   '新增通用能力：意见反馈 / 应用分享 / 列表骨架屏',
 ]
 

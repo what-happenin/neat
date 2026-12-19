@@ -1,6 +1,7 @@
 <script lang="ts" setup>
-// 账号安全 · 原型页：修改密码（可填不落库）+ 绑定占位 + 登录设备（写死）
-import { bindItems, devices } from './data'
+// 账号安全 · 独立功能分组：安全中心 / 账号绑定 / 登录密码 / 安全验证 / 登录设备
+import type { IBindItem, ISecuritySwitch } from './data'
+import { bindItems, devices, securityLevel, securitySwitches } from './data'
 
 definePage({
   style: {
@@ -8,99 +9,60 @@ definePage({
   },
 })
 
-// ---- 修改密码 ----
-const pwdForm = ref({
-  oldPassword: '',
-  newPassword: '',
-  confirmPassword: '',
-})
+const securityToggles = reactive<Record<string, boolean>>(
+  Object.fromEntries(securitySwitches.map(s => [s.key, s.enabled])),
+)
 
-function changePassword() {
-  if (!pwdForm.value.oldPassword.trim()) {
-    uni.showToast({ title: '请输入原密码', icon: 'none' })
-    return
-  }
-  if (!pwdForm.value.newPassword.trim()) {
-    uni.showToast({ title: '请输入新密码', icon: 'none' })
-    return
-  }
-  if (pwdForm.value.newPassword.length < 6) {
-    uni.showToast({ title: '新密码长度至少 6 位', icon: 'none' })
-    return
-  }
-  if (pwdForm.value.newPassword !== pwdForm.value.confirmPassword) {
-    uni.showToast({ title: '两次输入的新密码不一致', icon: 'none' })
-    return
-  }
-  pwdForm.value = { oldPassword: '', newPassword: '', confirmPassword: '' }
-  uni.showToast({ title: '密码已修改（原型演示）', icon: 'success' })
+function onToggle(item: ISecuritySwitch, value: string | number | boolean) {
+  uni.showToast({ title: `${item.title}已${value ? '开启' : '关闭'}`, icon: 'none' })
 }
 
-// ---- 绑定占位 ----
-function onBindTap(_item: { key: string, label: string, value: string, bound: boolean }) {
-  uni.showToast({ title: '绑定功能开发中', icon: 'none' })
+function goPassword() {
+  uni.navigateTo({ url: '/pages/me/security/password/index' })
 }
 
-// ---- 退出其他设备 ----
+function onBindTap(_item: IBindItem) {
+  uni.showToast({ title: '功能开发中', icon: 'none' })
+}
+
 function logoutOthers() {
-  uni.showToast({ title: '已退出其他设备（原型演示）', icon: 'success' })
+  uni.showToast({ title: '已退出其他设备', icon: 'success' })
 }
 </script>
 
 <template>
   <view class="security-page">
-    <!-- 修改密码 -->
-    <view class="sec-group">
-      <view class="sec-group-title">
-        修改密码
-      </view>
-      <view class="sec-field">
-        <view class="sec-label">
-          原密码
+    <!-- 安全中心 -->
+    <view class="sec-hero">
+      <view class="sec-hero-head">
+        <view class="sec-hero-title">
+          账号安全中心
         </view>
-        <wd-input
-          v-model="pwdForm.oldPassword"
-          placeholder="请输入原密码"
-          show-password
-          clearable
+        <view class="sec-hero-badge">
+          {{ securityLevel.level }}等
+        </view>
+      </view>
+      <view class="sec-hero-score">
+        安 全 得 分
+      </view>
+      <view class="sec-hero-value">
+        {{ securityLevel.score }}
+      </view>
+      <view class="sec-hero-bar">
+        <view
+          class="sec-hero-bar-inner"
+          :style="{ width: `${securityLevel.score}%` }"
         />
       </view>
-      <view class="sec-field">
-        <view class="sec-label">
-          新密码
-        </view>
-        <wd-input
-          v-model="pwdForm.newPassword"
-          placeholder="至少 6 位"
-          show-password
-          clearable
-        />
+      <view class="sec-hero-tip">
+        {{ securityLevel.suggestion }}
       </view>
-      <view class="sec-field">
-        <view class="sec-label">
-          确认新密码
-        </view>
-        <wd-input
-          v-model="pwdForm.confirmPassword"
-          placeholder="请再次输入新密码"
-          show-password
-          clearable
-        />
-      </view>
-      <wd-button
-        class="sec-submit"
-        round
-        type="primary"
-        @click="changePassword"
-      >
-        确认修改
-      </wd-button>
     </view>
 
-    <!-- 账号绑定 -->
+    <!-- 账号与绑定 -->
     <view class="sec-group">
       <view class="sec-group-title">
-        账号绑定
+        账号与绑定
       </view>
       <view
         v-for="item in bindItems"
@@ -120,6 +82,45 @@ function logoutOthers() {
       </view>
     </view>
 
+    <!-- 登录密码 -->
+    <view class="sec-group">
+      <view class="sec-cell" @click="goPassword">
+        <view class="sec-cell-label">
+          登录密码
+        </view>
+        <view class="sec-cell-sub">
+          定期更换更安全
+        </view>
+        <text class="sec-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 安全验证 -->
+    <view class="sec-group">
+      <view class="sec-group-title">
+        安全验证
+      </view>
+      <view
+        v-for="item in securitySwitches"
+        :key="item.key"
+        class="sec-cell"
+      >
+        <view class="sec-cell-main">
+          <view class="sec-cell-title">
+            {{ item.title }}
+          </view>
+          <view class="sec-cell-sub">
+            {{ item.desc }}
+          </view>
+        </view>
+        <wd-switch
+          v-model="securityToggles[item.key]"
+          size="22px"
+          @change="(val: any) => onToggle(item, val)"
+        />
+      </view>
+    </view>
+
     <!-- 登录设备 -->
     <view class="sec-group">
       <view class="sec-group-title">
@@ -131,7 +132,7 @@ function logoutOthers() {
         class="sec-cell"
       >
         <view class="sec-cell-main">
-          <view class="sec-device-name">
+          <view class="sec-cell-title">
             {{ device.name }}
             <text v-if="device.current" class="sec-device-current">
               当前
@@ -144,7 +145,6 @@ function logoutOthers() {
       </view>
       <view class="sec-btn-row">
         <wd-button
-
           round block
           variant="plain"
           type="danger"
@@ -164,53 +164,97 @@ function logoutOthers() {
   background-color: var(--wot-bg-color-page, #f7f8fa);
 }
 
-.sec-group {
-  margin-bottom: 24rpx;
+/* 安全中心 */
+.sec-hero {
   border-radius: 24rpx;
-  padding: 32rpx;
+  padding: 36rpx 36rpx 40rpx;
+  background: linear-gradient(150deg, #1c1c1c 0%, #343434 100%);
+  color: #fff;
+
+  .sec-hero-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .sec-hero-title {
+    font-size: 32rpx;
+    font-weight: 600;
+  }
+
+  .sec-hero-badge {
+    padding: 6rpx 20rpx;
+    border: 2rpx solid rgb(255 255 255 / 30%);
+    border-radius: 999rpx;
+    font-size: 22rpx;
+    color: #ffd591;
+  }
+
+  .sec-hero-score {
+    margin-top: 28rpx;
+    font-size: 22rpx;
+    letter-spacing: 6rpx;
+    color: #ffffff99;
+  }
+
+  .sec-hero-value {
+    margin-top: 8rpx;
+    font-size: 64rpx;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .sec-hero-bar {
+    margin-top: 24rpx;
+    height: 10rpx;
+    border-radius: 999rpx;
+    background-color: rgb(255 255 255 / 16%);
+    overflow: hidden;
+
+    .sec-hero-bar-inner {
+      height: 100%;
+      border-radius: 999rpx;
+      background: linear-gradient(90deg, #e6a23c 0%, #f7d08a 100%);
+    }
+  }
+
+  .sec-hero-tip {
+    margin-top: 20rpx;
+    font-size: 22rpx;
+    color: #ffffffb3;
+  }
+}
+
+.sec-group {
+  margin-top: 24rpx;
+  border-radius: 24rpx;
+  padding: 8rpx 32rpx;
   background-color: #fff;
   box-shadow: 0 4rpx 24rpx rgb(0 0 0 / 4%);
 
   .sec-group-title {
-    margin-bottom: 20rpx;
+    padding: 28rpx 0 4rpx;
     font-size: 30rpx;
     font-weight: 600;
     color: #1c1c1c;
   }
 }
 
-.sec-field {
-  margin-top: 24rpx;
-
-  &:first-child {
-    margin-top: 0;
-  }
-
-  .sec-label {
-    margin-bottom: 12rpx;
-    font-size: 26rpx;
-    color: #666;
-  }
-}
-
-.sec-submit {
-  margin-top: 40rpx;
-}
-
 .sec-cell {
   display: flex;
   align-items: center;
-  padding: 24rpx 0;
+  padding: 28rpx 0;
   border-bottom: 1rpx solid #f2f3f5;
 
-  &:last-of-type {
+  &:last-child {
     border-bottom: none;
   }
 
   .sec-cell-label {
-    width: 160rpx;
-    font-size: 26rpx;
-    color: #666;
+    width: 180rpx;
+    font-size: 28rpx;
+    color: #333;
+    flex-shrink: 0;
   }
 
   .sec-cell-value {
@@ -233,11 +277,17 @@ function logoutOthers() {
     min-width: 0;
   }
 
-  .sec-device-name {
+  .sec-cell-title {
     display: flex;
     align-items: center;
     font-size: 28rpx;
     color: #333;
+  }
+
+  .sec-cell-sub {
+    margin-top: 6rpx;
+    font-size: 22rpx;
+    color: #999;
   }
 
   .sec-device-current {
@@ -249,14 +299,13 @@ function logoutOthers() {
     color: #67c23a;
   }
 
-  .sec-cell-sub {
-    margin-top: 6rpx;
-    font-size: 22rpx;
-    color: #999;
+  .sec-arrow {
+    font-size: 36rpx;
+    color: #c8c9cc;
   }
 }
 
 .sec-btn-row {
-  margin-top: 24rpx;
+  padding: 24rpx 0 28rpx;
 }
 </style>

@@ -26,14 +26,13 @@ export const PAGE_SIZE = 4
 export const announcements: IAnnouncement[] = [
   {
     id: 1,
-    title: '关于 neat 移动端原型（v0.1）上线的说明',
+    title: '关于 neat 移动端（v0.1）上线的说明',
     publishTime: '2026-12-19 09:30',
     source: '平台公告',
     isTop: true,
     content:
-      '简序（Neat）移动端原型界面已上线首个版本。\n\n'
-      + '本版覆盖登录 / 注册 / 忘记密码 / 首页 / 消息中心 / 个人中心等核心闭环界面，所有页面数据均为写死的演示数据，不对接后端接口。\n\n'
-      + '欢迎体验并在「我的 → 关于」中查阅版本说明，任何界面问题可通过站内信反馈。',
+      '简序（Neat）移动端已上线首个版本。\n\n'
+      + '本版覆盖登录 / 注册 / 忘记密码 / 首页 / 消息中心 / 个人中心等核心闭环界面。欢迎体验并在「我的 → 关于」中查阅版本说明，任何问题可通过「我的 → 意见反馈」告诉我们。',
   },
   {
     id: 2,
@@ -46,7 +45,7 @@ export const announcements: IAnnouncement[] = [
       + '1. 支持按公告 / 站内信两类消息分页浏览；\n'
       + '2. 未读消息以红点与角标提示；\n'
       + '3. 公告支持置顶与搜索。\n\n'
-      + '当前原型版本中该能力以写死数据演示，正式功能将在对接后端后开放。',
+      + '当前版本中该能力以本地数据体验，正式功能将在对接后端后开放。',
   },
   {
     id: 3,
@@ -54,7 +53,7 @@ export const announcements: IAnnouncement[] = [
     publishTime: '2026-12-17 14:20',
     source: '运维中心',
     content:
-      '管理端「系统管理 → 定时任务」已上线执行统计看板，支持趋势图、成功/失败统计与执行日志查看。\n\n移动端原型将延续该看板的语义色与统计口径。',
+      '管理端「系统管理 → 定时任务」已上线执行统计看板，支持趋势图、成功/失败统计与执行日志查看。',
   },
   {
     id: 4,
@@ -75,8 +74,7 @@ export const announcements: IAnnouncement[] = [
     source: '技术中心',
     content:
       '基于 uni-app Vue3 + wot-ui v2 的移动端脚手架已在 neat 仓库 clients/mobile 落地，'
-      + '支持 H5 与微信小程序一套代码运行。当前原型界面即在此脚手架上开发，'
-      + '后续业务开发可复用本套工程与界面骨架。',
+      + '支持 H5 与微信小程序一套代码运行，后续业务开发可复用本套工程与界面骨架。',
   },
   {
     id: 6,
@@ -92,12 +90,12 @@ export const userMessages: IUserMessage[] = [
   { id: 1, title: '系统提示：您的账号已通过安全校验', sendTime: '2026-12-19 08:12', type: 'system', read: false },
   { id: 2, title: '你关注的「定时任务」模块有更新', sendTime: '2026-12-18 15:40', type: 'task', read: false },
   { id: 3, title: '「跨端脚手架」技术评审已通过', sendTime: '2026-12-18 11:02', type: 'approval', read: false },
-  { id: 4, title: '本周原型迭代待办已同步至「我的」', sendTime: '2026-12-17 17:21', type: 'task', read: false },
+  { id: 4, title: '本周迭代待办已同步至「我的」', sendTime: '2026-12-17 17:21', type: 'task', read: false },
   { id: 5, title: '账号授权变更提醒', sendTime: '2026-12-17 09:15', type: 'system', read: false },
-  { id: 6, title: '「消息中心」原型评审意见已收集', sendTime: '2026-12-16 16:44', type: 'approval', read: true },
+  { id: 6, title: '「消息中心」评审意见已收集', sendTime: '2026-12-16 16:44', type: 'approval', read: true },
   { id: 7, title: '环境维护通知（demo）', sendTime: '2026-12-15 10:00', type: 'system', read: true },
   { id: 8, title: '任务：安全巡检跟进', sendTime: '2026-12-14 14:30', type: 'task', read: true },
-  { id: 9, title: '欢迎使用简序移动端原型', sendTime: '2026-12-14 09:00', type: 'system', read: true },
+  { id: 9, title: '欢迎使用简序移动端', sendTime: '2026-12-14 09:00', type: 'system', read: true },
 ]
 
 /** 站内信类型 → 展示标签 */

@@ -155,6 +155,7 @@
     "@dcloudio/uni-stacktracey": "3.0.0-5020620260917001",
     "@dcloudio/vite-plugin-uni": "3.0.0-5020620260917001",
     "@iconify-json/carbon": "^1.2.4",
+    "@iconify-json/simple-icons": "^1.2.107",
     "@iconify/utils": "^3.0.2",
     "@types/node": "^20.17.9",
     "@uni-helper/eslint-config": "0.5.0",

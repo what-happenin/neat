@@ -1,7 +1,10 @@
 <script lang="ts" setup>
-// 设置 · 原型页：通知偏好 + 通用能力入口（组件示例/意见反馈/检查更新/应用分享）
-// 数据写死见 data.ts，不对接后端
-import { storeToRefs } from 'pinia'
+// 设置 · 原型页：四组分组（账号与安全 / 通知 / 通用 / 关于与帮助）对齐成熟 App 范式
+// 数据写死见 data.ts；账号安全入口统一收敛到本页（T1）
+import type { IUserInfoRes } from '@/api/types/login'
+import { bindItems } from '@/pages/me/security/data'
+import { LOGIN_PAGE } from '@/router/config'
+import { useTokenStore } from '@/store/token'
 import { useUserStore } from '@/store/user'
 import { shareInfo, updateNotes, versionInfo } from './data'
 
@@ -11,14 +14,18 @@ definePage({
   },
 })
 
-const { userInfo } = storeToRefs(useUserStore())
+const userStore = useUserStore()
+const tokenStore = useTokenStore()
+// pinia 2.0.36 的 $state 在编辑器 tsserver 下会把 state ref 误判为嵌套 ref（vue-tsc 正常），
+// 显式断言为 IUserInfoRes 让两端类型一致；模板里 computed 会自动解包
+const userInfo = computed(() => userStore.$state.userInfo as unknown as IUserInfoRes)
 
-// 内存态开关（原型演示，不持久化）
+// 内存态开关（不持久化）
 const notifySwitch = ref(true)
 const darkMode = ref(false)
 
 function clearCache() {
-  uni.showToast({ title: '缓存已清理（原型演示）', icon: 'success' })
+  uni.showToast({ title: '缓存已清理', icon: 'success' })
 }
 
 function goAbout() {
@@ -33,6 +40,39 @@ function goFeedback() {
   uni.navigateTo({ url: '/pages/feedback/index' })
 }
 
+function goSecurity() {
+  uni.navigateTo({ url: '/pages/me/security/index' })
+}
+
+function goPassword() {
+  uni.navigateTo({ url: '/pages/me/security/password/index' })
+}
+
+function goPolicy(_kind: 'user' | 'privacy') {
+  uni.showToast({ title: '功能开发中', icon: 'none' })
+}
+
+// ---- 退出登录（T1：收敛到设置页底部，二次确认后退出，仅清本地模拟态） ----
+function handleLogout() {
+  uni.showModal({
+    title: '提示',
+    content: '确定要退出登录吗？',
+    confirmColor: '#f56c6c',
+    success: (res) => {
+      if (!res.confirm)
+        return
+      tokenStore.setTokenInfo({ token: '', expiresIn: 0 })
+      uni.removeStorageSync('accessTokenExpireTime')
+      uni.removeStorageSync('refreshTokenExpireTime')
+      userStore.clearUserInfo()
+      uni.showToast({ title: '已退出登录', icon: 'success' })
+      setTimeout(() => {
+        uni.reLaunch({ url: LOGIN_PAGE })
+      }, 300)
+    },
+  })
+}
+
 // ---- 检查更新（T5：手动触发弹窗，内容写死） ----
 const showUpdate = ref(false)
 
@@ -42,10 +82,10 @@ function checkUpdate() {
 
 function handleUpdateNow() {
   showUpdate.value = false
-  uni.showToast({ title: '正在跳转更新…（原型占位）', icon: 'none' })
+  uni.showToast({ title: '正在准备更新…', icon: 'none' })
 }
 
-// ---- 应用分享（T7：底部面板，复制链接 + 渠道占位 + 二维码） ----
+// ---- 应用分享（T7：底部面板，复制链接 + 渠道 + 二维码） ----
 const showShare = ref(false)
 
 function openShare() {
@@ -62,14 +102,65 @@ function copyShareLink() {
 function shareByChannel(channel: string) {
   uni.setClipboardData({
     data: shareInfo.link,
-    success: () => uni.showToast({ title: `已复制，等待分享至${channel}（原型占位）`, icon: 'none' }),
+    success: () => uni.showToast({ title: `链接已复制，可分享至${channel}`, icon: 'none' }),
   })
 }
 </script>
 
 <template>
   <view class="settings-page">
+    <!-- 账号与安全 -->
     <view class="settings-group">
+      <view class="settings-group-title">
+        账号与安全
+      </view>
+      <view class="settings-cell" @click="goSecurity">
+        <view class="settings-body">
+          <view class="settings-title">
+            账号安全
+          </view>
+          <view class="settings-desc">
+            安全中心 / 登录设备
+          </view>
+        </view>
+        <text class="settings-arrow">›</text>
+      </view>
+
+      <view class="settings-cell" @click="goPassword">
+        <view class="settings-body">
+          <view class="settings-title">
+            修改密码
+          </view>
+          <view class="settings-desc">
+            定期更换更安全
+          </view>
+        </view>
+        <text class="settings-arrow">›</text>
+      </view>
+
+      <view
+        v-for="item in bindItems"
+        :key="item.key"
+        class="settings-cell"
+        @click="goSecurity"
+      >
+        <view class="settings-body">
+          <view class="settings-title">
+            {{ item.label }}
+          </view>
+          <view class="settings-desc">
+            {{ item.value }}
+          </view>
+        </view>
+        <text class="settings-arrow">›</text>
+      </view>
+    </view>
+
+    <!-- 通知 -->
+    <view class="settings-group">
+      <view class="settings-group-title">
+        通知
+      </view>
       <view class="settings-cell">
         <view class="settings-body">
           <view class="settings-title">
@@ -84,14 +175,20 @@ function shareByChannel(channel: string) {
           size="24px"
         />
       </view>
+    </view>
 
+    <!-- 通用 -->
+    <view class="settings-group">
+      <view class="settings-group-title">
+        通用
+      </view>
       <view class="settings-cell">
         <view class="settings-body">
           <view class="settings-title">
             深色模式
           </view>
           <view class="settings-desc">
-            原型演示，暂不生效
+            切换深色外观
           </view>
         </view>
         <wd-switch
@@ -99,21 +196,25 @@ function shareByChannel(channel: string) {
           size="24px"
         />
       </view>
-    </view>
 
-    <view class="settings-group">
-      <view class="settings-cell" @click="goExample">
+      <view class="settings-cell" @click="clearCache">
         <view class="settings-body">
           <view class="settings-title">
-            组件示例
+            清除缓存
           </view>
           <view class="settings-desc">
-            wot-ui 表单族组件演示
+            清理本地缓存数据
           </view>
         </view>
         <text class="settings-arrow">›</text>
       </view>
+    </view>
 
+    <!-- 关于与帮助 -->
+    <view class="settings-group">
+      <view class="settings-group-title">
+        关于与帮助
+      </view>
       <view class="settings-cell" @click="goFeedback">
         <view class="settings-body">
           <view class="settings-title">
@@ -150,13 +251,37 @@ function shareByChannel(channel: string) {
         <text class="settings-arrow">›</text>
       </view>
 
-      <view class="settings-cell" @click="clearCache">
+      <view class="settings-cell" @click="goExample">
         <view class="settings-body">
           <view class="settings-title">
-            清除缓存
+            组件示例
           </view>
           <view class="settings-desc">
-            清理原型本地演示数据
+            表单与常用组件示例
+          </view>
+        </view>
+        <text class="settings-arrow">›</text>
+      </view>
+
+      <view class="settings-cell" @click="goPolicy('user')">
+        <view class="settings-body">
+          <view class="settings-title">
+            用户协议
+          </view>
+          <view class="settings-desc">
+            使用条款与约定
+          </view>
+        </view>
+        <text class="settings-arrow">›</text>
+      </view>
+
+      <view class="settings-cell" @click="goPolicy('privacy')">
+        <view class="settings-body">
+          <view class="settings-title">
+            隐私政策
+          </view>
+          <view class="settings-desc">
+            数据收集与使用说明
           </view>
         </view>
         <text class="settings-arrow">›</text>
@@ -177,6 +302,17 @@ function shareByChannel(channel: string) {
 
     <view class="settings-tip">
       当前登录账号：{{ userInfo.username || '未登录' }}
+    </view>
+
+    <view class="settings-logout">
+      <wd-button
+        round block
+        variant="plain"
+        type="danger"
+        @click="handleLogout"
+      >
+        退出登录
+      </wd-button>
     </view>
 
     <!-- 检查更新弹窗 -->
@@ -276,7 +412,7 @@ function shareByChannel(channel: string) {
           />
         </view>
         <view class="share-qr-tip">
-          扫码打开演示链接
+          扫码打开链接
         </view>
       </view>
     </wd-popup>
@@ -296,6 +432,12 @@ function shareByChannel(channel: string) {
   background-color: #fff;
   box-shadow: 0 4rpx 24rpx rgb(0 0 0 / 4%);
   overflow: hidden;
+
+  .settings-group-title {
+    padding: 28rpx 32rpx 4rpx;
+    font-size: 24rpx;
+    color: #999;
+  }
 }
 
 .settings-cell {
@@ -335,6 +477,10 @@ function shareByChannel(channel: string) {
   font-size: 24rpx;
   color: #b0b3b8;
   text-align: center;
+}
+
+.settings-logout {
+  margin: 32rpx 0 calc(24rpx + env(safe-area-inset-bottom));
 }
 
 /* 检查更新弹窗 */

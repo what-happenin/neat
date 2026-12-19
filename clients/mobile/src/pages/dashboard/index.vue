@@ -108,7 +108,7 @@ function goTodo() {
         </view>
       </view>
       <view class="wb-footnote">
-        今日 {{ today }} · 原型演示数据
+        今日 {{ today }}
       </view>
     </view>
 
