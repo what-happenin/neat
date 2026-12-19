@@ -1,196 +1,442 @@
 <script setup lang="ts">
+import type { BasicInfo } from './codegen/components/BasicStep.vue'
+import type { EditableField } from './codegen/components/FieldStep.vue'
+import type { PreviewFile } from './codegen/components/PreviewPanel.vue'
 import type { CodeGenConfigDto } from '@/api/generated/system'
-import { DocumentCopy } from '@element-plus/icons-vue'
-import { useClipboard } from '@vueuse/core'
+import { Edit, List, MagicStick } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import hljs from 'highlight.js/lib/core'
-import csharp from 'highlight.js/lib/languages/csharp'
-import javascript from 'highlight.js/lib/languages/javascript'
-import xml from 'highlight.js/lib/languages/xml'
-import { onMounted, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { CodeGenApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
-import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 import service from '@/request/http'
-import 'highlight.js/styles/atom-one-dark.css'
+import BasicStep from './codegen/components/BasicStep.vue'
+import FieldStep from './codegen/components/FieldStep.vue'
+import PreviewPanel from './codegen/components/PreviewPanel.vue'
 
 /** 生成客户端把响应体标注为 void，运行时 http 拦截器返回完整 AxiosResponse；此处按实际形状收窄 */
 interface ApiResponse<T> { data?: T }
 
-/** 代码生成实体元信息 */
 interface CodeGenEntity {
   name: string
   description?: string | null
   fullName?: string | null
 }
 
-/** 代码预览结果（单个文件） */
-interface CodeGenPreviewFile {
-  fileName: string
-  filePath: string
-  content: string
-}
-
-/** 代码生成表单（对应 CodeGenConfigDto 的实际消费字段） */
-interface CodeGenForm {
+/** 实体配置记录（localStorage 模拟持久化；后端就绪后切接口） */
+interface EntityConfig {
   entityName: string
+  chineseName: string
   moduleName: string
   featureName: string
-  chineseName: string
   generateService: boolean
   generateController: boolean
+  generateVueApi: boolean
   generateVuePages: boolean
   uniqueFields: string[]
+  updatedAt: string
+  generateCount: number
+  lastGeneratedAt: string | null
+  fieldOverrides: Record<string, Partial<EditableField>>
 }
 
-// 注册需要的语言
-hljs.registerLanguage('csharp', csharp)
-hljs.registerLanguage('javascript', javascript)
-hljs.registerLanguage('xml', xml)
-hljs.registerLanguage('vue', xml) // Vue template as XML/HTML
+/** 列表行 = 配置记录 + 实体信息 */
+interface ConfigRow extends EntityConfig {
+  description?: string | null
+  fullName?: string | null
+}
 
-const { copy, isSupported } = useClipboard()
+defineOptions({ name: 'DevToolCodegen' })
 
+const { t } = useI18n()
 const codeGenApi = createApi(CodeGenApi)
-const loading = ref(false)
-const generating = ref(false)
-const entities = ref<CodeGenEntity[]>([])
-const previewResults = ref<CodeGenPreviewFile[]>([])
-const activeTab = ref('')
-const { formLabelWidth } = useFormLabelWidth()
 
-const config = reactive<CodeGenForm>({
+const CONFIGS_KEY = 'neat.codegen.configs'
+
+const entities = ref<CodeGenEntity[]>([])
+const entitiesLoading = ref(false)
+const keyword = ref('')
+const moduleFilter = ref('')
+
+// ---- 抽屉状态 ----
+const drawerVisible = ref(false)
+const drawerEntityName = ref('')
+/** 新建模式（未选实体，Step1 显示实体选择）；false=已配置实体进来，实体锁定 */
+const drawerNew = ref(false)
+const drawerStep = ref(0)
+const drawing = ref(false)
+
+const basic = reactive<BasicInfo>({
   entityName: '',
   moduleName: '',
   featureName: '',
   chineseName: '',
   generateService: true,
   generateController: true,
+  generateVueApi: true,
   generateVuePages: true,
-  uniqueFields: [],
 })
+
+const fields = ref<EditableField[]>([])
+const fieldLoading = ref(false)
+const uniqueFields = ref<string[]>([])
+const fieldOverrides = ref<Record<string, Partial<EditableField>>>({})
+
+const previewFiles = ref<PreviewFile[]>([])
+const previewLoading = ref(false)
+const generating = ref(false)
 
 onMounted(() => {
   loadEntities()
 })
 
-/** 字段元数据（table-meta 接口返回） */
-const fieldMeta = reactive<{ fields: any[] }>({ fields: [] })
-
-/** 加载选中实体的字段配置 */
-async function loadFieldMeta() {
-  fieldMeta.fields = []
-  try {
-    const res: any = await service.post('/api/admin/system/code-gen/table-meta', config, { returnRaw: true } as never)
-    const meta = res?.data
-    if (meta && Array.isArray(meta.fields)) {
-      fieldMeta.fields = meta.fields
-    }
-  }
-  catch (err) {
-    console.error('table-meta 加载失败', err)
-  }
-}
-
-/** 切换字段是否唯一（对应 CodeGenConfigDto.UniqueFields，生成 ExistsAsync 防重校验） */
-function toggleUnique(fieldName: string, checked: boolean) {
-  const idx = config.uniqueFields.indexOf(fieldName)
-  if (checked && idx < 0)
-    config.uniqueFields.push(fieldName)
-  else if (!checked && idx >= 0)
-    config.uniqueFields.splice(idx, 1)
-}
-
+// ---------------------------------------------------------------- 实体
 async function loadEntities() {
+  entitiesLoading.value = true
   try {
     const res = await codeGenApi.apiAdminSystemCodeGenEntitiesGet()
     const payload = res as unknown as ApiResponse<CodeGenEntity[]>
     entities.value = payload.data || (res as unknown as CodeGenEntity[])
   }
-  catch (err) {
-    console.error(err)
-    ElMessage.error('加载实体列表失败')
-  }
-}
-
-function handleEntityChange(val: string) {
-  const entity = entities.value.find(e => e.name === val)
-  if (entity) {
-    // Auto fill chinese name from description
-    config.chineseName = entity.description || entity.name
-
-    // Auto guess module name (Domain.Entities.System.SysUser -> System)
-    if (entity.fullName) {
-      const parts = entity.fullName.split('.')
-      // 例如 Domain.Entities.System.SysUser -> parts[0]=Domain, parts[1]=Entities, parts[2]=System
-      if (parts.length >= 4) {
-        config.moduleName = parts[parts.length - 2]
-      }
-    }
-
-    // Auto guess feature name (SysUser -> User)
-    // 简单的去除 Sys 前缀逻辑，视项目规范而定
-    if (entity.name.startsWith('Sys')) {
-      config.featureName = entity.name.substring(3)
-    }
-    else {
-      config.featureName = entity.name
-    }
-
-    loadFieldMeta()
-  }
-}
-
-async function handlePreview() {
-  if (!config.entityName) {
-    ElMessage.warning('请先选择实体')
-    return
-  }
-
-  loading.value = true
-  try {
-    // CodeGenForm 与 CodeGenConfigDto 字段一致，可直接作为入参
-    const dto: CodeGenConfigDto = config
-    const res = await codeGenApi.apiAdminSystemCodeGenPreviewPost(dto)
-    const payload = res as unknown as ApiResponse<CodeGenPreviewFile[]>
-    previewResults.value = payload.data || (res as unknown as CodeGenPreviewFile[])
-    if (previewResults.value.length > 0) {
-      activeTab.value = previewResults.value[0].fileName
-    }
-  }
-  catch (err) {
-    console.error(err)
-    ElMessage.error('预览失败')
+  catch {
+    ElMessage.error(t('system.devTool.codegen.loadEntitiesFailed'))
   }
   finally {
-    loading.value = false
+    entitiesLoading.value = false
   }
+}
+
+function guessModule(fullName?: string | null): string {
+  if (!fullName) 
+return ''
+  const parts = fullName.split('.')
+  return parts.length >= 4 ? parts[parts.length - 2] : ''
+}
+
+function guessFeature(name: string): string {
+  return name.startsWith('Sys') ? name.substring(3) : name
+}
+
+// ---------------------------------------------------------------- 配置持久化
+function loadConfigs(): Record<string, EntityConfig> {
+  try {
+    const raw = localStorage.getItem(CONFIGS_KEY)
+    return raw ? (JSON.parse(raw) as Record<string, EntityConfig>) : {}
+  }
+  catch {
+    return {}
+  }
+}
+
+function saveConfig(entityName: string, patch?: Partial<EntityConfig>) {
+  const all = loadConfigs()
+  const existed = all[entityName]
+  all[entityName] = {
+    entityName,
+    chineseName: basic.chineseName,
+    moduleName: basic.moduleName,
+    featureName: basic.featureName,
+    generateService: basic.generateService,
+    generateController: basic.generateController,
+    generateVueApi: basic.generateVueApi,
+    generateVuePages: basic.generateVuePages,
+    uniqueFields: [...uniqueFields.value],
+    updatedAt: nowString(),
+    generateCount: existed?.generateCount ?? 0,
+    lastGeneratedAt: existed?.lastGeneratedAt ?? null,
+    fieldOverrides: { ...fieldOverrides.value },
+    ...patch,
+  }
+  try {
+    localStorage.setItem(CONFIGS_KEY, JSON.stringify(all))
+  }
+  catch { /* localStorage 不可用时静默降级 */ }
+}
+
+function loadEntityConfig(entityName: string): EntityConfig | null {
+  return loadConfigs()[entityName] ?? null
+}
+
+function removeConfig(entityName: string) {
+  const all = loadConfigs()
+  delete all[entityName]
+  try {
+    localStorage.setItem(CONFIGS_KEY, JSON.stringify(all))
+  }
+  catch { /* 忽略 */ }
+}
+
+/** 已配置模块名下拉选项（去重，用于列表筛选） */
+const moduleOptions = computed<string[]>(() => {
+  const configs = loadConfigs()
+  return Object.values(configs)
+    .map(c => c.moduleName)
+    .filter((m, i, arr) => m && arr.indexOf(m) === i)
+})
+
+/** 列表 = 已配置记录（初始为空，添加实体后才产生记录） */
+const rows = computed<ConfigRow[]>(() => {
+  const configs = loadConfigs()
+  const kw = keyword.value.trim().toLowerCase()
+  const mod = moduleFilter.value
+  return Object.values(configs)
+    .map((cfg) => {
+      const entity = entities.value.find(e => e.name === cfg.entityName)
+      return {
+        ...cfg,
+        description: entity?.description ?? null,
+        fullName: entity?.fullName ?? null,
+      }
+    })
+    .filter((row) => {
+      if (!kw) 
+return true
+      return row.entityName.toLowerCase().includes(kw)
+        || (row.chineseName ?? '').toLowerCase().includes(kw)
+        || (row.fullName ?? '').toLowerCase().includes(kw)
+    })
+    .filter(row => !mod || (row.moduleName || '').toLowerCase() === mod.toLowerCase())
+    .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))
+})
+
+// ---------------------------------------------------------------- 打开抽屉（新建 or 已配置）
+function openNew() {
+  drawerNew.value = true
+  drawerEntityName.value = ''
+  drawerStep.value = 0
+  basic.entityName = ''
+  basic.moduleName = ''
+  basic.featureName = ''
+  basic.chineseName = ''
+  basic.generateService = true
+  basic.generateController = true
+  basic.generateVueApi = true
+  basic.generateVuePages = true
+  uniqueFields.value = []
+  fieldOverrides.value = {}
+  fields.value = []
+  previewFiles.value = []
+  drawerVisible.value = true
+}
+
+/** 抽屉 Step1 选择实体后：推导基础信息 + 预取字段/预览 */
+function onSelectEntity(name: string) {
+  if (!name)
+    return
+  const entity = entities.value.find(e => e.name === name)
+  if (!entity)
+    return
+  basic.entityName = name
+  basic.chineseName = entity.description ?? name
+  basic.moduleName = guessModule(entity.fullName)
+  basic.featureName = guessFeature(name)
+  uniqueFields.value = []
+  fieldOverrides.value = {}
+  loadFieldMeta(true)
+  loadPreview(true)
+}
+
+// ---------------------------------------------------------------- 抽屉（打开已配置实体）
+async function openDrawer(entityName: string) {
+  drawerNew.value = false
+  drawerEntityName.value = entityName
+  drawerStep.value = 0
+  drawerVisible.value = true
+
+  const entity = entities.value.find(e => e.name === entityName)
+  const saved = loadEntityConfig(entityName)
+  basic.entityName = entityName
+  basic.chineseName = saved?.chineseName ?? entity?.description ?? entityName
+  basic.moduleName = saved?.moduleName ?? guessModule(entity?.fullName)
+  basic.featureName = saved?.featureName ?? guessFeature(entityName)
+  basic.generateService = saved?.generateService ?? true
+  basic.generateController = saved?.generateController ?? true
+  basic.generateVueApi = saved?.generateVueApi ?? true
+  basic.generateVuePages = saved?.generateVuePages ?? true
+  uniqueFields.value = saved?.uniqueFields ?? []
+  fieldOverrides.value = saved?.fieldOverrides ?? {}
+
+  loadFieldMeta(true)
+  loadPreview(true)
+}
+
+// ---------------------------------------------------------------- 字段
+function applyBasicConfig() {
+  return {
+    entityName: basic.entityName,
+    moduleName: basic.moduleName,
+    featureName: basic.featureName,
+    chineseName: basic.chineseName,
+    generateService: basic.generateService,
+    generateController: basic.generateController,
+    generateVueApi: basic.generateVueApi,
+    generateVuePages: basic.generateVuePages,
+    uniqueFields: uniqueFields.value,
+  } satisfies CodeGenConfigDto
+}
+
+async function loadFieldMeta(silent = false) {
+  fields.value = []
+  fieldLoading.value = true
+  if (!silent) 
+drawing.value = true
+  try {
+    const res: any = await service.post('/api/admin/system/code-gen/table-meta', applyBasicConfig(), { returnRaw: true } as never)
+    const meta = res?.data
+    if (meta && Array.isArray(meta.fields)) {
+      fields.value = (meta.fields as any[]).map((f: any) => toEditableField(f))
+      const ovs = fieldOverrides.value
+      fields.value.forEach((fd) => {
+        const ov = ovs[fd.name]
+        if (ov) 
+Object.assign(fd, ov)
+      })
+    }
+  }
+  catch {
+    ElMessage.error(t('system.devTool.codegen.loadFieldsFailed'))
+  }
+  finally {
+    fieldLoading.value = false
+    drawing.value = false
+  }
+}
+
+function toEditableField(f: any): EditableField {
+  const isLocked = !!f.isPrimaryKey || !!f.isAuditField
+  return {
+    name: f.name,
+    camelName: f.camelName,
+    clrType: f.clrType,
+    tsType: f.tsType,
+    comment: f.comment || f.name,
+    isPrimaryKey: !!f.isPrimaryKey,
+    isAuditField: !!f.isAuditField,
+    isRequired: !!f.isRequired,
+    maxLength: f.maxLength,
+    controlType: f.controlType || 'input',
+    isUnique: uniqueFields.value.includes(f.name),
+    inInsert: !isLocked,
+    inEdit: !isLocked,
+    inList: !isLocked,
+    inQuery: false,
+    dictType: '',
+  }
+}
+
+function onUniqueChange(row: EditableField, checked: boolean) {
+  const idx = uniqueFields.value.indexOf(row.name)
+  if (checked && idx < 0) 
+uniqueFields.value.push(row.name)
+  else if (!checked && idx >= 0) 
+uniqueFields.value.splice(idx, 1)
+  captureOverrides()
+}
+
+function captureOverrides() {
+  const ovs: Record<string, Partial<EditableField>> = {}
+  fields.value.forEach((fd) => {
+    ovs[fd.name] = {
+      comment: fd.comment,
+      controlType: fd.controlType,
+      dictType: fd.dictType,
+      isRequired: fd.isRequired,
+      inInsert: fd.inInsert,
+      inEdit: fd.inEdit,
+      inList: fd.inList,
+      inQuery: fd.inQuery,
+      isUnique: fd.isUnique,
+    }
+  })
+  fieldOverrides.value = ovs
+}
+
+function resetFieldDefaults() {
+  ElMessageBox.confirm(
+    t('system.devTool.codegen.resetMsg'),
+    t('system.devTool.codegen.resetTitle'),
+    { type: 'warning', confirmButtonText: t('system.devTool.codegen.resetConfirm'), cancelButtonText: t('system.devTool.codegen.cancel') },
+  ).then(() => {
+    fieldOverrides.value = {}
+    uniqueFields.value = []
+    loadFieldMeta()
+  }).catch(() => {})
+}
+
+// ---------------------------------------------------------------- 预览 & 生成
+async function loadPreview(silent = false) {
+  previewFiles.value = []
+  previewLoading.value = true
+  if (!silent) 
+drawing.value = true
+  try {
+    const res = await codeGenApi.apiAdminSystemCodeGenPreviewPost(applyBasicConfig())
+    const payload = res as unknown as ApiResponse<PreviewFile[]>
+    previewFiles.value = payload.data || (res as unknown as PreviewFile[])
+  }
+  catch {
+    ElMessage.error(t('system.devTool.codegen.previewFailed'))
+  }
+  finally {
+    previewLoading.value = false
+    drawing.value = false
+  }
+}
+
+async function generateNow(entityName: string) {
+  drawerEntityName.value = entityName
+  const saved = loadEntityConfig(entityName)
+  basic.entityName = entityName
+  basic.chineseName = saved?.chineseName ?? basic.chineseName
+  basic.moduleName = saved?.moduleName ?? basic.moduleName
+  basic.featureName = saved?.featureName ?? basic.featureName
+  basic.generateService = saved?.generateService ?? true
+  basic.generateController = saved?.generateController ?? true
+  basic.generateVueApi = saved?.generateVueApi ?? true
+  basic.generateVuePages = saved?.generateVuePages ?? true
+  uniqueFields.value = saved?.uniqueFields ?? []
+  fieldOverrides.value = saved?.fieldOverrides ?? {}
+
+  drawEntityRow(entityName).then(() => {
+    drawerStep.value = 1
+    drawerVisible.value = true
+  })
+}
+
+/** 生成前置准备：确认存在配置并预取字段（无配置则新建默认） */
+async function drawEntityRow(entityName: string) {
+  if (!loadEntityConfig(entityName)) {
+    saveConfig(entityName)
+  }
+  await loadFieldMeta(true)
+  await loadPreview(true)
 }
 
 async function handleGenerate() {
-  if (!config.entityName) {
-    ElMessage.warning('请先选择实体')
-    return
-  }
-
+  captureOverrides()
+  const dto = applyBasicConfig()
+  dto.uniqueFields = [...uniqueFields.value]
   try {
-    await ElMessageBox.confirm('确定要生成代码文件吗？这将覆盖同名文件，请谨慎操作！', '覆盖警告', {
+    await ElMessageBox.confirm(t('system.devTool.codegen.generateConfirm'), t('system.devTool.codegen.generateTitle'), {
       type: 'warning',
-      confirmButtonText: '确定生成',
-      cancelButtonText: '取消',
+      confirmButtonText: t('system.devTool.codegen.generateConfirmOk'),
+      cancelButtonText: t('system.devTool.codegen.cancel'),
     })
-
     generating.value = true
-    // CodeGenForm 与 CodeGenConfigDto 字段一致，可直接作为入参
-    const dto: CodeGenConfigDto = config
+    let count = previewFiles.value.length
+    if (count === 0) {
+      const res = await codeGenApi.apiAdminSystemCodeGenPreviewPost(dto)
+      const payload = res as unknown as ApiResponse<PreviewFile[]>
+      count = (payload.data || (res as unknown as PreviewFile[])).length
+    }
     await codeGenApi.apiAdminSystemCodeGenGeneratePost(dto)
-    ElMessage.success('代码生成成功！请在VS Code中查看生成的代码。')
+    ElMessage.success(t('system.devTool.codegen.generateSuccess'))
+    saveConfig(basic.entityName, { generateCount: (loadEntityConfig(basic.entityName)?.generateCount ?? 0) + 1, lastGeneratedAt: nowString() })
   }
   catch (err) {
     if (err !== 'cancel') {
-      console.error(err)
-      ElMessage.error('生成失败')
+      ElMessage.error(t('system.devTool.codegen.generateFailed'))
     }
   }
   finally {
@@ -198,236 +444,358 @@ async function handleGenerate() {
   }
 }
 
-async function handleCopyCode(content: string) {
-  if (!isSupported.value) {
-    ElMessage.warning('您的浏览器不支持自动复制')
-    return
-  }
-  await copy(content)
-  ElMessage.success('代码已复制到剪贴板')
+function saveAndClose() {
+  captureOverrides()
+  saveConfig(basic.entityName)
+  drawerVisible.value = false
+  ElMessage.success(t('system.devTool.codegen.saveSuccess'))
 }
 
-// 代码高亮函数
-function highlightCode(fileName: string, content: string): string {
-  if (!content)
-    return ''
-  let language = 'csharp' // default
-
-  if (fileName.endsWith('.js'))
-    language = 'javascript'
-  else if (fileName.endsWith('.vue'))
-    language = 'xml'
-  else if (fileName.endsWith('.cs'))
-    language = 'csharp'
-
-  try {
-    return hljs.highlight(content, { language }).value
-  }
-  catch (e) {
-    console.warn('Highlight error:', e)
-    return content // fallback
-  }
+function confirmRemove(row: ConfigRow) {
+  ElMessageBox.confirm(
+    t('system.devTool.codegen.removeConfigMsg', { name: row.entityName }),
+    t('system.devTool.codegen.removeConfigTitle'),
+    { type: 'warning', confirmButtonText: t('system.devTool.codegen.resetConfirm'), cancelButtonText: t('system.devTool.codegen.cancel') },
+  ).then(() => {
+    removeConfig(row.entityName)
+    ElMessage.success(t('system.devTool.codegen.removeConfigSuccess'))
+  }).catch(() => {})
 }
+
+/** 当前时间 YYYY-MM-DD HH:mm */
+function nowString(): string {
+  const d = new Date()
+  const pad = (n: number) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
+}
+
+const fieldSummary = computed(() => {
+  const biz = fields.value.filter(f => !f.isAuditField)
+  return {
+    total: biz.length,
+    inList: biz.filter(f => f.inList).length,
+    inForm: biz.filter(f => f.inInsert || f.inEdit).length,
+    unique: uniqueFields.value.length,
+  }
+})
 </script>
 
 <template>
   <PageContainer>
-    <el-row :gutter="20" class="codegen-container">
-      <!-- Left: Configuration -->
-      <el-col :span="8">
-        <el-card header="配置生成选项" shadow="never" class="config-card">
-          <el-form :model="config" :label-width="formLabelWidth">
-            <el-form-item label="选择实体">
-              <el-select
-                v-model="config.entityName"
-                filterable
-                placeholder="请选择实体"
-                style="width: 100%"
-                @change="handleEntityChange"
-              >
-                <el-option
-                  v-for="item in entities"
-                  :key="item.name"
-                  :label="`${item.name} (${item.description})`"
-                  :value="item.name"
-                />
-              </el-select>
-            </el-form-item>
+    <!-- 搜索区域（对齐角色/登录日志搜索卡） -->
+    <el-card shadow="never" class="search-card">
+      <div class="search-inline">
+        <el-input
+          v-model="keyword"
+          :placeholder="t('system.devTool.codegen.searchPlaceholder')"
+          clearable
+          class="search-input"
+        />
+        <el-select
+          v-model="moduleFilter"
+          clearable
+          :placeholder="t('system.devTool.codegen.confirmModule')"
+          class="search-module"
+        >
+          <el-option v-for="m in moduleOptions" :key="m" :label="m" :value="m" />
+        </el-select>
+        <el-button class="search-btn" @click="keyword = ''; moduleFilter = ''">
+          {{ $t('common.reset') }}
+        </el-button>
+      </div>
+      <el-text size="small" type="info" class="search-count">
+        共 {{ rows.length }} 个实体配置
+      </el-text>
+    </el-card>
 
-            <el-divider>基本信息</el-divider>
+    <!-- 表格区域（对齐角色/登录日志表格卡） -->
+    <el-card shadow="never" class="table-card">
+      <div class="table-toolbar">
+        <el-text size="small" type="info">
+          {{ t('system.devTool.codegen.listHint') }}
+        </el-text>
+        <div class="toolbar-right">
+          <el-button type="primary" icon="Plus" @click="openNew">
+            {{ t('system.devTool.codegen.addEntity') }}
+          </el-button>
+          <el-button icon="Refresh" @click="loadEntities">
+            {{ t('system.devTool.codegen.refresh') }}
+          </el-button>
+        </div>
+      </div>
 
-            <el-form-item label="模块名称">
-              <el-input v-model="config.moduleName" placeholder="e.g. System" />
-            </el-form-item>
-            <el-form-item label="功能名称">
-              <el-input v-model="config.featureName" placeholder="e.g. Order" />
-            </el-form-item>
-            <el-form-item label="中文名称">
-              <el-input v-model="config.chineseName" placeholder="e.g. 订单" />
-            </el-form-item>
+      <el-table
+        v-loading="entitiesLoading"
+        :data="rows"
+        border
+        :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
+        empty-text=""
+      >
+        <template #empty>
+          <el-empty :description="t('system.devTool.codegen.listEmpty')" :image-size="80" />
+        </template>
 
-            <el-divider>生成内容</el-divider>
-
-            <el-form-item>
-              <div class="checkbox-group">
-                <el-checkbox v-model="config.generateService">
-                  Service Interface & Impl
-                </el-checkbox>
-                <el-checkbox v-model="config.generateController">
-                  Controller
-                </el-checkbox>
-                <el-checkbox v-model="config.generateVuePages">
-                  Vue Pages (List/Edit)
-                </el-checkbox>
-              </div>
-            </el-form-item>
-
-            <!-- 字段配置预览（table-meta 返回） -->
-            <el-divider>字段清单</el-divider>
-            <el-empty v-if="fieldMeta.fields.length === 0" description="选择实体后展示字段配置" :image-size="48" />
-            <el-table
-              v-else
-              :data="fieldMeta.fields"
-              size="small"
-              border
-              max-height="320"
-            >
-              <el-table-column prop="name" label="字段" width="120" />
-              <el-table-column prop="clrType" label="类型" width="90" />
-              <el-table-column prop="controlType" label="控件" width="90" />
-              <el-table-column prop="comment" label="说明" min-width="120" show-overflow-tooltip />
-              <el-table-column label="必填" width="60" align="center">
-                <template #default="scope">
-                  <el-tag v-if="scope.row.isRequired" size="small" type="danger">
-                    是
-                  </el-tag>
-                  <el-tag v-else size="small" type="info">
-                    否
-                  </el-tag>
-                </template>
-              </el-table-column>
-              <el-table-column label="唯一" width="60" align="center">
-                <template #default="scope">
-                  <el-checkbox
-                    :model-value="config.uniqueFields.includes(scope.row.name)"
-                    @change="(val: boolean | string | number) => toggleUnique(scope.row.name, Boolean(val))"
-                  />
-                </template>
-              </el-table-column>
-            </el-table>
-
-            <el-form-item class="form-actions">
-              <el-button type="primary" :loading="loading" @click="handlePreview">
-                预览代码
-              </el-button>
-              <!-- 执行会写文件：单独权限码控制，只读角色（如审计/演示）看不到此按钮 -->
-              <el-button
-                v-permission="'system:devtool:codegen:execute'"
+        <el-table-column prop="entityName" :label="t('system.devTool.codegen.confirmEntity')" min-width="170" show-overflow-tooltip>
+          <template #default="{ row }">
+            <span class="entity-name">{{ row.entityName }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="chineseName" label="中文名 / 说明" min-width="140" show-overflow-tooltip />
+        <el-table-column :label="t('system.devTool.codegen.confirmModule')" width="110">
+          <template #default="{ row }">
+            <el-tag v-if="row.moduleName" size="small" effect="plain">
+              {{ row.moduleName }}
+            </el-tag>
+            <span v-else class="muted">—</span>
+          </template>
+        </el-table-column>
+        <el-table-column :label="t('system.devTool.codegen.confirmContent')" min-width="220">
+          <template #default="{ row }">
+            <div class="content-tags">
+              <el-tag
+                v-for="c in [
+                  { key: 'generateService', label: 'Service' },
+                  { key: 'generateController', label: 'Controller' },
+                  { key: 'generateVueApi', label: 'Vue Api' },
+                  { key: 'generateVuePages', label: 'Vue Pages' },
+                ]"
+                v-show="row[c.key as keyof ConfigRow]"
+                :key="c.key"
+                size="small"
                 type="success"
-                :loading="generating"
-                @click="handleGenerate"
+                effect="light"
               >
-                执行生成
-              </el-button>
-            </el-form-item>
-          </el-form>
-        </el-card>
-      </el-col>
+                {{ c.label }}
+              </el-tag>
+            </div>
+          </template>
+        </el-table-column>
+        <el-table-column label="命名空间" min-width="220" show-overflow-tooltip>
+          <template #default="{ row }">
+            {{ row.fullName || '—' }}
+          </template>
+        </el-table-column>
+        <el-table-column label="生成次数" width="90" align="center">
+          <template #default="{ row }">
+            <el-tag v-if="row.generateCount > 0" type="primary" effect="plain" size="small">
+              {{ row.generateCount }}
+            </el-tag>
+            <span v-else class="muted">—</span>
+          </template>
+        </el-table-column>
+        <el-table-column prop="lastGeneratedAt" label="最近生成" width="150">
+          <template #default="{ row }">
+            {{ row.lastGeneratedAt || '—' }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="updatedAt" label="配置时间" width="150" />
 
-      <!-- Right: Preview -->
-      <el-col :span="16">
-        <el-card header="代码预览" shadow="never" class="preview-card">
-          <el-tabs v-if="previewResults.length > 0" v-model="activeTab">
-            <el-tab-pane
-              v-for="file in previewResults"
-              :key="file.fileName"
-              :label="file.fileName"
-              :name="file.fileName"
-            >
-              <div class="code-header">
-                <el-tag size="small">
-                  {{ file.filePath }}
-                </el-tag>
-                <el-button
-                  type="primary"
-                  link
-                  :icon="DocumentCopy"
-                  @click="handleCopyCode(file.content)"
-                >
-                  复制
-                </el-button>
-              </div>
-              <div class="code-preview-wrapper">
-                <pre><code class="hljs" v-html="highlightCode(file.fileName, file.content)" /></pre>
-              </div>
-            </el-tab-pane>
-          </el-tabs>
-          <el-empty v-else description="请先配置并点击预览" />
-        </el-card>
-      </el-col>
-    </el-row>
+        <el-table-column fixed="right" :label="$t('common.operator')" width="140" align="center">
+          <template #default="{ row }">
+            <el-button size="small" icon="Setting" :title="t('system.devTool.codegen.configureTitle')" @click="openDrawer(row.entityName)" />
+            <el-button size="small" icon="MagicStick" :title="t('system.devTool.codegen.generateTitleBtn')" @click="generateNow(row.entityName)" />
+            <el-button
+              size="small"
+              type="danger"
+              plain
+              icon="Delete"
+              :title="$t('common.delete')"
+              @click="confirmRemove(row)"
+            />
+          </template>
+        </el-table-column>
+      </el-table>
+    </el-card>
+
+    <!-- 配置抽屉 -->
+    <el-drawer
+      v-model="drawerVisible"
+      :title="`${t('system.devTool.codegen.generateSummary')} · ${drawerEntityName || ''}`"
+      size="82%"
+      destroy-on-close
+      class="codegen-drawer"
+    >
+      <el-steps class="codegen-steps" :active="drawerStep" finish-status="success" simple>
+        <el-step :title="t('system.devTool.codegen.stepsEntity')" :icon="Edit" />
+        <el-step :title="t('system.devTool.codegen.stepsField')" :icon="List" />
+        <el-step :title="t('system.devTool.codegen.stepsGenerate')" :icon="MagicStick" />
+      </el-steps>
+
+      <div class="drawer-body">
+        <!-- Step1/2 表单内容交给 el-scrollbar 接管滚动，滚动条样式与系统统一 -->
+        <el-scrollbar v-if="drawerStep < 2" class="drawer-scroll">
+          <div class="step-pane">
+            <BasicStep
+              v-show="drawerStep === 0"
+              :model="basic"
+              :entities="entities"
+              :entity-locked="!drawerNew"
+              :entity-description="entities.find(e => e.name === basic.entityName)?.description"
+              @update:model="(v: BasicInfo) => Object.assign(basic, v)"
+              @select-entity="onSelectEntity"
+            />
+            <FieldStep
+              v-show="drawerStep === 1"
+              :fields="fields"
+              :loading="fieldLoading"
+              @unique-change="onUniqueChange"
+              @reset="resetFieldDefaults"
+            />
+          </div>
+        </el-scrollbar>
+
+        <!-- Step3 代码预览：直接撑满抽屉剩余高度（面板内部自带滚动） -->
+        <div v-else class="step-pane fill-pane">
+          <PreviewPanel
+            :files="previewFiles"
+            :loading="previewLoading"
+            :summary="fieldSummary"
+            @preview="loadPreview(false)"
+          />
+        </div>
+      </div>
+
+      <template #footer>
+        <div class="drawer-footer">
+          <el-button @click="drawerVisible = false">
+            {{ t('system.devTool.codegen.cancel') }}
+          </el-button>
+          <el-button v-if="drawerStep > 0" @click="drawerStep -= 1">
+            {{ t('system.devTool.codegen.prevStep') }}
+          </el-button>
+          <el-button type="primary" :loading="drawing" :disabled="!basic.entityName" @click="saveAndClose">
+            {{ t('system.devTool.codegen.saveConfig') }}
+          </el-button>
+          <el-button
+            v-if="drawerStep < 2"
+            type="primary"
+            :disabled="drawerStep === 0 && !basic.entityName || drawerStep === 1 && fields.length === 0"
+            @click="drawerStep += 1"
+          >
+            {{ t('system.devTool.codegen.nextStep') }}
+          </el-button>
+          <el-button
+            v-else
+            v-permission="'system:devtool:codegen:execute'"
+            type="success"
+            :loading="generating"
+            @click="handleGenerate"
+          >
+            {{ t('system.devTool.codegen.executeGenerate') }}
+          </el-button>
+        </div>
+      </template>
+    </el-drawer>
   </PageContainer>
 </template>
 
-<style scoped>
-.codegen-container {
-  padding: 0; /* PageContainer has padding */
+<style scoped lang="scss">
+@use "@/assets/scss/utils/tokens" as *;
+
+.search-card {
+  margin-bottom: var(--app-margin);
 }
-.config-card {
-  height: 100%;
-}
-/* 复选框组：竖排且拉开行距，便于阅读 */
-.checkbox-group {
+.search-inline {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
-/* 底部操作按钮：与上方字段清单拉开间距，按钮组内边距统一 */
-.form-actions {
-  margin-top: 4px;
-  :deep(.el-form-item__content) {
-    justify-content: flex-start;
-    gap: 8px;
+.search-input {
+  width: 280px;
+}
+.search-module {
+  width: 180px;
+}
+.search-count {
+  display: block;
+  margin-top: 10px;
+  color: var(--el-text-color-secondary);
+}
+.content-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.table-card {
+  border: none;
+}
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.toolbar-right {
+  display: flex;
+  gap: 8px;
+}
+.entity-name {
+  font-weight: 600;
+}
+.muted {
+  color: var(--el-text-color-placeholder);
+}
+
+/* 简洁步骤条（el-steps simple 风格，居中限宽 + 标题不换行） */
+.codegen-steps {
+  width: 100%;
+  margin: 0 auto 16px;
+  flex-shrink: 0;
+
+  // simple 模式下每步宽度自适应，不强制等分压缩（避免“选择实体”等短标题换行）
+  :deep(.el-step) {
+    flex: none;
+    min-width: 132px;
+  }
+  :deep(.el-step__title) {
+    white-space: nowrap;
+    line-height: 1.4;
+  }
+  :deep(.el-step__icon) {
+    flex-shrink: 0;
   }
 }
-.preview-card {
-  height: 100%;
+
+/* 抽屉内容撑满：步骤条固定，body 交给 el-scrollbar 滚动 */
+.drawer-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+.drawer-scroll {
+  flex: 1;
+  min-height: 0;
+}
+.step-pane {
+  padding: 2px 4px 12px;
+}
+.fill-pane {
+  flex: 1;
+  min-height: 0;
   display: flex;
   flex-direction: column;
 }
-:deep(.el-card__body) {
+.fill-pane > * {
   flex: 1;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
 }
-:deep(.el-tabs) {
-  flex: 1;
+.drawer-footer {
   display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-:deep(.el-tabs__content) {
-  flex: 1;
-  overflow: auto;
-}
-.code-header {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 10px;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 8px;
 }
-/* Code Preview Styles */
-.code-preview-wrapper {
-  background-color: #282c34;
-  border-radius: 4px;
-  padding: 12px;
-  overflow: auto;
-  height: calc(100vh - 300px); /* Adapt to screen */
-}
-.code-preview-wrapper pre {
-  margin: 0;
-  font-family: Consolas, Monaco, 'Andale Mono', 'Ubuntu Mono', monospace;
-  font-size: 14px;
+</style>
+
+<!-- 非 scoped：el-drawer 的 body 是挂到外层 modal 容器的，scoped 与 :deep 都无法穿透，
+     这里用全局选择器（限定 codegen-drawer 前缀，不污染其它抽屉）接管其布局与滚动。 -->
+<style lang="scss">
+.codegen-drawer .el-drawer__body {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0 20px 8px;
+  overflow: hidden;
 }
 </style>

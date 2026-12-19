@@ -118,6 +118,7 @@ namespace DataAccess.Seeders.System
             Permissions.System.Dict.Delete,
             Permissions.System.DevTool.View,
             Permissions.System.DevTool.CodeGen,
+            Permissions.System.DevTool.CodeGenExecute,
             Permissions.System.DevTool.Components,
             Permissions.System.Setting.View,
             Permissions.System.Setting.Edit,

@@ -23,7 +23,7 @@ namespace Core.Constants
         /// （典型：超管看不到新加的「缓存键管理」入口）。
         /// 键 = {Version}:auth:perms:{PermissionsSchemaVersion}:{userId}
         /// </summary>
-        public const string PermissionsSchemaVersion = "v2";
+        public const string PermissionsSchemaVersion = "v3";
 
         /// <summary>
         /// 全局踢出时间戳（值：Unix 秒），键 = v1:auth:kickout:user:{userId}
