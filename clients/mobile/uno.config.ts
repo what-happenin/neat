@@ -77,6 +77,7 @@ export default defineConfig({
     'i-carbon-code',
     'i-carbon-home',
     'i-carbon-user',
+    'i-carbon-notification',
     'i-carbon-ibm-watson-language-translator',
     'i-carbon-menu',
   ],

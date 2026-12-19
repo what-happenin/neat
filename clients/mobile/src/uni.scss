@@ -15,11 +15,12 @@
 
 /* 颜色变量 */
 
-/* 行为相关颜色 */
-$uni-color-primary: #007aff;
-$uni-color-success: #4cd964;
-$uni-color-warning: #f0ad4e;
-$uni-color-error: #dd524d;
+/* 行为相关颜色 —— 对齐 neat admin 语义色表（clients/admin _variables.scss）：
+   主色经典黑 #1c1c1c（默认），成功/警告/危险与 Element Plus 标准一致 */
+$uni-color-primary: #1c1c1c;
+$uni-color-success: #67c23a;
+$uni-color-warning: #e6a23c;
+$uni-color-error: #f56c6c;
 
 /* 文字基本颜色 */
 $uni-text-color: #333; // 基本色

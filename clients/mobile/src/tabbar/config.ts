@@ -62,21 +62,11 @@ export const customTabbarList: CustomTabBarItem[] = [
   //   isBulge: true,
   // },
   {
-    pagePath: 'pages/i18n/index',
-    text: '%tabbar.i18n%',
+    pagePath: 'pages/message/index',
+    text: '%tabbar.message%',
     iconType: 'unocss',
-    icon: 'i-carbon-ibm-watson-language-translator',
+    icon: 'i-carbon-notification',
     // badge: 10,
-  },
-  {
-    pagePath: 'pages/about/about',
-    text: '%tabbar.about%',
-    // 1）在fg-tabbar.vue页面上引入一下并注释掉（见tabbar/index.vue代码第2行）
-    // 2）配置到 unocss.config.ts 的 safelist 中
-    iconType: 'unocss',
-    icon: 'i-carbon-menu',
-    // badge: 10,
-    roles: ['admin'],
   },
   {
     pagePath: 'pages/me/me',

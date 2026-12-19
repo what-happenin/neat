@@ -18,25 +18,18 @@ async function invoke(url: string, userInfo?: { roles?: string[] }) {
   return navigateToInterceptor.invoke({ url })
 }
 
-// 用真实的 tabbar 配置跑：其中 'pages/about/about' 配了 roles: ['admin']
+// 用真实的 tabbar 配置跑：本轮原型 tabbar 为「首页/消息/我的」且均未配置 roles
 // 注意：角色守卫（受限 tabbar 页拦截与回退）已由 @/tabbar/store 的 getTabbarRedirectPath + @/router/permission 的
 // beforeEach 承担（见 store.test.ts 对应用例）；本拦截器只负责登录拦截，故这里校验登录相关行为。
 describe('navigateToInterceptor 登录拦截', () => {
   it('未登录时（黑名单策略默认放行）不触发跳转', async () => {
-    const result = await invoke('/pages/about/about')
+    const result = await invoke('/pages/message/index')
 
     expect(result).not.toBe(false)
     expect(uni.reLaunch).not.toHaveBeenCalled()
   })
 
-  it('角色满足时放行', async () => {
-    const result = await invoke('/pages/about/about', { roles: ['admin'] })
-
-    expect(result).not.toBe(false)
-    expect(uni.reLaunch).not.toHaveBeenCalled()
-  })
-
-  it('未配置 roles 的 tabbar 页放行', async () => {
+  it('真实 tabbar 页面均无需登录，直接放行', async () => {
     const result = await invoke('/pages/me/me')
 
     expect(result).not.toBe(false)
@@ -48,15 +41,6 @@ describe('navigateToInterceptor 登录拦截', () => {
 
     expect(result).not.toBe(false)
     expect(uni.reLaunch).not.toHaveBeenCalled()
-  })
-
-  it('回退目标一定是当前用户可见的 tab，不会二次触发拦截', async () => {
-    const { getTabbarRedirectPath } = await import('@/tabbar/store')
-    const redirectPath = getTabbarRedirectPath('/pages/about/about')
-
-    expect(redirectPath).toBeTruthy()
-    // 对回退目标再判断一次，返回 '' 说明放行，不存在 reLaunch 死循环
-    expect(getTabbarRedirectPath(redirectPath)).toBe('')
   })
 
   it('url 为 undefined 时直接返回，不做任何跳转', async () => {
@@ -90,6 +74,15 @@ describe('getTabbarRedirectPath 首页就是受限页（issue #454 的核心场�
     const { getTabbarRedirectPath } = await import('@/tabbar/store')
 
     expect(getTabbarRedirectPath('/pages/index/index')).toBe('/pages/me/me')
+  })
+
+  it('回退目标一定是当前用户可见的 tab，不会二次触发拦截', async () => {
+    const { getTabbarRedirectPath } = await import('@/tabbar/store')
+
+    const redirectPath = getTabbarRedirectPath('/pages/index/index')
+    expect(redirectPath).toBe('/pages/me/me')
+    // 对回退目标再判断一次，返回 '' 说明放行，不存在 reLaunch 死循环
+    expect(getTabbarRedirectPath(redirectPath)).toBe('')
   })
 
   it('角色满足时冷启动放行', async () => {

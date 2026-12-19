@@ -1,4 +1,5 @@
 import { getLastPage } from '@/utils'
+import { LOGIN_PAGE } from '@/router/config'
 import { debounce } from '@/utils/debounce'
 
 interface ToLoginPageOptions {
@@ -13,9 +14,6 @@ interface ToLoginPageOptions {
    */
   queryString?: string
 }
-
-// TODO: 自己增加登录页
-const LOGIN_PAGE = '/pages/login/index'
 
 /**
  * 跳转到登录页, 带防抖处理
