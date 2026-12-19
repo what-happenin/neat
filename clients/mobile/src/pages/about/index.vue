@@ -55,7 +55,7 @@ function goDoc() {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 100vh;
+  min-height: 100%;
   padding-top: 120rpx;
   background-color: var(--wot-bg-color-page, #f7f8fa);
 }

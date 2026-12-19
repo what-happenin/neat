@@ -52,7 +52,7 @@ const paragraphs = computed(() => ann.value?.content.split('\n').filter(Boolean)
 
 <style lang="scss" scoped>
 .detail-page {
-  min-height: 100vh;
+  min-height: 100%;
   background-color: #fff;
 }
 

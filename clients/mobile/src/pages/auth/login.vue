@@ -186,7 +186,7 @@ async function handleLogin() {
 
 <style lang="scss" scoped>
 .login-page {
-  min-height: 100vh;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
 }

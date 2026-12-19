@@ -130,7 +130,7 @@ function handleRegister() {
 
 <style lang="scss" scoped>
 .register-page {
-  min-height: 100vh;
+  min-height: 100%;
   display: flex;
   flex-direction: column;
 }

@@ -8,6 +8,7 @@ import {
   unreadMessageCount,
   userMessages,
 } from './data'
+import ListSkeleton from '@/components/ListSkeleton.vue'
 
 definePage({
   style: {
@@ -18,6 +19,18 @@ definePage({
 })
 
 const activeTab = ref<'announcement' | 'message'>('announcement')
+
+// ---- T8 骨架屏：模拟首次加载，短暂展示后切入真实列表 ----
+const skeletonLoading = ref(true)
+
+onLoad(() => {
+  // 1200ms 足够演示骨架屏，又不明显拖慢真实加载观感
+  setTimeout(() => {
+    skeletonLoading.value = false
+    loadAnnouncements()
+    loadMessages()
+  }, 1200)
+})
 
 // ---- 公告列表（分页切片演示） ----
 const annList = ref<IAnnouncement[]>([])
@@ -51,11 +64,6 @@ function loadMessages(reset = false) {
   if (!msgFinished.value)
     msgPage.value += 1
 }
-
-onLoad(() => {
-  loadAnnouncements()
-  loadMessages()
-})
 
 function goDetail(item: IAnnouncement) {
   uni.navigateTo({
@@ -112,8 +120,11 @@ function onPullDownRefresh() {
       </view>
     </view>
 
+    <!-- T8 列表骨架屏：模拟首次加载 500ms 后切入真实列表 -->
+    <ListSkeleton v-if="skeletonLoading" :rows="5" avatar />
+
     <!-- 公告列表 -->
-    <view v-if="activeTab === 'announcement'" class="message-list">
+    <view v-else-if="activeTab === 'announcement'" class="message-list">
       <view
         v-for="item in annList"
         :key="item.id"
@@ -171,7 +182,8 @@ function onPullDownRefresh() {
 
 <style lang="scss" scoped>
 .message-page {
-  min-height: 100vh;
+  /* T9：H5 高度链下用 100%（见 style/index.scss），避免内容不足时多余滚动条 */
+  min-height: 100%;
   background-color: var(--wot-bg-color-page, #f7f8fa);
 }
 

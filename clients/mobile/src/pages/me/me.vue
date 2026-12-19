@@ -215,7 +215,8 @@ function handleLogout() {
 
 <style lang="scss" scoped>
 .me-page {
-  min-height: 100vh;
+  /* T9：H5 高度链下用 100%（见 style/index.scss），避免内容不足时多余滚动条 */
+  min-height: 100%;
   background-color: var(--wot-bg-color-page, #f7f8fa);
 }
 

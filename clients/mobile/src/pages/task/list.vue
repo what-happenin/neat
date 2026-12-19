@@ -208,7 +208,7 @@ function openDetail(task: ITask) {
 
 <style lang="scss" scoped>
 .task-page {
-  min-height: 100vh;
+  min-height: 100%;
   background-color: var(--wot-bg-color-page, #f7f8fa);
 }
 

@@ -1,5 +1,19 @@
-// 测试用的 iconfont，可生效
-// @import './iconfont.css';
+/* #ifdef H5 */
+/*
+ * T9 修复：uni 顶部导航（uni-page-head）占 44px，页面根容器若用 min-height:100vh，
+ * 会按"整个视口"撑开，内容较少时底部多出 44px 产生多余页面滚动条。
+ * 解法：H5 高度链固定，纵向滚动统一由 uni-page-body 持有，页面根容器改用 min-height:100%。
+ */
+uni-page-wrapper,
+uni-page-body {
+  height: 100%;
+}
+
+uni-page-body {
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+/* #endif */
 
 .test {
   // 可以通过 @apply 多个样式封装整体样式
