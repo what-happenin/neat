@@ -16,6 +16,24 @@ uni-page-body {
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
+
+/* 深色适配：body/page 根背景 + 顶部导航条（H5 原生 uni-page-head）随主题
+   ⚠️ 导航条背景/标题色是 uni 框架渲染的内联样式（pages.json 生成 #f8f8f8 固定色），
+   普通 CSS 特异性压不过内联样式；必须 !important 才能覆盖，且全局生效、跨页切换不丢失 */
+page,
+body {
+  background-color: var(--t-bg-page, #f7f8fa);
+}
+
+uni-page-head,
+uni-page-head .uni-page-head {
+  background-color: var(--t-bg-card, #fff) !important;
+}
+
+uni-page-head .uni-page-head-bd,
+uni-page-head .uni-page-head-bd .uni-page-head__title {
+  color: var(--t-text-main, #1c1c1c) !important;
+}
 /* #endif */
 
 .test {

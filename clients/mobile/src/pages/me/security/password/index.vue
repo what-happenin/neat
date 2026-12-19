@@ -97,7 +97,7 @@ function handleSubmit() {
 .pwd-page {
   min-height: 100%;
   padding: 24rpx;
-  background-color: var(--wot-bg-color-page, #f7f8fa);
+  background-color: var(--t-bg-page, #f7f8fa);
 }
 
 .pwd-group {
@@ -117,14 +117,14 @@ function handleSubmit() {
   .pwd-label {
     margin-bottom: 12rpx;
     font-size: 26rpx;
-    color: #666;
+    color: var(--t-text-main, #333);
   }
 }
 
 .pwd-rule {
   margin-top: 24rpx;
   font-size: 22rpx;
-  color: #c0c4cc;
+  color: var(--t-text-aux, #999);
   text-align: center;
 }
 

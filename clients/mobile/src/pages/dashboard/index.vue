@@ -1,12 +1,14 @@
 <script lang="ts" setup>
 // 工作台数据看板 · 原型页：统计卡片 + 环形完成率 + 周趋势 + 快捷入口 + 二维码演示
 // 数据写死见 data.ts，不对接后端
-import type { IDashEntry } from './data'
+import { useUserStore } from '@/store/user'
+import type { IDashEntry, IFeedItem } from './data'
 import dayjs from 'dayjs'
 import {
   completeRate,
   dashEntries,
   demoQrText,
+  feedList,
   statCards,
   todoList,
   todoStatusLabel,
@@ -19,7 +21,16 @@ definePage({
   },
 })
 
+const userStore = useUserStore()
+
+const greeting = computed(() => {
+  // pinia 2.0.36 的 $state 在编辑器 tsserver 下会把 state ref 误判为嵌套 ref（vue-tsc 正常）
+  const nickname = (userStore.$state.userInfo as unknown as { nickname?: string })?.nickname
+  return nickname ? `你好，${nickname}` : '你好，访客'
+})
+
 const today = ref(dayjs().format('M 月 D 日'))
+const feed = ref<IFeedItem[]>([...feedList])
 
 // ---- 二维码弹窗 ----
 const showQr = ref(false)
@@ -40,10 +51,30 @@ function goEntry(entry: IDashEntry) {
 function goTodo() {
   uni.navigateTo({ url: '/pages/task/list' })
 }
+
+/** 最新动态：有关联公告进详情，否则提示 */
+function goFeed(item: IFeedItem) {
+  if (item.annId) {
+    uni.navigateTo({ url: `/pages/message/detail?id=${item.annId}` })
+  }
+  else {
+    uni.showToast({ title: '详情即将开放', icon: 'none' })
+  }
+}
 </script>
 
 <template>
   <view class="workbench-page">
+    <!-- 问候头（自首页迁入整合） -->
+    <view class="wb-hero">
+      <view class="wb-hero-title">
+        {{ greeting }}
+      </view>
+      <view class="wb-hero-sub">
+        {{ today }} · 高效 · 有序 · 简而不凡
+      </view>
+    </view>
+
     <!-- 统计卡片 2×2 -->
     <view class="wb-group grid grid-cols-2 gap-3">
       <view
@@ -164,6 +195,27 @@ function goTodo() {
       </view>
     </view>
 
+    <!-- 平台最新动态（自首页迁入整合） -->
+    <view class="wb-group">
+      <view class="wb-section-title">
+        最新动态
+      </view>
+      <view
+        v-for="item in feed"
+        :key="item.id"
+        class="wb-feed"
+        @click="goFeed(item)"
+      >
+        <view class="wb-feed-title">
+          {{ item.title }}
+        </view>
+        <view class="wb-feed-meta">
+          <text class="wb-feed-source">{{ item.source }}</text>
+          <text class="wb-feed-time">{{ item.time }}</text>
+        </view>
+      </view>
+    </view>
+
     <!-- 二维码演示 -->
     <wd-popup
       v-model="showQr"
@@ -192,7 +244,27 @@ function goTodo() {
 .workbench-page {
   min-height: 100%;
   padding: 24rpx;
-  background-color: var(--wot-bg-color-page, #f7f8fa);
+  background-color: var(--t-bg-page, #f7f8fa);
+}
+
+/* 问候头（自首页迁入） */
+.wb-hero {
+  margin-bottom: 24rpx;
+  border-radius: var(--t-radius-lg, 24rpx);
+  padding: 40rpx 36rpx;
+  background: var(--t-gradient-brand, linear-gradient(160deg, #1c1c1c 0%, #3d3d3d 100%));
+
+  .wb-hero-title {
+    font-size: 36rpx;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .wb-hero-sub {
+    margin-top: 12rpx;
+    font-size: 24rpx;
+    color: #ffffffb3;
+  }
 }
 
 .wb-group {
@@ -413,6 +485,36 @@ function goTodo() {
       background-color: var(--t-bg-fill, #fef0f0);
       color: var(--t-danger, #f56c6c);
     }
+  }
+}
+
+/* ---- 平台最新动态（自首页迁入） ---- */
+.wb-feed {
+  margin-top: 24rpx;
+  padding-bottom: 24rpx;
+  border-bottom: 1rpx solid var(--t-border, #f2f3f5);
+
+  &:last-of-type {
+    border-bottom: none;
+  }
+
+  .wb-feed-title {
+    font-size: 28rpx;
+    line-height: 1.6;
+    color: var(--t-text-main, #333);
+  }
+
+  .wb-feed-meta {
+    margin-top: 8rpx;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 22rpx;
+    color: var(--t-text-aux, #999);
+  }
+
+  .wb-feed-source {
+    color: var(--t-brand, #1c1c1c);
   }
 }
 

@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-// 登录页 · 原型（T4 改版）：默认手机号验证码登录；账号密码为折叠次入口；第三方登录品牌图标
+// 登录页 · 原型（T4 改版 / T10 极简流式重构）：默认手机号验证码登录；账号密码为折叠次入口；第三方登录品牌图标
 // 数据写死见 data.ts，不对接后端
 import { HOME_PAGE } from '@/constants'
 import { FORGET_PAGE, REGISTER_PAGE } from '@/router/config'
@@ -151,8 +151,8 @@ function thirdLogin(name: string) {
 
 <template>
   <view class="login-page">
-    <!-- 品牌区 -->
-    <view class="login-hero">
+    <!-- 品牌区：大标题 + slogan，极简流式，贴近微信/美团授权页 -->
+    <view class="login-header">
       <view class="login-brand">
         简序 <text class="login-brand-en">Neat</text>
       </view>
@@ -161,39 +161,37 @@ function thirdLogin(name: string) {
       </view>
     </view>
 
-    <!-- 表单卡片 -->
-    <view class="login-card">
+    <!-- 表单区：直铺页面，无卡片框 -->
+    <view class="login-body">
       <view class="login-title">
         欢迎回来
       </view>
-      <view class="login-desc">
-        登录您的账号继续使用
+      <view class="login-subtitle">
+        登录后继续您的有序工作流
       </view>
 
-      <!-- 模式切换 -->
+      <!-- 模式切换（分段胶囊） -->
       <view class="login-mode">
         <view
           class="login-mode-item"
           :class="{ 'is-active': loginMode === 'sms' }"
           @click="loginMode = 'sms'"
         >
-          手机验证码登录
+          手机验证码
         </view>
         <view
           class="login-mode-item"
           :class="{ 'is-active': loginMode === 'password' }"
           @click="loginMode = 'password'"
         >
-          账号密码登录
+          账号密码
         </view>
       </view>
 
       <!-- 短信登录 -->
       <template v-if="loginMode === 'sms'">
         <view class="login-field">
-          <view class="login-label">
-            手机号
-          </view>
+          <view class="login-field-icon i-carbon-mobile" />
           <wd-input
             v-model="smsForm.phone"
             type="number"
@@ -205,14 +203,12 @@ function thirdLogin(name: string) {
 
         <view class="login-code-row">
           <view class="login-field login-code-input">
-            <view class="login-label">
-              验证码
-            </view>
+            <view class="login-field-icon i-carbon-password" />
             <wd-input
               v-model="smsForm.code"
               type="number"
               maxlength="6"
-              placeholder="请输入验证码"
+              placeholder="验证码"
               clearable
             />
           </view>
@@ -221,7 +217,7 @@ function thirdLogin(name: string) {
             :class="{ 'is-disabled': smsCodeCountdown > 0 }"
             @click="sendSmsCode"
           >
-            {{ smsCodeCountdown > 0 ? `${smsCodeCountdown}s 后重发` : '获取验证码' }}
+            {{ smsCodeCountdown > 0 ? `${smsCodeCountdown}s` : '获取验证码' }}
           </view>
         </view>
 
@@ -240,23 +236,19 @@ function thirdLogin(name: string) {
       <!-- 账号密码登录（折叠次入口） -->
       <template v-else>
         <view class="login-field">
-          <view class="login-label">
-            账号
-          </view>
+          <view class="login-field-icon i-carbon-user" />
           <wd-input
             v-model="form.username"
-            placeholder="请输入账号"
+            placeholder="账号"
             clearable
           />
         </view>
 
         <view class="login-field">
-          <view class="login-label">
-            密码
-          </view>
+          <view class="login-field-icon i-carbon-locked" />
           <wd-input
             v-model="form.password"
-            placeholder="请输入密码"
+            placeholder="密码"
             show-password
             clearable
           />
@@ -284,34 +276,34 @@ function thirdLogin(name: string) {
         >
           登 录
         </wd-button>
-
-        <view class="login-demo">
-          体验账号：{{ demoAccounts[0].username }} / {{ demoAccounts[0].password }}
-        </view>
       </template>
 
-      <!-- 注册入口 -->
       <view class="login-register">
-        没有账号？
-        <text class="login-register-link" @click="goRegister">立即注册</text>
+        没有账号？<text class="login-register-link" @click="goRegister">立即注册</text>
       </view>
+    </view>
 
-      <!-- 第三方登录 -->
-      <view class="login-third">
-        <view class="login-divider">
-          <text>其他登录方式</text>
+    <!-- 底部：第三方登录 + 协议 -->
+    <view class="login-footer">
+      <view class="login-divider">
+        <text>其他登录方式</text>
+      </view>
+      <view class="login-third-icons">
+        <view class="login-third-item is-wechat" @click="thirdLogin('微信')">
+          <view class="i-simple-icons-wechat" />
         </view>
-        <view class="login-third-icons">
-          <view class="login-third-item is-wechat" @click="thirdLogin('微信')">
-            <view class="i-simple-icons-wechat" />
-          </view>
-          <view class="login-third-item is-qq" @click="thirdLogin('QQ')">
-            <view class="i-simple-icons-qq" />
-          </view>
-          <view class="login-third-item is-apple" @click="thirdLogin('Apple')">
-            <view class="i-simple-icons-apple" />
-          </view>
+        <view class="login-third-item is-qq" @click="thirdLogin('QQ')">
+          <view class="i-simple-icons-qq" />
         </view>
+        <view class="login-third-item is-apple" @click="thirdLogin('Apple')">
+          <view class="i-simple-icons-apple" />
+        </view>
+      </view>
+      <view class="login-agreement">
+        登录即代表您同意《用户协议》和《隐私政策》
+      </view>
+      <view class="login-demo">
+        演示账号：{{ demoAccounts[0].username }} / {{ demoAccounts[0].password }}
       </view>
     </view>
   </view>
@@ -322,123 +314,129 @@ function thirdLogin(name: string) {
   min-height: 100%;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
+  padding: 0 56rpx;
+  /* auth 页独立白底（浅色 #fff / 深色 #1e1e1e），与输入浅灰填充块形成层次，贴近微信/美团登录页 */
   background-color: var(--t-bg-card, #fff);
 }
 
-/* 品牌区：投影深底 + 白色品牌字（对齐 admin 经典黑主色） */
-.login-hero {
-  padding: 120rpx 64rpx 160rpx;
-  background: linear-gradient(160deg, #1c1c1c 0%, #3d3d3d 100%);
-}
+/* 品牌区：白底留白，大标题直接放页面上 */
+.login-header {
+  padding: 112rpx 0 72rpx;
 
-.login-brand {
-  font-size: 56rpx;
-  font-weight: 700;
-  color: #fff;
+  .login-brand {
+    font-size: 56rpx;
+    font-weight: 700;
+    color: var(--t-text-main, #1c1c1c);
 
-  &-en {
-    margin-left: 8rpx;
-    font-size: 40rpx;
-    font-weight: 500;
-    letter-spacing: 4rpx;
-    color: #ffffffcc;
+    &-en {
+      margin-left: 12rpx;
+      font-size: 36rpx;
+      font-weight: 500;
+      letter-spacing: 4rpx;
+      color: var(--t-text-sub, #666);
+    }
+  }
+
+  .login-slogan {
+    margin-top: 16rpx;
+    font-size: 26rpx;
+    letter-spacing: 2rpx;
+    color: var(--t-text-aux, #999);
   }
 }
 
-.login-slogan {
-  margin-top: 16rpx;
-  font-size: 26rpx;
-  letter-spacing: 2rpx;
-  color: #ffffffa6;
+/* 表单区：内容直铺，无卡片框 */
+.login-body {
+  flex: none;
+
+  .login-title {
+    font-size: 44rpx;
+    font-weight: 700;
+    color: var(--t-text-main, #1c1c1c);
+  }
+
+  .login-subtitle {
+    margin-top: 12rpx;
+    font-size: 26rpx;
+    color: var(--t-text-aux, #999);
+  }
 }
 
-/* 表单卡片：上弹覆盖品牌区底部 */
-.login-card {
-  flex: 1;
-  margin: -80rpx 48rpx 0;
-  border-radius: 32rpx;
-  padding: 48rpx 40rpx 40rpx;
-  background-color: var(--t-bg-card, #fff);
-  box-shadow: var(--t-shadow-float, 0 16rpx 48rpx rgb(0 0 0 / 6%));
-}
-
-.login-title {
-  font-size: 40rpx;
-  font-weight: 600;
-  color: var(--t-text-main, #1c1c1c);
-}
-
-.login-desc {
-  margin-top: 12rpx;
-  font-size: 26rpx;
-  color: var(--t-text-aux, #999);
-}
-
-/* 模式切换（Tab 线式） */
+/* 模式切换：分段胶囊 */
 .login-mode {
-  margin-top: 36rpx;
+  margin-top: 40rpx;
   display: flex;
+  padding: 8rpx;
+  border-radius: 999rpx;
+  background-color: var(--t-bg-fill, #f7f8fa);
 
   .login-mode-item {
-    position: relative;
     flex: 1;
-    padding: 20rpx 0 16rpx;
-    font-size: 28rpx;
+    padding: 18rpx 0;
+    border-radius: 999rpx;
+    font-size: 26rpx;
     color: var(--t-text-sub, #666);
     text-align: center;
+    transition: all 0.2s;
 
     &.is-active {
       font-weight: 600;
-      color: var(--t-brand, #1c1c1c);
-
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        width: 48rpx;
-        height: 6rpx;
-        border-radius: 6rpx;
-        background-color: var(--t-brand, #1c1c1c);
-        transform: translateX(-50%);
-      }
+      color: var(--t-bg-card, #fff);
+      background-color: var(--t-brand, #1c1c1c);
     }
   }
 }
 
+/* 输入项：浅底填充块直铺页面 */
 .login-field {
-  margin-top: 32rpx;
+  position: relative;
+  margin-top: 28rpx;
+  display: flex;
+  align-items: center;
+  border-radius: 24rpx;
+  padding: 0 32rpx;
+  background-color: var(--t-bg-fill, #f7f8fa);
 
-  .login-label {
-    margin-bottom: 12rpx;
-    font-size: 26rpx;
-    color: var(--t-text-sub, #666);
+  :deep(.wd-input) {
+    --wot-input-bg: transparent;
+    --wot-input-padding: 32rpx 0 32rpx 24rpx;
+    flex: 1;
+  }
+
+  .login-field-icon {
+    flex-shrink: 0;
+    font-size: 40rpx;
+    color: var(--t-text-aux, #999);
   }
 }
 
 /* 验证码行 */
 .login-code-row {
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   gap: 20rpx;
 
   .login-code-input {
     flex: 1;
-    margin-top: 0;
+    margin-top: 28rpx;
   }
 
   .login-sms-btn {
-    flex-shrink: 0;
-    margin-bottom: 4rpx;
-    padding: 16rpx 28rpx;
-    border: 2rpx solid var(--t-brand, #1c1c1c);
-    border-radius: 16rpx;
+    align-self: stretch;
+    margin-top: 28rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 28rpx;
+    border: 2rpx solid var(--t-border-strong, #dcdfe6);
+    border-radius: 24rpx;
     font-size: 24rpx;
     color: var(--t-brand, #1c1c1c);
-    text-align: center;
+    white-space: nowrap;
 
     &.is-disabled {
-      border-color: var(--t-border-strong, #dcdfe6);
+      border-color: var(--t-border, #f2f3f5);
       color: var(--t-text-aux, #999);
     }
   }
@@ -457,30 +455,25 @@ function thirdLogin(name: string) {
 }
 
 .login-btn {
-  margin-top: 44rpx;
-}
-
-.login-demo {
-  margin-top: 24rpx;
-  font-size: 22rpx;
-  color: var(--t-text-light, #bbb);
-  text-align: center;
+  margin-top: 48rpx;
 }
 
 .login-register {
-  margin-top: 28rpx;
-  font-size: 24rpx;
+  margin-top: 36rpx;
+  font-size: 26rpx;
   color: var(--t-text-aux, #999);
   text-align: center;
 
   .login-register-link {
     color: var(--t-brand, #1c1c1c);
+    font-weight: 600;
   }
 }
 
-/* 第三方登录 */
-.login-third {
-  margin-top: 40rpx;
+/* 底部：第三方登录 + 协议，吸底 */
+.login-footer {
+  margin-top: auto;
+  padding: 48rpx 0 calc(32rpx + env(safe-area-inset-bottom));
 
   .login-divider {
     display: flex;
@@ -493,7 +486,7 @@ function thirdLogin(name: string) {
       content: '';
       flex: 1;
       height: 1rpx;
-      background-color: var(--t-border, #eee);
+      background-color: var(--t-border, #f2f3f5);
     }
 
     text {
@@ -502,10 +495,10 @@ function thirdLogin(name: string) {
   }
 
   .login-third-icons {
-    margin-top: 32rpx;
+    margin-top: 36rpx;
     display: flex;
     justify-content: center;
-    gap: 64rpx;
+    gap: 72rpx;
   }
 
   .login-third-item {
@@ -514,21 +507,44 @@ function thirdLogin(name: string) {
     justify-content: center;
     width: 88rpx;
     height: 88rpx;
+    border: 2rpx solid var(--t-border, #f2f3f5);
     border-radius: 50%;
+    object-fit: cover;
+    background-color: var(--t-bg-card, #fff);
     font-size: 44rpx;
     color: #fff;
 
+    .i-simple-icons-wechat,
+    .i-simple-icons-qq,
+    .i-simple-icons-apple {
+      font-size: 44rpx;
+    }
+
     &.is-wechat {
-      background-color: #09bb07;
+      color: #09bb07;
     }
 
     &.is-qq {
-      background-color: #12b7f5;
+      color: #12b7f5;
     }
 
     &.is-apple {
-      background-color: #1c1c1c;
+      color: var(--t-text-main, #1c1c1c);
     }
+  }
+
+  .login-agreement {
+    margin-top: 36rpx;
+    font-size: 22rpx;
+    color: var(--t-text-light, #bbb);
+    text-align: center;
+  }
+
+  .login-demo {
+    margin-top: 16rpx;
+    font-size: 22rpx;
+    color: var(--t-text-light, #bbb);
+    text-align: center;
   }
 }
 </style>

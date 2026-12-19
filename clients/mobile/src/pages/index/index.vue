@@ -1,10 +1,10 @@
 <script lang="ts" setup>
-// 首页 · 原型页：问候 + 公告头条 + 快捷入口 + 最新动态，写死数据见 data.ts，不对接后端
+// 首页 · 精简欢迎页：问候 + 公告头条，业务内容全部收敛到工作台（note/15 整合去重）
+// 数据写死见 data.ts，不对接后端
 import type { IUserInfoRes } from '@/api/types/login'
 import dayjs from 'dayjs'
 import { useUserStore } from '@/store/user'
-import type { IQuickEntry } from './data'
-import { demoEntries, feedList, noticeList, quickEntries } from './data'
+import { noticeList } from './data'
 
 defineOptions({
   name: 'Home',
@@ -30,23 +30,11 @@ const greeting = computed(() => {
 
 const today = ref(dayjs().format('MM 月 DD 日'))
 
-const feed = ref([...feedList])
-
 function onPullDownRefresh() {
-  feed.value = [...feedList]
   setTimeout(() => {
     uni.stopPullDownRefresh()
     uni.showToast({ title: '已刷新', icon: 'none' })
   }, 400)
-}
-
-function goEntry(entry: IQuickEntry) {
-  if (entry.isTab) {
-    uni.switchTab({ url: entry.target })
-  }
-  else {
-    uni.navigateTo({ url: entry.target })
-  }
 }
 
 function goNotice() {
@@ -57,18 +45,8 @@ function goNotice() {
   }
 }
 
-/** 示例能力入口（note/12：全部 navigateTo 普通页） */
-function goDemo(entry: { target: string }) {
-  uni.navigateTo({ url: entry.target })
-}
-
-function goFeed(item: { annId?: number }) {
-  if (item.annId) {
-    uni.navigateTo({ url: `/pages/message/detail?id=${item.annId}` })
-  }
-  else {
-    uni.showToast({ title: '详情即将开放', icon: 'none' })
-  }
+function goWorkbench() {
+  uni.switchTab({ url: '/pages/dashboard/index' })
 }
 </script>
 
@@ -99,73 +77,19 @@ function goFeed(item: { annId?: number }) {
       />
     </view>
 
-    <!-- 快捷入口 -->
+    <!-- 进入工作台引导（业务入口统一在工作台） -->
     <view class="home-body px-4">
-      <view class="home-card">
-        <view class="home-section-title">
-          快捷入口
-        </view>
-        <view class="grid grid-cols-2 mt-5 gap-3">
-          <view
-            v-for="entry in quickEntries"
-            :key="entry.key"
-            class="home-entry"
-            @click="goEntry(entry)"
-          >
-            <view class="home-entry-icon" :class="entry.icon" />
-            <view class="home-entry-title">
-              {{ entry.title }}
-            </view>
-            <view class="home-entry-desc">
-              {{ entry.desc }}
-            </view>
+      <view class="home-card home-card-guide" @click="goWorkbench">
+        <view class="home-guide-left">
+          <view class="home-section-title">
+            工作台
+          </view>
+          <view class="home-guide-desc">
+            快捷入口 · 数据看板 · 待办动态 · 戒烟助手
           </view>
         </view>
-      </view>
-
-      <!-- 示例能力（note/12：底座能力展示三件套，后续业务模块接入时替换 demoEntries 即可） -->
-      <view class="home-card">
-        <view class="home-section-title">
-          示例能力
-        </view>
-        <view class="grid grid-cols-3 mt-5 gap-3">
-          <view
-            v-for="entry in demoEntries"
-            :key="entry.key"
-            class="home-entry home-entry-demo"
-            @click="goDemo(entry)"
-          >
-            <view class="home-entry-icon" :class="entry.icon" />
-            <view class="home-entry-title">
-              {{ entry.title }}
-            </view>
-            <view class="home-entry-desc">
-              {{ entry.desc }}
-            </view>
-          </view>
-        </view>
-      </view>
-
-      <!-- 最新动态 -->
-      <view class="home-card">
-        <view class="home-section-title">
-          最新动态
-        </view>
-        <view class="mt-2">
-          <view
-            v-for="item in feed"
-            :key="item.id"
-            class="home-feed-item"
-            @click="goFeed(item)"
-          >
-            <view class="home-feed-title">
-              {{ item.title }}
-            </view>
-            <view class="home-feed-meta">
-              <text class="home-feed-source">{{ item.source }}</text>
-              <text class="home-feed-time">{{ item.time }}</text>
-            </view>
-          </view>
+        <view class="home-guide-right">
+          进入 ›
         </view>
       </view>
     </view>
@@ -204,52 +128,32 @@ function goFeed(item: { annId?: number }) {
   color: var(--t-text-main, #1c1c1c);
 }
 
-.home-entry {
-  border-radius: var(--t-radius-md, 16rpx);
-  padding: 24rpx;
-  background-color: var(--t-bg-fill, #f7f8fa);
+/* 进入工作台引导卡 */
+.home-card-guide {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 
-  .home-entry-icon {
-    font-size: 40rpx;
-    color: var(--t-brand, #1c1c1c);
+  &:active {
+    opacity: 0.85;
   }
 
-  .home-entry-title {
-    margin-top: 12rpx;
-    font-size: 28rpx;
-    font-weight: 500;
-    color: var(--t-text-main, #333);
+  .home-guide-left {
+    flex: 1;
+    min-width: 0;
   }
 
-  .home-entry-desc {
-    margin-top: 4rpx;
-    font-size: 22rpx;
-    color: var(--t-text-aux, #999);
-  }
-}
-
-.home-feed-item {
-  padding: 24rpx 0;
-  border-bottom: 1rpx solid var(--t-border, #f2f3f5);
-
-  &:last-child {
-    border-bottom: none;
-  }
-
-  .home-feed-title {
-    font-size: 28rpx;
-    line-height: 1.6;
-    color: var(--t-text-main, #333);
-  }
-
-  .home-feed-meta {
+  .home-guide-desc {
     margin-top: 8rpx;
     font-size: 22rpx;
     color: var(--t-text-aux, #999);
   }
 
-  .home-feed-time {
+  .home-guide-right {
+    flex-shrink: 0;
     margin-left: 24rpx;
+    font-size: 26rpx;
+    color: var(--t-brand, #1c1c1c);
   }
 }
 </style>

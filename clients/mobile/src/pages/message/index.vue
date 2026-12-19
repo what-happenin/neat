@@ -22,17 +22,13 @@ definePage({
 
 const activeTab = ref<'announcement' | 'message'>('announcement')
 
-// ---- T8 骨架屏：模拟首次加载，短暂展示后切入真实列表 ----
-// 原型数据为本地写死，无需真实等待；350ms 足以演示加载态，避免"加载慢"错觉（原 1200ms）
-const skeletonLoading = ref(true)
+// 原型数据本地写死，无需模拟加载延迟；骨架屏组件（ListSkeleton）保留供真实请求场景复用
+const skeletonLoading = ref(false)
 
 onLoad(() => {
-  setTimeout(() => {
-    skeletonLoading.value = false
-    loadAnnouncements()
-    loadMessages()
-    syncBadge()
-  }, 350)
+  loadAnnouncements()
+  loadMessages()
+  syncBadge()
 })
 
 // ---- 公告列表（分页切片演示） ----

@@ -88,3 +88,21 @@ export const todoStatusLabel: Record<ITodoItem['status'], string> = {
 
 /** 演示二维码内容 */
 export const demoQrText = 'https://neat.example.com/prototype/demo'
+
+/** 平台最新动态（自原首页迁入，整合重复内容） */
+export interface IFeedItem {
+  id: number
+  title: string
+  time: string
+  source: string
+  /** 关联公告 id（有则点击可进详情） */
+  annId?: number
+}
+
+export const feedList: IFeedItem[] = [
+  { id: 1, title: '移动端（v0.1）已上线，覆盖登录 / 消息 / 个人中心', time: '2026-12-19 09:30', source: '平台公告', annId: 1 },
+  { id: 2, title: '「定时任务」执行统计看板已部署至管理端', time: '2026-12-17 14:20', source: '运维中心' },
+  { id: 3, title: '12 月安全巡检完成，未发现中高危问题', time: '2026-12-16 10:00', source: '安全中心' },
+  { id: 4, title: '跨端脚手架（uni-app + wot-ui）内部沉淀文档已归档', time: '2026-12-15 09:00', source: '技术中心' },
+  { id: 5, title: 'demo 环境将于 12-21 凌晨例行维护', time: '2026-12-14 18:00', source: '平台公告', annId: 6 },
+]

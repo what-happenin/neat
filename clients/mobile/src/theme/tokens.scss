@@ -67,6 +67,13 @@ page {
   --t-shadow-float: 0 16rpx 48rpx rgb(0 0 0 / 6%);
   --t-shadow-elevated: 0 8rpx 32rpx rgb(0 0 0 / 12%);
 
+  /* ---- wot-ui 品牌主色阶（T10：primary 按钮/checkbox/switch 等主色映射到品牌，变量化可主题切换；勿写死组件蓝） ---- */
+  --wot-primary-1: #f2f3f5; // plain/soft 浅底
+  --wot-primary-2: #e5e6eb; // soft 激活底
+  --wot-primary-6: var(--t-brand, #1c1c1c); // 主色（= 品牌黑）
+  --wot-primary-7: var(--t-brand-2, #3d3d3d); // 激活主色
+  --wot-button-main-color: #ffffff; // 实心按钮文字（浅色下品牌黑底白字）
+
   /* ---- wot-ui 语义变量映射（T0：让存量 wot-ui 用法随主题切换；与 admin 经典黑一致） ---- */
   --wot-color-theme: #1c1c1c;
   --wot-color-success: #67c23a;
@@ -104,6 +111,14 @@ page {
   --wot-divider-light: rgb(0 0 0 / 4%);
   --wot-input-inner-color: #1d1f29;
   --wot-input-inner-placeholder-color: #a9acb8;
+
+  /* 公告栏（notice-bar）：浅色用官方默认浅蓝底/蓝字（可被 notice-bar 类型微调覆盖） */
+  --wot-notice-bar-warning-bg: #fdf6ec;
+  --wot-notice-bar-warning-color: #e6a23c;
+  --wot-notice-bar-info-bg: #ecf5ff;
+  --wot-notice-bar-info-color: #409eff;
+  --wot-notice-bar-danger-bg: #fef0f0;
+  --wot-notice-bar-danger-color: #f56c6c;
 }
 
 /* ---- 深色模式覆盖（wot-ui 官方深色类，组件级自动生效） ---- */
@@ -140,6 +155,13 @@ page {
   --t-shadow-card: 0 4rpx 24rpx rgb(0 0 0 / 30%);
   --t-shadow-float: 0 16rpx 48rpx rgb(0 0 0 / 40%);
   --t-shadow-elevated: 0 8rpx 32rpx rgb(0 0 0 / 50%);
+
+  /* ---- wot-ui 品牌主色阶（深色：主色反浅，实心按钮文字反深，保证对比） ---- */
+  --wot-primary-1: #333; // plain/soft 浅底（深色下用中灰）
+  --wot-primary-2: #3d3d3d; // soft 激活底
+  --wot-primary-6: var(--t-brand, #f2f3f5); // 主色（= 深色品牌浅色）
+  --wot-primary-7: var(--t-brand-2, #b0b3b8); // 激活主色
+  --wot-button-main-color: #1c1c1c; // 实心按钮文字（深色下浅底深字）
 
   /* ---- wot-ui 语义变量深色覆盖（T0：让存量 wot-ui 用法随主题变深） ---- */
   --wot-color-theme: #f2f3f5;
@@ -178,4 +200,12 @@ page {
   --wot-divider-light: rgb(255 255 255 / 6%);
   --wot-input-inner-color: #f7f8fa;
   --wot-input-inner-placeholder-color: #868a9c;
+
+  /* 公告栏（notice-bar）：深色用低饱和蓝底 + 亮蓝字，避免刺眼 */
+  --wot-notice-bar-warning-bg: rgb(230 162 60 / 18%);
+  --wot-notice-bar-warning-color: #ebb563;
+  --wot-notice-bar-info-bg: rgb(64 158 255 / 16%);
+  --wot-notice-bar-info-color: #7ab3ff;
+  --wot-notice-bar-danger-bg: rgb(245 108 108 / 18%);
+  --wot-notice-bar-danger-color: #f78989;
 }

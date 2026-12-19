@@ -43,6 +43,11 @@ export const useThemeStore = defineStore(
         root.setAttribute('data-theme', dark ? 'dark' : 'light')
       }
       // #endif
+      // 顶部导航条（H5 原生 uni-page-head / 小程序原生导航）同步背景与文字色
+      uni.setNavigationBarColor({
+        frontColor: dark ? '#f2f3f5' : '#1c1c1c',
+        backgroundColor: dark ? '#1e1e1e' : '#ffffff',
+      })
     }
 
     /** 切换模式（'+change' 由设置页调用） */

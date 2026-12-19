@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-// 忘记密码 · 原型（T5 改版）：两步流程 — ①验证身份（账号+验证码）→ ②设置新密码
+// 忘记密码 · 原型（T5 改版 / T10 极简流式重构）：两步流程 — ①验证身份（账号+验证码）→ ②设置新密码
 // 验证码模拟发送，重置成功不落库；数据写死见 data.ts，不对接后端
 import { LOGIN_PAGE } from '@/router/config'
 import { mockSendCode } from './data'
@@ -94,7 +94,11 @@ function handleReset() {
 
 <template>
   <view class="forget-page">
+    <!-- 品牌区 -->
     <view class="forget-header">
+      <view class="forget-brand">
+        简序 <text class="forget-brand-en">Neat</text>
+      </view>
       <view class="forget-title">
         重置密码
       </view>
@@ -113,30 +117,28 @@ function handleReset() {
       </view>
     </view>
 
-    <!-- 第一步：验证身份 -->
-    <view v-if="step === 1" class="forget-card">
-      <view class="forget-field">
-        <view class="forget-label">
-          账号
-        </view>
-        <wd-input
-          v-model="account"
-          placeholder="请输入登录账号 / 手机号"
-          clearable
-        />
-      </view>
-
-      <view class="forget-field">
-        <view class="forget-label">
-          验证码
-        </view>
-        <view class="forget-code-row">
+    <!-- 表单区：直铺页面，无卡片框 -->
+    <view class="forget-body">
+      <!-- 第一步：验证身份 -->
+      <template v-if="step === 1">
+        <view class="forget-field">
+          <view class="forget-field-icon i-carbon-user" />
           <wd-input
-            v-model="code"
-            class="forget-code-input"
-            placeholder="请输入验证码"
+            v-model="account"
+            placeholder="账号 / 手机号"
             clearable
           />
+        </view>
+
+        <view class="forget-code-row">
+          <view class="forget-field forget-code-input">
+            <view class="forget-field-icon i-carbon-password" />
+            <wd-input
+              v-model="code"
+              placeholder="验证码"
+              clearable
+            />
+          </view>
           <wd-button
             class="forget-code-btn"
             size="small"
@@ -147,61 +149,57 @@ function handleReset() {
             {{ countdown > 0 ? `${countdown}s 后重发` : '获取验证码' }}
           </wd-button>
         </view>
-      </view>
 
-      <wd-button
-        round block
-        type="primary"
-        size="large"
-        @click="handleVerify"
-      >
-        下一步
-      </wd-button>
-    </view>
+        <wd-button
+          round block
+          type="primary"
+          size="large"
+          @click="handleVerify"
+        >
+          下一步
+        </wd-button>
+      </template>
 
-    <!-- 第二步：设置新密码 -->
-    <view v-else class="forget-card">
-      <view class="forget-account-tip">
-        账号：{{ account }}
-      </view>
-
-      <view class="forget-field">
-        <view class="forget-label">
-          新密码
+      <!-- 第二步：设置新密码 -->
+      <template v-else>
+        <view class="forget-account-tip">
+          账号：{{ account }}
         </view>
-        <wd-input
-          v-model="password"
-          placeholder="至少 6 位"
-          show-password
-          clearable
-        />
-      </view>
 
-      <view class="forget-field">
-        <view class="forget-label">
-          确认新密码
+        <view class="forget-field">
+          <view class="forget-field-icon i-carbon-locked" />
+          <wd-input
+            v-model="password"
+            placeholder="新密码（至少 6 位）"
+            show-password
+            clearable
+          />
         </view>
-        <wd-input
-          v-model="confirmPassword"
-          placeholder="请再次输入新密码"
-          show-password
-          clearable
-        />
-      </view>
 
-      <wd-button
-        round block
-        type="primary"
-        size="large"
-        :loading="loading"
-        @click="handleReset"
-      >
-        完成重置
-      </wd-button>
+        <view class="forget-field">
+          <view class="forget-field-icon i-carbon-locked" />
+          <wd-input
+            v-model="confirmPassword"
+            placeholder="确认新密码"
+            show-password
+            clearable
+          />
+        </view>
 
-      <view class="forget-back" @click="step = 1">
-        ‹ 返回上一步
-      </view>
+        <wd-button
+          round block
+          type="primary"
+          size="large"
+          :loading="loading"
+          @click="handleReset"
+        >
+          完成重置
+        </wd-button>
+
+        <view class="forget-back" @click="step = 1">
+          ‹ 返回上一步
+        </view>
+      </template>
     </view>
   </view>
 </template>
@@ -211,26 +209,45 @@ function handleReset() {
   min-height: 100%;
   display: flex;
   flex-direction: column;
+  box-sizing: border-box;
+  padding: 0 56rpx;
+  /* auth 页独立白底（浅色 #fff / 深色 #1e1e1e），与输入浅灰填充块形成层次，贴近微信/美团登录页 */
   background-color: var(--t-bg-card, #fff);
 }
 
+/* 品牌区 */
 .forget-header {
-  padding: 96rpx 64rpx 40rpx;
+  padding: 112rpx 0 56rpx;
+
+  .forget-brand {
+    margin-bottom: 48rpx;
+    font-size: 56rpx;
+    font-weight: 700;
+    color: var(--t-text-main, #1c1c1c);
+
+    &-en {
+      margin-left: 12rpx;
+      font-size: 36rpx;
+      font-weight: 500;
+      letter-spacing: 4rpx;
+      color: var(--t-text-sub, #666);
+    }
+  }
 
   .forget-title {
-    font-size: 48rpx;
-    font-weight: 600;
+    font-size: 40rpx;
+    font-weight: 700;
     color: var(--t-text-main, #1c1c1c);
   }
 
   .forget-desc {
-    margin-top: 16rpx;
+    margin-top: 12rpx;
     font-size: 26rpx;
     color: var(--t-text-aux, #999);
   }
 
   .forget-steps {
-    margin-top: 36rpx;
+    margin-top: 32rpx;
     display: flex;
     align-items: center;
 
@@ -255,44 +272,46 @@ function handleReset() {
   }
 }
 
-.forget-card {
-  margin: 0 48rpx;
-  border-radius: 32rpx;
-  padding: 48rpx 40rpx 40rpx;
-  background-color: var(--t-bg-card, #fff);
-  box-shadow: var(--t-shadow-float, 0 16rpx 48rpx rgb(0 0 0 / 6%));
+/* 输入项：浅底填充块直铺 */
+.forget-field {
+  position: relative;
+  margin-top: 28rpx;
+  display: flex;
+  align-items: center;
+  border-radius: 24rpx;
+  padding: 0 32rpx;
+  background-color: var(--t-bg-fill, #f7f8fa);
+
+  :deep(.wd-input) {
+    --wot-input-bg: transparent;
+    --wot-input-padding: 32rpx 0 32rpx 24rpx;
+    flex: 1;
+  }
+
+  .forget-field-icon {
+    flex-shrink: 0;
+    font-size: 40rpx;
+    color: var(--t-text-aux, #999);
+  }
 }
 
-.forget-field {
-  margin-top: 32rpx;
+.forget-code-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
 
-  &:first-child {
-    margin-top: 0;
+  .forget-code-input {
+    flex: 1;
   }
 
-  .forget-label {
-    margin-bottom: 12rpx;
-    font-size: 26rpx;
-    color: var(--t-text-sub, #666);
-  }
-
-  .forget-code-row {
-    display: flex;
-    align-items: center;
-    gap: 16rpx;
-
-    .forget-code-input {
-      flex: 1;
-    }
-
-    .forget-code-btn {
-      flex-shrink: 0;
-    }
+  .forget-code-btn {
+    flex-shrink: 0;
+    margin-top: 2rpx;
   }
 }
 
 .forget-account-tip {
-  margin-bottom: 8rpx;
+  margin-top: 28rpx;
   padding: 20rpx 24rpx;
   border-radius: 12rpx;
   background-color: var(--t-bg-fill, #f7f8fa);
