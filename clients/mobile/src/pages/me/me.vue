@@ -193,7 +193,7 @@ function goMenu(item: IMeMenu) {
   display: flex;
   align-items: center;
   padding: 72rpx 40rpx 68rpx;
-  background: linear-gradient(160deg, #1c1c1c 0%, #3d3d3d 100%);
+  background: var(--t-gradient-brand, linear-gradient(160deg, #1c1c1c 0%, #3d3d3d 100%));
 }
 
 .me-avatar {
@@ -259,15 +259,15 @@ function goMenu(item: IMeMenu) {
 /* 分组菜单 */
 .me-group {
   margin: 24rpx 24rpx 0;
-  border-radius: 24rpx;
-  background-color: #fff;
-  box-shadow: 0 4rpx 24rpx rgb(0 0 0 / 4%);
+  border-radius: var(--t-radius-lg, 24rpx);
+  background-color: var(--t-bg-card, #fff);
+  box-shadow: var(--t-shadow-card, 0 4rpx 24rpx rgb(0 0 0 / 4%));
   overflow: hidden;
 
   .me-group-title {
     padding: 24rpx 32rpx 0;
     font-size: 22rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 }
 
@@ -275,7 +275,7 @@ function goMenu(item: IMeMenu) {
   display: flex;
   align-items: center;
   padding: 30rpx 32rpx;
-  border-bottom: 1rpx solid #f2f3f5;
+  border-bottom: 1rpx solid var(--t-border, #f2f3f5);
 
   &:last-child {
     border-bottom: none;
@@ -283,7 +283,7 @@ function goMenu(item: IMeMenu) {
 
   .me-cell-icon {
     font-size: 40rpx;
-    color: var(--wot-color-theme, #1c1c1c);
+    color: var(--t-brand, #1c1c1c);
   }
 
   .me-cell-body {
@@ -294,18 +294,18 @@ function goMenu(item: IMeMenu) {
 
   .me-cell-title {
     font-size: 28rpx;
-    color: #333;
+    color: var(--t-text-main, #333);
   }
 
   .me-cell-desc {
     margin-top: 6rpx;
     font-size: 22rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 
   .me-cell-arrow {
     font-size: 36rpx;
-    color: #c8c9cc;
+    color: var(--t-text-light, #c8c9cc);
   }
 }
 
@@ -313,7 +313,7 @@ function goMenu(item: IMeMenu) {
 .qr-title {
   font-size: 34rpx;
   font-weight: 600;
-  color: #1c1c1c;
+  color: var(--t-text-main, #1c1c1c);
   text-align: center;
 }
 
@@ -328,7 +328,7 @@ function goMenu(item: IMeMenu) {
 .qr-name {
   font-size: 28rpx;
   font-weight: 500;
-  color: #333;
+  color: var(--t-text-main, #333);
 }
 
 .qr-img {
@@ -336,15 +336,15 @@ function goMenu(item: IMeMenu) {
   display: flex;
   justify-content: center;
   padding: 24rpx;
-  background-color: #fff;
-  border: 2rpx solid #f0f2f5;
-  border-radius: 16rpx;
+  background-color: var(--t-bg-card, #fff);
+  border: 2rpx solid var(--t-border, #f0f2f5);
+  border-radius: var(--t-radius-md, 16rpx);
 }
 
 .qr-tip {
   margin-top: 20rpx;
   font-size: 24rpx;
-  color: #999;
+  color: var(--t-text-aux, #999);
   text-align: center;
 }
 

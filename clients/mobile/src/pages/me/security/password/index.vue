@@ -103,8 +103,8 @@ function handleSubmit() {
 .pwd-group {
   border-radius: 24rpx;
   padding: 32rpx;
-  background-color: #fff;
-  box-shadow: 0 4rpx 24rpx rgb(0 0 0 / 4%);
+  background-color: var(--t-bg-card, #fff);
+  box-shadow: var(--t-shadow-card, 0 4rpx 24rpx rgb(0 0 0 / 4%));
 
   .pwd-field {
     margin-bottom: 28rpx;

@@ -150,7 +150,7 @@ function thirdLogin(name: string) {
 </script>
 
 <template>
-  <view class="login-page bg-white">
+  <view class="login-page">
     <!-- 品牌区 -->
     <view class="login-hero">
       <view class="login-brand">
@@ -265,7 +265,7 @@ function thirdLogin(name: string) {
         <view class="login-options">
           <wd-checkbox
             v-model="remember"
-            checked-color="var(--wot-color-theme, #1c1c1c)"
+            checked-color="var(--t-brand, #1c1c1c)"
           >
             记住密码
           </wd-checkbox>
@@ -322,6 +322,7 @@ function thirdLogin(name: string) {
   min-height: 100%;
   display: flex;
   flex-direction: column;
+  background-color: var(--t-bg-card, #fff);
 }
 
 /* 品牌区：投影深底 + 白色品牌字（对齐 admin 经典黑主色） */
@@ -357,20 +358,20 @@ function thirdLogin(name: string) {
   margin: -80rpx 48rpx 0;
   border-radius: 32rpx;
   padding: 48rpx 40rpx 40rpx;
-  background-color: #fff;
-  box-shadow: 0 16rpx 48rpx rgb(0 0 0 / 6%);
+  background-color: var(--t-bg-card, #fff);
+  box-shadow: var(--t-shadow-float, 0 16rpx 48rpx rgb(0 0 0 / 6%));
 }
 
 .login-title {
   font-size: 40rpx;
   font-weight: 600;
-  color: #1c1c1c;
+  color: var(--t-text-main, #1c1c1c);
 }
 
 .login-desc {
   margin-top: 12rpx;
   font-size: 26rpx;
-  color: #999;
+  color: var(--t-text-aux, #999);
 }
 
 /* 模式切换（Tab 线式） */
@@ -383,12 +384,12 @@ function thirdLogin(name: string) {
     flex: 1;
     padding: 20rpx 0 16rpx;
     font-size: 28rpx;
-    color: #666;
+    color: var(--t-text-sub, #666);
     text-align: center;
 
     &.is-active {
       font-weight: 600;
-      color: var(--wot-color-theme, #1c1c1c);
+      color: var(--t-brand, #1c1c1c);
 
       &::after {
         content: '';
@@ -398,7 +399,7 @@ function thirdLogin(name: string) {
         width: 48rpx;
         height: 6rpx;
         border-radius: 6rpx;
-        background-color: var(--wot-color-theme, #1c1c1c);
+        background-color: var(--t-brand, #1c1c1c);
         transform: translateX(-50%);
       }
     }
@@ -411,7 +412,7 @@ function thirdLogin(name: string) {
   .login-label {
     margin-bottom: 12rpx;
     font-size: 26rpx;
-    color: #666;
+    color: var(--t-text-sub, #666);
   }
 }
 
@@ -430,15 +431,15 @@ function thirdLogin(name: string) {
     flex-shrink: 0;
     margin-bottom: 4rpx;
     padding: 16rpx 28rpx;
-    border: 2rpx solid var(--wot-color-theme, #1c1c1c);
+    border: 2rpx solid var(--t-brand, #1c1c1c);
     border-radius: 16rpx;
     font-size: 24rpx;
-    color: var(--wot-color-theme, #1c1c1c);
+    color: var(--t-brand, #1c1c1c);
     text-align: center;
 
     &.is-disabled {
-      border-color: #dcdfe6;
-      color: #999;
+      border-color: var(--t-border-strong, #dcdfe6);
+      color: var(--t-text-aux, #999);
     }
   }
 }
@@ -452,7 +453,7 @@ function thirdLogin(name: string) {
 
 .login-forget {
   font-size: 26rpx;
-  color: var(--wot-color-theme, #1c1c1c);
+  color: var(--t-brand, #1c1c1c);
 }
 
 .login-btn {
@@ -462,18 +463,18 @@ function thirdLogin(name: string) {
 .login-demo {
   margin-top: 24rpx;
   font-size: 22rpx;
-  color: #bbb;
+  color: var(--t-text-light, #bbb);
   text-align: center;
 }
 
 .login-register {
   margin-top: 28rpx;
   font-size: 24rpx;
-  color: #999;
+  color: var(--t-text-aux, #999);
   text-align: center;
 
   .login-register-link {
-    color: var(--wot-color-theme, #1c1c1c);
+    color: var(--t-brand, #1c1c1c);
   }
 }
 
@@ -485,14 +486,14 @@ function thirdLogin(name: string) {
     display: flex;
     align-items: center;
     font-size: 24rpx;
-    color: #ccc;
+    color: var(--t-text-light, #ccc);
 
     &::before,
     &::after {
       content: '';
       flex: 1;
       height: 1rpx;
-      background-color: #eee;
+      background-color: var(--t-border, #eee);
     }
 
     text {

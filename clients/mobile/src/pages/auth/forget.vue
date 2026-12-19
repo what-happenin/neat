@@ -93,7 +93,7 @@ function handleReset() {
 </script>
 
 <template>
-  <view class="forget-page bg-white">
+  <view class="forget-page">
     <view class="forget-header">
       <view class="forget-title">
         重置密码
@@ -211,6 +211,7 @@ function handleReset() {
   min-height: 100%;
   display: flex;
   flex-direction: column;
+  background-color: var(--t-bg-card, #fff);
 }
 
 .forget-header {
@@ -219,13 +220,13 @@ function handleReset() {
   .forget-title {
     font-size: 48rpx;
     font-weight: 600;
-    color: #1c1c1c;
+    color: var(--t-text-main, #1c1c1c);
   }
 
   .forget-desc {
     margin-top: 16rpx;
     font-size: 26rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 
   .forget-steps {
@@ -237,11 +238,11 @@ function handleReset() {
       display: flex;
       align-items: center;
       font-size: 24rpx;
-      color: #999;
+      color: var(--t-text-aux, #999);
 
       &.is-active {
         font-weight: 600;
-        color: var(--wot-color-theme, #1c1c1c);
+        color: var(--t-brand, #1c1c1c);
       }
     }
 
@@ -249,7 +250,7 @@ function handleReset() {
       flex: 1;
       height: 2rpx;
       margin: 0 20rpx;
-      background-color: #dcdfe6;
+      background-color: var(--t-border-strong, #dcdfe6);
     }
   }
 }
@@ -258,8 +259,8 @@ function handleReset() {
   margin: 0 48rpx;
   border-radius: 32rpx;
   padding: 48rpx 40rpx 40rpx;
-  background-color: #fff;
-  box-shadow: 0 16rpx 48rpx rgb(0 0 0 / 6%);
+  background-color: var(--t-bg-card, #fff);
+  box-shadow: var(--t-shadow-float, 0 16rpx 48rpx rgb(0 0 0 / 6%));
 }
 
 .forget-field {
@@ -272,7 +273,7 @@ function handleReset() {
   .forget-label {
     margin-bottom: 12rpx;
     font-size: 26rpx;
-    color: #666;
+    color: var(--t-text-sub, #666);
   }
 
   .forget-code-row {
@@ -294,15 +295,15 @@ function handleReset() {
   margin-bottom: 8rpx;
   padding: 20rpx 24rpx;
   border-radius: 12rpx;
-  background-color: #f7f8fa;
+  background-color: var(--t-bg-fill, #f7f8fa);
   font-size: 24rpx;
-  color: #666;
+  color: var(--t-text-sub, #666);
 }
 
 .forget-back {
   margin-top: 32rpx;
   font-size: 26rpx;
-  color: var(--wot-color-theme, #1c1c1c);
+  color: var(--t-brand, #1c1c1c);
   text-align: center;
 }
 </style>

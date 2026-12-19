@@ -112,10 +112,13 @@ function goTodo() {
       </view>
     </view>
 
-    <!-- 快捷入口 -->
+    <!-- 快捷入口（note/12 T2：6 宫格，demo 项带示例角标） -->
     <view class="wb-group">
       <view class="wb-section-title">
         快捷入口
+      </view>
+      <view class="wb-entry-sub">
+        示例业务 DEMO
       </view>
       <view class="wb-entries">
         <view
@@ -125,6 +128,9 @@ function goTodo() {
           @click="goEntry(entry)"
         >
           <view class="wb-entry-icon" :class="entry.icon" />
+          <view v-if="entry.demo" class="wb-entry-demo">
+            DEMO
+          </view>
           <view class="wb-entry-title">
             {{ entry.title }}
           </view>
@@ -191,23 +197,29 @@ function goTodo() {
 
 .wb-group {
   margin-bottom: 24rpx;
-  border-radius: 24rpx;
+  border-radius: var(--t-radius-lg, 24rpx);
   padding: 32rpx;
-  background-color: #fff;
-  box-shadow: 0 4rpx 24rpx rgb(0 0 0 / 4%);
+  background-color: var(--t-bg-card, #fff);
+  box-shadow: var(--t-shadow-card, 0 4rpx 24rpx rgb(0 0 0 / 4%));
 }
 
 .wb-section-title {
   font-size: 30rpx;
   font-weight: 600;
-  color: #1c1c1c;
+  color: var(--t-text-main, #1c1c1c);
+}
+
+.wb-entry-sub {
+  margin-top: 6rpx;
+  font-size: 22rpx;
+  color: var(--t-text-light, #bbb);
 }
 
 /* ---- 统计卡片 ---- */
 .wb-stat {
   border-radius: 20rpx;
   padding: 32rpx 28rpx;
-  background-color: #f7f8fa;
+  background-color: var(--t-bg-fill, #f7f8fa);
 
   .wb-stat-value {
     font-size: 52rpx;
@@ -215,26 +227,26 @@ function goTodo() {
     line-height: 1.2;
 
     &.is-success {
-      color: #67c23a;
+      color: var(--t-success, #67c23a);
     }
 
     &.is-warning {
-      color: #e6a23c;
+      color: var(--t-warning, #e6a23c);
     }
 
     &.is-danger {
-      color: #f56c6c;
+      color: var(--t-danger, #f56c6c);
     }
 
     &.is-info {
-      color: #1c1c1c;
+      color: var(--t-text-main, #1c1c1c);
     }
   }
 
   .wb-stat-label {
     margin-top: 8rpx;
     font-size: 24rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 }
 
@@ -252,7 +264,7 @@ function goTodo() {
 .wb-rate-text {
   font-size: 34rpx;
   font-weight: 700;
-  color: #1c1c1c;
+  color: var(--t-text-main, #1c1c1c);
 }
 
 .wb-trend-chart {
@@ -282,29 +294,29 @@ function goTodo() {
   border-radius: 6rpx 6rpx 0 0;
 
   &.is-success {
-    background-color: #67c23a;
+    background-color: var(--t-success, #67c23a);
   }
 
   &.is-fail {
-    background-color: #f56c6c;
+    background-color: var(--t-danger, #f56c6c);
   }
 }
 
 .wb-trend-label {
   margin-top: 10rpx;
   font-size: 20rpx;
-  color: #999;
+  color: var(--t-text-aux, #999);
 
   &.is-today {
     font-weight: 600;
-    color: #1c1c1c;
+    color: var(--t-text-main, #1c1c1c);
   }
 }
 
 .wb-footnote {
   margin-top: 20rpx;
   font-size: 22rpx;
-  color: #c0c4cc;
+  color: var(--t-text-light, #c0c4cc);
   text-align: center;
 }
 
@@ -317,27 +329,39 @@ function goTodo() {
 }
 
 .wb-entry {
+  position: relative;
   border-radius: 20rpx;
   padding: 28rpx 16rpx;
-  background-color: #f7f8fa;
+  background-color: var(--t-bg-fill, #f7f8fa);
   text-align: center;
 
   .wb-entry-icon {
     font-size: 44rpx;
-    color: var(--wot-color-theme, #1c1c1c);
+    color: var(--t-brand, #1c1c1c);
+  }
+
+  .wb-entry-demo {
+    position: absolute;
+    top: 12rpx;
+    right: 12rpx;
+    padding: 2rpx 10rpx;
+    border-radius: 8rpx;
+    font-size: 18rpx;
+    color: var(--t-text-sub, #1c1c1c);
+    background-color: rgb(28 28 28 / 8%);
   }
 
   .wb-entry-title {
     margin-top: 12rpx;
     font-size: 28rpx;
     font-weight: 500;
-    color: #333;
+    color: var(--t-text-main, #333);
   }
 
   .wb-entry-desc {
     margin-top: 4rpx;
     font-size: 20rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 }
 
@@ -345,7 +369,7 @@ function goTodo() {
 .wb-todo {
   margin-top: 24rpx;
   padding-bottom: 24rpx;
-  border-bottom: 1rpx solid #f2f3f5;
+  border-bottom: 1rpx solid var(--t-border, #f2f3f5);
 
   &:last-of-type {
     border-bottom: none;
@@ -354,7 +378,7 @@ function goTodo() {
   .wb-todo-title {
     font-size: 28rpx;
     line-height: 1.6;
-    color: #333;
+    color: var(--t-text-main, #333);
   }
 
   .wb-todo-meta {
@@ -363,7 +387,7 @@ function goTodo() {
     align-items: center;
     justify-content: space-between;
     font-size: 22rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 
   .wb-todo-status {
@@ -371,23 +395,23 @@ function goTodo() {
     border-radius: 6rpx;
 
     &.is-pending {
-      background-color: #f4f4f5;
-      color: #909399;
+      background-color: var(--t-bg-hover, #f4f4f5);
+      color: var(--t-info, #909399);
     }
 
     &.is-running {
-      background-color: #fdf6ec;
-      color: #e6a23c;
+      background-color: var(--t-bg-fill, #fdf6ec);
+      color: var(--t-warning, #e6a23c);
     }
 
     &.is-success {
-      background-color: #f0f9eb;
-      color: #67c23a;
+      background-color: var(--t-bg-fill, #f0f9eb);
+      color: var(--t-success, #67c23a);
     }
 
     &.is-failed {
-      background-color: #fef0f0;
-      color: #f56c6c;
+      background-color: var(--t-bg-fill, #fef0f0);
+      color: var(--t-danger, #f56c6c);
     }
   }
 }
@@ -396,7 +420,7 @@ function goTodo() {
 .wb-qr-title {
   font-size: 32rpx;
   font-weight: 600;
-  color: #1c1c1c;
+  color: var(--t-text-main, #1c1c1c);
   text-align: center;
 }
 
@@ -410,7 +434,7 @@ function goTodo() {
   margin-top: 24rpx;
   max-width: 480rpx;
   font-size: 20rpx;
-  color: #999;
+  color: var(--t-text-aux, #999);
   text-align: center;
   word-break: break-all;
 }

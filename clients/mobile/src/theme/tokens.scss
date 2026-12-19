@@ -1,0 +1,181 @@
+// ============================================================
+// 视觉 Token（T1 视觉规范 token 化 / T2 深色模式）
+// 语义化设计变量：颜色 / 间距 / 圆角 / 字号 / 阴影
+// 亮色默认（:root, page）；深色在 .wot-theme-dark 下覆盖（wot-ui 官方深色类）
+// 用法：页面样式里用 var(--t-xxx)，比硬编码色更可主题化
+// ============================================================
+
+/* ---- 品牌 & 功能色 ---- */
+:root,
+page {
+  // 品牌主色（对齐 neat admin 经典黑）
+  --t-brand: #1c1c1c;
+  --t-brand-2: #3d3d3d;
+
+  // 功能色（对齐 admin Element Plus 标准色）
+  --t-success: #67c23a;
+  --t-warning: #e6a23c;
+  --t-danger: #f56c6c;
+  --t-info: #909399;
+
+  /* ---- 文字 ---- */
+  --t-text-main: #1c1c1c; // 主标题 / 重要内容
+  --t-text-sub: #666; // 次级内容
+  --t-text-aux: #999; // 辅助说明
+  --t-text-light: #c0c4cc; // 弱化 / 占位
+  --t-text-invert: #fff; // 深底反白
+
+  /* ---- 背景 ---- */
+  --t-bg-page: #f7f8fa; // 页面底色
+  --t-bg-card: #ffffff; // 卡片底色
+  --t-bg-fill: #f7f8fa; // 灰块 / 填充区
+  --t-bg-hover: #f2f3f5; // 按压 / 悬停
+  --t-bg-mask: rgb(0 0 0 / 45%); // 遮罩
+
+  /* ---- 边框 / 分割线 ---- */
+  --t-border: #f2f3f5;
+  --t-border-strong: #dcdfe6;
+
+  /* ---- 渐变（品牌区） ---- */
+  --t-gradient-brand: linear-gradient(160deg, #1c1c1c 0%, #3d3d3d 100%);
+  --t-gradient-avatar: linear-gradient(135deg, #1c1c1c 0%, #4b4b4b 55%, #6f6f6f 100%);
+
+  /* ---- 间距（4 倍基数，rpx） ---- */
+  --t-space-1: 8rpx;
+  --t-space-2: 16rpx;
+  --t-space-3: 24rpx;
+  --t-space-4: 32rpx;
+  --t-space-5: 40rpx;
+  --t-space-6: 48rpx;
+
+  /* ---- 圆角 ---- */
+  --t-radius-sm: 8rpx;
+  --t-radius-md: 16rpx;
+  --t-radius-lg: 24rpx;
+  --t-radius-round: 999rpx;
+
+  /* ---- 字号（rpx） ---- */
+  --t-font-caption: 20rpx; // 标签 / 角标
+  --t-font-body: 24rpx; // 次要辅助
+  --t-font-content: 28rpx; // 正文
+  --t-font-title: 32rpx; // 区块标题
+  --t-font-heading: 40rpx; // 页级标题
+  --t-font-display: 52rpx; // 数字展示
+
+  /* ---- 阴影 ---- */
+  --t-shadow-card: 0 4rpx 24rpx rgb(0 0 0 / 4%);
+  --t-shadow-float: 0 16rpx 48rpx rgb(0 0 0 / 6%);
+  --t-shadow-elevated: 0 8rpx 32rpx rgb(0 0 0 / 12%);
+
+  /* ---- wot-ui 语义变量映射（T0：让存量 wot-ui 用法随主题切换；与 admin 经典黑一致） ---- */
+  --wot-color-theme: #1c1c1c;
+  --wot-color-success: #67c23a;
+  --wot-color-warning: #e6a23c;
+  --wot-color-danger: #f56c6c;
+  --wot-color-info: #909399;
+  --wot-bg-color-page: #f7f8fa;
+  --wot-bg-color: #ffffff;
+  --wot-text-color: #1c1c1c;
+  --wot-text-color-2: #666;
+  --wot-text-color-3: #999;
+  --wot-text-color-4: #c0c4cc;
+
+  /* ---- wot-ui 官方语义变量（浅色，对齐 light-theme-vars；让组件内部 var() 链生效） ---- */
+  --wot-text-main: #1d1f29;
+  --wot-text-secondary: #4e5369;
+  --wot-text-auxiliary: #868a9c;
+  --wot-text-disabled: #c9cbd4;
+  --wot-text-placeholder: #a9acb8;
+  --wot-icon-main: #1d1f29;
+  --wot-icon-secondary: #4e5369;
+  --wot-icon-auxiliary: #868a9c;
+  --wot-icon-disabled: #c9cbd4;
+  --wot-icon-placeholder: #a9acb8;
+  --wot-border-extra-strong: #868a9c;
+  --wot-border-strong: #c9cbd4;
+  --wot-border-main: #e5e6eb;
+  --wot-border-light: #f2f3f5;
+  --wot-filled-extra-strong: #c9cbd4;
+  --wot-filled-strong: #e5e6eb;
+  --wot-filled-content: #f2f3f5;
+  --wot-filled-bottom: #f7f8fa;
+  --wot-filled-oppo: #ffffff;
+  --wot-divider-main: rgb(0 0 0 / 8%);
+  --wot-divider-light: rgb(0 0 0 / 4%);
+  --wot-input-inner-color: #1d1f29;
+  --wot-input-inner-placeholder-color: #a9acb8;
+}
+
+/* ---- 深色模式覆盖（wot-ui 官方深色类，组件级自动生效） ---- */
+/* 关键：H5 下 tokens 浅色变量编译为 `:root, uni-page-body`（uni 把 page 映射成 uni-page-body），
+   uni-page-body 是页面根容器且自身定义了浅色变量，会"就近遮蔽" html 根上的深色值；
+   故深色必须同样命中 `page`（H5 编译为 uni-page-body），变量才能覆盖到页面。 */
+.wot-theme-dark,
+.wot-theme-dark page {
+  --t-brand: #f2f3f5;
+
+  --t-success: #85ce61;
+  --t-warning: #ebb563;
+  --t-danger: #f78989;
+  --t-info: #a8abb2;
+
+  --t-text-main: #f2f3f5;
+  --t-text-sub: #b0b3b8;
+  --t-text-aux: #8f9399;
+  --t-text-light: #666a70;
+  --t-text-invert: #f2f3f5;
+
+  --t-bg-page: #121212;
+  --t-bg-card: #1e1e1e;
+  --t-bg-fill: #2a2a2a;
+  --t-bg-hover: #333;
+  --t-bg-mask: rgb(0 0 0 / 60%);
+
+  --t-border: #2e2e2e;
+  --t-border-strong: #3d3d3d;
+
+  --t-gradient-brand: linear-gradient(160deg, #2a2a2a 0%, #1e1e1e 100%);
+  --t-gradient-avatar: linear-gradient(135deg, #3a3a3a 0%, #555 55%, #777 100%);
+
+  --t-shadow-card: 0 4rpx 24rpx rgb(0 0 0 / 30%);
+  --t-shadow-float: 0 16rpx 48rpx rgb(0 0 0 / 40%);
+  --t-shadow-elevated: 0 8rpx 32rpx rgb(0 0 0 / 50%);
+
+  /* ---- wot-ui 语义变量深色覆盖（T0：让存量 wot-ui 用法随主题变深） ---- */
+  --wot-color-theme: #f2f3f5;
+  --wot-color-success: #85ce61;
+  --wot-color-warning: #ebb563;
+  --wot-color-danger: #f78989;
+  --wot-color-info: #a8abb2;
+  --wot-bg-color-page: #121212;
+  --wot-bg-color: #1e1e1e;
+  --wot-text-color: #f2f3f5;
+  --wot-text-color-2: #b0b3b8;
+  --wot-text-color-3: #8f9399;
+  --wot-text-color-4: #666a70;
+
+  /* ---- wot-ui 官方语义变量（深色，对齐 dark-theme-vars；让组件内部 var() 链生效） ---- */
+  --wot-text-main: #f7f8fa;
+  --wot-text-secondary: #e5e6eb;
+  --wot-text-auxiliary: #a9acb8;
+  --wot-text-disabled: #6b7085;
+  --wot-text-placeholder: #868a9c;
+  --wot-icon-main: #f7f8fa;
+  --wot-icon-secondary: #e5e6eb;
+  --wot-icon-auxiliary: #a9acb8;
+  --wot-icon-disabled: #6b7085;
+  --wot-icon-placeholder: #868a9c;
+  --wot-border-extra-strong: #e5e6eb;
+  --wot-border-strong: #a9acb8;
+  --wot-border-main: #6b7085;
+  --wot-border-light: #272b3b;
+  --wot-filled-extra-strong: #6b7085;
+  --wot-filled-strong: #272b3b;
+  --wot-filled-content: #272b3b;
+  --wot-filled-bottom: #1d1f29;
+  --wot-filled-oppo: #1d1f29;
+  --wot-divider-main: rgb(255 255 255 / 12%);
+  --wot-divider-light: rgb(255 255 255 / 6%);
+  --wot-input-inner-color: #f7f8fa;
+  --wot-input-inner-placeholder-color: #868a9c;
+}

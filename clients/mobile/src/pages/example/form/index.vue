@@ -1,5 +1,6 @@
 <script lang="ts" setup>
 // 表单与组件验证页 · 原型：wot-ui 表单族组件可用度实战（数据可填不落库，不对接后端）
+import SliderCaptcha from '@/components/SliderCaptcha.vue'
 import type { IOption } from './data'
 import { channelOptions, dateOptions, hobbyOptions, priorityOptions } from './data'
 
@@ -93,6 +94,11 @@ function handleSubmit() {
     return
   }
   uni.showToast({ title: '提交成功（原型演示）', icon: 'success' })
+}
+
+// ---- T4 滑块验证码演示 ----
+function onCaptchaSuccess() {
+  uni.showToast({ title: '验证通过', icon: 'success' })
 }
 </script>
 
@@ -271,6 +277,16 @@ function handleSubmit() {
       </view>
     </view>
 
+    <!-- 滑块验证码（T4 自绘，零依赖） -->
+    <view class="form-group">
+      <view class="form-group-title">
+        滑块验证码（拖到缺口通过）
+      </view>
+      <view class="form-group-body">
+        <SliderCaptcha @success="onCaptchaSuccess" />
+      </view>
+    </view>
+
     <wd-button
       class="form-submit"
 
@@ -324,14 +340,14 @@ function handleSubmit() {
   margin-bottom: 24rpx;
   border-radius: 24rpx;
   padding: 32rpx;
-  background-color: #fff;
-  box-shadow: 0 4rpx 24rpx rgb(0 0 0 / 4%);
+  background-color: var(--t-bg-card, #fff);
+  box-shadow: var(--t-shadow-card, 0 4rpx 24rpx rgb(0 0 0 / 4%));
 
   .form-group-title {
     margin-bottom: 20rpx;
     font-size: 30rpx;
     font-weight: 600;
-    color: #1c1c1c;
+    color: var(--t-text-main, #1c1c1c);
   }
 }
 
@@ -345,13 +361,13 @@ function handleSubmit() {
   .form-label {
     margin-bottom: 12rpx;
     font-size: 26rpx;
-    color: #666;
+    color: var(--t-text-sub, #666);
   }
 
   .form-label-row {
     margin-bottom: 12rpx;
     font-size: 26rpx;
-    color: #666;
+    color: var(--t-text-sub, #666);
   }
 }
 
@@ -360,7 +376,7 @@ function handleSubmit() {
   align-items: center;
   justify-content: space-between;
   padding: 20rpx 0;
-  border-bottom: 1rpx solid #f2f3f5;
+  border-bottom: 1rpx solid var(--t-border, #f2f3f5);
 
   &:last-child {
     border-bottom: none;
@@ -368,14 +384,14 @@ function handleSubmit() {
 
   .form-label {
     font-size: 26rpx;
-    color: #666;
+    color: var(--t-text-sub, #666);
   }
 
   .form-cell-value {
     flex: 1;
     margin-left: 24rpx;
     font-size: 26rpx;
-    color: #333;
+    color: var(--t-text-main, #333);
     text-align: right;
   }
 }
@@ -383,7 +399,7 @@ function handleSubmit() {
 .form-arrow {
   margin-left: 12rpx;
   font-size: 34rpx;
-  color: #c8c9cc;
+  color: var(--t-text-light, #c8c9cc);
 }
 
 .form-checkbox-row,
@@ -421,9 +437,9 @@ function handleSubmit() {
   width: 44rpx;
   height: 44rpx;
   border-radius: 50%;
-  background-color: #f56c6c;
+  background-color: var(--t-danger, #f56c6c);
   font-size: 32rpx;
-  color: #fff;
+  color: var(--t-text-invert, #fff);
 }
 
 .form-img-add {
@@ -432,10 +448,10 @@ function handleSubmit() {
   justify-content: center;
   width: 140rpx;
   height: 140rpx;
-  border: 2rpx dashed #dcdfe6;
+  border: 2rpx dashed var(--t-border-strong, #dcdfe6);
   border-radius: 16rpx;
   font-size: 56rpx;
-  color: #c0c4cc;
+  color: var(--t-text-light, #c0c4cc);
 }
 
 .form-submit {
@@ -446,7 +462,7 @@ function handleSubmit() {
   margin-top: 24rpx;
   margin-bottom: calc(24rpx + env(safe-area-inset-bottom));
   font-size: 22rpx;
-  color: #c0c4cc;
+  color: var(--t-text-light, #c0c4cc);
   text-align: center;
 }
 
@@ -455,7 +471,7 @@ function handleSubmit() {
   margin-bottom: 24rpx;
   font-size: 32rpx;
   font-weight: 600;
-  color: #1c1c1c;
+  color: var(--t-text-main, #1c1c1c);
   text-align: center;
 }
 
@@ -466,16 +482,16 @@ function handleSubmit() {
   padding: 28rpx 24rpx;
   border-radius: 16rpx;
   font-size: 28rpx;
-  color: #333;
+  color: var(--t-text-main, #333);
 
   &.is-active {
-    background-color: #f7f8fa;
-    color: var(--wot-color-theme, #1c1c1c);
+    background-color: var(--t-bg-fill, #f7f8fa);
+    color: var(--t-brand, #1c1c1c);
     font-weight: 500;
   }
 }
 
 .form-picker-check {
-  color: var(--wot-color-theme, #1c1c1c);
+  color: var(--t-brand, #1c1c1c);
 }
 </style>

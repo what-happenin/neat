@@ -229,14 +229,14 @@ function logoutOthers() {
   margin-top: 24rpx;
   border-radius: 24rpx;
   padding: 8rpx 32rpx;
-  background-color: #fff;
-  box-shadow: 0 4rpx 24rpx rgb(0 0 0 / 4%);
+  background-color: var(--t-bg-card, #fff);
+  box-shadow: var(--t-shadow-card, 0 4rpx 24rpx rgb(0 0 0 / 4%));
 
   .sec-group-title {
     padding: 28rpx 0 4rpx;
     font-size: 30rpx;
     font-weight: 600;
-    color: #1c1c1c;
+    color: var(--t-text-main, #1c1c1c);
   }
 }
 
@@ -244,7 +244,7 @@ function logoutOthers() {
   display: flex;
   align-items: center;
   padding: 28rpx 0;
-  border-bottom: 1rpx solid #f2f3f5;
+  border-bottom: 1rpx solid var(--t-border, #f2f3f5);
 
   &:last-child {
     border-bottom: none;
@@ -253,23 +253,23 @@ function logoutOthers() {
   .sec-cell-label {
     width: 180rpx;
     font-size: 28rpx;
-    color: #333;
+    color: var(--t-text-main, #333);
     flex-shrink: 0;
   }
 
   .sec-cell-value {
     flex: 1;
     font-size: 26rpx;
-    color: #333;
+    color: var(--t-text-main, #333);
 
     &.is-unbound {
-      color: #c0c4cc;
+      color: var(--t-text-light, #c0c4cc);
     }
   }
 
   .sec-cell-action {
     font-size: 24rpx;
-    color: var(--wot-color-theme, #1c1c1c);
+    color: var(--t-brand, #1c1c1c);
   }
 
   .sec-cell-main {
@@ -281,27 +281,27 @@ function logoutOthers() {
     display: flex;
     align-items: center;
     font-size: 28rpx;
-    color: #333;
+    color: var(--t-text-main, #333);
   }
 
   .sec-cell-sub {
     margin-top: 6rpx;
     font-size: 22rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 
   .sec-device-current {
     margin-left: 12rpx;
     padding: 2rpx 10rpx;
     border-radius: 6rpx;
-    background-color: #f0f9eb;
+    background-color: var(--t-bg-fill, #f0f9eb);
     font-size: 20rpx;
-    color: #67c23a;
+    color: var(--t-success, #67c23a);
   }
 
   .sec-arrow {
     font-size: 36rpx;
-    color: #c8c9cc;
+    color: var(--t-text-light, #c8c9cc);
   }
 }
 

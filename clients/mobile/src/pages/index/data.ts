@@ -2,6 +2,7 @@
 // 字段命名贴近 neat DTO；公告头条复用消息中心的 announcements（同源，避免双份写死）
 import type { IAnnouncement } from '@/pages/message/data'
 import { announcements } from '@/pages/message/data'
+import { exampleEntrances } from '@/example'
 
 /** 快捷功能入口 */
 export interface IQuickEntry {
@@ -15,6 +16,9 @@ export interface IQuickEntry {
   /** true = tab 页（switchTab），false = 普通页（navigateTo） */
   isTab: boolean
 }
+
+/** 示例能力入口（T6 可插拔：引用 example 模块清单，删除示例模块自动清空） */
+export const demoEntries = exampleEntrances
 
 /** 最新动态 */
 export interface IFeedItem {

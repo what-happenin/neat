@@ -86,30 +86,30 @@ function goPolicy(_kind: 'user' | 'privacy') {
   width: 140rpx;
   height: 140rpx;
   border-radius: 32rpx;
-  background: linear-gradient(160deg, #1c1c1c 0%, #3d3d3d 100%);
+  background: var(--t-gradient-brand, linear-gradient(160deg, #1c1c1c 0%, #3d3d3d 100%));
   font-size: 52rpx;
   font-weight: 700;
-  color: #fff;
+  color: var(--t-text-invert, #fff);
 }
 
 .about-name {
   margin-top: 24rpx;
   font-size: 36rpx;
   font-weight: 600;
-  color: #1c1c1c;
+  color: var(--t-text-main, #1c1c1c);
 }
 
 .about-version {
   margin-top: 8rpx;
   font-size: 24rpx;
-  color: #999;
+  color: var(--t-text-aux, #999);
 }
 
 .about-desc {
   margin: 32rpx 48rpx 0;
   font-size: 26rpx;
   line-height: 1.8;
-  color: #666;
+  color: var(--t-text-sub, #666);
   text-align: center;
 }
 
@@ -123,9 +123,9 @@ function goPolicy(_kind: 'user' | 'privacy') {
 .about-cell {
   padding: 24rpx 32rpx;
   border-radius: 16rpx;
-  background-color: #fff;
+  background-color: var(--t-bg-card, #fff);
   font-size: 26rpx;
-  color: #333;
+  color: var(--t-text-main, #333);
 
   & + .about-cell {
     margin-top: 16rpx;
@@ -136,6 +136,6 @@ function goPolicy(_kind: 'user' | 'privacy') {
   margin-top: 48rpx;
   padding: 24rpx;
   font-size: 28rpx;
-  color: var(--wot-color-theme, #1c1c1c);
+  color: var(--t-brand, #1c1c1c);
 }
 </style>

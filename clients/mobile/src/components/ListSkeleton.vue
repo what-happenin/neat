@@ -44,8 +44,8 @@ withDefaults(defineProps<{
   margin-bottom: 20rpx;
   border-radius: 20rpx;
   padding: 28rpx;
-  background-color: #fff;
-  box-shadow: 0 4rpx 16rpx rgb(0 0 0 / 4%);
+  background-color: var(--t-bg-card, #fff);
+  box-shadow: var(--t-shadow-card, 0 4rpx 16rpx rgb(0 0 0 / 4%));
 
   .ls-avatar {
     flex-shrink: 0;

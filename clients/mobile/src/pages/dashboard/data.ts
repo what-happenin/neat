@@ -1,4 +1,5 @@
 // 工作台数据看板原型数据（写死，不对接后端）
+import { exampleEntrances } from '@/example'
 
 /** 统计卡片 */
 export interface IStatCard {
@@ -35,7 +36,7 @@ export const weekTrend: IWeekTrend[] = [
   { label: '周日', success: 5, fail: 2 },
 ]
 
-/** 工作台快捷入口 */
+/** 工作台快捷入口（note/12 T2：扩为 6 宫格，后 3 项为示例业务 DEMO） */
 export interface IDashEntry {
   key: string
   title: string
@@ -43,12 +44,24 @@ export interface IDashEntry {
   icon: string
   target?: string
   isTab?: boolean
+  /** true = 示例业务 DEMO */
+  demo?: boolean
 }
 
 export const dashEntries: IDashEntry[] = [
   { key: 'task', title: '任务中心', desc: '全部任务列表', icon: 'i-carbon-task', target: '/pages/task/list' },
   { key: 'message', title: '消息中心', desc: '公告与站内信', icon: 'i-carbon-notification', target: '/pages/message/index', isTab: true },
   { key: 'qrcode', title: '扫码', desc: '扫码与二维码', icon: 'i-carbon-qr-code' },
+  // 戒烟业务模块（第七批 T5）：总览为入口，其余 3 页在总览内导航；删除模块 = 清 quit-smoking 清单 + 目录
+  {
+    key: 'quit-smoking',
+    title: '戒烟助手',
+    desc: '已戒天数/健康收益',
+    icon: 'i-carbon-tree-view-alt',
+    target: '/pages/quit-smoking/overview',
+  },
+  // T6 示例模块可插拔：demo 项来自 example 模块清单，删除示例模块自动清空
+  ...exampleEntrances.map(e => ({ ...e, demo: true })),
 ]
 
 /** 待办/最近更新（点击进任务中心） */

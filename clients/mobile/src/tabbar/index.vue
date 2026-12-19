@@ -74,8 +74,8 @@ onMounted(() => {
   })
 })
 // #endif
-const activeColor = 'var(--wot-color-theme, #1890ff)'
-const inactiveColor = '#666'
+const activeColor = 'var(--t-brand, #1c1c1c)'
+const inactiveColor = 'var(--t-text-sub, #666)'
 function getColorByIndex(index: number) {
   return tabbarStore.curIdx === index ? activeColor : inactiveColor
 }
@@ -88,7 +88,7 @@ onShow(() => {
 
 <template>
   <view v-if="customTabbarEnable" class="h-50px pb-safe">
-    <view class="border-and-fixed bg-white" @touchmove.stop.prevent>
+    <view class="border-and-fixed" @touchmove.stop.prevent>
       <view class="h-50px flex items-center">
         <view
           v-for="(item, index) in tabbarList" :key="index"
@@ -118,7 +118,8 @@ onShow(() => {
   left: 0;
   right: 0;
   z-index: 1000;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--t-border, #eee);
+  background-color: var(--t-bg-card, #fff);
   box-sizing: border-box;
 }
 // 中间鼓包的样式
@@ -134,8 +135,8 @@ onShow(() => {
   width: 250rpx;
   height: 250rpx;
   border-radius: 50%;
-  background-color: #fff;
-  box-shadow: inset 0 0 0 1px #fefefe;
+  background-color: var(--t-bg-card, #fff);
+  box-shadow: inset 0 0 0 1px var(--t-border-strong, #fefefe);
 
   &:active {
     // opacity: 0.8;

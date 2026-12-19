@@ -218,19 +218,19 @@ function openDetail(task: ITask) {
   top: 0;
   z-index: 10;
   display: flex;
-  background-color: #fff;
+  background-color: var(--t-bg-card, #fff);
 
   .task-seg-item {
     flex: 1;
     padding: 26rpx 0;
     font-size: 28rpx;
-    color: #666;
+    color: var(--t-text-sub, #666);
     text-align: center;
     transition: color 0.2s;
 
     &.is-active {
       font-weight: 600;
-      color: var(--wot-color-theme, #1c1c1c);
+      color: var(--t-brand, #1c1c1c);
 
       &::after {
         content: '';
@@ -239,7 +239,7 @@ function openDetail(task: ITask) {
         height: 6rpx;
         margin: 10rpx auto 0;
         border-radius: 6rpx;
-        background-color: var(--wot-color-theme, #1c1c1c);
+        background-color: var(--t-brand, #1c1c1c);
       }
     }
   }
@@ -247,7 +247,7 @@ function openDetail(task: ITask) {
   .task-seg-count {
     margin-left: 4rpx;
     font-size: 20rpx;
-    color: #c0c4cc;
+    color: var(--t-text-light, #c0c4cc);
   }
 }
 
@@ -263,8 +263,8 @@ function openDetail(task: ITask) {
     margin-bottom: 20rpx;
     border-radius: 20rpx;
     padding: 28rpx;
-    background-color: #fff;
-    box-shadow: 0 4rpx 16rpx rgb(0 0 0 / 4%);
+    background-color: var(--t-bg-card, #fff);
+    box-shadow: var(--t-shadow-card, 0 4rpx 16rpx rgb(0 0 0 / 4%));
   }
 
   .task-title {
@@ -276,7 +276,7 @@ function openDetail(task: ITask) {
     flex: 1;
     font-size: 30rpx;
     font-weight: 500;
-    color: #1c1c1c;
+    color: var(--t-text-main, #1c1c1c);
   }
 
   .task-status,
@@ -291,36 +291,36 @@ function openDetail(task: ITask) {
     }
 
     &.is-pending {
-      background-color: #f4f4f5;
-      color: #909399;
+      background-color: var(--t-bg-fill, #f4f4f5);
+      color: var(--t-info, #909399);
     }
 
     &.is-running {
-      background-color: #fdf6ec;
-      color: #e6a23c;
+      background-color: var(--t-bg-fill, #fdf6ec);
+      color: var(--t-warning, #e6a23c);
     }
 
     &.is-success {
-      background-color: #f0f9eb;
-      color: #67c23a;
+      background-color: var(--t-bg-fill, #f0f9eb);
+      color: var(--t-success, #67c23a);
     }
 
     &.is-failed {
-      background-color: #fef0f0;
-      color: #f56c6c;
+      background-color: var(--t-bg-fill, #fef0f0);
+      color: var(--t-danger, #f56c6c);
     }
   }
 
   .task-code {
     margin-top: 10rpx;
     font-size: 22rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 
   .task-meta {
     margin-top: 12rpx;
     font-size: 22rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 
   .task-time {
@@ -330,7 +330,7 @@ function openDetail(task: ITask) {
   .task-more {
     padding: 24rpx 0 8rpx;
     font-size: 24rpx;
-    color: #c0c4cc;
+    color: var(--t-text-light, #c0c4cc);
     text-align: center;
   }
 
@@ -345,7 +345,7 @@ function openDetail(task: ITask) {
   align-items: center;
   font-size: 34rpx;
   font-weight: 600;
-  color: #1c1c1c;
+  color: var(--t-text-main, #1c1c1c);
 }
 
 .task-detail-status {
@@ -355,7 +355,7 @@ function openDetail(task: ITask) {
 .task-detail-code {
   margin-top: 10rpx;
   font-size: 22rpx;
-  color: #999;
+  color: var(--t-text-aux, #999);
 }
 
 .task-detail-block {
@@ -365,13 +365,13 @@ function openDetail(task: ITask) {
     margin-bottom: 10rpx;
     font-size: 26rpx;
     font-weight: 500;
-    color: #666;
+    color: var(--t-text-sub, #666);
   }
 
   .task-detail-text {
     font-size: 26rpx;
     line-height: 1.7;
-    color: #333;
+    color: var(--t-text-main, #333);
   }
 }
 
@@ -385,13 +385,13 @@ function openDetail(task: ITask) {
 
   .task-record-time {
     font-size: 22rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 
   .task-record-result {
     margin-top: 6rpx;
     font-size: 24rpx;
-    color: #333;
+    color: var(--t-text-main, #333);
   }
 }
 </style>

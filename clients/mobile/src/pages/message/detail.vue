@@ -53,7 +53,7 @@ const paragraphs = computed(() => ann.value?.content.split('\n').filter(Boolean)
 <style lang="scss" scoped>
 .detail-page {
   min-height: 100%;
-  background-color: #fff;
+  background-color: var(--t-bg-card, #fff);
 }
 
 .detail-header {
@@ -71,9 +71,9 @@ const paragraphs = computed(() => ann.value?.content.split('\n').filter(Boolean)
   margin: 6rpx 12rpx 0 0;
   padding: 2rpx 12rpx;
   border-radius: 8rpx;
-  background-color: #f56c6c;
+  background-color: var(--t-danger, #f56c6c);
   font-size: 20rpx;
-  color: #fff;
+  color: var(--t-text-invert, #fff);
 }
 
 .detail-title {
@@ -81,13 +81,13 @@ const paragraphs = computed(() => ann.value?.content.split('\n').filter(Boolean)
   font-size: 36rpx;
   font-weight: 600;
   line-height: 1.5;
-  color: #1c1c1c;
+  color: var(--t-text-main, #1c1c1c);
 }
 
 .detail-meta {
   margin-top: 20rpx;
   font-size: 24rpx;
-  color: #999;
+  color: var(--t-text-aux, #999);
 }
 
 .detail-time {
@@ -101,7 +101,7 @@ const paragraphs = computed(() => ann.value?.content.split('\n').filter(Boolean)
     margin-bottom: 24rpx;
     font-size: 30rpx;
     line-height: 1.8;
-    color: #333;
+    color: var(--t-text-main, #333);
   }
 }
 </style>

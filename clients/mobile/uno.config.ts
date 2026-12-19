@@ -97,6 +97,14 @@ export default defineConfig({
     'i-carbon-help',
     'i-carbon-ibm-watson-language-translator',
     'i-carbon-menu',
+    'i-carbon-list',
+    'i-carbon-document',
+    'i-carbon-chart-line',
+    'i-carbon-document-view',
+    'i-carbon-tree-view-alt',
+    'i-carbon-favorite',
+    'i-carbon-flash-filled',
+    'i-carbon-trophy',
   ],
   rules: [
     [

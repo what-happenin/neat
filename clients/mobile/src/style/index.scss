@@ -1,3 +1,6 @@
+/* 视觉 Token（T1/T2）：语义变量 + 深色覆盖。wot-ui 语义变量也在 tokens 内定义（浅色 :root + 深色 .wot-theme-dark） */
+@use '@/theme/tokens.scss';
+
 /* #ifdef H5 */
 /*
  * T9 修复：uni 顶部导航（uni-page-head）占 44px，页面根容器若用 min-height:100vh，
@@ -21,24 +24,6 @@ uni-page-body {
 
   padding-top: 4px;
   color: red;
-}
-
-:root,
-page {
-  /* 主题色：对齐 neat admin 经典黑默认主题（#1c1c1c） */
-  --wot-color-theme: #1c1c1c;
-
-  /* 语义色：成功/警告/危险 对齐 admin（Element Plus 标准色） */
-  --wot-color-success: #67c23a;
-  --wot-color-warning: #e6a23c;
-  --wot-color-danger: #f56c6c;
-  --wot-color-info: #909399;
-
-  /* 页面底色：与 admin 内容区浅灰一致 */
-  --wot-bg-color-page: #f7f8fa;
-
-  // 修改按钮背景色
-  // --wot-button-primary-bg-color: green;
 }
 
 /*

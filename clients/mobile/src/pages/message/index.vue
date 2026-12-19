@@ -23,6 +23,7 @@ definePage({
 const activeTab = ref<'announcement' | 'message'>('announcement')
 
 // ---- T8 骨架屏：模拟首次加载，短暂展示后切入真实列表 ----
+// 原型数据为本地写死，无需真实等待；350ms 足以演示加载态，避免"加载慢"错觉（原 1200ms）
 const skeletonLoading = ref(true)
 
 onLoad(() => {
@@ -31,7 +32,7 @@ onLoad(() => {
     loadAnnouncements()
     loadMessages()
     syncBadge()
-  }, 1200)
+  }, 350)
 })
 
 // ---- 公告列表（分页切片演示） ----
@@ -273,7 +274,7 @@ function onPullDownRefresh() {
 .message-page {
   /* T9：H5 高度链下用 100%（见 style/index.scss），避免内容不足时多余滚动条 */
   min-height: 100%;
-  background-color: var(--wot-bg-color-page, #f7f8fa);
+  background-color: var(--t-bg-page, #f7f8fa);
 }
 
 /* 分段切换 */
@@ -282,20 +283,20 @@ function onPullDownRefresh() {
   top: 0;
   z-index: 10;
   display: flex;
-  background-color: #fff;
+  background-color: var(--t-bg-card, #fff);
 
   .message-seg-item {
     position: relative;
     flex: 1;
     padding: 28rpx 0;
     font-size: 30rpx;
-    color: #666;
+    color: var(--t-text-sub, #666);
     text-align: center;
     transition: color 0.2s;
 
     &.is-active {
       font-weight: 600;
-      color: var(--wot-color-theme, #1c1c1c);
+      color: var(--t-brand, #1c1c1c);
 
       &::after {
         content: '';
@@ -305,7 +306,7 @@ function onPullDownRefresh() {
         width: 56rpx;
         height: 6rpx;
         border-radius: 6rpx;
-        background-color: var(--wot-color-theme, #1c1c1c);
+        background-color: var(--t-brand, #1c1c1c);
         transform: translateX(-50%);
       }
     }
@@ -317,10 +318,10 @@ function onPullDownRefresh() {
     margin-left: 8rpx;
     padding: 0 8rpx;
     border-radius: 16rpx;
-    background-color: #f56c6c;
+    background-color: var(--t-danger, #f56c6c);
     font-size: 20rpx;
     line-height: 32rpx;
-    color: #fff;
+    color: var(--t-text-invert, #fff);
     vertical-align: 6rpx;
   }
 }
@@ -333,8 +334,8 @@ function onPullDownRefresh() {
     margin-bottom: 20rpx;
     border-radius: 20rpx;
     padding: 28rpx;
-    background-color: #fff;
-    box-shadow: 0 4rpx 16rpx rgb(0 0 0 / 4%);
+    background-color: var(--t-bg-card, #fff);
+    box-shadow: var(--t-shadow-card, 0 4rpx 16rpx rgb(0 0 0 / 4%));
   }
 
   .ann-title {
@@ -347,16 +348,16 @@ function onPullDownRefresh() {
     margin-right: 12rpx;
     padding: 2rpx 12rpx;
     border-radius: 8rpx;
-    background-color: #f56c6c;
+    background-color: var(--t-danger, #f56c6c);
     font-size: 20rpx;
-    color: #fff;
+    color: var(--t-text-invert, #fff);
   }
 
   .ann-title-text {
     flex: 1;
     font-size: 30rpx;
     font-weight: 500;
-    color: #1c1c1c;
+    color: var(--t-text-main, #1c1c1c);
     display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
@@ -366,7 +367,7 @@ function onPullDownRefresh() {
   .ann-meta {
     margin-top: 16rpx;
     font-size: 22rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 
   .ann-time {
@@ -381,29 +382,29 @@ function onPullDownRefresh() {
     margin-bottom: 20rpx;
     border-radius: 16rpx;
     padding: 14rpx 20rpx;
-    background-color: #fff;
-    box-shadow: 0 4rpx 16rpx rgb(0 0 0 / 4%);
+    background-color: var(--t-bg-card, #fff);
+    box-shadow: var(--t-shadow-card, 0 4rpx 16rpx rgb(0 0 0 / 4%));
   }
 
   .msg-filter {
     display: flex;
     border-radius: 999rpx;
     padding: 4rpx;
-    background-color: #f7f8fa;
+    background-color: var(--t-bg-fill, #f7f8fa);
   }
 
   .msg-filter-item {
     padding: 8rpx 30rpx;
     border-radius: 999rpx;
     font-size: 24rpx;
-    color: #666;
+    color: var(--t-text-sub, #666);
     transition: all 0.2s;
 
     &.is-active {
-      background-color: #fff;
-      box-shadow: 0 2rpx 8rpx rgb(0 0 0 / 6%);
+      background-color: var(--t-bg-card, #fff);
+      box-shadow: var(--t-shadow-card, 0 2rpx 8rpx rgb(0 0 0 / 6%));
       font-weight: 500;
-      color: var(--wot-color-theme, #1c1c1c);
+      color: var(--t-brand, #1c1c1c);
     }
   }
 
@@ -415,7 +416,7 @@ function onPullDownRefresh() {
 
   .msg-mark-all {
     font-size: 24rpx;
-    color: var(--wot-color-theme, #1c1c1c);
+    color: var(--t-brand, #1c1c1c);
   }
 
   .msg-dnd {
@@ -426,7 +427,7 @@ function onPullDownRefresh() {
 
   .msg-dnd-text {
     font-size: 22rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 
   /* 站内信 cell */
@@ -436,8 +437,8 @@ function onPullDownRefresh() {
     margin-bottom: 16rpx;
     border-radius: 20rpx;
     padding: 28rpx;
-    background-color: #fff;
-    box-shadow: 0 4rpx 16rpx rgb(0 0 0 / 4%);
+    background-color: var(--t-bg-card, #fff);
+    box-shadow: var(--t-shadow-card, 0 4rpx 16rpx rgb(0 0 0 / 4%));
   }
 
   .msg-dot {
@@ -446,10 +447,10 @@ function onPullDownRefresh() {
     height: 16rpx;
     margin-right: 20rpx;
     border-radius: 50%;
-    background-color: #f56c6c;
+    background-color: var(--t-danger, #f56c6c);
 
     &.is-read {
-      background-color: #dcdfe6;
+      background-color: var(--t-text-light, #dcdfe6);
     }
   }
 
@@ -471,24 +472,24 @@ function onPullDownRefresh() {
     font-size: 20rpx;
 
     &.is-system {
-      background-color: #ecf5ff;
-      color: #409eff;
+      background-color: var(--t-bg-fill, #ecf5ff);
+      color: var(--t-info, #409eff);
     }
 
     &.is-task {
-      background-color: #fdf6ec;
-      color: #e6a23c;
+      background-color: var(--t-bg-fill, #fdf6ec);
+      color: var(--t-warning, #e6a23c);
     }
 
     &.is-approval {
-      background-color: #fef0f0;
-      color: #f56c6c;
+      background-color: var(--t-bg-fill, #fef0f0);
+      color: var(--t-danger, #f56c6c);
     }
   }
 
   .msg-title-text {
     font-size: 28rpx;
-    color: #333;
+    color: var(--t-text-main, #333);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -497,27 +498,27 @@ function onPullDownRefresh() {
   .msg-time {
     margin-top: 8rpx;
     font-size: 22rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 
   .msg-arrow {
     flex-shrink: 0;
     margin-left: 16rpx;
     font-size: 36rpx;
-    color: #c8c9cc;
+    color: var(--t-text-light, #c8c9cc);
   }
 
   .msg-empty {
     padding: 120rpx 0;
     font-size: 26rpx;
-    color: #c0c4cc;
+    color: var(--t-text-light, #c0c4cc);
     text-align: center;
   }
 
   .message-more {
     padding: 24rpx 0 8rpx;
     font-size: 24rpx;
-    color: #c0c4cc;
+    color: var(--t-text-light, #c0c4cc);
     text-align: center;
   }
 }

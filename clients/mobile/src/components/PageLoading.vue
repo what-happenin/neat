@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-// 加载态组件（原型通用骨架，T4）
+// 加载态组件（T3 视觉升级）：旋转 spinner + 呼吸文案，对齐视觉 token
 defineOptions({
   name: 'PageLoading',
 })
@@ -14,10 +14,12 @@ withDefaults(defineProps<{
 
 <template>
   <view class="page-loading">
-    <wd-loading
-      size="36px"
-      color="var(--wot-color-theme, #1c1c1c)"
-    />
+    <view class="page-loading-spinner">
+      <wd-loading
+        size="36px"
+        color="var(--t-brand, #1c1c1c)"
+      />
+    </view>
     <view class="page-loading-text">
       {{ text }}
     </view>
@@ -32,10 +34,39 @@ withDefaults(defineProps<{
   justify-content: center;
   padding: 120rpx 0;
 
+  &-spinner {
+    animation: pl-pulse 1.6s ease-in-out infinite;
+  }
+
   &-text {
-    margin-top: 20rpx;
+    margin-top: 24rpx;
     font-size: 24rpx;
-    color: var(--wot-text-color-2, #999);
+    color: var(--t-text-aux, #999);
+    animation: pl-fade 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes pl-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  50% {
+    opacity: 0.72;
+    transform: scale(0.94);
+  }
+}
+
+@keyframes pl-fade {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.55;
   }
 }
 </style>

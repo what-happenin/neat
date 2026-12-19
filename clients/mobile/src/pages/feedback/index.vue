@@ -158,21 +158,21 @@ function handleSubmit() {
 .feedback-page {
   min-height: 100%;
   padding: 24rpx;
-  background-color: var(--wot-bg-color-page, #f7f8fa);
+  background-color: var(--t-bg-page, #f7f8fa);
 }
 
 .fb-group {
   margin-bottom: 24rpx;
   border-radius: 24rpx;
   padding: 32rpx;
-  background-color: #fff;
-  box-shadow: 0 4rpx 24rpx rgb(0 0 0 / 4%);
+  background-color: var(--t-bg-card, #fff);
+  box-shadow: var(--t-shadow-card, 0 4rpx 24rpx rgb(0 0 0 / 4%));
 
   .fb-label {
     margin-bottom: 20rpx;
     font-size: 28rpx;
     font-weight: 500;
-    color: #333;
+    color: var(--t-text-main, #333);
   }
 }
 
@@ -183,15 +183,15 @@ function handleSubmit() {
 
   .fb-type {
     padding: 14rpx 32rpx;
-    border: 2rpx solid #e4e7ed;
+    border: 2rpx solid var(--t-border-strong, #e4e7ed);
     border-radius: 40rpx;
     font-size: 26rpx;
-    color: #666;
+    color: var(--t-text-sub, #666);
 
     &.is-active {
-      border-color: var(--wot-color-theme, #1c1c1c);
-      background-color: #f7f8fa;
-      color: var(--wot-color-theme, #1c1c1c);
+      border-color: var(--t-brand, #1c1c1c);
+      background-color: var(--t-bg-fill, #f7f8fa);
+      color: var(--t-brand, #1c1c1c);
       font-weight: 500;
     }
   }
@@ -225,9 +225,9 @@ function handleSubmit() {
   width: 44rpx;
   height: 44rpx;
   border-radius: 50%;
-  background-color: #f56c6c;
+  background-color: var(--t-danger, #f56c6c);
   font-size: 32rpx;
-  color: #fff;
+  color: var(--t-text-invert, #fff);
 }
 
 .fb-img-add {
@@ -236,10 +236,10 @@ function handleSubmit() {
   justify-content: center;
   width: 140rpx;
   height: 140rpx;
-  border: 2rpx dashed #dcdfe6;
+  border: 2rpx dashed var(--t-border-strong, #dcdfe6);
   border-radius: 16rpx;
   font-size: 56rpx;
-  color: #c0c4cc;
+  color: var(--t-text-light, #c0c4cc);
 }
 
 .fb-submit {

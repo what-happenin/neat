@@ -51,7 +51,7 @@ function handleRegister() {
 </script>
 
 <template>
-  <view class="register-page bg-white">
+  <view class="register-page">
     <view class="register-header">
       <view class="register-title">
         创建账号
@@ -133,6 +133,7 @@ function handleRegister() {
   min-height: 100%;
   display: flex;
   flex-direction: column;
+  background-color: var(--t-bg-card, #fff);
 }
 
 .register-header {
@@ -141,13 +142,13 @@ function handleRegister() {
   .register-title {
     font-size: 48rpx;
     font-weight: 600;
-    color: #1c1c1c;
+    color: var(--t-text-main, #1c1c1c);
   }
 
   .register-desc {
     margin-top: 16rpx;
     font-size: 26rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 }
 
@@ -155,8 +156,8 @@ function handleRegister() {
   margin: 0 48rpx;
   border-radius: 32rpx;
   padding: 48rpx 40rpx 40rpx;
-  background-color: #fff;
-  box-shadow: 0 16rpx 48rpx rgb(0 0 0 / 6%);
+  background-color: var(--t-bg-card, #fff);
+  box-shadow: var(--t-shadow-float, 0 16rpx 48rpx rgb(0 0 0 / 6%));
 }
 
 .register-field {
@@ -169,7 +170,7 @@ function handleRegister() {
   .register-label {
     margin-bottom: 12rpx;
     font-size: 26rpx;
-    color: #666;
+    color: var(--t-text-sub, #666);
   }
 }
 
@@ -181,11 +182,11 @@ function handleRegister() {
   margin-top: auto;
   padding: 40rpx 0 calc(40rpx + env(safe-area-inset-bottom));
   font-size: 26rpx;
-  color: #999;
+  color: var(--t-text-aux, #999);
   text-align: center;
 
   .register-footer-link {
-    color: var(--wot-color-theme, #1c1c1c);
+    color: var(--t-brand, #1c1c1c);
     font-weight: 500;
   }
 }

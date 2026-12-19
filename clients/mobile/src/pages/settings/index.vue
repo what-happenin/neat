@@ -4,8 +4,11 @@
 import type { IUserInfoRes } from '@/api/types/login'
 import { bindItems } from '@/pages/me/security/data'
 import { LOGIN_PAGE } from '@/router/config'
+import { useThemeStore } from '@/store/theme'
 import { useTokenStore } from '@/store/token'
 import { useUserStore } from '@/store/user'
+import { themeModeLabel } from '@/theme/tokens'
+import type { ThemeMode } from '@/theme/tokens'
 import { shareInfo, updateNotes, versionInfo } from './data'
 
 definePage({
@@ -22,7 +25,16 @@ const userInfo = computed(() => userStore.$state.userInfo as unknown as IUserInf
 
 // 内存态开关（不持久化）
 const notifySwitch = ref(true)
-const darkMode = ref(false)
+
+// T2 深色模式三态：跟随系统 / 浅色 / 深色（themeStore 持久化 + 全局 class 生效）
+const themeStore = useThemeStore()
+const themeModeList: ThemeMode[] = ['system', 'light', 'dark']
+// pinia 2.0.36 的 $state 在编辑器 tsserver 下会把 state ref 误判为嵌套 ref（vue-tsc 正常）
+const themeMode = computed(() => themeStore.$state.mode as unknown as ThemeMode)
+
+function setThemeMode(val: ThemeMode) {
+  themeStore.setMode(val)
+}
 
 function clearCache() {
   uni.showToast({ title: '缓存已清理', icon: 'success' })
@@ -182,19 +194,26 @@ function shareByChannel(channel: string) {
       <view class="settings-group-title">
         通用
       </view>
-      <view class="settings-cell">
+      <view class="settings-cell settings-cell-column">
         <view class="settings-body">
           <view class="settings-title">
             深色模式
           </view>
           <view class="settings-desc">
-            切换深色外观
+            适配夜间使用，跟随系统或手动切换
           </view>
         </view>
-        <wd-switch
-          v-model="darkMode"
-          size="24px"
-        />
+        <view class="settings-theme-options">
+          <view
+            v-for="item in themeModeList"
+            :key="item"
+            class="settings-theme-option"
+            :class="{ 'is-active': themeMode === item }"
+            @click="setThemeMode(item)"
+          >
+            {{ themeModeLabel[item] }}
+          </view>
+        </view>
       </view>
 
       <view class="settings-cell" @click="clearCache">
@@ -423,20 +442,20 @@ function shareByChannel(channel: string) {
 .settings-page {
   min-height: 100%;
   padding: 24rpx;
-  background-color: var(--wot-bg-color-page, #f7f8fa);
+  background-color: var(--t-bg-page, #f7f8fa);
 }
 
 .settings-group {
   margin-bottom: 24rpx;
   border-radius: 24rpx;
-  background-color: #fff;
-  box-shadow: 0 4rpx 24rpx rgb(0 0 0 / 4%);
+  background-color: var(--t-bg-card, #fff);
+  box-shadow: var(--t-shadow-card, 0 4rpx 24rpx rgb(0 0 0 / 4%));
   overflow: hidden;
 
   .settings-group-title {
     padding: 28rpx 32rpx 4rpx;
     font-size: 24rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 }
 
@@ -444,10 +463,39 @@ function shareByChannel(channel: string) {
   display: flex;
   align-items: center;
   padding: 30rpx 32rpx;
-  border-bottom: 1rpx solid #f2f3f5;
+  border-bottom: 1rpx solid var(--t-border, #f2f3f5);
 
   &:last-child {
     border-bottom: none;
+  }
+
+  // T2 深色模式三态：纵向布局（标题在上，选项在下横排）
+  &.settings-cell-column {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+.settings-theme-options {
+  margin-top: 24rpx;
+  display: flex;
+  gap: 16rpx;
+
+  .settings-theme-option {
+    flex: 1;
+    padding: 16rpx 0;
+    border: 2rpx solid var(--t-border-strong, #dcdfe6);
+    border-radius: var(--t-radius-md, 16rpx);
+    font-size: 24rpx;
+    color: var(--t-text-sub, #666);
+    text-align: center;
+
+    &.is-active {
+      border-color: var(--t-brand, #1c1c1c);
+      color: var(--t-brand, #1c1c1c);
+      font-weight: 600;
+      background-color: rgb(28 28 28 / 6%);
+    }
   }
 }
 
@@ -458,24 +506,24 @@ function shareByChannel(channel: string) {
 
 .settings-title {
   font-size: 28rpx;
-  color: #333;
+  color: var(--t-text-main, #333);
 }
 
 .settings-desc {
   margin-top: 6rpx;
   font-size: 22rpx;
-  color: #999;
+  color: var(--t-text-aux, #999);
 }
 
 .settings-arrow {
   font-size: 36rpx;
-  color: #c8c9cc;
+  color: var(--t-text-light, #c8c9cc);
 }
 
 .settings-tip {
   padding-top: 8rpx;
   font-size: 24rpx;
-  color: #b0b3b8;
+  color: var(--t-text-light, #b0b3b8);
   text-align: center;
 }
 
@@ -487,14 +535,14 @@ function shareByChannel(channel: string) {
 .update-title {
   font-size: 34rpx;
   font-weight: 600;
-  color: #1c1c1c;
+  color: var(--t-text-main, #1c1c1c);
   text-align: center;
 }
 
 .update-version {
   margin-top: 12rpx;
   font-size: 24rpx;
-  color: #999;
+  color: var(--t-text-aux, #999);
   text-align: center;
 }
 
@@ -504,7 +552,7 @@ function shareByChannel(channel: string) {
   .update-note {
     padding: 12rpx 0;
     font-size: 26rpx;
-    color: #333;
+    color: var(--t-text-main, #333);
   }
 }
 
@@ -523,14 +571,14 @@ function shareByChannel(channel: string) {
 .share-title {
   font-size: 32rpx;
   font-weight: 600;
-  color: #1c1c1c;
+  color: var(--t-text-main, #1c1c1c);
   text-align: center;
 }
 
 .share-link {
   margin-top: 16rpx;
   font-size: 22rpx;
-  color: #999;
+  color: var(--t-text-aux, #999);
   text-align: center;
   word-break: break-all;
 }
@@ -547,7 +595,7 @@ function shareByChannel(channel: string) {
   align-items: center;
   gap: 12rpx;
   font-size: 24rpx;
-  color: #666;
+  color: var(--t-text-sub, #666);
 
   .share-icon {
     display: flex;
@@ -557,7 +605,7 @@ function shareByChannel(channel: string) {
     height: 96rpx;
     border-radius: 50%;
     font-size: 36rpx;
-    color: #fff;
+    color: var(--t-text-invert, #fff);
 
     &.is-wechat {
       background-color: #09bb07;
@@ -585,14 +633,14 @@ function shareByChannel(channel: string) {
 
   .share-qr-img {
     padding: 16rpx;
-    border: 2rpx solid #f0f2f5;
+    border: 2rpx solid var(--t-border, #f0f2f5);
     border-radius: 16rpx;
   }
 
   .share-qr-tip {
     margin-top: 12rpx;
     font-size: 22rpx;
-    color: #999;
+    color: var(--t-text-aux, #999);
   }
 }
 </style>

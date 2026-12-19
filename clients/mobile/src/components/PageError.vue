@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-// 错误态组件（原型通用骨架，T4）
+// 错误态组件（T3 视觉升级）：图标 + 文案 + 重试按钮，对齐视觉 token
 defineOptions({
   name: 'PageError',
 })
@@ -7,9 +7,12 @@ defineOptions({
 withDefaults(defineProps<{
   title?: string
   description?: string
+  /** 重试按钮文案 */
+  retryText?: string
 }>(), {
   title: '加载失败',
   description: '请检查网络后重试',
+  retryText: '重新加载',
 })
 
 const emit = defineEmits<{
@@ -19,10 +22,12 @@ const emit = defineEmits<{
 
 <template>
   <view class="page-error">
-    <wd-empty
-      icon="close-circle-fill"
-      icon-size="72px"
-    />
+    <view class="page-error-art">
+      <wd-empty
+        icon="close-circle-fill"
+        icon-size="72px"
+      />
+    </view>
     <view class="page-error-title">
       {{ title }}
     </view>
@@ -36,7 +41,7 @@ const emit = defineEmits<{
         variant="plain"
         @click="emit('retry')"
       >
-        重新加载
+        {{ retryText }}
       </wd-button>
     </view>
   </view>
@@ -49,17 +54,27 @@ const emit = defineEmits<{
   align-items: center;
   padding: 120rpx 48rpx;
 
+  &-art {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 160rpx;
+    height: 160rpx;
+    border-radius: 50%;
+    background-color: rgb(245 108 108 / 10%);
+  }
+
   &-title {
-    margin-top: 24rpx;
+    margin-top: 32rpx;
     font-size: 30rpx;
     font-weight: 600;
-    color: var(--wot-text-color, #1c1c1c);
+    color: var(--t-text-main, #1c1c1c);
   }
 
   &-desc {
     margin-top: 12rpx;
     font-size: 24rpx;
-    color: var(--wot-text-color-2, #999);
+    color: var(--t-text-aux, #999);
   }
 
   &-btn {
