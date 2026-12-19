@@ -20,6 +20,38 @@ namespace Domain.Dtos.System
         /// 唯一字段（C# 属性名列表）：勾选的字段在 Add/Update 时生成 ExistsAsync 防重校验
         /// </summary>
         public List<string> UniqueFields { get; set; } = [];
+
+        /// <summary>
+        /// 字段级自定义快照：前端对每个字段的控件/必填/勾选集合覆盖（键=属性名，值=覆盖项）
+        /// 仅存储与回显，模板渲染消费留后续扩展
+        /// </summary>
+        public object? FieldOverrides { get; set; }
+    }
+
+    /// <summary>
+    /// 代码生成配置持久化 DTO：接口层出参（含展示字段）
+    /// </summary>
+    public class CodeGenConfigViewDto : CodeGenConfigDto
+    {
+        /// <summary>
+        /// 主键 Id（后端记录）
+        /// </summary>
+        public int Id { get; set; }
+
+        /// <summary>
+        /// 累计生成次数
+        /// </summary>
+        public int GenerateCount { get; set; } = 0;
+
+        /// <summary>
+        /// 最近生成时间
+        /// </summary>
+        public DateTime? LastGeneratedAt { get; set; }
+
+        /// <summary>
+        /// 配置更新时间（保存即更新）
+        /// </summary>
+        public DateTime UpdatedAt { get; set; }
     }
 
     /// <summary>

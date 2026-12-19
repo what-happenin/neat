@@ -1536,6 +1536,110 @@ namespace DataAccess.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Domain.Entities.System.CodeGenConfig", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int")
+                        .HasComment("主键ID");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ChineseName")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("中文名称");
+
+                    b.Property<int>("CreateId")
+                        .HasColumnType("int")
+                        .HasComment("创建人ID（数据拥有者）");
+
+                    b.Property<string>("CreatedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("创建人");
+
+                    b.Property<DateTime>("CreatedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("创建时间");
+
+                    b.Property<string>("EntityName")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)")
+                        .HasComment("实体名（唯一键）");
+
+                    b.Property<string>("FeatureName")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("功能名");
+
+                    b.Property<string>("FieldOverrides")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("字段级自定义（JSON）");
+
+                    b.Property<bool>("GenerateController")
+                        .HasColumnType("bit")
+                        .HasComment("是否生成Controller");
+
+                    b.Property<int>("GenerateCount")
+                        .HasColumnType("int")
+                        .HasComment("累计生成次数");
+
+                    b.Property<bool>("GenerateService")
+                        .HasColumnType("bit")
+                        .HasComment("是否生成Service");
+
+                    b.Property<bool>("GenerateVueApi")
+                        .HasColumnType("bit")
+                        .HasComment("是否生成VueApi");
+
+                    b.Property<bool>("GenerateVuePages")
+                        .HasColumnType("bit")
+                        .HasComment("是否生成VuePages");
+
+                    b.Property<DateTime?>("LastGeneratedAt")
+                        .HasColumnType("datetime2")
+                        .HasComment("最近生成时间");
+
+                    b.Property<string>("ModifiedBy")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("最后修改人");
+
+                    b.Property<DateTime?>("ModifiedTime")
+                        .HasColumnType("datetime2")
+                        .HasComment("最后修改时间");
+
+                    b.Property<string>("ModuleName")
+                        .HasMaxLength(128)
+                        .HasColumnType("nvarchar(128)")
+                        .HasComment("模块名");
+
+                    b.Property<long?>("OrgId")
+                        .HasColumnType("bigint")
+                        .HasComment("组织ID（预留）");
+
+                    b.Property<string>("UniqueFields")
+                        .HasColumnType("nvarchar(max)")
+                        .HasComment("唯一字段（JSON 数组）");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EntityName")
+                        .IsUnique()
+                        .HasDatabaseName("IX_CodeGenConfig_EntityName");
+
+                    b.HasIndex(new[] { "CreateId" }, "IX_CreateId");
+
+                    b.HasIndex(new[] { "CreatedTime" }, "IX_CreatedTime");
+
+                    b.HasIndex(new[] { "OrgId" }, "IX_OrgId");
+
+                    b.ToTable("CodeGenConfig", null, t =>
+                        {
+                            t.HasComment("代码生成配置");
+                        });
+                });
+
             modelBuilder.Entity("Domain.Entities.System.DictData", b =>
                 {
                     b.Property<int>("Id")

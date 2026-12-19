@@ -108,6 +108,7 @@ namespace DataAccess.Database
         #region 实体到表的映射===========================
         //系统
         public DbSet<SystemConfig>? SystemConfigs { get; private set; }
+        public DbSet<CodeGenConfig>? CodeGenConfigs { get; private set; }
         public DbSet<OAuthProviders>? OAuthProviders { get; private set; }
         public DbSet<OAuthLoginRecords>? OAuthLoginRecords { get; private set; }
         public DbSet<Areas>? Areas { get; private set; }

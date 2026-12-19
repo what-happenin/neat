@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { ElTable } from 'element-plus'
+import type { TableInstance } from 'element-plus'
 import { QuestionFilled } from '@element-plus/icons-vue'
 import { computed, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -44,7 +44,7 @@ const controlTypeOptions = ['input', 'number', 'textarea', 'select', 'radio', 'c
 
 /** 行勾选（批量设置用） */
 const selectedRows = ref<EditableField[]>([])
-const tableRef = ref<InstanceType<typeof ElTable> | null>(null)
+const tableRef = ref<TableInstance | null>(null)
 
 const configuredCount = computed(() => props.fields.filter(f => !f.isAuditField).length)
 const listCount = computed(() => props.fields.filter(f => f.inList && !f.isAuditField).length)

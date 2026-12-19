@@ -24,7 +24,7 @@ interface CodeGenEntity {
   fullName?: string | null
 }
 
-/** 实体配置记录（localStorage 模拟持久化；后端就绪后切接口） */
+/** 实体配置记录（后端 CodeGenConfig 持久化） */
 interface EntityConfig {
   entityName: string
   chineseName: string
@@ -52,12 +52,14 @@ defineOptions({ name: 'DevToolCodegen' })
 const { t } = useI18n()
 const codeGenApi = createApi(CodeGenApi)
 
-const CONFIGS_KEY = 'neat.codegen.configs'
-
 const entities = ref<CodeGenEntity[]>([])
 const entitiesLoading = ref(false)
 const keyword = ref('')
 const moduleFilter = ref('')
+
+/** 已保存的实体生成配置（后端 CodeGenConfig 全量，作为列表数据源与抽屉回填来源） */
+const configs = ref<EntityConfig[]>([])
+const configsLoading = ref(false)
 
 // ---- 抽屉状态 ----
 const drawerVisible = ref(false)
@@ -89,6 +91,7 @@ const generating = ref(false)
 
 onMounted(() => {
   loadEntities()
+  loadConfigs()
 })
 
 // ---------------------------------------------------------------- 实体
@@ -118,69 +121,85 @@ function guessFeature(name: string): string {
   return name.startsWith('Sys') ? name.substring(3) : name
 }
 
-// ---------------------------------------------------------------- 配置持久化
-function loadConfigs(): Record<string, EntityConfig> {
+// ---------------------------------------------------------------- 配置持久化（后端接口）
+/** 响应体收窄：后端实际返回完整 AxiosResponse，此处按业务形状取值 */
+function pickData<T>(res: unknown, fallback?: T): T | undefined {
+  return (res as ApiResponse<T>)?.data ?? fallback
+}
+
+/** 从后端列表装载配置（每次进入页面加载一次，列表即配置记录） */
+async function loadConfigs() {
+  configsLoading.value = true
   try {
-    const raw = localStorage.getItem(CONFIGS_KEY)
-    return raw ? (JSON.parse(raw) as Record<string, EntityConfig>) : {}
+    const res = await codeGenApi.apiAdminSystemCodeGenConfigsGet()
+    const list = pickData<EntityConfig[]>(res) ?? []
+    configs.value = list
   }
   catch {
-    return {}
+    ElMessage.error(t('system.devTool.codegen.loadConfigsFailed'))
+    configs.value = []
+  }
+  finally {
+    configsLoading.value = false
   }
 }
 
-function saveConfig(entityName: string, patch?: Partial<EntityConfig>) {
-  const all = loadConfigs()
-  const existed = all[entityName]
-  all[entityName] = {
+/** 提交当前抽屉配置（PUT upsert） */
+async function saveConfig(entityName: string, patch?: Partial<EntityConfig>) {
+  const dto: CodeGenConfigDto = {
     entityName,
-    chineseName: basic.chineseName,
     moduleName: basic.moduleName,
     featureName: basic.featureName,
+    chineseName: basic.chineseName,
     generateService: basic.generateService,
     generateController: basic.generateController,
     generateVueApi: basic.generateVueApi,
     generateVuePages: basic.generateVuePages,
     uniqueFields: [...uniqueFields.value],
-    updatedAt: nowString(),
-    generateCount: existed?.generateCount ?? 0,
-    lastGeneratedAt: existed?.lastGeneratedAt ?? null,
     fieldOverrides: { ...fieldOverrides.value },
-    ...patch,
   }
-  try {
-    localStorage.setItem(CONFIGS_KEY, JSON.stringify(all))
-  }
-  catch { /* localStorage 不可用时静默降级 */ }
+  const res = await codeGenApi.apiAdminSystemCodeGenConfigPut(dto)
+  const saved = pickData<EntityConfig>(res)
+  if (saved)
+    Object.assign(saved, patch)
+  await loadConfigs()
+  return saved
 }
 
-function loadEntityConfig(entityName: string): EntityConfig | null {
-  return loadConfigs()[entityName] ?? null
+/** 按实体名取配置：内存已拉取列表优先，miss 时回源 GET config/{entityName}（404 视为无配置） */
+async function loadEntityConfig(entityName: string): Promise<EntityConfig | null> {
+  const hit = configs.value.find(c => c.entityName === entityName)
+  if (hit)
+    return hit
+  try {
+    const res = await codeGenApi.apiAdminSystemCodeGenConfigEntityNameGet(entityName)
+    return pickData<EntityConfig>(res) ?? null
+  }
+  catch {
+    return null // NotFound 等视为无配置，按默认新建
+  }
 }
 
-function removeConfig(entityName: string) {
-  const all = loadConfigs()
-  delete all[entityName]
-  try {
-    localStorage.setItem(CONFIGS_KEY, JSON.stringify(all))
-  }
-  catch { /* 忽略 */ }
+/** 删除配置（成功后刷新列表） */
+async function removeConfig(entityName: string) {
+  await codeGenApi.apiAdminSystemCodeGenConfigEntityNameDelete(entityName)
+  configs.value = configs.value.filter(c => c.entityName !== entityName)
 }
 
 /** 已配置模块名下拉选项（去重，用于列表筛选） */
 const moduleOptions = computed<string[]>(() => {
-  const configs = loadConfigs()
-  return Object.values(configs)
+  const list = configs.value
+  return list
     .map(c => c.moduleName)
     .filter((m, i, arr) => m && arr.indexOf(m) === i)
 })
 
 /** 列表 = 已配置记录（初始为空，添加实体后才产生记录） */
 const rows = computed<ConfigRow[]>(() => {
-  const configs = loadConfigs()
+  const list = configs.value
   const kw = keyword.value.trim().toLowerCase()
   const mod = moduleFilter.value
-  return Object.values(configs)
+  return list
     .map((cfg) => {
       const entity = entities.value.find(e => e.name === cfg.entityName)
       return {
@@ -245,7 +264,7 @@ async function openDrawer(entityName: string) {
   drawerVisible.value = true
 
   const entity = entities.value.find(e => e.name === entityName)
-  const saved = loadEntityConfig(entityName)
+  const saved = await loadEntityConfig(entityName)
   basic.entityName = entityName
   basic.chineseName = saved?.chineseName ?? entity?.description ?? entityName
   basic.moduleName = saved?.moduleName ?? guessModule(entity?.fullName)
@@ -386,7 +405,7 @@ drawing.value = true
 
 async function generateNow(entityName: string) {
   drawerEntityName.value = entityName
-  const saved = loadEntityConfig(entityName)
+  const saved = await loadEntityConfig(entityName)
   basic.entityName = entityName
   basic.chineseName = saved?.chineseName ?? basic.chineseName
   basic.moduleName = saved?.moduleName ?? basic.moduleName
@@ -406,8 +425,8 @@ async function generateNow(entityName: string) {
 
 /** 生成前置准备：确认存在配置并预取字段（无配置则新建默认） */
 async function drawEntityRow(entityName: string) {
-  if (!loadEntityConfig(entityName)) {
-    saveConfig(entityName)
+  if (!(await loadEntityConfig(entityName))) {
+    await saveConfig(entityName)
   }
   await loadFieldMeta(true)
   await loadPreview(true)
@@ -432,7 +451,8 @@ async function handleGenerate() {
     }
     await codeGenApi.apiAdminSystemCodeGenGeneratePost(dto)
     ElMessage.success(t('system.devTool.codegen.generateSuccess'))
-    saveConfig(basic.entityName, { generateCount: (loadEntityConfig(basic.entityName)?.generateCount ?? 0) + 1, lastGeneratedAt: nowString() })
+    // 生成成功后把当前配置落库（计数与最近生成时间由后端 Generate 接口回调维护）
+    await saveConfig(basic.entityName)
   }
   catch (err) {
     if (err !== 'cancel') {
@@ -444,9 +464,9 @@ async function handleGenerate() {
   }
 }
 
-function saveAndClose() {
+async function saveAndClose() {
   captureOverrides()
-  saveConfig(basic.entityName)
+  await saveConfig(basic.entityName)
   drawerVisible.value = false
   ElMessage.success(t('system.devTool.codegen.saveSuccess'))
 }
@@ -456,17 +476,10 @@ function confirmRemove(row: ConfigRow) {
     t('system.devTool.codegen.removeConfigMsg', { name: row.entityName }),
     t('system.devTool.codegen.removeConfigTitle'),
     { type: 'warning', confirmButtonText: t('system.devTool.codegen.resetConfirm'), cancelButtonText: t('system.devTool.codegen.cancel') },
-  ).then(() => {
-    removeConfig(row.entityName)
+  ).then(async () => {
+    await removeConfig(row.entityName)
     ElMessage.success(t('system.devTool.codegen.removeConfigSuccess'))
   }).catch(() => {})
-}
-
-/** 当前时间 YYYY-MM-DD HH:mm */
-function nowString(): string {
-  const d = new Date()
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`
 }
 
 const fieldSummary = computed(() => {
@@ -503,20 +516,14 @@ const fieldSummary = computed(() => {
           {{ $t('common.reset') }}
         </el-button>
       </div>
-      <el-text size="small" type="info" class="search-count">
-        共 {{ rows.length }} 个实体配置
-      </el-text>
     </el-card>
 
     <!-- 表格区域（对齐角色/登录日志表格卡） -->
     <el-card shadow="never" class="table-card">
       <div class="table-toolbar">
-        <el-text size="small" type="info">
-          {{ t('system.devTool.codegen.listHint') }}
-        </el-text>
         <div class="toolbar-right">
-          <el-button type="primary" icon="Plus" @click="openNew">
-            {{ t('system.devTool.codegen.addEntity') }}
+          <el-button type="primary" icon="MagicStick" @click="openNew">
+            {{ t('system.devTool.codegen.generateTitleBtn') }}
           </el-button>
           <el-button icon="Refresh" @click="loadEntities">
             {{ t('system.devTool.codegen.refresh') }}
@@ -525,7 +532,7 @@ const fieldSummary = computed(() => {
       </div>
 
       <el-table
-        v-loading="entitiesLoading"
+        v-loading="configsLoading"
         :data="rows"
         border
         :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
@@ -707,11 +714,6 @@ const fieldSummary = computed(() => {
 .search-module {
   width: 180px;
 }
-.search-count {
-  display: block;
-  margin-top: 10px;
-  color: var(--el-text-color-secondary);
-}
 .content-tags {
   display: flex;
   flex-wrap: wrap;
@@ -723,7 +725,7 @@ const fieldSummary = computed(() => {
 .table-toolbar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   margin-bottom: 12px;
 }
 .toolbar-right {

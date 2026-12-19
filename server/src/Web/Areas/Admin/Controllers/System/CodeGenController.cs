@@ -60,9 +60,65 @@ namespace Web.Areas.Admin.Controllers.System
         /// </summary>
         [HttpPost("generate")]
         [PermissionAuthorize(Permissions.System.DevTool.CodeGenExecute)]
-        public IActionResult Generate([FromBody] CodeGenConfigDto config)
+        public async Task<IActionResult> Generate([FromBody] CodeGenConfigDto config)
         {
             _codeGenService.Generate(config);
+
+            // 生成成功后刷新配置的累计次数与最近生成时间（失败不影响生成成功返回）
+            try
+            {
+                await _codeGenService.BumpGenerateCountAsync(config.EntityName);
+            }
+            catch
+            {
+                // 计数刷新失败不阻断主流程（生成已落盘）
+            }
+
+            return Ok();
+        }
+
+        // ==================== 配置持久化 ====================
+
+        /// <summary>
+        /// 获取已保存的实体生成配置列表
+        /// </summary>
+        [HttpGet("configs")]
+        [PermissionAuthorize(Permissions.System.DevTool.CodeGen)]
+        public async Task<IActionResult> GetConfigs()
+        {
+            return Ok(await _codeGenService.GetConfigsAsync());
+        }
+
+        /// <summary>
+        /// 按实体名获取单条配置
+        /// </summary>
+        [HttpGet("config/{entityName}")]
+        [PermissionAuthorize(Permissions.System.DevTool.CodeGen)]
+        public async Task<IActionResult> GetConfig(string entityName)
+        {
+            var config = await _codeGenService.GetConfigAsync(entityName);
+            return config == null ? NotFound() : Ok(config);
+        }
+
+        /// <summary>
+        /// 保存/更新配置（upsert：实体名已存在则覆盖，不存在则插入）
+        /// </summary>
+        [HttpPut("config")]
+        [PermissionAuthorize(Permissions.System.DevTool.CodeGen)]
+        public async Task<IActionResult> SaveConfig([FromBody] CodeGenConfigDto config)
+        {
+            var saved = await _codeGenService.SaveConfigAsync(config);
+            return Ok(saved);
+        }
+
+        /// <summary>
+        /// 按实体名删除配置
+        /// </summary>
+        [HttpDelete("config/{entityName}")]
+        [PermissionAuthorize(Permissions.System.DevTool.CodeGen)]
+        public async Task<IActionResult> DeleteConfig(string entityName)
+        {
+            await _codeGenService.DeleteConfigAsync(entityName);
             return Ok();
         }
     }

@@ -10,12 +10,25 @@ namespace DataAccess.Configurations
                                              IEntityTypeConfiguration<JobItem>,
                                             IEntityTypeConfiguration<FileAsset>,
                                             IEntityTypeConfiguration<OpenApiClient>,
-                                            IEntityTypeConfiguration<LoginLog>
+                                            IEntityTypeConfiguration<LoginLog>,
+                                            IEntityTypeConfiguration<CodeGenConfig>
     {
         public void Configure(EntityTypeBuilder<SystemConfig> builder)
         {
             #region Config 配置
             builder.ToTable("Config");
+            #endregion
+        }
+
+        public void Configure(EntityTypeBuilder<CodeGenConfig> builder)
+        {
+            #region CodeGenConfig 配置
+            builder.ToTable("CodeGenConfig");
+
+            // 实体名唯一：每实体仅保留一条配置（upsert 键）
+            builder.HasIndex(x => x.EntityName)
+                .IsUnique()
+                .HasDatabaseName("IX_CodeGenConfig_EntityName");
             #endregion
         }
 

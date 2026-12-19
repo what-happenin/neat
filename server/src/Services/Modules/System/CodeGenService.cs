@@ -11,6 +11,7 @@ using Domain.Dtos.System;
 using Scriban;
 using Scriban.Runtime;
 using Contracts.Modules.System;
+using DataAccess.Repositories;
 using Core.Exceptions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Hosting;
@@ -32,6 +33,7 @@ namespace Services.Modules.System
     {
         private readonly IWebHostEnvironment _env;
         private readonly ITextProvider _textProvider;
+        private readonly Repository _repository;
 
         /// <summary>
         /// 审计/系统字段：不进 ReqDto（新增/编辑），不参与表单
@@ -57,10 +59,11 @@ namespace Services.Modules.System
         /// </summary>
         private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
 
-        public CodeGenService(IWebHostEnvironment env, ITextProvider textProvider)
+        public CodeGenService(IWebHostEnvironment env, ITextProvider textProvider, Repository repository)
         {
             _env = env;
             _textProvider = textProvider;
+            _repository = repository;
         }
 
         /// <inheritdoc />
