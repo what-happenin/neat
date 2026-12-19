@@ -1,77 +1,144 @@
 <script lang="ts" setup>
-// 首页 · 原型占位
-// 完整功能（问候 + 公告头条 + 快捷入口宫格 + 动态列表）见任务清单 T6，本轮 T3 只做 neat 品牌占位
+// 首页 · 原型页：问候 + 公告头条 + 快捷入口 + 最新动态，写死数据见 data.ts，不对接后端
+import { storeToRefs } from 'pinia'
+import dayjs from 'dayjs'
+import { useUserStore } from '@/store/user'
+import type { IQuickEntry } from './data'
+import { feedList, noticeList, quickEntries } from './data'
+
 defineOptions({
   name: 'Home',
 })
 definePage({
-  // type: "home" 置为首屏页面，其他页面不需要设置，默认为 page
   type: 'home',
   style: {
-    // 'custom' 表示开启自定义导航栏，默认 'default'
     navigationStyle: 'custom',
     navigationBarTitleText: '首页',
+    enablePullDownRefresh: true,
+    backgroundTextStyle: 'dark',
   },
 })
 
-// 原型期静态信息（写死数据，正式功能见 T6）
-const brand = ref('简序 Neat')
-const slogan = ref('高效 · 有序 · 简而不凡')
-const modules = ref([
-  { text: '消息中心', desc: '公告与站内信', page: '/pages/message/index' },
-  { text: '个人中心', desc: '资料与设置', page: '/pages/me/me' },
-])
+const userStore = useUserStore()
+const { userInfo } = storeToRefs(userStore)
 
-function goTo(page: string) {
-  uni.switchTab({ url: page })
+const greeting = computed(() => {
+  const nickname = userInfo.value.nickname
+  return nickname ? `你好，${nickname}` : '你好，访客'
+})
+
+const today = ref(dayjs().format('MM 月 DD 日'))
+
+const feed = ref([...feedList])
+
+function onPullDownRefresh() {
+  feed.value = [...feedList]
+  setTimeout(() => {
+    uni.stopPullDownRefresh()
+    uni.showToast({ title: '已刷新', icon: 'none' })
+  }, 400)
+}
+
+function goEntry(entry: IQuickEntry) {
+  if (entry.isTab) {
+    uni.switchTab({ url: entry.target })
+  }
+  else {
+    uni.navigateTo({ url: entry.target })
+  }
+}
+
+function goNotice() {
+  // 头条默认进最新一条公告
+  const first = noticeList[0]
+  if (first) {
+    uni.navigateTo({ url: `/pages/message/detail?id=${first.id}` })
+  }
+}
+
+function goFeed(item: { annId?: number }) {
+  if (item.annId) {
+    uni.navigateTo({ url: `/pages/message/detail?id=${item.annId}` })
+  }
+  else {
+    uni.showToast({ title: '原型演示', icon: 'none' })
+  }
 }
 </script>
 
 <template>
   <view class="home-page">
-    <!-- 品牌区（自定义导航下自带安全区） -->
-    <view class="home-hero px-6 pb-8 pt-safe">
+    <!-- 品牌/问候区（自定义导航下自带安全区） -->
+    <view class="home-hero px-6 pb-10 pt-safe">
       <view class="pt-10">
         <view class="text-2xl text-white font-semibold">
-          {{ brand }}
+          简序 <text class="text-[28rpx] text-white/70">Neat</text>
         </view>
-        <view class="mt-2 text-sm text-white opacity-80">
-          {{ slogan }}
+        <view class="mt-3 text-[30rpx] text-white font-medium">
+          {{ greeting }}
+        </view>
+        <view class="mt-2 text-xs text-white/70">
+          {{ today }} · 高效 · 有序 · 简而不凡
         </view>
       </view>
     </view>
 
-    <!-- 内容区 -->
+    <!-- 公告头条 -->
+    <view class="home-notice">
+      <wd-notice-bar
+        :text="`公告：${noticeList[0]?.title ?? '暂无公告'}`"
+        scrollable
+        :speed="60"
+        @click="goNotice"
+      />
+    </view>
+
+    <!-- 快捷入口 -->
     <view class="home-body px-4">
       <view class="home-card">
-        <view class="home-card-title">
-          原型首页
+        <view class="home-section-title">
+          快捷入口
         </view>
-        <view class="home-card-desc">
-          本轮已完成脚手架清理与 tab 骨架（首页 / 消息 / 我的），完整首页功能（公告头条、快捷入口、动态列表）见 T6。
-        </view>
-
         <view class="grid grid-cols-2 mt-5 gap-3">
           <view
-            v-for="mod in modules"
-            :key="mod.page"
-            class="home-module"
-            @click="goTo(mod.page)"
+            v-for="entry in quickEntries"
+            :key="entry.key"
+            class="home-entry"
+            @click="goEntry(entry)"
           >
-            <view class="text-4">
-              {{ mod.text }}
+            <view class="home-entry-icon" :class="entry.icon" />
+            <view class="home-entry-title">
+              {{ entry.title }}
             </view>
-            <view class="mt-1 text-2xs text-$uni-text-color-grey">
-              {{ mod.desc }}
+            <view class="home-entry-desc">
+              {{ entry.desc }}
             </view>
           </view>
         </view>
       </view>
 
-      <PageEmpty
-        title="敬请期待"
-        description="更多首页内容将在原型迭代中呈现"
-      />
+      <!-- 最新动态 -->
+      <view class="home-card">
+        <view class="home-section-title">
+          最新动态
+        </view>
+        <view class="mt-2">
+          <view
+            v-for="item in feed"
+            :key="item.id"
+            class="home-feed-item"
+            @click="goFeed(item)"
+          >
+            <view class="home-feed-title">
+              {{ item.title }}
+            </view>
+            <view class="home-feed-meta">
+              <text class="home-feed-source">{{ item.source }}</text>
+              <text class="home-feed-time">{{ item.time }}</text>
+            </view>
+          </view>
+        </view>
+      </view>
     </view>
   </view>
 </template>
@@ -83,36 +150,77 @@ function goTo(page: string) {
 }
 
 .home-hero {
-  background: var(--wot-color-theme, #1c1c1c);
+  background: linear-gradient(160deg, #1c1c1c 0%, #3d3d3d 100%);
 }
 
-.home-body {
+.home-notice {
   margin-top: -24rpx;
 }
 
+.home-body {
+  padding-top: 24rpx;
+}
+
 .home-card {
+  margin-bottom: 24rpx;
   border-radius: 24rpx;
   padding: 32rpx;
   background-color: #fff;
   box-shadow: 0 4rpx 24rpx rgb(0 0 0 / 4%);
 }
 
-.home-card-title {
-  font-size: 34rpx;
+.home-section-title {
+  font-size: 32rpx;
   font-weight: 600;
   color: #1c1c1c;
 }
 
-.home-card-desc {
-  margin-top: 12rpx;
-  font-size: 26rpx;
-  line-height: 1.7;
-  color: #666;
-}
-
-.home-module {
+.home-entry {
   border-radius: 16rpx;
   padding: 24rpx;
   background-color: #f7f8fa;
+
+  .home-entry-icon {
+    font-size: 40rpx;
+    color: var(--wot-color-theme, #1c1c1c);
+  }
+
+  .home-entry-title {
+    margin-top: 12rpx;
+    font-size: 28rpx;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .home-entry-desc {
+    margin-top: 4rpx;
+    font-size: 22rpx;
+    color: #999;
+  }
+}
+
+.home-feed-item {
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f2f3f5;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  .home-feed-title {
+    font-size: 28rpx;
+    line-height: 1.6;
+    color: #333;
+  }
+
+  .home-feed-meta {
+    margin-top: 8rpx;
+    font-size: 22rpx;
+    color: #999;
+  }
+
+  .home-feed-time {
+    margin-left: 24rpx;
+  }
 }
 </style>
