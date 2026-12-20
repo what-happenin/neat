@@ -528,6 +528,7 @@ export default {
     searchReset: '重置',
     searchQuery: '查询',
     empty: '暂无数据',
+    i18nTip: '字典文案存库即直显，切换语言不翻译；需要多语言展示的字段请用枚举 + 前端词条映射',
   },
   requestLog: {
     title: '日志详情',

@@ -7,7 +7,7 @@ namespace Core.Attributes
     public class EnumMetaAttribute : Attribute
     {
         /// <summary>
-        /// 标签类型 (对应前端组件的 type 属性，如 success, warning, danger, info, “”) 前端版本没有 primary 注意
+        /// 标签类型（对应前端 el-tag 的 type 属性，如 primary, success, warning, danger, info；"" 表示无底色）
         /// </summary>
         public string? TagType { get; set; }
 

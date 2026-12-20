@@ -222,6 +222,8 @@ async function submitForm() {
       <el-form-item :label="$t('system.dict.fieldDescription')" prop="description">
         <el-input v-model="model.description" type="textarea" :rows="3" maxlength="200" :placeholder="$t('system.dict.placeholderDescription')" />
       </el-form-item>
+      <!-- 多语言边界提示：字典 label 存库即直显，不随语言切换 -->
+      <el-alert :title="$t('system.dict.i18nTip')" type="info" :closable="false" show-icon class="dict-i18n-tip" />
     </el-form>
     <template #footer>
       <el-button @click="visible = false">
@@ -249,5 +251,9 @@ async function submitForm() {
       margin-right: 0;
     }
   }
+}
+
+.dict-i18n-tip {
+  margin-top: 2px;
 }
 </style>

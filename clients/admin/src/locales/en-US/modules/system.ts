@@ -528,6 +528,7 @@ export default {
     searchReset: 'Reset',
     searchQuery: 'Query',
     empty: 'No data',
+    i18nTip: 'Dict labels are stored in DB and shown as-is (not translated on language switch); use enums + i18n terms for multilingual display.',
   },
   requestLog: {
     title: 'Log Detail',

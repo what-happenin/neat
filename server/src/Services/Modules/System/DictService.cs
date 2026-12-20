@@ -126,16 +126,7 @@ namespace Services.Modules.System
             }
 
             // 删除保护：类型下存在数据时禁止删除（需先清数据，避免悬空数据静默丢弃）
-            var codes = list.Select(static x => x.Code).ToList();
-            var usedCodes = await _repository.Query<DictData>()
-                .Where(x => codes.Contains(x.TypeCode))
-                .Select(static x => x.TypeCode)
-                .Distinct()
-                .ToListAsync();
-            if (usedCodes.Count > 0)
-            {
-                throw new ResponseException($"字典类型[{string.Join("、", usedCodes)}]下存在字典数据，请先删除相关数据后再删除");
-            }
+            await EnsureNoDataUnderTypesAsync(list.Select(static x => x.Code));
 
             await _repository.DeleteRangeAsync(list, autoSave: false);
             if (!await _repository.SaveAsync())
@@ -160,21 +151,37 @@ namespace Services.Modules.System
             }
 
             // 删除保护：任一下有数据即整批拒绝（一次事务，all-or-nothing）
-            var codes = list.Select(static x => x.Code).ToList();
+            await EnsureNoDataUnderTypesAsync(list.Select(static x => x.Code));
+
+            await _repository.DeleteRangeAsync(list, autoSave: false);
+            if (!await _repository.SaveAsync())
+            {
+                throw new ResponseException("删除失败");
+            }
+        }
+
+        /// <summary>
+        /// 删除保护检查（单删/批删共用）：任一类型下存在字典数据即整批拒绝。
+        /// 说明：仅保护「类型下有数据」这一数据完整性边界，**不做业务引用检查**——
+        /// 字典是弱耦合键值配置，业务侧按 Value 强绑定的场景应自行维护，
+        /// 在字典层扫描业务引用成本高、误报多，无收益。
+        /// </summary>
+        private async Task EnsureNoDataUnderTypesAsync(IEnumerable<string?> codes)
+        {
+            var codeList = codes.Where(static c => !string.IsNullOrWhiteSpace(c)).Cast<string>().ToList();
+            if (codeList.Count == 0)
+            {
+                return;
+            }
+
             var usedCodes = await _repository.Query<DictData>()
-                .Where(x => codes.Contains(x.TypeCode))
+                .Where(x => codeList.Contains(x.TypeCode))
                 .Select(static x => x.TypeCode)
                 .Distinct()
                 .ToListAsync();
             if (usedCodes.Count > 0)
             {
                 throw new ResponseException($"字典类型[{string.Join("、", usedCodes)}]下存在字典数据，请先删除相关数据后再删除");
-            }
-
-            await _repository.DeleteRangeAsync(list, autoSave: false);
-            if (!await _repository.SaveAsync())
-            {
-                throw new ResponseException("删除失败");
             }
         }
 

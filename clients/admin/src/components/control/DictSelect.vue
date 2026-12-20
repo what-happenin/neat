@@ -13,11 +13,17 @@ const props = withDefaults(defineProps<{
   placeholder?: string
   clearable?: boolean
   disabled?: boolean
+  /**
+   * 是否自动回填默认项：类型存在 IsDefault=true 项且当前无值时，加载后自动选中该项。
+   * 默认关闭——默认选中由业务绑定 v-model 决定；需要"创建表单自动带默认值"时才开启。
+   */
+  autoDefault?: boolean
 }>(), {
   modelValue: '',
   placeholder: '',
   clearable: true,
   disabled: false,
+  autoDefault: false,
 })
 
 const emit = defineEmits<{
@@ -28,6 +34,17 @@ const emit = defineEmits<{
 const dictStore = useDictStore()
 
 const options = computed(() => dictStore.cache[props.typeCode] ?? [])
+
+/** 选项就绪且开启 autoDefault 且无当前值时，回填 IsDefault 项（仅一次） */
+watch(options, (list) => {
+  if (!props.autoDefault)
+    return
+  if (props.modelValue !== '' && props.modelValue != null)
+    return
+  const def = list.find(o => o.isDefault)
+  if (def && def.value != null)
+    emit('update:modelValue', def.value)
+}, { immediate: true })
 
 function load() {
   if (props.typeCode)
