@@ -19,5 +19,10 @@ namespace Core.Constants
         /// 普通用户（公开注册的默认角色）
         /// </summary>
         public const string Member = "Member";
+
+        /// <summary>
+        /// 演示人员（neatu.cn 开源演示站专用：全菜单只读，见 DemoRoleClaimSeeder）
+        /// </summary>
+        public const string Demo = "Demo";
     }
 }

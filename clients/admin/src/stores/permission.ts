@@ -72,6 +72,21 @@ export const usePermissionStore = defineStore('permissionStore', {
     permissions: [], // 权限码数组（按钮级权限）
     loadRoutesUnauthorized: false,
   }),
+  getters: {
+    /**
+     * 是否只读演示用户：仅持 view 类权限码、无任何写/执行权限。
+     * 与后端 AuditorRoleClaimSeeder.ReadOnlyPagePermissions 对齐：
+     * devtool:codegen / devtool:components 动作名即页面本身，语义只读，放行进只读判定。
+     * 用于 v-permission 在只读演示态下「禁用而非隐藏」操作按钮（见 directives/permission.ts），
+     * 让访客看到功能入口、但非只读角色行为不变。
+     */
+    isReadOnly: (state): boolean => state.permissions.length > 0
+      && state.permissions.every(p =>
+        p.endsWith(':view')
+        || p.endsWith('.view')
+        || p === 'system:devtool:codegen'
+        || p === 'system:devtool:components'),
+  },
   actions: {
     /**
      * 加载当前用户的权限码数组（幂等：已加载则直接返回）

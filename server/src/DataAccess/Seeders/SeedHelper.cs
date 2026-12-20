@@ -33,11 +33,28 @@ namespace DataAccess.Seeders
         }
 
         /// <summary>
-        /// 批量插入数据，并支持显式设置自增主键 (IDENTITY_INSERT)
+        /// 插入单个实体（走数据库自增主键，不开启 IDENTITY_INSERT）。
+        /// 用于无需固定主键、避免与既有库 Id 冲突的少量场景（如演示账号）。
         /// </summary>
         /// <typeparam name="T">实体类型</typeparam>
         /// <param name="context">数据库上下文</param>
-        /// <param name="entities">要插入的实体集合</param>
+        /// <param name="entity">实体（Id 保持默认值 0 由数据库生成）</param>
+        /// <returns>已入库实体（Id 已回填）</returns>
+        public static async Task<T> CreateAsync<T>(AppDbContext context, T entity) where T : class
+        {
+            Create(entity);
+            await context.Set<T>().AddAsync(entity);
+            await context.SaveChangesAsync();
+            return entity;
+        }
+
+        /// <summary>
+        /// 批量插入实体（支持显式设置自增主键，走 IDENTITY_INSERT）。
+        /// 用于基线数据等需要固定主键的播种场景。
+        /// </summary>
+        /// <typeparam name="T">实体类型</typeparam>
+        /// <param name="context">数据库上下文</param>
+        /// <param name="entities">要插入的实体集合（含显式 Id）</param>
         /// <returns></returns>
         public static async Task InsertWithIdentityAsync<T>(AppDbContext context, IEnumerable<T> entities) where T : class
         {

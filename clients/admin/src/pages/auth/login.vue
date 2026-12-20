@@ -114,10 +114,10 @@ const OAUTH_BUILTIN_PROVIDERS = Object.keys(OAUTH_BUILTIN_TITLES)
 const oauthCallbackUrl = `${window.location.origin}/oauth-callback.html`
 
 // 密码表单：允许 codeKey/codeValue 由 null 被验证码接口赋值
-// 注册待审核跳回登录页时会带 ?userName=xxx，这里预填用户名（密码按既有演示习惯预填 admin888）
+// 注册待审核跳回登录页时会带 ?userName=xxx，这里预填用户名；无则保持空表单（演示账号不自动填入）
 const passwordModel = reactive({
-  userName: typeof route.query.userName === 'string' && route.query.userName ? route.query.userName : 'admin',
-  password: 'admin888',
+  userName: typeof route.query.userName === 'string' && route.query.userName ? route.query.userName : '',
+  password: '',
   codeKey: null as string | null,
   codeValue: null as string | null,
 })
@@ -642,6 +642,15 @@ onBeforeUnmount(() => {
       </el-form-item>
     </el-form>
 
+    <!-- 演示账号提示（开源演示站公开只读体验账号，置于登录按钮下方、左对齐，仅展示不自动填入） -->
+    <div class="demo-login-tip">
+      <span class="demo-login-label">{{ $t('account.auth.demoAccount') }}：</span>
+      <code class="demo-login-value">{{ $t('account.auth.demoAccountValue') }}</code>
+      <span class="demo-login-sep">/</span>
+      <span class="demo-login-label">{{ $t('account.auth.demoPassword') }}：</span>
+      <code class="demo-login-value">{{ $t('account.auth.demoPasswordValue') }}</code>
+    </div>
+
     <!-- 第三方登录区：总开关 + 平台开关双重控制，随配置显隐 -->
     <div v-if="oauthProviders.length" class="oauth-providers">
       <el-divider>{{ $t('account.auth.loginOtherWay') }}</el-divider>
@@ -832,6 +841,40 @@ onBeforeUnmount(() => {
     font-size: 15px;
     font-weight: 600;
     line-height: 1;
+  }
+
+  // ---- 演示账号提示（开源演示站公开只读体验账号，置于登录按钮下方、左对齐） ----
+  // 设计：无背景块、无主题高亮，纯文本等宽值 + 灰分隔符，与 helper-links 同为弱化辅助信息，
+  // 避免在灰阶白底表单上形成突兀色块（遵循 Minimalism & Swiss：克制、留白、功能性）。
+  .demo-login-tip {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    margin-top: 12px;
+    padding-left: 2px;
+    line-height: 1.4;
+    color: var(--el-text-color-secondary);
+    font-size: 12px;
+
+    .demo-login-label {
+      color: inherit;
+    }
+
+    .demo-login-value {
+      padding: 1px 2px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      color: #1c1c1c;
+    }
+
+    .demo-login-sep {
+      padding: 0 2px;
+      color: var(--el-border-color);
+    }
   }
 }
 

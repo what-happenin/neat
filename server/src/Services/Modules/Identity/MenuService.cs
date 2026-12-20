@@ -127,6 +127,12 @@ namespace Services.Modules.Identity
 
             _logger.LogInformation("[MenuDebug] IsSuperAdmin: {IsSuperAdmin}, Claims Count: {ClaimsCount}", isSuperAdmin, claims.Count);
 
+            // 只读演示用户判定：与前端 permission store 的 isReadOnly 口径一致（权限码全为 view 类）。
+            // 只读用户放行全部菜单（含 Permission 为 add/edit 的隐藏编辑页路由），
+            // 让演示账号能进入编辑页查看表单、提交时由后端 403 拦截返回「您没有权限执行此操作」，
+            // 而不是因路由未注册跳 404（按钮可见可点、操作后由后端兜底鉴权）。
+            bool isReadOnlyUser = !isSuperAdmin && claims.Count > 0 && claims.All(c => IsViewOnlyPermission(c.Value));
+
             // 2. 创建数据库上下文进行查询
             //连接数据库
             _repository.BypassQueryFilters();
@@ -141,7 +147,7 @@ namespace Services.Modules.Identity
             // 过滤逻辑
             var filteredList = allList.Where(m =>
             {
-                if (isSuperAdmin)
+                if (isSuperAdmin || isReadOnlyUser)
                 {
                     return true;
                 }
@@ -295,6 +301,30 @@ namespace Services.Modules.Identity
                 .Select(static p => p == "show" ? "view" : p)
                 .Distinct()
                 .ToList();
+        }
+
+        /// <summary>
+        /// 是否为「纯只读」权限码：以 :view / .view 结尾，或为只读页码白名单
+        /// （与 AuditorRoleClaimSeeder.ReadOnlyPagePermissions / 前端 isReadOnly 口径一致：
+        /// 动作名即页面本身、语义只读的 devtool 页码）。
+        /// 用于只读演示用户菜单放行判定：全部权限码均只读 → 视为只读用户。
+        /// </summary>
+        private static bool IsViewOnlyPermission(string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value))
+            {
+                return false;
+            }
+            var lowered = value.ToLowerInvariant();
+            // 剔除非权限声明（claim 可能混入身份类声明，如 role name 等）
+            if (!lowered.Contains(':'))
+            {
+                return false;
+            }
+            return lowered.EndsWith(":view", StringComparison.Ordinal)
+                || lowered.EndsWith(".view", StringComparison.Ordinal)
+                || lowered == "system:devtool:codegen"
+                || lowered == "system:devtool:components";
         }
 
 

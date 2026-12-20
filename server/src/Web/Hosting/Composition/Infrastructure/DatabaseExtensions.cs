@@ -39,6 +39,9 @@ namespace Web.Hosting.Composition
             // 4.1 审计只读演示账号权限（auditor 角色全菜单 View 权限，幂等；neatu.cn 演示站公开账号）
             services.AddScoped<IDataSeeder, AuditorRoleClaimSeeder>(); // Order: 12
 
+            // 4.2 演示角色只读权限（demo 角色全菜单 View 权限，幂等；neatu.cn 开源演示站公开账号 demo/Demo!23）
+            services.AddScoped<IDataSeeder, DemoRoleClaimSeeder>();     // Order: 13
+
             // 4.2 业务测试角色最小权限（Dev/Finance/Support/Sales 全菜单 View + Dev 少量编辑，幂等）
             services.AddScoped<IDataSeeder, BusinessRoleClaimSeeder>(); // Order: 13
 

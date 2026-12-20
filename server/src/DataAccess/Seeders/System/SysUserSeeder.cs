@@ -51,18 +51,46 @@ namespace DataAccess.Seeders.System
 
             if (toCreate.Count > 0)
             {
-                await SeedHelper.InsertWithIdentityAsync(_context, toCreate);
+                // 演示账号与基线账号拆分插入：
+                //  - 基线账号沿用显式 Id（IDENTITY_INSERT 批量插入，幂等补缺）；
+                //  - demo 账号数据库自增（不设固定 Id），避免与既有库 Id 冲突、UserCode 唯一键冲突。
+                var demoUser = toCreate.FirstOrDefault(x => string.Equals(x.UserName, RoleNames.Demo, StringComparison.OrdinalIgnoreCase));
+                var identityUsers = toCreate.Where(x => !ReferenceEquals(x, demoUser)).ToList();
 
-                // 3. 为新创建的账号绑定角色
-                var memberRole = await _context.Set<ApplicationRole>()
-                    .AsNoTracking()
-                    .FirstOrDefaultAsync(x => x.Name == RoleNames.Member)
-                    ?? await _context.Set<ApplicationRole>().AsNoTracking().FirstAsync();
-
-                var userRoles = toCreate.Select(x => new ApplicationUserRole
+                if (identityUsers.Count > 0)
                 {
-                    UserId = x.Id,
-                    RoleId = memberRole.Id
+                    await SeedHelper.InsertWithIdentityAsync(_context, identityUsers);
+                }
+
+                if (demoUser != null)
+                {
+                    await SeedHelper.CreateAsync(_context, demoUser);
+                }
+
+                // 3. 为新创建的账号绑定角色：基线账号默认给 Member，
+                //    演示账号 demo 绑 Demo 角色（全菜单只读，权限由 DemoRoleClaimSeeder 补），其余账号按用户名字典特判
+                var roles = await _context.Set<ApplicationRole>()
+                    .AsNoTracking()
+                    .Select(x => new { x.Id, x.Name })
+                    .ToListAsync();
+                var memberRoleId = roles.FirstOrDefault(x => x.Name == RoleNames.Member)?.Id
+                    ?? throw new InvalidOperationException("基线角色 Member 未播种");
+                var roleIdByName = roles.ToDictionary(x => x.Name!, x => x.Id, StringComparer.OrdinalIgnoreCase);
+
+                // 特殊账号 → 绑定角色名（未列出的账号一律 Member）
+                var specialRoleOfUser = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+                {
+                    [RoleNames.Demo.ToLowerInvariant()] = RoleNames.Demo,
+                };
+
+                var userRoles = toCreate.Select(x =>
+                {
+                    var roleName = specialRoleOfUser.GetValueOrDefault(x.UserName ?? string.Empty, RoleNames.Member);
+                    return new ApplicationUserRole
+                    {
+                        UserId = x.Id,
+                        RoleId = roleIdByName.GetValueOrDefault(roleName, memberRoleId)
+                    };
                 }).ToList();
                 await _context.UserRoles.AddRangeAsync(userRoles);
                 await _context.SaveChangesAsync();
@@ -80,7 +108,10 @@ namespace DataAccess.Seeders.System
                 CreateUser(1, "superadmin", "Qwe!23", null, DataScopeMode.All, "NEAT 超级管理员"),
                 CreateUser(2, "admin", "Qwe!23", 1000, DataScopeMode.All, "NEAT 系统管理员"),
                 CreateUser(3, "operator", "Qwe!23", 1100, DataScopeMode.OrgAndChild, "NEAT 运维"),
-                CreateUser(4, "auditor", "Qwe!23", 1200, DataScopeMode.OrgOnly, "NEAT 审计员")
+                CreateUser(4, "auditor", "Qwe!23", 1200, DataScopeMode.OrgOnly, "NEAT 审计员"),
+                // 演示账号：公开演示站专用（全菜单只读 Demo 角色），密码独立于种子默认 Qwe!23；
+                // Id 保持 0 由数据库自增（避免与既有库固定 Id/UserCode 冲突，见 SeedAsync 拆分插入）
+                CreateUser(0, "demo", "Demo!23", null, DataScopeMode.Self, "NEAT 演示")
             };
 
             // neat0000 ~ neat0099：100 个普通测试账号，OrgId 不指派（不按部门分配），数据范围仅本人
@@ -134,6 +165,8 @@ namespace DataAccess.Seeders.System
             CreateRole("Operator", "运维人员", 0, (int)DataScopeMode.OrgAndChild, 3),
             CreateRole("Auditor", "审计人员", 0, (int)DataScopeMode.OrgOnly, 4),
             CreateRole(RoleNames.Member, "普通用户", 1, (int)DataScopeMode.Self, 5),
+            // 演示角色（全菜单只读权限由 DemoRoleClaimSeeder 补齐；仅演示站场景使用）
+            CreateRole(RoleNames.Demo, "演示人员", 0, (int)DataScopeMode.Self, 10),
             // 业务角色（最小可用权限由 BusinessRoleClaimSeeder 按角色补齐；仅开发/演示场景使用）
             CreateRole("Dev", "技术研发", 0, (int)DataScopeMode.OrgAndChild, 6),
             CreateRole("Finance", "财务人员", 0, (int)DataScopeMode.OrgOnly, 7),

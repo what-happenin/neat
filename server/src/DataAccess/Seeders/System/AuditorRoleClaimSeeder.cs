@@ -43,20 +43,32 @@ namespace DataAccess.Seeders.System
 
         public async Task SeedAsync()
         {
-            // 1. 定位 Auditor 角色（按名称，避免依赖主键）
-            var auditorRole = await _context.Set<ApplicationRole>()
+            await SeedRoleReadOnlyPermissionsAsync(_context, "Auditor");
+        }
+
+        /// <summary>
+        /// 为指定角色补齐「全菜单只读」权限：动态收集 Menu 全部规范 View 权限码 + 只读页码，
+        /// 幂等插入（(RoleId, ClaimType, ClaimValue) 去重；不删用户已配置的 Claims）。
+        /// 审计角色与演示角色共用此实现（见 DemoRoleClaimSeeder）。
+        /// </summary>
+        /// <param name="context">数据库上下文。</param>
+        /// <param name="roleName">目标角色名（Auditor / Demo）。</param>
+        internal static async Task SeedRoleReadOnlyPermissionsAsync(AppDbContext context, string roleName)
+        {
+            // 1. 定位角色（按名称，避免依赖主键）
+            var role = await context.Set<ApplicationRole>()
                 .AsNoTracking()
-                .FirstOrDefaultAsync(x => x.Name == "Auditor");
-            if (auditorRole == null)
+                .FirstOrDefaultAsync(x => x.Name == roleName);
+            if (role == null)
             {
                 // 角色尚未播种（SysUserSeeder 未跑或被跳过），本次不种
                 return;
             }
 
-            var roleId = auditorRole.Id;
+            var roleId = role.Id;
 
             // 2. 收集菜单表的全部 View 权限码（非空、去重）
-            var menuPermissions = await _context.Set<Menus>()
+            var menuPermissions = await context.Set<Menus>()
                 .IgnoreQueryFilters()
                 .AsNoTracking()
                 .Where(m => !string.IsNullOrWhiteSpace(m.Permission) && m.IsActive && !m.IsDeleted)
@@ -78,7 +90,7 @@ namespace DataAccess.Seeders.System
             }
 
             // 3. 读取该角色已存在权限（幂等基础）
-            var existingValues = await _context.Set<ApplicationRoleClaim>()
+            var existingValues = await context.Set<ApplicationRoleClaim>()
                 .AsNoTracking()
                 .Where(x => x.RoleId == roleId && x.ClaimType == PermissionClaimType)
                 .Select(x => x.ClaimValue)
@@ -101,8 +113,8 @@ namespace DataAccess.Seeders.System
                 ClaimValue = value
             }).ToList();
 
-            await _context.Set<ApplicationRoleClaim>().AddRangeAsync(newClaims);
-            await _context.SaveChangesAsync();
+            await context.Set<ApplicationRoleClaim>().AddRangeAsync(newClaims);
+            await context.SaveChangesAsync();
         }
 
         /// <summary>

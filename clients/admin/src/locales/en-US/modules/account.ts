@@ -145,6 +145,11 @@ export default {
     panelAlignRight: 'Form Right',
     loginGoRegister: 'No account? Register',
     loginGoForgot: 'Forgot password?',
+    /** Demo account hint (public demo site account, display only, no auto-fill) */
+    demoAccount: 'Demo Account',
+    demoAccountValue: 'demo',
+    demoPassword: 'Demo Password',
+    demoPasswordValue: 'Demo!23',
     loginProcessing: 'Completing login…',
     loginValidateUserNameRequired: 'Please input the login username',
     loginValidateUserNameLength: 'Length must be between 3 and 20 characters',

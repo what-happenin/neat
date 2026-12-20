@@ -145,6 +145,11 @@ export default {
     panelAlignRight: '表单居右',
     loginGoRegister: '没有账号？去注册',
     loginGoForgot: '忘记密码？',
+    /** 演示账号提示（开源演示站公开账号，仅展示不自动填入） */
+    demoAccount: '演示账号',
+    demoAccountValue: 'demo',
+    demoPassword: '演示密码',
+    demoPasswordValue: 'Demo!23',
     loginProcessing: '正在完成登录…',
     loginValidateUserNameRequired: '请输入登录用户名',
     loginValidateUserNameLength: '长度在 3 到 20 个字符',
