@@ -91,3 +91,4 @@ export * from './user-message-req-dto';
 export * from './user-message-type';
 export * from './user-org-set-dto';
 export * from './verify-code';
+export * from './verify-password-dto';

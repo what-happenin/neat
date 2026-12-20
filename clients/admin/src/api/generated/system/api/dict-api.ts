@@ -41,7 +41,7 @@ export const DictApiAxiosParamCreator = function (configuration?: Configuration)
     return {
         /**
          * 
-         * @summary 批量删除字典数据
+         * @summary 批量删除字典数据（一次事务，all-or-nothing）
          * @param {string} [ids] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -84,8 +84,8 @@ export const DictApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {number} [pageIndex] 
          * @param {number} [pageSize] 
          * @param {string} [typeCode] 
-         * @param {string} [keyword] 
          * @param {boolean} [isActive] 
+         * @param {string} [keyword] 
          * @param {number} [status] 
          * @param {string} [orderBy] 
          * @param {string} [fields] 
@@ -93,7 +93,7 @@ export const DictApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminSystemDictsDataGet: async (pageIndex?: number, pageSize?: number, typeCode?: string, keyword?: string, isActive?: boolean, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiAdminSystemDictsDataGet: async (pageIndex?: number, pageSize?: number, typeCode?: string, isActive?: boolean, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/admin/system/dicts/data`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -122,12 +122,12 @@ export const DictApiAxiosParamCreator = function (configuration?: Configuration)
                 localVarQueryParameter['TypeCode'] = typeCode;
             }
 
-            if (keyword !== undefined) {
-                localVarQueryParameter['Keyword'] = keyword;
-            }
-
             if (isActive !== undefined) {
                 localVarQueryParameter['IsActive'] = isActive;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['Keyword'] = keyword;
             }
 
             if (status !== undefined) {
@@ -357,7 +357,7 @@ export const DictApiAxiosParamCreator = function (configuration?: Configuration)
         },
         /**
          * 
-         * @summary 批量删除字典类型（逐条校验：有数据的一并报出，整体拒绝）
+         * @summary 批量删除字典类型（一次事务：任一下有数据则整批拒绝）
          * @param {string} [ids] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -399,8 +399,8 @@ export const DictApiAxiosParamCreator = function (configuration?: Configuration)
          * @summary 分页查询字典类型  示例：GET /api/admin/system/dicts/types?pageIndex=1&pageSize=10&keyword=性别
          * @param {number} [pageIndex] 
          * @param {number} [pageSize] 
-         * @param {string} [keyword] 
          * @param {boolean} [isActive] 
+         * @param {string} [keyword] 
          * @param {number} [status] 
          * @param {string} [orderBy] 
          * @param {string} [fields] 
@@ -408,7 +408,7 @@ export const DictApiAxiosParamCreator = function (configuration?: Configuration)
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminSystemDictsTypesGet: async (pageIndex?: number, pageSize?: number, keyword?: string, isActive?: boolean, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiAdminSystemDictsTypesGet: async (pageIndex?: number, pageSize?: number, isActive?: boolean, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/admin/system/dicts/types`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -433,12 +433,12 @@ export const DictApiAxiosParamCreator = function (configuration?: Configuration)
                 localVarQueryParameter['PageSize'] = pageSize;
             }
 
-            if (keyword !== undefined) {
-                localVarQueryParameter['Keyword'] = keyword;
-            }
-
             if (isActive !== undefined) {
                 localVarQueryParameter['IsActive'] = isActive;
+            }
+
+            if (keyword !== undefined) {
+                localVarQueryParameter['Keyword'] = keyword;
             }
 
             if (status !== undefined) {
@@ -678,7 +678,7 @@ export const DictApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
-         * @summary 批量删除字典数据
+         * @summary 批量删除字典数据（一次事务，all-or-nothing）
          * @param {string} [ids] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -695,8 +695,8 @@ export const DictApiFp = function(configuration?: Configuration) {
          * @param {number} [pageIndex] 
          * @param {number} [pageSize] 
          * @param {string} [typeCode] 
-         * @param {string} [keyword] 
          * @param {boolean} [isActive] 
+         * @param {string} [keyword] 
          * @param {number} [status] 
          * @param {string} [orderBy] 
          * @param {string} [fields] 
@@ -704,8 +704,8 @@ export const DictApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminSystemDictsDataGet(pageIndex?: number, pageSize?: number, typeCode?: string, keyword?: string, isActive?: boolean, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<DictDataDto>>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemDictsDataGet(pageIndex, pageSize, typeCode, keyword, isActive, status, orderBy, fields, format, options);
+        async apiAdminSystemDictsDataGet(pageIndex?: number, pageSize?: number, typeCode?: string, isActive?: boolean, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<DictDataDto>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemDictsDataGet(pageIndex, pageSize, typeCode, isActive, keyword, status, orderBy, fields, format, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['DictApi.apiAdminSystemDictsDataGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
@@ -779,7 +779,7 @@ export const DictApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 批量删除字典类型（逐条校验：有数据的一并报出，整体拒绝）
+         * @summary 批量删除字典类型（一次事务：任一下有数据则整批拒绝）
          * @param {string} [ids] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -795,8 +795,8 @@ export const DictApiFp = function(configuration?: Configuration) {
          * @summary 分页查询字典类型  示例：GET /api/admin/system/dicts/types?pageIndex=1&pageSize=10&keyword=性别
          * @param {number} [pageIndex] 
          * @param {number} [pageSize] 
-         * @param {string} [keyword] 
          * @param {boolean} [isActive] 
+         * @param {string} [keyword] 
          * @param {number} [status] 
          * @param {string} [orderBy] 
          * @param {string} [fields] 
@@ -804,8 +804,8 @@ export const DictApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminSystemDictsTypesGet(pageIndex?: number, pageSize?: number, keyword?: string, isActive?: boolean, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<DictTypeDto>>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemDictsTypesGet(pageIndex, pageSize, keyword, isActive, status, orderBy, fields, format, options);
+        async apiAdminSystemDictsTypesGet(pageIndex?: number, pageSize?: number, isActive?: boolean, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<DictTypeDto>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemDictsTypesGet(pageIndex, pageSize, isActive, keyword, status, orderBy, fields, format, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['DictApi.apiAdminSystemDictsTypesGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
@@ -889,7 +889,7 @@ export const DictApiFactory = function (configuration?: Configuration, basePath?
     return {
         /**
          * 
-         * @summary 批量删除字典数据
+         * @summary 批量删除字典数据（一次事务，all-or-nothing）
          * @param {string} [ids] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -903,8 +903,8 @@ export const DictApiFactory = function (configuration?: Configuration, basePath?
          * @param {number} [pageIndex] 
          * @param {number} [pageSize] 
          * @param {string} [typeCode] 
-         * @param {string} [keyword] 
          * @param {boolean} [isActive] 
+         * @param {string} [keyword] 
          * @param {number} [status] 
          * @param {string} [orderBy] 
          * @param {string} [fields] 
@@ -912,8 +912,8 @@ export const DictApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminSystemDictsDataGet(pageIndex?: number, pageSize?: number, typeCode?: string, keyword?: string, isActive?: boolean, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<Array<DictDataDto>> {
-            return localVarFp.apiAdminSystemDictsDataGet(pageIndex, pageSize, typeCode, keyword, isActive, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
+        apiAdminSystemDictsDataGet(pageIndex?: number, pageSize?: number, typeCode?: string, isActive?: boolean, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<Array<DictDataDto>> {
+            return localVarFp.apiAdminSystemDictsDataGet(pageIndex, pageSize, typeCode, isActive, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -969,7 +969,7 @@ export const DictApiFactory = function (configuration?: Configuration, basePath?
         },
         /**
          * 
-         * @summary 批量删除字典类型（逐条校验：有数据的一并报出，整体拒绝）
+         * @summary 批量删除字典类型（一次事务：任一下有数据则整批拒绝）
          * @param {string} [ids] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -982,8 +982,8 @@ export const DictApiFactory = function (configuration?: Configuration, basePath?
          * @summary 分页查询字典类型  示例：GET /api/admin/system/dicts/types?pageIndex=1&pageSize=10&keyword=性别
          * @param {number} [pageIndex] 
          * @param {number} [pageSize] 
-         * @param {string} [keyword] 
          * @param {boolean} [isActive] 
+         * @param {string} [keyword] 
          * @param {number} [status] 
          * @param {string} [orderBy] 
          * @param {string} [fields] 
@@ -991,8 +991,8 @@ export const DictApiFactory = function (configuration?: Configuration, basePath?
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminSystemDictsTypesGet(pageIndex?: number, pageSize?: number, keyword?: string, isActive?: boolean, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<Array<DictTypeDto>> {
-            return localVarFp.apiAdminSystemDictsTypesGet(pageIndex, pageSize, keyword, isActive, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
+        apiAdminSystemDictsTypesGet(pageIndex?: number, pageSize?: number, isActive?: boolean, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<Array<DictTypeDto>> {
+            return localVarFp.apiAdminSystemDictsTypesGet(pageIndex, pageSize, isActive, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -1058,7 +1058,7 @@ export const DictApiFactory = function (configuration?: Configuration, basePath?
 export class DictApi extends BaseAPI {
     /**
      * 
-     * @summary 批量删除字典数据
+     * @summary 批量删除字典数据（一次事务，all-or-nothing）
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1074,8 +1074,8 @@ export class DictApi extends BaseAPI {
      * @param {number} [pageIndex] 
      * @param {number} [pageSize] 
      * @param {string} [typeCode] 
-     * @param {string} [keyword] 
      * @param {boolean} [isActive] 
+     * @param {string} [keyword] 
      * @param {number} [status] 
      * @param {string} [orderBy] 
      * @param {string} [fields] 
@@ -1084,8 +1084,8 @@ export class DictApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof DictApi
      */
-    public apiAdminSystemDictsDataGet(pageIndex?: number, pageSize?: number, typeCode?: string, keyword?: string, isActive?: boolean, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
-        return DictApiFp(this.configuration).apiAdminSystemDictsDataGet(pageIndex, pageSize, typeCode, keyword, isActive, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminSystemDictsDataGet(pageIndex?: number, pageSize?: number, typeCode?: string, isActive?: boolean, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+        return DictApiFp(this.configuration).apiAdminSystemDictsDataGet(pageIndex, pageSize, typeCode, isActive, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -1152,7 +1152,7 @@ export class DictApi extends BaseAPI {
 
     /**
      * 
-     * @summary 批量删除字典类型（逐条校验：有数据的一并报出，整体拒绝）
+     * @summary 批量删除字典类型（一次事务：任一下有数据则整批拒绝）
      * @param {string} [ids] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -1167,8 +1167,8 @@ export class DictApi extends BaseAPI {
      * @summary 分页查询字典类型  示例：GET /api/admin/system/dicts/types?pageIndex=1&pageSize=10&keyword=性别
      * @param {number} [pageIndex] 
      * @param {number} [pageSize] 
-     * @param {string} [keyword] 
      * @param {boolean} [isActive] 
+     * @param {string} [keyword] 
      * @param {number} [status] 
      * @param {string} [orderBy] 
      * @param {string} [fields] 
@@ -1177,8 +1177,8 @@ export class DictApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof DictApi
      */
-    public apiAdminSystemDictsTypesGet(pageIndex?: number, pageSize?: number, keyword?: string, isActive?: boolean, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
-        return DictApiFp(this.configuration).apiAdminSystemDictsTypesGet(pageIndex, pageSize, keyword, isActive, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminSystemDictsTypesGet(pageIndex?: number, pageSize?: number, isActive?: boolean, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+        return DictApiFp(this.configuration).apiAdminSystemDictsTypesGet(pageIndex, pageSize, isActive, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

@@ -130,3 +130,4 @@ model/user-message-req-dto.ts
 model/user-message-type.ts
 model/user-org-set-dto.ts
 model/verify-code.ts
+model/verify-password-dto.ts

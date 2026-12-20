@@ -7,6 +7,7 @@ export default {
     passwordPlaceholder: '请输入登录密码',
     unlockBtn: '解锁',
     passwordRequired: '请输入登录密码',
+    verifyError: '登录密码不正确，请重试',
     backHint: '返回',
     logout: '退出登录',
     dateFormat: '{date} {weekday}',

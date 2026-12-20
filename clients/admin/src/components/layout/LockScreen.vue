@@ -1,16 +1,22 @@
 <script setup lang="ts">
+import type { AxiosError } from 'axios'
 import { useNow } from '@vueuse/core'
-import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { createApi } from '@/api/client-factory'
+import { IdentityUserApi } from '@/api/generated/system'
 import { useLayoutData } from '@/composables/useLayoutData'
+import { extractErrorMessage } from '@/request/http'
 import { useLockStore } from '@/stores/lock'
 import { useUserStore } from '@/stores/user'
 
 /**
- * 全屏锁屏态（原型：上滑解锁 → 输入登录密码，密码校验为前端模拟）。
+ * 全屏锁屏态（上滑/点击解锁 → 输入登录密码解锁）。
  * ------------------------------------------------------------------
- * - 大时钟（时:分）+ 日期星期；底部「上滑解锁」提示条，点击/上滑展开密码面板；
- * - 密码面板：输入登录密码后解锁（原型阶段为非空模拟校验，接入真实登录接口后替换为后端校验）；
+ * - 大时钟（时:分）+ 日期星期；底部「点击解锁」提示条，点击/上滑展开密码面板；
+ * - 密码面板：输入登录密码 → POST /identity/account/verify-password 后端校验（只校验不改密），
+ *   校验失败在面板内红字提示（全局 ElMessage 会被全屏遮罩挡住，故自行提取错误展示）；
+ * - 密码框 autocomplete="new-password" 防浏览器自动填充已保存的登录密码（保护效果）；
  * - 锁屏是 BasicLayout 顶层覆盖层（非路由），锁定期间页面组件保持挂载，
  *   解锁后表单/滚动/弹窗状态原样恢复；
  * - 角落提供「退出登录」逃生通道（防误锁后无法恢复）。
@@ -19,6 +25,8 @@ const { t, locale, te } = useI18n()
 const lockStore = useLockStore()
 const userStore = useUserStore()
 const { datas } = useLayoutData()
+
+const identityUserApi = createApi(IdentityUserApi)
 
 // 实时时钟（复用 @vueuse useNow，组件卸载自动停止）
 const now = useNow()
@@ -60,39 +68,66 @@ const displayName = computed(() => {
   return info.realName || info.userName || t('account.profile.unnamed')
 })
 
-// ==================== 上滑解锁 + 密码校验 ====================
+// ==================== 点击解锁 + 后端密码校验 ====================
 const showUnlock = ref(false)
 const password = ref('')
 const passwordInput = ref<HTMLInputElement | null>(null)
 const errorText = ref('')
 const shaking = ref(false)
+/** 校验请求进行中（防重复提交，按钮 loading） */
+const verifying = ref(false)
+/**
+ * 密码框编辑锁：初始 readonly（浏览器不自动填充、不弹出已保存密码建议），
+ * 首次聚焦时解除——解决「浏览器自动填充已保存登录密码」导致的锁屏无保护效果。
+ */
+const editable = ref(false)
 
-/** 上滑 / 点击解锁提示条 → 展开密码面板 */
+/** 点击解锁提示条 → 展开密码面板（清空密码/错误并锁定 readonly 防自动填充） */
 function swipeUnlock() {
   showUnlock.value = true
-  void nextTick(() => {
-    passwordInput.value?.focus()
-  })
+  password.value = ''
+  errorText.value = ''
+  // 不主动聚焦：保持 readonly 锁定（浏览器不填充不弹建议），用户首次点击输入框才解锁可编辑
+  editable.value = false
 }
 
-/** 模拟密码校验：原型阶段非空即解锁（真实登录接口接入后改为后端校验） */
-function verifyPassword(pwd: string): boolean {
-  return !!pwd.trim()
-}
-
-function confirmUnlock() {
-  if (verifyPassword(password.value)) {
-    unlock()
-    return
-  }
-  errorText.value = t('account.lock.passwordRequired')
+/** 校验失败通用处理：面板内红字提示 + 抖动 + 重新聚焦 */
+function failWith(message: string) {
+  errorText.value = message
   shaking.value = true
   setTimeout(() => { shaking.value = false }, 500)
   passwordInput.value?.focus()
 }
 
-/** 真正解锁 */
+/** 解锁：密码走后端校验（只校验不改密），成功才退出锁屏 */
+async function confirmUnlock() {
+  const pwd = password.value
+  if (!pwd.trim()) {
+    failWith(t('account.lock.passwordRequired'))
+    return
+  }
+  if (verifying.value)
+    return
+  verifying.value = true
+  try {
+    await identityUserApi.apiAdminIdentityAccountVerifyPasswordPost({ password: pwd })
+    unlock()
+  }
+  catch (err) {
+    const e = err as AxiosError
+    // 全局 ElMessage 提示可能被全屏遮罩遮挡，面板内自行提取后端错误文案展示
+    failWith(extractErrorMessage(e.response?.data, e.response?.status, t('account.lock.verifyError')))
+  }
+  finally {
+    verifying.value = false
+  }
+}
+
+/** 真正解锁（成功后清理密码，避免再次锁屏时残留） */
 function unlock() {
+  password.value = ''
+  errorText.value = ''
+  editable.value = false
   lockStore.unlock()
 }
 
@@ -186,8 +221,12 @@ onBeforeUnmount(() => {
                   type="password"
                   size="large"
                   :placeholder="$t('account.lock.passwordPlaceholder')"
+                  :readonly="!editable || verifying"
+                  autocomplete="new-password"
+                  name="lock-password"
                   show-password
                   clearable
+                  @focus="editable = true"
                   @keyup.enter="confirmUnlock"
                 />
               </div>
@@ -199,7 +238,7 @@ onBeforeUnmount(() => {
                   <el-icon><Top /></el-icon>
                   {{ $t('account.lock.backHint') }}
                 </el-button>
-                <el-button type="primary" size="large" class="lock-screen__unlock-btn" @click="confirmUnlock">
+                <el-button type="primary" size="large" class="lock-screen__unlock-btn" :loading="verifying" @click="confirmUnlock">
                   {{ $t('account.lock.unlockBtn') }}
                 </el-button>
               </div>

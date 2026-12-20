@@ -37,6 +37,8 @@ import { PasswordDto } from '../model';
 import { ProfileUpdateDto } from '../model';
 // @ts-ignore
 import { ResetPasswordByEmailDto } from '../model';
+// @ts-ignore
+import { VerifyPasswordDto } from '../model';
 /**
  * IdentityUserApi - axios parameter creator
  * @export
@@ -436,6 +438,44 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
             setSearchParams(localVarUrlObj, localVarQueryParameter);
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 验证当前登录用户密码（锁屏解锁用，只校验不改密）  示例：POST /api/admin/identity/account/verify-password  Body: {\"password\":\"***\"}
+         * @param {VerifyPasswordDto} [verifyPasswordDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountVerifyPasswordPost: async (verifyPasswordDto?: VerifyPasswordDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/identity/account/verify-password`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(verifyPasswordDto, localVarRequestOptions, configuration)
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -1355,6 +1395,19 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 验证当前登录用户密码（锁屏解锁用，只校验不改密）  示例：POST /api/admin/identity/account/verify-password  Body: {\"password\":\"***\"}
+         * @param {VerifyPasswordDto} [verifyPasswordDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminIdentityAccountVerifyPasswordPost(verifyPasswordDto?: VerifyPasswordDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityAccountVerifyPasswordPost(verifyPasswordDto, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityAccountVerifyPasswordPost']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 批量删除记录(级联数据)  示例：/admin/manager?ids=1&ids=2
          * @param {Array<number>} [ids] 
          * @param {*} [options] Override http request option.
@@ -1698,6 +1751,16 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
         },
         /**
          * 
+         * @summary 验证当前登录用户密码（锁屏解锁用，只校验不改密）  示例：POST /api/admin/identity/account/verify-password  Body: {\"password\":\"***\"}
+         * @param {VerifyPasswordDto} [verifyPasswordDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountVerifyPasswordPost(verifyPasswordDto?: VerifyPasswordDto, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityAccountVerifyPasswordPost(verifyPasswordDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 批量删除记录(级联数据)  示例：/admin/manager?ids=1&ids=2
          * @param {Array<number>} [ids] 
          * @param {*} [options] Override http request option.
@@ -2012,6 +2075,18 @@ export class IdentityUserApi extends BaseAPI {
      */
     public apiAdminIdentityAccountSessionsSessionIdDelete(sessionId: string, options?: AxiosRequestConfig) {
         return IdentityUserApiFp(this.configuration).apiAdminIdentityAccountSessionsSessionIdDelete(sessionId, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 验证当前登录用户密码（锁屏解锁用，只校验不改密）  示例：POST /api/admin/identity/account/verify-password  Body: {\"password\":\"***\"}
+     * @param {VerifyPasswordDto} [verifyPasswordDto] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof IdentityUserApi
+     */
+    public apiAdminIdentityAccountVerifyPasswordPost(verifyPasswordDto?: VerifyPasswordDto, options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityAccountVerifyPasswordPost(verifyPasswordDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

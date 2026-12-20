@@ -7,6 +7,7 @@ export default {
     passwordPlaceholder: 'Enter login password',
     unlockBtn: 'Unlock',
     passwordRequired: 'Please enter your login password',
+    verifyError: 'Incorrect password, please try again.',
     backHint: 'Back',
     logout: 'Logout',
     dateFormat: '{weekday}, {date}',
