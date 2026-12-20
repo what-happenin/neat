@@ -167,7 +167,7 @@ export default defineConfig({
             // 在线演示优先：项目对用户最有价值的入口放最前
             text: '在线演示',
             items: [
-              { text: '后台演示地址', link: 'https://admin.neatu.cn/#/account/login' },
+              { text: '后台演示地址', link: 'https://admin.neatu.cn/' },
               { text: '文档站（VitePress）', link: 'https://vitepress.dev/zh/' },
             ],
           },
