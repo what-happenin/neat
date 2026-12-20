@@ -30,22 +30,26 @@ namespace DataAccess.Seeders.System
             // 1. 基线角色：幂等补齐（全环境，生产也必需——否则无法登录与授权）
             await SeedBaselineRolesAsync();
 
-            // 基线账号是弱口令 + 全局数据权限，仅在开发环境灌入；生产环境一律跳过
-            if (!_env.IsDevelopment())
-            {
-                return;
-            }
-
-            // 2. 基线账号 + 批量测试账号：按用户名幂等补缺（已存在跳过，缺失创建），不整体跳过
+            // 2. 账号播种：按环境拆分
+            //    - 基线账号（superadmin/admin/operator/auditor）与批量测试账号：弱口令 + 数据范围全局，仅开发环境灌入，生产一律跳过
+            //      （生产环境部署后需自行创建管理员账号或走注册流程，见 SECURITY.md）
+            //    - demo 演示账号：全环境创建——公开演示站定位（生产即演示），密码独立（Demo!23）、
+            //      数据范围 Self 且全菜单只读（Demo 角色，无权增删改），无安全风险，生产必需
             var testUsers = CreateTestUsers();
+            var isDev = _env.IsDevelopment();
+            var usersToCreate = isDev
+                ? testUsers
+                : testUsers
+                    .Where(x => string.Equals(x.UserName, RoleNames.Demo, StringComparison.OrdinalIgnoreCase))
+                    .ToList();
 
-            // 已存在用户名集合（用于补缺判断）
+            // 3. 按用户名幂等补缺（已存在跳过，缺失创建），不整体跳过
             var existingNames = await _context.Set<ApplicationUser>()
                 .AsNoTracking()
                 .Select(x => x.UserName)
                 .ToListAsync();
 
-            var toCreate = testUsers
+            var toCreate = usersToCreate
                 .Where(x => !existingNames.Contains(x.UserName, StringComparer.OrdinalIgnoreCase))
                 .ToList();
 
