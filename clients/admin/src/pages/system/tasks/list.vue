@@ -5,9 +5,9 @@
  * 功能：任务列表 + 搜索筛选 + 富配置编辑 + 启停 + 单任务执行日志（含执行历史）+ 删除 + 执行统计弹框。
  */
 import type { RecurringTask, TaskHistoryItem, TaskStats } from './data'
-import type { RecurringJobHistoryDto, RecurringJobSaveDto } from '@/api/generated/system'
+import type { RecurringJobHistoryDto, RecurringJobSaveDto, RecurringJobViewDto } from '@/api/generated/system'
 import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
-import { Calendar, CircleCheck, CircleClose, Clock, CopyDocument, Delete, Document, Edit, Plus, Refresh, Timer, TrendCharts, VideoPlay } from '@element-plus/icons-vue'
+import { Calendar, CircleCheck, CircleClose, Clock, CopyDocument, Delete, Document, Edit, Plus, Refresh, SwitchButton, Timer, TrendCharts, VideoPause, VideoPlay } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, getCurrentInstance, reactive, ref } from 'vue'
 import { createApi } from '@/api/client-factory'
@@ -25,7 +25,7 @@ const proxy = getCurrentInstance()!.proxy!
 const taskApi = createApi(RecurringJobApi)
 
 const { p, setFromHeaders } = usePagination(10)
-const { fetchApiList } = useListHelpers<RecurringTask>(proxy.$api)
+const { fetchApiList } = useListHelpers<RecurringJobViewDto>(proxy.$api)
 const { fetchApiList: fetchHistoryList } = useListHelpers<RecurringJobHistoryDto>(proxy.$api)
 
 /* ---------------- 列表数据 ---------------- */
@@ -501,7 +501,7 @@ export default { name: 'RecurringJobList' }
             <span v-else class="text-muted">--</span>
           </template>
         </el-table-column>
-        <el-table-column label="操作" width="190" fixed="right">
+        <el-table-column label="操作" width="216" fixed="right">
           <template #default="{ row }">
             <el-button
               v-if="row.enabled"
@@ -515,7 +515,8 @@ export default { name: 'RecurringJobList' }
             <el-button
               link
               size="small"
-              :icon="Edit"
+              :icon="row.enabled ? VideoPause : SwitchButton"
+              :type="row.enabled ? 'warning' : 'success'"
               :title="row.enabled ? '停用' : '启用'"
               @click="toggleEnabled(row, !row.enabled)"
             />

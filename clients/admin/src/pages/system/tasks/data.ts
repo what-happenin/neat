@@ -1,5 +1,6 @@
 // 定时任务管理模块：共享类型与工具函数
 // 数据来源于后端任务管理 API（api/admin/system/tasks），DTO 与生成的 RecurringJobViewDto 对齐。
+import type { RecurringJobHistoryDto, RecurringJobViewDto } from '@/api/generated/system'
 
 /** 任务参数项 */
 export interface TaskArgItem {
@@ -80,26 +81,7 @@ export interface TaskCatalogItem {
  * 由后端 RecurringJobViewDto 映射为前端任务模型。
  * @param dto 后端周期任务视图 DTO
  */
-export function toTask(dto: {
-  id?: number
-  jobId?: string
-  displayName?: string
-  description?: string
-  remark?: string
-  tag?: string
-  cron?: string
-  enabled?: boolean
-  timeoutSeconds?: number
-  maxRetry?: number
-  args?: Array<{ key?: string, value?: string }> | null
-  createdAt?: string
-  lastRunAt?: string
-  lastRunResult?: string
-  nextRunAt?: string
-  lastError?: string
-  runCount?: number
-  successRate?: number
-}): RecurringTask {
+export function toTask(dto: RecurringJobViewDto): RecurringTask {
   const result = dto.lastRunResult === 'success' ? 'success' : dto.lastRunResult === 'failed' ? 'failed' : 'none'
   return {
     dbId: dto.id ?? 0,
@@ -149,15 +131,7 @@ export const CRON_PATTERN = /^[0-9*,/\-?\s]+$/
  * 执行历史 DTO → 前端历史模型映射。
  * @param dto 后端执行历史 DTO（RecurringJobHistoryDto）
  */
-export function toHistoryItem(dto: {
-  jobId?: string | null
-  taskId?: string | null
-  displayName?: string | null
-  runAt?: string | null
-  status?: string | null
-  durationMs?: number | null
-  exception?: string | null
-}): TaskHistoryItem {
+export function toHistoryItem(dto: RecurringJobHistoryDto): TaskHistoryItem {
   const status = dto.status === 'failed' ? 'failed' : dto.status === 'running' ? 'running' : 'success'
   return {
     id: dto.jobId ?? '',

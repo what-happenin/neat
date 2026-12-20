@@ -26,15 +26,6 @@ const taskHistory = computed(() => {
   // 高频任务近 30 天可能产生成百上千条记录，只展示最近 N 条避免刷屏
   return all.slice(-MAX_LOG_ITEMS).reverse()
 })
-
-/** 日志行级别高亮：按行内级别标记区分 ERROR/WARN/INFO */
-function logLineClass(line: string): string {
-  if (line.includes(' ERROR '))
-    return 'is-error'
-  if (line.includes(' WARN '))
-    return 'is-warn'
-  return ''
-}
 </script>
 
 <template>
@@ -58,7 +49,7 @@ function logLineClass(line: string): string {
             <el-tag :type="historyStatusMap[item.status].type" size="small">
               {{ historyStatusMap[item.status].label }}
             </el-tag>
-            <span class="duration">{{ formatDuration(item.durationMs) }}</span>
+            <span class="duration">{{ formatDuration(item.durationMs ?? 0) }}</span>
           </div>
 
           <template v-if="item.status === 'failed' && item.exception">
@@ -67,14 +58,6 @@ function logLineClass(line: string): string {
                 <pre class="exception">{{ item.exception }}</pre>
               </template>
             </el-alert>
-          </template>
-
-          <template v-if="item.log && item.log.length > 0">
-            <div class="log-lines">
-              <div v-for="(line, i) in item.log" :key="i" class="log-line" :class="logLineClass(line)">
-                {{ line }}
-              </div>
-            </div>
           </template>
           <el-divider v-if="taskHistory.length > 1" />
         </div>
@@ -153,22 +136,6 @@ function logLineClass(line: string): string {
     line-height: 1.6;
     white-space: pre-wrap;
     word-break: break-all;
-  }
-}
-
-.log-lines {
-  background: var(--el-fill-color-light);
-  border-radius: 6px;
-  padding: 8px 12px;
-
-  .log-line {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    font-size: 12px;
-    line-height: 1.7;
-    color: var(--el-text-color-regular);
-
-    &.is-warn { color: var(--el-color-warning); }
-    &.is-error { color: var(--el-color-danger); }
   }
 }
 </style>
