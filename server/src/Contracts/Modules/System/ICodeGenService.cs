@@ -23,6 +23,11 @@ namespace Contracts.Modules.System
         List<GenPreviewDto> Preview(CodeGenConfigDto config);
 
         /// <summary>
+        /// 按配置生成代码并打包为 zip 字节流（不落盘），供前端下载压缩包
+        /// </summary>
+        byte[] BuildCodeZip(CodeGenConfigDto config);
+
+        /// <summary>
         /// 执行代码生成（写入磁盘）
         /// </summary>
         void Generate(CodeGenConfigDto config);

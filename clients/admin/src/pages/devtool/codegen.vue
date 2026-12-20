@@ -3,7 +3,7 @@ import type { BasicInfo } from './codegen/components/BasicStep.vue'
 import type { EditableField } from './codegen/components/FieldStep.vue'
 import type { PreviewFile } from './codegen/components/PreviewPanel.vue'
 import type { CodeGenConfigDto } from '@/api/generated/system'
-import { Edit, List, MagicStick } from '@element-plus/icons-vue'
+import { Document, Edit, List, MagicStick } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -49,6 +49,15 @@ interface ConfigRow extends EntityConfig {
 
 defineOptions({ name: 'DevToolCodegen' })
 
+/** 下载文件名 / 路径精简用正则（提为模块级，避免每次调用重复编译） */
+const FILENAME_STAR_RE = /filename\*=UTF-8''([^;]+)/i
+const FILENAME_PLAIN_RE = /filename="?([^";]+)"?/i
+const BACKSLASH_RE = /\\/g
+const SERVER_SRC_RE = /^server\/src\//
+const CLIENT_SRC_RE = /^clients\/admin\/src\//
+const DATABASE_SCRIPTS_RE = /^database\/scripts\//
+const BLANK_SPLIT_RE = /[ \t]/
+
 const { t } = useI18n()
 const codeGenApi = createApi(CodeGenApi)
 
@@ -56,6 +65,9 @@ const entities = ref<CodeGenEntity[]>([])
 const entitiesLoading = ref(false)
 const keyword = ref('')
 const moduleFilter = ref('')
+/** 已提交的搜索条件（点「搜索」才生效；与输入框解耦，避免输入即过滤） */
+const appliedKeyword = ref('')
+const appliedModule = ref('')
 
 /** 已保存的实体生成配置（后端 CodeGenConfig 全量，作为列表数据源与抽屉回填来源） */
 const configs = ref<EntityConfig[]>([])
@@ -194,12 +206,34 @@ const moduleOptions = computed<string[]>(() => {
     .filter((m, i, arr) => m && arr.indexOf(m) === i)
 })
 
+/** 列表排序状态：默认按配置时间倒序；列头 sortable="custom" 触发后按 prop/order 排序 */
+const sortState = ref<{ prop: string, order: 'ascending' | 'descending' | null }>({
+  prop: 'updatedAt',
+  order: 'descending',
+})
+
+function onSortChange(payload: { prop: string, order: 'ascending' | 'descending' | null }) {
+  sortState.value = { prop: payload.prop, order: payload.order }
+}
+
+function compareVal(a: unknown, b: unknown): number {
+  if (a == null && b == null)
+    return 0
+  if (a == null)
+    return 1 // null 视为最小，统一排末尾
+  if (b == null)
+    return -1
+  if (typeof a === 'number' && typeof b === 'number')
+    return a - b
+  return String(a).localeCompare(String(b), 'zh-CN')
+}
+
 /** 列表 = 已配置记录（初始为空，添加实体后才产生记录） */
 const rows = computed<ConfigRow[]>(() => {
   const list = configs.value
-  const kw = keyword.value.trim().toLowerCase()
-  const mod = moduleFilter.value
-  return list
+  const kw = appliedKeyword.value
+  const mod = appliedModule.value
+  const rowList = list
     .map((cfg) => {
       const entity = entities.value.find(e => e.name === cfg.entityName)
       return {
@@ -209,15 +243,113 @@ const rows = computed<ConfigRow[]>(() => {
       }
     })
     .filter((row) => {
-      if (!kw) 
-return true
+      if (!kw)
+        return true
       return row.entityName.toLowerCase().includes(kw)
         || (row.chineseName ?? '').toLowerCase().includes(kw)
         || (row.fullName ?? '').toLowerCase().includes(kw)
     })
     .filter(row => !mod || (row.moduleName || '').toLowerCase() === mod.toLowerCase())
-    .sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))
+
+  const { prop, order } = sortState.value
+  if (order && prop) {
+    const dir = order === 'ascending' ? 1 : -1
+    return [...rowList].sort((a, b) => dir * compareVal(a[prop as keyof ConfigRow], b[prop as keyof ConfigRow]))
+  }
+  return [...rowList].sort((a, b) => (b.updatedAt || '').localeCompare(a.updatedAt || ''))
 })
+
+/** 应用搜索条件（提交后生效，与输入值解耦） */
+function handleSearch() {
+  appliedKeyword.value = keyword.value.trim().toLowerCase()
+  appliedModule.value = moduleFilter.value
+}
+
+/** 重置搜索：清空输入与已应用条件 */
+function handleReset() {
+  keyword.value = ''
+  moduleFilter.value = ''
+  appliedKeyword.value = ''
+  appliedModule.value = ''
+}
+
+/** 代码包下载：行级 loading（存实体名，仅当前行转圈） */
+const downloading = ref('')
+
+/**
+ * 下载已配置实体的生成代码（zip，不落盘）
+ * 后端返回 application/zip 流 + Content-Disposition 文件名，前端以 blob 触发浏览器下载。
+ */
+async function downloadCode(row: ConfigRow) {
+  const dto: CodeGenConfigDto = {
+    entityName: row.entityName,
+    moduleName: row.moduleName,
+    featureName: row.featureName,
+    chineseName: row.chineseName,
+    generateService: row.generateService,
+    generateController: row.generateController,
+    generateVueApi: row.generateVueApi,
+    generateVuePages: row.generateVuePages,
+    uniqueFields: row.uniqueFields,
+    fieldOverrides: row.fieldOverrides as any,
+  }
+  downloading.value = row.entityName
+  try {
+    // 响应拦截器对 responseType=blob 返回完整 AxiosResponse（与 utils/file.ts exportFile 同一约定）
+    const res: any = await service.post('/api/admin/system/code-gen/download', dto, { responseType: 'blob', returnRaw: true } as never)
+    const blob = res?.data as Blob
+    if (!blob?.size)
+      throw new Error('empty blob')
+
+    // 文件名优先取后端 Content-Disposition（RFC 5987 filename*，兼容中文）
+    let name = ''
+    const cd = String(res?.headers?.['content-disposition'] ?? '')
+    const star = cd.match(FILENAME_STAR_RE)
+    if (star?.[1]) {
+      try {
+        name = decodeURIComponent(star[1])
+      }
+      catch {
+        name = ''
+      }
+    }
+    if (!name) {
+      const plain = cd.match(FILENAME_PLAIN_RE)
+      name = plain?.[1] ?? ''
+    }
+    if (!name)
+      name = `${row.featureName || row.entityName}-${row.entityName}-gencode.zip`
+
+    const blobUrl = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = blobUrl
+    link.download = name
+    link.style.display = 'none'
+    document.body.appendChild(link)
+    link.click()
+    setTimeout(() => {
+      document.body.removeChild(link)
+      window.URL.revokeObjectURL(blobUrl)
+    }, 100)
+    ElMessage.success(t('system.devTool.codegen.downloadSuccess'))
+  }
+  catch {
+    ElMessage.error(t('system.devTool.codegen.downloadFailed'))
+  }
+  finally {
+    downloading.value = ''
+  }
+}
+
+/** 预览文件路径 → 精简展示路径（去掉仓库根前缀，权限文件取第一 token） */
+function shortPath(p: string): string {
+  return p
+    .replace(BACKSLASH_RE, '/')
+    .replace(SERVER_SRC_RE, '')
+    .replace(CLIENT_SRC_RE, '')
+    .replace(DATABASE_SCRIPTS_RE, '')
+    .split(BLANK_SPLIT_RE)[0]
+}
 
 // ---------------------------------------------------------------- 打开抽屉（新建 or 已配置）
 function openNew() {
@@ -512,7 +644,10 @@ const fieldSummary = computed(() => {
         >
           <el-option v-for="m in moduleOptions" :key="m" :label="m" :value="m" />
         </el-select>
-        <el-button class="search-btn" @click="keyword = ''; moduleFilter = ''">
+        <el-button type="primary" icon="Search" class="search-btn" @click="handleSearch">
+          {{ $t('common.search') }}
+        </el-button>
+        <el-button class="search-btn" @click="handleReset">
           {{ $t('common.reset') }}
         </el-button>
       </div>
@@ -537,12 +672,13 @@ const fieldSummary = computed(() => {
         border
         :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
         empty-text=""
+        @sort-change="onSortChange"
       >
         <template #empty>
           <el-empty :description="t('system.devTool.codegen.listEmpty')" :image-size="80" />
         </template>
 
-        <el-table-column prop="entityName" :label="t('system.devTool.codegen.confirmEntity')" min-width="170" show-overflow-tooltip>
+        <el-table-column prop="entityName" :label="t('system.devTool.codegen.confirmEntity')" min-width="170" show-overflow-tooltip sortable="custom">
           <template #default="{ row }">
             <span class="entity-name">{{ row.entityName }}</span>
           </template>
@@ -582,7 +718,7 @@ const fieldSummary = computed(() => {
             {{ row.fullName || '—' }}
           </template>
         </el-table-column>
-        <el-table-column label="生成次数" width="90" align="center">
+        <el-table-column prop="generateCount" label="生成次数" width="90" align="center" sortable="custom">
           <template #default="{ row }">
             <el-tag v-if="row.generateCount > 0" type="primary" effect="plain" size="small">
               {{ row.generateCount }}
@@ -590,16 +726,17 @@ const fieldSummary = computed(() => {
             <span v-else class="muted">—</span>
           </template>
         </el-table-column>
-        <el-table-column prop="lastGeneratedAt" label="最近生成" width="150">
+        <el-table-column prop="lastGeneratedAt" label="最近生成" width="170" sortable="custom">
           <template #default="{ row }">
             {{ row.lastGeneratedAt || '—' }}
           </template>
         </el-table-column>
-        <el-table-column prop="updatedAt" label="配置时间" width="150" />
+        <el-table-column prop="updatedAt" label="配置时间" width="170" sortable="custom" />
 
-        <el-table-column fixed="right" :label="$t('common.operator')" width="140" align="center">
+        <el-table-column fixed="right" :label="$t('common.operator')" width="190" align="center">
           <template #default="{ row }">
             <el-button size="small" icon="Setting" :title="t('system.devTool.codegen.configureTitle')" @click="openDrawer(row.entityName)" />
+            <el-button size="small" :loading="downloading === row.entityName" icon="Download" :title="t('system.devTool.codegen.downloadTitle')" @click="downloadCode(row)" />
             <el-button size="small" icon="MagicStick" :title="t('system.devTool.codegen.generateTitleBtn')" @click="generateNow(row.entityName)" />
             <el-button
               size="small"
@@ -632,15 +769,38 @@ const fieldSummary = computed(() => {
         <!-- Step1/2 表单内容交给 el-scrollbar 接管滚动，滚动条样式与系统统一 -->
         <el-scrollbar v-if="drawerStep < 2" class="drawer-scroll">
           <div class="step-pane">
-            <BasicStep
-              v-show="drawerStep === 0"
-              :model="basic"
-              :entities="entities"
-              :entity-locked="!drawerNew"
-              :entity-description="entities.find(e => e.name === basic.entityName)?.description"
-              @update:model="(v: BasicInfo) => Object.assign(basic, v)"
-              @select-entity="onSelectEntity"
-            />
+            <!-- Step0：左表单 + 右文件位置（已配置实体时展示产物落点，消化右侧空白） -->
+            <div v-show="drawerStep === 0" class="step-grid">
+              <BasicStep
+                :model="basic"
+                :entities="entities"
+                :entity-locked="!drawerNew"
+                :entity-description="entities.find(e => e.name === basic.entityName)?.description"
+                @update:model="(v: BasicInfo) => Object.assign(basic, v)"
+                @select-entity="onSelectEntity"
+              />
+              <div v-if="!drawerNew && previewFiles.length" class="step-side">
+                <div class="side-card">
+                  <div class="side-title">
+                    <el-icon class="side-icon">
+                      <Document />
+                    </el-icon>
+                    {{ t('system.devTool.codegen.outputLocation') }}
+                  </div>
+                  <div class="side-tip">
+                    {{ t('system.devTool.codegen.outputTip') }}
+                  </div>
+                  <ul class="file-list">
+                    <li v-for="(f, i) in previewFiles" :key="i">
+                      <el-icon>
+                        <Document />
+                      </el-icon>
+                      <span class="file-path">{{ shortPath(f.filePath) }}</span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </div>
             <FieldStep
               v-show="drawerStep === 1"
               :fields="fields"
@@ -771,6 +931,70 @@ const fieldSummary = computed(() => {
 }
 .step-pane {
   padding: 2px 4px 12px;
+}
+/* Step0 两栏：左侧表单（BasicStep 自带 720px 上限），右侧消化剩余宽度展示文件位置 */
+.step-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 720px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.step-side {
+  min-width: 0;
+}
+.side-card {
+  padding: 16px;
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 8px;
+  background-color: var(--el-bg-color);
+  max-height: calc(100vh - 320px);
+  overflow: auto;
+}
+.side-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--el-text-color-primary);
+  margin-bottom: 6px;
+}
+.side-icon {
+  color: var(--el-color-primary);
+  flex-shrink: 0;
+}
+.side-tip {
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--el-text-color-secondary);
+  margin-bottom: 10px;
+}
+.file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.file-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  padding: 3px 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--el-text-color-regular);
+  border-bottom: 1px dashed var(--el-border-color-lighter);
+  word-break: break-all;
+}
+.file-list li:last-child {
+  border-bottom: none;
+}
+.file-list .el-icon {
+  flex-shrink: 0;
+  margin-top: 3px;
+  color: var(--el-color-primary);
+}
+.file-path {
+  min-width: 0;
 }
 .fill-pane {
   flex: 1;

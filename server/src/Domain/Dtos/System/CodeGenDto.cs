@@ -23,7 +23,9 @@ namespace Domain.Dtos.System
 
         /// <summary>
         /// 字段级自定义快照：前端对每个字段的控件/必填/勾选集合覆盖（键=属性名，值=覆盖项）
-        /// 仅存储与回显，模板渲染消费留后续扩展
+        /// 仅存储与回显，模板渲染消费留后续扩展。
+        /// 类型用 object 承载（MVC 走 Newtonsoft.Json，绑定为 JObject/JArray/JValue，
+        /// 序列化时原样透传原始 JSON）；Service 层负责与实体 JSON 字符串互转。
         /// </summary>
         public object? FieldOverrides { get; set; }
     }

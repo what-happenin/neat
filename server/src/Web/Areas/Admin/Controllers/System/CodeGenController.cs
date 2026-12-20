@@ -77,6 +77,22 @@ namespace Web.Areas.Admin.Controllers.System
             return Ok();
         }
 
+        /// <summary>
+        /// 按当前配置打包下载生成代码（zip，不落盘）
+        /// </summary>
+        [HttpPost("download")]
+        [PermissionAuthorize(Permissions.System.DevTool.CodeGen)]
+        public IActionResult Download([FromBody] CodeGenConfigDto config)
+        {
+            var bytes = _codeGenService.BuildCodeZip(config);
+
+            var feature = string.IsNullOrWhiteSpace(config.FeatureName) ? config.EntityName : config.FeatureName;
+            var entity = string.IsNullOrWhiteSpace(config.EntityName) ? "code" : config.EntityName;
+            var fileName = $"{feature}-{entity}-gencode-{DateTime.Now:yyyyMMddHHmmss}.zip";
+
+            return File(bytes, "application/zip", fileName);
+        }
+
         // ==================== 配置持久化 ====================
 
         /// <summary>

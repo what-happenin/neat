@@ -1,3 +1,5 @@
+using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using Core.Infrastructure.Serialization;
 using DataAccess.Repositories;
 using Domain.Dtos.System;
@@ -63,7 +65,10 @@ namespace Services.Modules.System
 
             // 落到实体字段：UniqueFields / FieldOverrides 序列化为 JSON 字符串
             var uniqueJson = (config.UniqueFields ?? []).SerializeJson();
-            var overrideJson = config.FieldOverrides?.SerializeJson();
+            // FieldOverrides 由 Newtonsoft 绑定为 JToken，序列化为紧凑 JSON 原样存储
+            var overrideJson = config.FieldOverrides == null
+                ? null
+                : JsonConvert.SerializeObject(config.FieldOverrides);
 
             if (existing == null)
             {
@@ -149,10 +154,30 @@ namespace Services.Modules.System
             GenerateVueApi = e.GenerateVueApi,
             GenerateVuePages = e.GenerateVuePages,
             UniqueFields = e.UniqueFields.DeserializeJson<List<string>>() ?? [],
-            FieldOverrides = e.FieldOverrides.DeserializeJson<object>(),
+            FieldOverrides = ParseJToken(e.FieldOverrides),
             GenerateCount = e.GenerateCount,
             LastGeneratedAt = e.LastGeneratedAt,
             UpdatedAt = e.ModifiedTime ?? e.CreatedTime,
         };
+
+        /// <summary>
+        /// JSON 字符串 → JToken（Newtonsoft 原生类型，序列化时原样输出原始 JSON）
+        /// </summary>
+        private static object? ParseJToken(string? json)
+        {
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return null;
+            }
+
+            try
+            {
+                return JToken.Parse(json);
+            }
+            catch (JsonReaderException)
+            {
+                return null;
+            }
+        }
     }
 }
