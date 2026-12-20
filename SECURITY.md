@@ -49,7 +49,7 @@ Neat 作为开发底座，默认提供以下安全能力，使用方仍需按自
 
 ## 部署注意 (Deployment Notes)
 
-> ⚠️ **种子账号只在开发环境创建**：`superadmin` / `admin` / `operator` / `auditor` 等基线账号（初始密码 `Qwe!23`，数据权限为全局）**仅在 `Development` 环境创建**，非开发环境不会灌入。生产部署需自行创建管理员账号，并确保使用强随机密码。详见[快速开始](../../clients/docs/guide/intro/快速开始.md)。
+> ⚠️ **种子账号策略**：基线管理账号（`superadmin` / `admin` / `operator` / `auditor`，初始密码 `Qwe!23`，数据权限为全局）**仅**在 `Development` 环境创建，非开发环境不会灌入弱口令管理账号，生产部署需自行创建管理员账号并使用强随机密码。仅 `demo`（只读演示账号）在全环境创建，用于生产演示站，无增删改权限。详见[快速开始](../../clients/docs/guide/intro/快速开始.md)。
 
 其他部署安全检查：
 

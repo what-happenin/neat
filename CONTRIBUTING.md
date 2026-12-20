@@ -2,7 +2,7 @@
 
 感谢你愿意为 Neat 贡献代码。Neat 是一个 **.NET 10 + Vue 3 的全栈开发底座**，我们希望它保持「轻量、可裁剪、工程纪律清晰」这三个特质。
 
-> **一句话原则**：AI 负责写得快，Neat 负责兜住质量底线。任何改动都要让「构建 + 核心业务链路」保持可验证。
+> **一句话原则**：任何改动都要让「构建 + 核心业务链路」保持可验证。
 
 ---
 
@@ -99,7 +99,7 @@ corepack enable          # 启用 pnpm
 | :-- | :-- |
 | **Migrations 只增不改** | `server/src/DataAccess/Migrations/` 是演进史，新增迁移，禁止改动历史迁移 |
 | **审计字段不手动赋值** | `CreatedBy/Time`、`ModifiedBy/Time` 由 `AuditInterceptor` 自动注入 |
-| **不手改生成代码** | `api/generated/` 下的接口代码必须通过后端 Swagger 更新后重新生成 |
+| **不手改生成代码** | `clients/admin/src/api/generated/` 下的接口代码由 openapi-generator 生成，改完后端 Swagger 需重新生成覆盖 |
 | **不硬编码密钥** | 连接串、JWT 密钥、AccessKey 一律走配置或环境变量 |
 | **写接口挂权限** | Controller 写操作需挂 `[PermissionAuthorize]` 并配对应权限码 |
 

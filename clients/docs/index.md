@@ -4,11 +4,14 @@ layout: home
 hero:
   name: "简序 · Neat"
   text: "简洁、轻量、灵活的 .NET 10 + Vue 3 全栈开发框架"
-  tagline: "框架轻量灵活 · 稳定 · 安全 · 可复用"
+  tagline: "系统与权限内核，开箱即用，MIT 开源"
   actions:
     - theme: brand
       text: 快速开始
       link: /guide/intro/快速开始
+    - theme: alt
+      text: 在线演示
+      link: https://admin.neatu.cn/
     - theme: alt
       text: 开发规范
       link: /architecture/standards/
