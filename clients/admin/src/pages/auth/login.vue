@@ -12,6 +12,7 @@ import { VerifyCodeApi } from '@/api/generated/system'
 import AuthSplitLayout from '@/components/common/AuthSplitLayout.vue'
 import SlideCaptcha from '@/components/common/SlideCaptcha.vue'
 import httpClient from '@/request/http'
+import { shouldRequireCaptcha } from '@/utils/auth'
 import { useUserStore } from '../../stores/user'
 
 /** 图形验证码接口返回体（运行期实际为 { key, data }，与生成 DTO 字段名不同） */
@@ -80,6 +81,15 @@ const pageConfig = ref<LoginPagePublicConfig>({
 /** 当前验证码形态是否为滑块（captchaType=1；未配置按图形验证码） */
 const isSliderCaptcha = computed(() => pageConfig.value.captchaType === 1)
 
+/**
+ * 验证码是否必须展示/校验：登录设置开启 && 非本地开发模式。
+ * 后端在 Development/Local/Test 环境已豁免验证码校验，dev 前端不再强制滑块/图形码交互，
+ * 否则本地开发会被滑块拖拽卡住（shouldRequireCaptcha 见 src/utils/auth.ts）。
+ */
+const captchaRequired = computed(() =>
+  shouldRequireCaptcha(pageConfig.value.captchaEnabled !== false, import.meta.env.DEV),
+)
+
 /** 本地登录方式切换器可见性：开启了 >1 种本地方式时才显示 */
 const methodTabsVisible = computed(() => {
   const localCount = [pageConfig.value.passwordEnabled, pageConfig.value.phoneEnabled].filter(Boolean).length
@@ -138,7 +148,7 @@ const passwordRules = computed<FormRules>(() => {
       { min: 6, max: 128, message: t('account.auth.loginValidatePasswordLength'), trigger: 'blur' },
     ],
   }
-  if (pageConfig.value.captchaEnabled !== false && !isSliderCaptcha.value) {
+  if (captchaRequired.value && !isSliderCaptcha.value) {
     rules.codeValue = [
       { required: true, message: t('account.auth.loginValidateCodeRequired'), trigger: 'blur' },
       { len: 4, message: t('account.auth.loginValidateCodeLength'), trigger: 'blur' },
@@ -256,8 +266,8 @@ async function handleSlideFinish(track: SlideTrackPayload) {
 
 /** 提交登录（账号密码） */
 function submitPassword() {
-  // 滑块形态：必须已通过滑块验证并持有一次性令牌，否则引导打开弹层完成验证
-  if (isSliderCaptcha.value && !slideToken.value) {
+  // 滑块形态：必须已通过滑块验证并持有一次性令牌，否则引导打开弹层完成验证（本地开发模式豁免）
+  if (captchaRequired.value && isSliderCaptcha.value && !slideToken.value) {
     ElMessage.warning(t('account.auth.loginSlideNotVerified'))
     slideCaptchaRef.value?.openDialog()
     return
@@ -273,8 +283,8 @@ function submitPassword() {
         userName: passwordModel.userName,
         password: passwordModel.password,
         // 图形形态：codeKey/codeValue 为图形验证码；滑块形态：codeKey 为滑块通过令牌，codeValue 置空
-        codeKey: isSliderCaptcha.value ? slideToken.value : (passwordModel.codeKey as string),
-        codeValue: isSliderCaptcha.value ? '' : (passwordModel.codeValue as string),
+        codeKey: isSliderCaptcha.value && captchaRequired.value ? slideToken.value : (passwordModel.codeKey as string),
+        codeValue: isSliderCaptcha.value || !captchaRequired.value ? '' : (passwordModel.codeValue as string),
       })
       const data = (res.data as unknown as Tokens) || {}
       userStore.login({
@@ -522,8 +532,8 @@ onMounted(async () => {
     return
   }
   await loadPageConfig()
-  // 配置允许验证码时按形态加载：滑块形态懒加载（点击入口时生成题面），图形形态立即拉图
-  if (pageConfig.value.captchaEnabled !== false) {
+  // 验证码开启（且非本地开发模式）时按形态加载：滑块形态懒加载（点击入口时生成题面），图形形态立即拉图
+  if (captchaRequired.value) {
     if (!isSliderCaptcha.value)
       loadCaptcha()
   }
@@ -580,7 +590,7 @@ onBeforeUnmount(() => {
       <el-form-item prop="password">
         <el-input v-model="passwordModel.password" type="password" show-password :placeholder="$t('account.auth.loginPasswordPlaceholder')" prefix-icon="Lock" />
       </el-form-item>
-      <el-form-item v-if="pageConfig.captchaEnabled !== false" prop="codeValue">
+      <el-form-item v-if="captchaRequired" prop="codeValue">
         <!-- 滑块形态：整块嵌入（拖动完成 → 校验 → 签发令牌随登录提交），无独立输入字段 -->
         <SlideCaptcha
           v-if="isSliderCaptcha"

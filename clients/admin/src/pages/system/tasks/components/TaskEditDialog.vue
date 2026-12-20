@@ -1,13 +1,17 @@
 <script setup lang="ts">
 import type { RecurringTask, TaskArgItem } from '../data'
+import type { RecurringJobCatalogDto, RecurringJobSaveDto } from '@/api/generated/system'
 /**
- * 任务配置编辑弹窗（原型）。
- * 富配置：任务名 / ID / Cron / 启停 / 超时 / 重试 / 参数键值对 / 描述。
- * 数据为本地表单，保存后 emit('saved')，由父组件回写（原型态不落库）。
+ * 任务配置编辑弹窗。
+ * 富配置：任务名 / ID（新增/复制从 catalog 选型）/ Cron / 启停 / 超时 / 重试 / 参数键值对 / 描述。
+ * 保存走后端任务管理 API：新增/复制 → POST；编辑 → PUT。
  */
 import { Delete, Plus, QuestionFilled } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
-import { computed, reactive, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { createApi } from '@/api/client-factory'
+import { RecurringJobApi } from '@/api/generated/system'
+import { useFormLabelWidth } from '@/composables/useFormLabelWidth'
 
 const props = defineProps<{
   visible: boolean
@@ -20,6 +24,11 @@ const emit = defineEmits<{
   (e: 'update:visible', v: boolean): void
   (e: 'saved', task: RecurringTask): void
 }>()
+
+const taskApi = createApi(RecurringJobApi)
+
+/** 表单 label 宽度统一口径（随语言切换自动重算，避免散落硬编码像素值） */
+const { formLabelWidth } = useFormLabelWidth()
 
 const dialogTitle = computed(() => {
   const name = props.task?.displayName ?? ''
@@ -51,6 +60,38 @@ const CRON_PATTERN = /^[0-9,*/\-?\s]+$/
 
 /** Cron 分段（按空白拆分） */
 const CRON_SPLIT = /\s+/
+
+/** 可注册任务目录（新增/复制选型，仅列出已支持的任务类型） */
+const catalog = ref<RecurringJobCatalogDto[]>([])
+
+/** 目录按 JobId 去重后的下拉选项（仅 Registered 的任务，避免选到不可调度的预留项） */
+const catalogOptions = computed(() =>
+  catalog.value
+    .filter(item => isRegistered(item))
+    .map(item => ({
+      label: item.displayName || item.jobId!,
+      value: item.jobId!,
+    })),
+)
+
+/** 判断目录项是否可调度（catalog 描述含「预留」的不可真正调度，禁止新增选择） */
+function isRegistered(item: RecurringJobCatalogDto): boolean {
+  return !(item.description || '').includes('预留')
+}
+
+async function loadCatalog() {
+  try {
+    const res = await taskApi.apiAdminSystemTasksCatalogGet()
+    const body = res.data as unknown as RecurringJobCatalogDto[]
+    if (Array.isArray(body))
+      catalog.value = body
+  }
+  catch {
+    catalog.value = []
+  }
+}
+
+onMounted(loadCatalog)
 
 /** 新建默认空表单 */
 function emptyForm(): FormState {
@@ -95,6 +136,19 @@ watch(
   { immediate: true },
 )
 
+/** 选择目录项时自动带出中文名与分组 */
+function onCatalogChange(jobId: string) {
+  const item = catalog.value.find(c => c.jobId === jobId)
+  if (item) {
+    if (!form.displayName.trim())
+      form.displayName = item.displayName || ''
+    if (!form.tag.trim())
+      form.tag = item.tag || ''
+    if (!form.description.trim())
+      form.description = item.description || ''
+  }
+}
+
 function addArg() {
   form.args.push({ key: '', value: '' })
 }
@@ -103,17 +157,36 @@ function removeArg(index: number) {
   form.args.splice(index, 1)
 }
 
-function save() {
+function buildPayload(): RecurringJobSaveDto {
+  return {
+    jobId: props.mode === 'edit' ? undefined : form.id.trim(),
+    displayName: form.displayName.trim(),
+    description: form.description.trim() || undefined,
+    remark: form.remark.trim() || undefined,
+    tag: form.tag.trim() || undefined,
+    cron: form.cron.trim(),
+    enabled: form.enabled,
+    timeoutSeconds: Number(form.timeoutSeconds) || 600,
+    maxRetry: Number(form.maxRetry) || 3,
+    args: form.args.filter(a => a.key.trim()).map(a => ({ key: a.key.trim(), value: a.value.trim() })),
+  }
+}
+
+async function save() {
   if (!form.displayName.trim()) {
     ElMessage.warning('请填写任务名称')
     return
   }
-  if (!form.id.trim()) {
-    ElMessage.warning('请填写任务 ID（JobId 唯一标识）')
+  if (props.mode !== 'edit' && !form.id.trim()) {
+    ElMessage.warning('请选择任务 ID（JobId 唯一标识）')
     return
   }
-  if (!ID_PREFIX_PATTERN.test(form.id.trim())) {
+  if (props.mode !== 'edit' && !ID_PREFIX_PATTERN.test(form.id.trim())) {
     ElMessage.warning('任务 ID 只能包含小写字母、数字、冒号、下划线、短横线')
+    return
+  }
+  if (!form.cron.trim()) {
+    ElMessage.warning('请填写 Cron 表达式')
     return
   }
   if (!CRON_PATTERN.test(form.cron.trim()) || form.cron.trim().split(CRON_SPLIT).length !== 5) {
@@ -125,32 +198,52 @@ function save() {
     ElMessage.warning(`参数「${invalidArg.key.trim()}」缺少值`)
     return
   }
-  const now = new Date().toISOString().slice(0, 19).replace('T', ' ')
-  // 编辑模式保留运行态字段；新增/复制用空运行态
-  const base = props.task ?? {} as RecurringTask
+
+  const payload = buildPayload()
+  try {
+    if (props.mode === 'edit' && props.task) {
+      await taskApi.apiAdminSystemTasksIdPut(props.task.dbId, payload)
+    }
+    else {
+      await taskApi.apiAdminSystemTasksPost(payload)
+    }
+  }
+  catch {
+    return
+  }
+
   const saved: RecurringTask = {
-    ...base,
-    id: form.id.trim(),
+    ...(props.task ?? {
+      dbId: 0,
+      id: form.id.trim(),
+      displayName: form.displayName.trim(),
+      description: form.description.trim(),
+      cron: form.cron.trim(),
+      enabled: form.enabled,
+      timeoutSeconds: Number(form.timeoutSeconds) || 600,
+      maxRetry: Number(form.maxRetry) || 3,
+      args: form.args.filter(a => a.key.trim()).map(a => ({ ...a })),
+      tag: form.tag.trim() || undefined,
+      lastRunAt: '',
+      lastRunResult: 'none',
+      nextRunAt: '--',
+      createdAt: undefined,
+      remark: form.remark.trim(),
+      runCount: 0,
+      successRate: 0,
+    }),
+    dbId: props.task?.dbId ?? 0,
+    id: props.mode === 'edit' ? (props.task?.id ?? '') : form.id.trim(),
     displayName: form.displayName.trim(),
-    tag: form.tag.trim() || undefined,
     cron: form.cron.trim(),
     enabled: form.enabled,
-    timeoutSeconds: Number(form.timeoutSeconds) || 0,
-    maxRetry: Number(form.maxRetry) || 0,
-    description: form.description.trim(),
-    remark: form.remark.trim(),
-    args: form.args.filter(a => a.key.trim()),
-    createdAt: base.createdAt || now,
-    lastRunAt: base.lastRunAt || '',
-    lastRunResult: base.lastRunResult || 'none',
-    nextRunAt: base.nextRunAt || '--',
-    runCount: base.runCount ?? 0,
-    successRate: base.successRate ?? 0,
-    lastError: base.lastError,
+    timeoutSeconds: Number(form.timeoutSeconds) || 600,
+    maxRetry: Number(form.maxRetry) || 3,
+    args: form.args.filter(a => a.key.trim()).map(a => ({ ...a })),
   }
   emit('saved', saved)
   emit('update:visible', false)
-  ElMessage.success('任务配置已保存（原型态仅本地生效，待接后端）')
+  ElMessage.success(props.mode === 'edit' ? '任务配置已更新' : '任务创建成功')
 }
 </script>
 
@@ -161,7 +254,7 @@ function save() {
     width="960px"
     @update:model-value="(v: boolean) => emit('update:visible', v)"
   >
-    <el-form label-width="96px">
+    <el-form :label-width="formLabelWidth">
       <div class="form-grid">
         <el-form-item label="任务名称">
           <el-input v-model="form.displayName" placeholder="如：清理系统日志" />
@@ -177,17 +270,36 @@ function save() {
           </template>
           <el-input v-model="form.tag" placeholder="如：系统维护" />
         </el-form-item>
-        <el-form-item>
+
+        <!-- 新增/复制：从可调度目录选型（避免选到预留不可调度任务） -->
+        <el-form-item v-if="mode !== 'edit'">
           <template #label>
             <span>任务 ID</span>
-            <el-tooltip content="任务唯一标识（JobId）。新增/复制时可编辑，编辑已有任务时不可修改；建议按「域:动作」命名" placement="top">
+            <el-tooltip content="选择已支持的任务类型（JobId）。选中后自动带出中文名与分组，可在下方继续编辑" placement="top">
               <el-icon class="help-icon">
                 <QuestionFilled />
               </el-icon>
             </el-tooltip>
           </template>
-          <el-input v-model="form.id" :disabled="!!props.task" placeholder="如 system:cleanup-logs" />
+          <el-select
+            v-model="form.id"
+            filterable
+            placeholder="选择任务类型"
+            style="width: 100%"
+            @change="onCatalogChange"
+          >
+            <el-option
+              v-for="opt in catalogOptions"
+              :key="opt.value"
+              :label="opt.label"
+              :value="opt.value"
+            />
+          </el-select>
         </el-form-item>
+        <el-form-item v-else label="任务 ID">
+          <el-input v-model="form.id" disabled :placeholder="form.id || '—'" />
+        </el-form-item>
+
         <el-form-item>
           <template #label>
             <span>Cron</span>
@@ -213,7 +325,7 @@ function save() {
         <el-form-item>
           <template #label>
             <span>超时(秒)</span>
-            <el-tooltip content="单次执行超时时限，超过后强制终止并记为失败" placement="top">
+            <el-tooltip content="单次执行预留超时时限（配置字段，暂不影响调度语义）" placement="top">
               <el-icon class="help-icon">
                 <QuestionFilled />
               </el-icon>
@@ -224,7 +336,7 @@ function save() {
         <el-form-item>
           <template #label>
             <span>重试次数</span>
-            <el-tooltip content="执行失败后的最大自动重试次数，0 表示不重试" placement="top">
+            <el-tooltip content="失败预留重试次数（配置字段，暂不影响调度语义）" placement="top">
               <el-icon class="help-icon">
                 <QuestionFilled />
               </el-icon>

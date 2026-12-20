@@ -13,6 +13,9 @@
  */
 
 
+// May contain unused imports in some cases
+// @ts-ignore
+import { CaptchaType } from './captcha-type';
 
 /**
  * 
@@ -80,5 +83,13 @@ export interface LoginPageConfig {
      * @memberof LoginPageConfig
      */
     'captchaEnabled'?: boolean;
+    /**
+     * 
+     * @type {CaptchaType}
+     * @memberof LoginPageConfig
+     */
+    'captchaType'?: CaptchaType;
 }
+
+
 

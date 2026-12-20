@@ -1,64 +1,63 @@
 <script setup lang="ts">
-import type { RecurringTask, TaskHistoryItem } from './data'
+/**
+ * 定时任务管理页。
+ * 数据来源：后端任务管理 API（api/admin/system/tasks）。
+ * 功能：任务列表 + 搜索筛选 + 富配置编辑 + 启停 + 单任务执行日志（含执行历史）+ 删除 + 执行统计弹框。
+ */
+import type { RecurringTask, TaskHistoryItem, TaskStats } from './data'
+import type { RecurringJobHistoryDto, RecurringJobSaveDto } from '@/api/generated/system'
 import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
-/*
-  定时任务管理页（原型·v3）。
-  数据为页面内硬编码演示数据，待后端任务管理 API（api/admin/system/tasks）就绪后替换为真实请求。
-  功能拆分说明：
-    - 本页（list.vue）：任务列表 + 搜索筛选 + 富配置编辑 + 启停 + 单任务执行日志（含执行历史）+ 删除 + 执行统计弹框
-    - 每任务的执行历史/日志统一收在「执行日志」抽屉；全局统计走「执行统计」弹框（不新开页签）
-*/
 import { Calendar, CircleCheck, CircleClose, Clock, CopyDocument, Delete, Document, Edit, Plus, Refresh, Timer, TrendCharts, VideoPlay } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
-import { computed, reactive, ref } from 'vue'
+import { computed, getCurrentInstance, reactive, ref } from 'vue'
+import { createApi } from '@/api/client-factory'
+import { RecurringJobApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
+import { useListHelpers, usePagination } from '@/composables/useListHelpers'
 import TaskEditDialog from './components/TaskEditDialog.vue'
 import TaskLogDrawer from './components/TaskLogDrawer.vue'
 import TaskStatsDialog from './components/TaskStatsDialog.vue'
-import { collectTags, computeStats, demoHistoryItems, demoRecurringTasks, formatDuration, taskTag } from './data'
+import { collectTags, formatDuration, taskTag, toHistoryItem, toTask } from './data'
 
-/* ---------------- 执行统计弹框 ---------------- */
+const proxy = getCurrentInstance()!.proxy!
+const taskApi = createApi(RecurringJobApi)
 
-const statsVisible = ref(false)
+const { p, setFromHeaders } = usePagination(10)
+const { fetchApiList } = useListHelpers<RecurringTask>(proxy.$api)
+const { fetchApiList: fetchHistoryList } = useListHelpers<RecurringJobHistoryDto>(proxy.$api)
 
 /* ---------------- 列表数据 ---------------- */
 
-const tasks = reactive<RecurringTask[]>([...demoRecurringTasks])
-const historyItems = reactive<TaskHistoryItem[]>([...demoHistoryItems])
+const tasks = ref<RecurringTask[]>([])
 const loading = ref(false)
 
-/** 本地分页（原型：数据量小用前端切片；接后端后走接口分页） */
-const page = ref(1)
-const pageSize = ref(10)
-
-/* ---------------- 搜索 ---------------- */
-
-interface SearchParam {
-  keyword: string
-  taskId: string
-  tag: string
-  enabled: '' | 'true' | 'false'
-  /** 日期区间（SearchForm 内置 DateRangePicker 输出，value-format 为 YYYY-MM-DD HH:mm:ss） */
-  createdRange: unknown
-}
-
-const searchParam = reactive<SearchParam>({
-  keyword: '',
-  taskId: '',
-  tag: '',
-  enabled: '',
-  createdRange: [],
+const datas = reactive<{
+  searchParam: {
+    keyword: string
+    tag: string
+    taskId: string
+    enabled: '' | 'true' | 'false'
+    createdRange: unknown
+  }
+}>({
+  searchParam: {
+    keyword: '',
+    tag: '',
+    taskId: '',
+    enabled: '',
+    createdRange: [],
+  },
 })
 
 const searchParamModel = computed<SearchFormModel>({
-  get: () => searchParam as unknown as SearchFormModel,
-  set: (v) => { Object.assign(searchParam, v) },
+  get: () => datas.searchParam as unknown as SearchFormModel,
+  set: (v) => { Object.assign(datas.searchParam, v) },
 })
 
-/** 分组标签选项（由任务数据动态收集，非写死映射） */
-const tagOptions = computed(() => collectTags(tasks).map(t => ({ label: t, value: t })))
+/** 分组标签选项（由任务数据动态收集） */
+const tagOptions = computed(() => collectTags(tasks.value).map(t => ({ label: t, value: t })))
 
 const searchColumns = computed<SearchFormColumn[]>(() => [
   { prop: 'keyword', label: '任务名称' },
@@ -68,43 +67,91 @@ const searchColumns = computed<SearchFormColumn[]>(() => [
   { prop: 'createdRange', type: 'date-picker', props: { type: 'datetimerange', startPlaceholder: '创建开始', endPlaceholder: '创建结束' } },
 ])
 
-const filteredTasks = computed(() => tasks.filter((t) => {
-  if (searchParam.keyword && !t.displayName.includes(searchParam.keyword.trim()))
-    return false
-  if (searchParam.tag && taskTag(t) !== searchParam.tag)
-    return false
-  if (searchParam.taskId && !t.id.includes(searchParam.taskId.trim()))
-    return false
-  if (searchParam.enabled !== '' && String(t.enabled) !== searchParam.enabled)
-    return false
-  // DateRangePicker 输出 Date 数组；为与 task.createdAt 字符串比较，统一转时间戳
-  const range = searchParam.createdRange as unknown as Array<Date | string> | string
-  const arr = Array.isArray(range) ? range : range ? String(range).split(',') : []
-  if (arr.length === 2) {
-    const [start, end] = arr.map(v => new Date(v as string).getTime())
-    const created = new Date(t.createdAt).getTime()
-    if (Number.isFinite(start) && created < start)
-      return false
-    if (Number.isFinite(end) && created > end)
-      return false
-  }
-  return true
-}))
-
-/** 当前页数据（本地切片） */
-const pagedTasks = computed(() => {
-  const start = (page.value - 1) * pageSize.value
-  return filteredTasks.value.slice(start, start + pageSize.value)
-})
-
-function resetSearch() {
-  Object.assign(searchParam, { keyword: '', taskId: '', tag: '', enabled: '', createdRange: [] })
-  page.value = 1
-}
-
 /* ---------------- 顶部统计 ---------------- */
 
-const stats = computed(() => computeStats(tasks, historyItems))
+const stats = ref<TaskStats>({
+  total: 0,
+  enabled: 0,
+  totalRuns: 0,
+  todayRuns: 0,
+  failed7d: 0,
+  avgDurationMs: 0,
+})
+
+async function loadStats() {
+  try {
+    const res = await taskApi.apiAdminSystemTasksStatsGet()
+    const body = res.data as unknown as TaskStats
+    if (body)
+      stats.value = { ...stats.value, ...body }
+  }
+  catch {
+    // 统计失败不阻断列表
+  }
+}
+
+/* ---------------- 列表加载 ---------------- */
+
+async function initData() {
+  const sp = datas.searchParam
+  const createdRange = sp.createdRange as unknown as Array<unknown> | string
+  const arr = Array.isArray(createdRange) ? createdRange : createdRange ? String(createdRange).split(',') : []
+
+  const params: Record<string, unknown> = {
+    keyword: sp.keyword,
+    tag: sp.tag || undefined,
+    jobId: sp.taskId,
+    enabled: sp.enabled === '' ? undefined : sp.enabled === 'true',
+  }
+  if (arr.length === 2) {
+    if (arr[0])
+      params.createdStart = arr[0] as string
+    if (arr[1])
+      params.createdEnd = arr[1] as string
+  }
+
+  await fetchApiList({
+    apiMethod: (raw) => {
+      const q = raw as Record<string, unknown>
+      return taskApi.apiAdminSystemTasksGet(
+        q.tag as string | undefined,
+        q.jobId as string | undefined,
+        q.enabled as boolean | undefined,
+        q.createdStart as string | undefined,
+        q.createdEnd as string | undefined,
+        q.keyword as string | undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+      )
+    },
+    params,
+    makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
+    onBefore: () => { loading.value = true },
+    onSuccess: ({ items, headers }) => {
+      tasks.value = items.map(toTask)
+      setFromHeaders((headers && headers['x-pagination']) as string | undefined)
+    },
+    onError: () => { tasks.value = [] },
+    onFinally: () => { loading.value = false },
+  })
+
+  loadStats()
+}
+
+function onFiltersChanged() {
+  p.pageIndex = 1
+  initData()
+}
+
+function resetSearch() {
+  Object.assign(datas.searchParam, { keyword: '', tag: '', taskId: '', enabled: '', createdRange: [] })
+  p.pageIndex = 1
+  initData()
+}
 
 /* ---------------- 行内操作 ---------------- */
 
@@ -114,8 +161,6 @@ const editingTask = ref<RecurringTask | null>(null)
 const editingMode = ref<'create' | 'edit' | 'copy'>('edit')
 
 function openCreate() {
-  // 说明：当前周期任务由 appsettings RecurringJobs 配置驱动，运行时「新增/复制」仅原型演示（本地内存生效）。
-  // 真实持久化新增需等 T1 后端「周期配置落库 + DB 优先」改造完成后才可用。
   editingMode.value = 'create'
   editingTask.value = null
   editVisible.value = true
@@ -125,7 +170,7 @@ function openCopy(task: RecurringTask) {
   editingMode.value = 'copy'
   editingTask.value = {
     ...task,
-    // 复制时清空运行态字段，仅保留配置
+    dbId: 0,
     id: '',
     displayName: `${task.displayName}（副本）`,
     enabled: false,
@@ -145,32 +190,81 @@ function openEdit(task: RecurringTask) {
   editVisible.value = true
 }
 
-function onSaved(task: RecurringTask) {
-  if (editingMode.value === 'create' || editingMode.value === 'copy') {
-    // 复制/新增：追加到列表；若复制时未改 ID 则自动补全唯一后缀
-    if (!task.id) {
-      task.id = `custom:${Date.now().toString(36)}`
-    }
-    tasks.push(task)
-  }
-  else {
-    const idx = tasks.findIndex(t => t.id === task.id)
-    if (idx >= 0)
-      tasks[idx] = task
-  }
+async function onSaved() {
+  editVisible.value = false
+  ElMessage.success('任务配置已保存')
+  onFiltersChanged()
 }
 
 // 立即执行
-function runNow(task: RecurringTask) {
-  ElMessage.success(`已触发「${task.displayName}」立即执行（原型态仅提示）`)
+async function runNow(task: RecurringTask) {
+  try {
+    await taskApi.apiAdminSystemTasksIdTriggerPost(task.dbId)
+    ElMessage.success(`已触发「${task.displayName}」立即执行`)
+  }
+  catch {
+    ElMessage.error('触发执行失败')
+  }
+}
+
+// 启停（单个切换）
+async function toggleEnabled(task: RecurringTask, enabled: boolean) {
+  const payload: RecurringJobSaveDto = {
+    displayName: task.displayName,
+    cron: task.cron,
+    enabled,
+  }
+  try {
+    await taskApi.apiAdminSystemTasksIdPut(task.dbId, payload)
+    task.enabled = enabled
+    ElMessage.success(enabled ? `已启用「${task.displayName}」` : `已停用「${task.displayName}」`)
+  }
+  catch {
+    ElMessage.error(`${enabled ? '启用' : '停用'}失败`)
+  }
 }
 
 // 单任务日志抽屉
-const logDrawer = reactive<{ visible: boolean, task: RecurringTask | null }>({ visible: false, task: null })
+const logDrawer = reactive<{ visible: boolean, task: RecurringTask | null, history: TaskHistoryItem[] }>({ visible: false, task: null, history: [] })
 
-function openLog(task: RecurringTask) {
+async function openLog(task: RecurringTask) {
   logDrawer.task = task
+  logDrawer.history = []
   logDrawer.visible = true
+  await loadHistory(task.id)
+}
+
+async function loadHistory(taskId: string) {
+  try {
+    await fetchHistoryList({
+      apiMethod: (raw) => {
+        const q = raw as Record<string, unknown>
+        return taskApi.apiAdminSystemTasksHistoryGet(
+          taskId,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+        )
+      },
+      params: {},
+      makeBaseParams: () => ({ pageIndex: 1, pageSize: 15 }),
+      onSuccess: ({ items }) => {
+        logDrawer.history = items.map(h => toHistoryItem(h))
+      },
+      onError: () => { logDrawer.history = [] },
+    })
+  }
+  catch {
+    logDrawer.history = []
+  }
 }
 
 // 删除任务
@@ -183,29 +277,60 @@ async function removeTask(task: RecurringTask) {
     )
   }
   catch { return }
-  const idx = tasks.findIndex(t => t.id === task.id)
-  if (idx >= 0)
-    tasks.splice(idx, 1)
-  ElMessage.success(`已删除「${task.displayName}」（原型态仅本地移除，待接后端）`)
-}
-
-/* ---------------- 批量启停 ---------------- */
-
-const selectedIds = ref<string[]>([])
-
-function toggleAll(enable: boolean) {
-  if (selectedIds.value.length === 0) {
-    ElMessage.warning('请先勾选任务')
-    return
+  try {
+    await taskApi.apiAdminSystemTasksIdDelete(task.dbId)
+    ElMessage.success(`已删除「${task.displayName}」`)
+    onFiltersChanged()
   }
-  tasks.forEach((t) => {
-    if (selectedIds.value.includes(t.id))
-      t.enabled = enable
-  })
-  ElMessage.success(`已批量${enable ? '启用' : '停用'} ${selectedIds.value.length} 个任务（原型态仅本地生效）`)
+  catch {
+    ElMessage.error('删除失败')
+  }
 }
 
-defineExpose({})
+/* ---------------- 执行统计 ---------------- */
+const statsVisible = ref(false)
+const globalHistory = ref<TaskHistoryItem[]>([])
+
+async function loadGlobalHistory() {
+  try {
+    await fetchHistoryList({
+      apiMethod: (raw) => {
+        const q = raw as Record<string, unknown>
+        return taskApi.apiAdminSystemTasksHistoryGet(
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          q.keyword as string | undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+          undefined,
+        )
+      },
+      params: {},
+      makeBaseParams: () => ({ pageIndex: 1, pageSize: 100 }),
+      onSuccess: ({ items }) => {
+        globalHistory.value = items.map(h => toHistoryItem(h))
+      },
+      onError: () => { globalHistory.value = [] },
+    })
+  }
+  catch {
+    globalHistory.value = []
+  }
+}
+
+initData()
+loadGlobalHistory()
+</script>
+
+<script lang="ts">
+/** 页面组件名（与菜单组件路径对应） */
+export default { name: 'RecurringJobList' }
 </script>
 
 <template>
@@ -297,44 +422,30 @@ defineExpose({})
       <SearchForm
         v-model="searchParamModel"
         :columns="searchColumns"
-        @search="() => {}"
+        @search="onFiltersChanged"
         @reset="resetSearch"
       />
     </el-card>
 
-    <!-- 批量操作条 -->
-    <div v-if="selectedIds.length > 0" class="batch-bar">
-      <span class="batch-tip">
-        已选 {{ selectedIds.length }} 个任务
-      </span>
-      <el-button size="small" type="success" plain @click="toggleAll(true)">
-        批量启用
-      </el-button>
-      <el-button size="small" type="warning" plain @click="toggleAll(false)">
-        批量停用
-      </el-button>
-    </div>
-
     <!-- 表格区域 -->
     <el-card shadow="never" class="table-card">
       <ProTable
-        v-model:page="page"
-        v-model:page-size="pageSize"
-        :data="pagedTasks"
-        :total="filteredTasks.length"
+        v-model:page="p.pageIndex"
+        v-model:page-size="p.pageSize"
+        :data="tasks"
+        :total="p.totalCount"
         :loading="loading"
         :header-cell-style="{ background: 'var(--el-fill-color-light)', color: 'var(--el-text-color-primary)' }"
         row-key="id"
-        @refresh="ElMessage.success('已刷新（原型态仅提示）')"
-        @selection-change="(rows: RecurringTask[]) => { selectedIds = rows.map(r => r.id) }"
+        @refresh="initData"
       >
         <template #toolbar-right>
           <el-button type="primary" plain :icon="Plus" title="新增任务" @click="openCreate" />
           <el-button plain :icon="TrendCharts" title="执行统计" @click="statsVisible = true" />
-          <el-button :icon="Refresh" title="刷新" @click="ElMessage.success('已刷新（原型态仅提示）')" />
+          <el-button :icon="Refresh" title="刷新" @click="initData" />
         </template>
 
-        <el-table-column type="selection" width="44" align="center" reserve-selection />
+        <el-table-column type="selection" width="44" align="center" />
         <el-table-column label="任务名称" min-width="260">
           <template #default="{ row }">
             <div class="task-name-cell">
@@ -358,20 +469,30 @@ defineExpose({})
             <span class="nowrap" :title="row.cron">{{ row.cron }}</span>
           </template>
         </el-table-column>
-        <el-table-column label="执行次数" width="150" align="center">
-          <template #default="{ row }">
-            <span class="nowrap">{{ row.runCount }}</span>
-            <span class="rate-text nowrap">（{{ row.successRate }}%）</span>
-          </template>
-        </el-table-column>
         <el-table-column label="下次执行" prop="nextRunAt" min-width="160">
           <template #default="{ row }">
-            <span :class="{ 'text-muted': row.nextRunAt === '--' }" class="nowrap">{{ row.nextRunAt }}</span>
+            <span :class="{ 'text-muted': !row.nextRunAt }" class="nowrap">{{ row.nextRunAt || '--' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="上次执行" prop="lastRunAt" min-width="160">
+          <template #default="{ row }">
+            <span class="nowrap">{{ row.lastRunAt || '--' }}</span>
+          </template>
+        </el-table-column>
+        <el-table-column label="上次结果" width="110" align="center">
+          <template #default="{ row }">
+            <el-tag v-if="row.lastRunResult === 'success'" type="success" size="small">
+              成功
+            </el-tag>
+            <el-tag v-else-if="row.lastRunResult === 'failed'" type="danger" size="small">
+              失败
+            </el-tag>
+            <span v-else class="text-muted">--</span>
           </template>
         </el-table-column>
         <el-table-column label="创建时间" prop="createdAt" width="180">
           <template #default="{ row }">
-            <span class="nowrap" :title="row.createdAt">{{ row.createdAt }}</span>
+            <span class="nowrap" :title="row.createdAt">{{ row.createdAt || '--' }}</span>
           </template>
         </el-table-column>
         <el-table-column label="上次失败原因" min-width="200" show-overflow-tooltip>
@@ -390,6 +511,13 @@ defineExpose({})
               :icon="VideoPlay"
               title="立即执行"
               @click="runNow(row)"
+            />
+            <el-button
+              link
+              size="small"
+              :icon="Edit"
+              :title="row.enabled ? '停用' : '启用'"
+              @click="toggleEnabled(row, !row.enabled)"
             />
             <el-button
               link
@@ -435,18 +563,18 @@ defineExpose({})
       @saved="onSaved"
     />
 
-    <!-- 单任务执行日志抽屉（含该任务执行历史） -->
+    <!-- 单任务执行日志抽屉 -->
     <TaskLogDrawer
       v-model:visible="logDrawer.visible"
       :task-name="logDrawer.task?.displayName ?? ''"
       :task-id="logDrawer.task?.id ?? ''"
-      :history="historyItems"
+      :history="logDrawer.history"
     />
 
     <!-- 执行统计弹框 -->
     <TaskStatsDialog
       v-model:visible="statsVisible"
-      :history="historyItems"
+      :history="globalHistory"
       :tasks="tasks"
     />
   </PageContainer>
@@ -543,21 +671,6 @@ defineExpose({})
   margin-bottom: var(--app-margin);
 }
 
-.batch-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: var(--app-margin);
-  padding: 8px 12px;
-  background: var(--el-fill-color-light);
-  border-radius: 8px;
-
-  .batch-tip {
-    font-size: 13px;
-    color: var(--el-text-color-primary);
-  }
-}
-
 .table-card {
   border: none;
 }
@@ -599,20 +712,9 @@ defineExpose({})
   white-space: nowrap;
 }
 
-/* 不再硬编码操作按钮大小：跟随主题字号（用户工具栏图标保持默认尺寸） */
-
-.rate-text {
-  font-size: 12px;
-  color: var(--el-text-color-secondary);
-}
-
 .exception-text {
   color: var(--el-color-danger);
   font-size: 12px;
-}
-
-.run-tag {
-  margin-left: 6px;
 }
 
 .text-muted {

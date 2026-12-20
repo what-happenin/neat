@@ -64,14 +64,8 @@ namespace Web.Hosting.Composition
             // 注册全局异常日志过滤器 (替代 SafeJobRunner)
             GlobalJobFilters.Filters.Add(new LogFailureFilter(app.ApplicationServices.GetRequiredService<ILogger<LogFailureFilter>>()));
 
-            // 应用启动时按 RecurringJobs 配置注册周期性任务（调整周期/开关改配置即可）
-            using (var scope = app.ApplicationServices.CreateScope())
-            {
-                var recurring = scope.ServiceProvider.GetRequiredService<IRecurringJobManager>();
-                var options = scope.ServiceProvider.GetRequiredService<IOptions<RecurringJobsOptions>>().Value;
-                var logger = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("HangfireJobRegistrar");
-                HangfireJobRegistrar.RegisterRecurringJobs(recurring, options, logger);
-            }
+            // 周期任务注册由应用启动流程统一处理（see RecurringJobStartupExtensions.InitializeHangfireRecurringJobsAsync）：
+            // 数据源 = SysRecurringJob 表（DB 优先），appsettings RecurringJobs 仅首次一次性导入兜底。
 
             return app;
         }

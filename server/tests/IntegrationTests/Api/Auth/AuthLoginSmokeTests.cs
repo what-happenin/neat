@@ -1,12 +1,16 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using Contracts.Foundation.Config;
+using Core.Infrastructure.Cache;
+using Domain.Dtos.Config;
 using Domain.Dtos.Login;
+using Domain.Enums.System;
 using FluentAssertions;
 using IntegrationTests.Data;
 using IntegrationTests.Helpers;
 using IntegrationTests.Setup;
-using Core.Infrastructure.Cache;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace IntegrationTests.Api.Auth
 {
@@ -87,6 +91,41 @@ namespace IntegrationTests.Api.Auth
             response.StatusCode.Should().Be(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
             var tokens = await response.Content.ReadFromJsonAsync<Tokens>();
             tokens!.AccessToken.Should().NotBeNullOrWhiteSpace();
+        }
+
+        [Fact]
+        public async Task Login_WithSliderConfig_ShouldBypassCaptcha_InLocalEnvironment()
+        {
+            // 登录设置切到滑块形态：滑块校验在开发/本地/测试环境同样豁免（CaptchaValidatorService.IsVerificationBypassed），
+            // 因此不带滑块一次性令牌（CodeKey 空）直接登录仍应正常签发令牌——等价前端 dev 模式不弹滑块。
+            await WithScope(async sp =>
+            {
+                var configService = sp.GetRequiredService<IConfigService>();
+                await configService.SaveConfigAsync(new LoginPageConfig
+                {
+                    CaptchaEnabled = true,
+                    CaptchaType = CaptchaType.Slider
+                });
+            });
+
+            var response = await Client.PostAsJsonAsync(TestAuth.LoginPath, new LoginDto
+            {
+                UserName = TestAuth.SuperAdminUser,
+                Password = TestAuth.DefaultPassword,
+                CodeKey = null,
+                CodeValue = null
+            });
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+            var sliderTokens = await response.Content.ReadFromJsonAsync<Tokens>();
+            sliderTokens!.AccessToken.Should().NotBeNullOrWhiteSpace();
+
+            // 清理缓存：配置写库随测试事务回滚，但 SystemConfig:LoginPage 内存缓存会残留 Slider 形态；
+            // 主动清除，让后续用例回落到库中基线（避免滑块形态泄漏污染其他登录用例）。
+            await WithScope(async sp =>
+            {
+                await sp.GetRequiredService<ICacheService>().RemoveAsync("SystemConfig:LoginPage");
+            });
         }
 
         [Fact]

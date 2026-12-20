@@ -39,6 +39,7 @@ export * from './api/open-api-client-api';
 export * from './api/org-api';
 export * from './api/position-api';
 export * from './api/realtime-api';
+export * from './api/recurring-job-api';
 export * from './api/role-api';
 export * from './api/server-monitor-api';
 export * from './api/upload-api';

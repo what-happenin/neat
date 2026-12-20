@@ -54,3 +54,12 @@ export function removeToken(): void {
 
 // 仅用于需要直接获取 key 的场景
 export const tokenKey = TokenKey
+
+/**
+ * 登录验证码是否必须展示/校验。
+ * 本地 dev 开发模式返回 false（后端 CaptchaValidatorService 在同一环境同样豁免），
+ * 避免被滑块/图形码拖拽卡住；非 dev 环境按配置开关正常要求。
+ */
+export function shouldRequireCaptcha(captchaEnabled: boolean, isDevMode: boolean): boolean {
+  return captchaEnabled && !isDevMode
+}

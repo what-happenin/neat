@@ -26,6 +26,7 @@ api/open-api-client-api.ts
 api/org-api.ts
 api/position-api.ts
 api/realtime-api.ts
+api/recurring-job-api.ts
 api/role-api.ts
 api/server-monitor-api.ts
 api/upload-api.ts
@@ -62,6 +63,7 @@ model/cache-key-list-dto.ts
 model/cache-key-mutation-result-dto.ts
 model/cache-monitor-dto.ts
 model/cache-overview-dto.ts
+model/captcha-type.ts
 model/city-map-dto.ts
 model/client-log-entry-dto.ts
 model/code-gen-config-dto.ts
@@ -108,6 +110,12 @@ model/profile-update-dto.ts
 model/province-map-dto.ts
 model/realtime-event-dto.ts
 model/realtime-stats-dto.ts
+model/recurring-job-arg-dto.ts
+model/recurring-job-catalog-dto.ts
+model/recurring-job-history-dto.ts
+model/recurring-job-save-dto.ts
+model/recurring-job-stats-dto.ts
+model/recurring-job-view-dto.ts
 model/reset-password-by-email-dto.ts
 model/role-authorize-dto.ts
 model/roles-edit-dto.ts
@@ -119,6 +127,8 @@ model/server-monitor-dto.ts
 model/server-node-dto.ts
 model/server-overview-dto.ts
 model/site-base-config.ts
+model/slide-check-request.ts
+model/slide-track-point.ts
 model/storage-config.ts
 model/string-string-values-key-value-pair.ts
 model/system-environment-dto.ts
