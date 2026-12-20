@@ -14,6 +14,7 @@ namespace Domain.Entities.Identity
     [Comment("应用用户")]
     [Index(nameof(Status))]
     [Index(nameof(LoginCount))]
+    [Index(nameof(PositionId))]
     public class ApplicationUser : IdentityUser<int>, IDataScoped, IAuditableEntity, ISoftDeletable
     {
         /// <summary>
@@ -82,6 +83,19 @@ namespace Domain.Entities.Identity
         /// </summary>
         [ForeignKey("OrgId")]
         public virtual OrgUnit? Org { get; set; }
+
+        /// <summary>
+        /// [主归属] 岗位ID（选填，一个账号一个主岗位）
+        /// </summary>
+        [Display(Name = "主归属岗位ID")]
+        [Comment("主归属岗位ID")]
+        public long? PositionId { get; set; }
+
+        /// <summary>
+        /// [主归属] 岗位
+        /// </summary>
+        [ForeignKey("PositionId")]
+        public virtual Position? Position { get; set; }
 
         /// <summary>
         /// 数据范围策略（为空时继承角色权限，此处作为特定覆盖或缓存）

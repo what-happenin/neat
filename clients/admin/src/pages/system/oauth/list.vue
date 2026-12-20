@@ -158,10 +158,10 @@ onMounted(() => {
       >
         <!-- 工具栏（统一靠右） -->
         <template #toolbar-right>
-          <el-button type="primary" icon="Plus" @click="$nav.linkUrl('/system/oauth/edit')">
+          <el-button v-permission="'oauth:provider:add'" type="primary" icon="Plus" @click="$nav.linkUrl('/system/oauth/edit')">
             {{ $t('common.add') }}
           </el-button>
-          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+          <el-button v-permission="'oauth:provider:delete'" type="danger" plain icon="Delete" @click="deleteCheckAll">
             {{ $t('common.delete') }}
           </el-button>
           <el-button icon="User" @click="$nav.linkUrl('/system/oauth/login')">
@@ -214,8 +214,9 @@ onMounted(() => {
         </el-table-column>
         <el-table-column fixed="right" :label="$t('common.operator')" width="120" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="$nav.linkUrl(`/system/oauth/edit/${scope.row.id}`, editPageQuery())" />
+            <el-button v-permission="'oauth:provider:edit'" size="small" icon="Edit" :title="$t('common.edit')" @click="$nav.linkUrl(`/system/oauth/edit/${scope.row.id}`, editPageQuery())" />
             <el-button
+              v-permission="'oauth:provider:delete'"
               size="small"
               type="danger"
               plain

@@ -44,6 +44,8 @@ export default {
   user: {
     org: 'Organization',
     role: 'Role',
+    position: 'Position',
+    positionPlaceholder: 'Please select a position (optional)',
     accountStatusLabel: 'Account Status',
     lockStatus: 'Lock Status',
     contact: 'Contact',
@@ -279,10 +281,16 @@ export default {
     },
   },
   position: {
+    title: 'Position List',
+    addTitle: 'Add Position',
+    editTitle: 'Edit Position',
     name: 'Position Name',
     code: 'Position Code',
     description: 'Position Description',
-    sortOrder: 'Sort Order',
+    sortOrder: 'Display Order',
+    isActive: 'Status',
+    createdTime: 'Created Time',
+    modifiedTime: 'Updated Time',
     field: {
       status: 'Status',
     },
@@ -292,6 +300,9 @@ export default {
       code: 'Please input the position code',
       description: 'Please input the position description',
     },
+    namePlaceholder: 'Position name, e.g. Software Engineer',
+    codePlaceholder: 'Position code, unique identifier',
+    descriptionPlaceholder: 'Position responsibilities',
     dialog: {
       addTitle: 'Add Position',
       editTitle: 'Edit Position',
@@ -299,9 +310,15 @@ export default {
     validate: {
       sortOrderRequired: 'Sort order cannot be empty',
       statusRequired: 'Status cannot be empty',
+      inputName: 'Please input the position name',
+      inputCode: 'Please input the position code',
+      inputSortOrder: 'Please input the display order',
     },
     tips: {
-      selectDelete: 'Please select the records to delete first',
+      selectDelete: 'Please select the records to delete',
+      deleteSuccess: 'Deleted successfully',
+      saveSuccess: 'Saved successfully',
+      addSuccess: 'Added successfully',
     },
   },
 }

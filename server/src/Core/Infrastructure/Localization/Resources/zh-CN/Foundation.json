@@ -18,6 +18,7 @@
   "Foundation.Auth.UserNotFound": "用户不存在或已删除",
   "Foundation.Auth.TokenCreationFailed": "获取Token时发生错误",
   "Foundation.Auth.NotLoggedIn": "尚未登录或已超时，请登录后操作",
+  "Foundation.Auth.PasswordIncorrect": "登录密码不正确，请重试",
   "Foundation.User.OldPasswordIncorrect": "旧密码不正确，请重试",
   "Foundation.User.OldPasswordRequired": "请输入旧密码",
   "Foundation.User.PasswordsMismatch": "两次输入的密码不一致，请重试",

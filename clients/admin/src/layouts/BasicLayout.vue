@@ -1,23 +1,40 @@
 <script setup lang="ts">
 import type { ThemeSize } from '@/stores/theme'
-import { getCurrentInstance } from 'vue'
-import Footer from '@/components/common/Footer.vue'
+import { getCurrentInstance, ref } from 'vue'
 import LangSwitch from '@/components/common/LangSwitch.vue'
 import TreeMenu from '@/components/control/TreeMenu.vue'
+import GlobalSearch from '@/components/layout/GlobalSearch.vue'
+import LayoutTabs from '@/components/layout/LayoutTabs.vue'
+import LockScreen from '@/components/layout/LockScreen.vue'
+import AnnouncementMarquee from '@/components/notification/AnnouncementMarquee.vue'
 import NotificationBell from '@/components/notification/NotificationBell.vue'
 import { useLayoutData } from '@/composables/useLayoutData'
+import { useLockStore } from '@/stores/lock'
+import { MAX_KEEP_ALIVE_VIEWS } from '@/stores/tabs'
 
 // 基础布局：app shell（侧栏 + 顶栏 + 内容区 router-view）。
 // 数据与业务逻辑收敛在 useLayoutData，布局只负责呈现与事件转发。
 const {
   datas,
-  routeKey,
+  breadcrumbs,
+  cacheNames,
+  layoutTabs,
+  activeTabKey,
   themeStore,
   themePresets,
   handleThemeChange,
   handleLogout,
   toggleCollapse,
   loadMenu,
+  shouldKeepAlive,
+  resolveRouteView,
+  getViewKey,
+  getPlainViewKey,
+  navigateToTab,
+  closeTab,
+  closeOtherTabs,
+  closeAllTabs,
+  refreshTab,
 } = useLayoutData()
 
 /**
@@ -42,15 +59,28 @@ const instanceProxy = getCurrentInstance()!.proxy as {
 }
 
 /**
- * 右上角更多菜单：整行可点（command 路由/退出）。
+ * 右上角更多菜单：整行可点（command 路由/退出/锁屏）。
  * $nav 为运行时全局属性，直接调用 linkUrl 跳转（与旧版 el-link 行为一致）。
+ * 锁屏不弹二次确认框：点击「锁定屏幕」直接进入全屏锁屏态。
  */
 function handleMenuCommand(command: string | number | object) {
   if (command === 'logout') {
     handleLogout()
     return
   }
+  if (command === 'lock') {
+    useLockStore().lock()
+    return
+  }
   instanceProxy.$nav.linkUrl(String(command))
+}
+
+/** 全局搜索浮层引用（顶栏搜索按钮唤起，与 Ctrl+K 共用 entry） */
+const globalSearchRef = ref<InstanceType<typeof GlobalSearch> | null>(null)
+
+/** 顶栏搜索按钮点击：唤起全局搜索浮层 */
+function openGlobalSearch() {
+  globalSearchRef.value?.open()
 }
 </script>
 
@@ -59,7 +89,12 @@ function handleMenuCommand(command: string | number | object) {
     <el-container class="main-container">
       <el-aside class="main-left" :width="datas.isCollapse ? '46px' : '226px'">
         <div v-loading="datas.menuLoading" class="menu-container">
-          <el-scrollbar>
+          <div class="sidebar-brand" :class="{ 'is-collapse': datas.isCollapse }">
+            <img v-if="datas.config.webLogo" :src="$api.loadFile(datas.config.webLogo)" alt="Logo" class="sidebar-brand-logo">
+            <img v-else src="@/assets/images/logo.png" alt="Logo" class="sidebar-brand-logo">
+            <span v-if="!datas.isCollapse" class="sidebar-brand-title">{{ datas.config.webName || '简序 · Neat' }}</span>
+          </div>
+          <el-scrollbar class="sidebar-scrollbar">
             <transition name="el-fade-in-linear">
               <TreeMenu :mini="datas.isCollapse" :size="themeStore.size" :data="datas.listData" class="sidebar-nav" />
             </transition>
@@ -77,16 +112,20 @@ function handleMenuCommand(command: string | number | object) {
               </a>
             </div>
             <div class="head-nav-center">
-              <div v-if="!datas.isCollapse || datas.screenWidth > 800" class="logo">
-                <!-- 站点 LOGO：系统设置里配置了用配置的（走文件服务），否则回退本地品牌标 -->
-                <img v-if="datas.config.webLogo" :src="$api.loadFile(datas.config.webLogo)" alt="Logo">
-                <img v-else src="@/assets/images/logo.png" alt="Logo">
-                <span>{{ datas.config.webName || '简序 · Neat' }}</span>
-              </div>
+              <el-breadcrumb v-if="breadcrumbs.length > 0" class="layout-breadcrumb" separator="/">
+                <el-breadcrumb-item v-for="(item, index) in breadcrumbs" :key="`${item.title}-${index}`" :to="item.to">
+                  {{ item.title }}
+                </el-breadcrumb-item>
+              </el-breadcrumb>
             </div>
             <ul class="head-nav-right">
               <li>
                 <LangSwitch style="padding: 0 10px;" />
+              </li>
+              <li>
+                <span class="el-dropdown-link search-trigger" :title="$t('common.globalSearch.placeholder')" @click="openGlobalSearch">
+                  <el-icon class="search-icon"><Search /></el-icon>
+                </span>
               </li>
               <li>
                 <el-dropdown trigger="click" @command="handleSizeChange">
@@ -163,6 +202,10 @@ function handleMenuCommand(command: string | number | object) {
                         <el-icon><Monitor /></el-icon>
                         <span>{{ $t('menu.sessions') }}</span>
                       </el-dropdown-item>
+                      <el-dropdown-item command="lock">
+                        <el-icon><Lock /></el-icon>
+                        <span>{{ $t('account.lock.menu') }}</span>
+                      </el-dropdown-item>
                       <el-dropdown-item divided command="logout">
                         <el-icon><SwitchButton /></el-icon>
                         <span>{{ $t('menu.logout') }}</span>
@@ -174,21 +217,51 @@ function handleMenuCommand(command: string | number | object) {
             </ul>
           </div>
         </el-header>
+        <LayoutTabs
+          :tabs="layoutTabs"
+          :active-key="activeTabKey"
+          @select="navigateToTab"
+          @close="closeTab"
+          @refresh="refreshTab"
+          @close-others="closeOtherTabs"
+          @close-all="closeAllTabs"
+        />
         <el-main class="main-right">
-          <router-view v-cloak :key="routeKey" :config="datas.config" :user="datas.adminInfo" @load-menu="loadMenu" />
+          <div class="layout-marquee">
+            <AnnouncementMarquee :enabled="datas.config.webAnnouncementEnabled" />
+          </div>
+          <router-view v-slot="{ Component, route: currentRoute }">
+            <template v-if="Component">
+              <KeepAlive :include="cacheNames" :max="MAX_KEEP_ALIVE_VIEWS">
+                <component
+                  :is="resolveRouteView(String(currentRoute.name || currentRoute.path))"
+                  v-if="shouldKeepAlive(currentRoute)"
+                  :key="getViewKey(currentRoute)"
+                  :component="Component"
+                  :config="datas.config"
+                  :user="datas.adminInfo"
+                  @load-menu="loadMenu"
+                />
+              </KeepAlive>
+              <component
+                :is="Component"
+                v-if="!shouldKeepAlive(currentRoute)"
+                :key="getPlainViewKey(currentRoute)"
+                :config="datas.config"
+                :user="datas.adminInfo"
+                @load-menu="loadMenu"
+              />
+            </template>
+          </router-view>
         </el-main>
-
-        <!-- 页脚：版权声明 + 备案信息统一收敛于 Footer 组件（固定滚动区外，避免列表页多余滚动条）；版权常驻，备案号有值才显示链接 -->
-        <footer
-          class="app-footer"
-        >
-          <Footer
-            :icp-record="datas.config.webIcpRecord"
-            :gongan-record="datas.config.webGonganRecord"
-          />
-        </footer>
       </el-container>
     </el-container>
+
+    <!-- 锁屏态：全屏覆盖层（非路由，锁定期间页面组件保持挂载；点击菜单直接进入，无二次确认） -->
+    <LockScreen />
+
+    <!-- 全局搜索（Ctrl+K / Cmd+K 唤起或顶栏按钮，纯前端匹配已授权菜单） -->
+    <GlobalSearch ref="globalSearchRef" />
   </div>
 </template>
 
@@ -283,12 +356,14 @@ function handleMenuCommand(command: string | number | object) {
 			right: 0;
 			bottom: 0;
 			left: 0;
+			display: flex;
+			flex-direction: column;
 			width: 100%;
 			overflow: hidden;
 			box-sizing: border-box;
-			padding: 6px 0; /* 首尾菜单项不贴边 */
 			border-right: 1px solid var(--el-border-color-light);
-			.el-scrollbar {
+			.sidebar-scrollbar {
+				flex: 1;
 				height: 100%;
 			}
 			.el-scrollbar__wrap {
@@ -296,9 +371,36 @@ function handleMenuCommand(command: string | number | object) {
 			}
 		}
 	}
+	.sidebar-brand {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		height: 60px;
+		padding: 0 14px;
+		border-bottom: 1px solid var(--el-border-color-light);
+		background: var(--menu-sidebar-bg);
+		&.is-collapse {
+			justify-content: center;
+			padding: 0;
+		}
+	}
+	.sidebar-brand-logo {
+		width: 36px;
+		height: 36px;
+		border-radius: 10px;
+		flex: 0 0 auto;
+	}
+	.sidebar-brand-title {
+		min-width: 0;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+		font-size: 16px;
+		font-weight: 700;
+		color: var(--el-text-color-primary);
+	}
 	.head-nav {
 		display: flex;
-		justify-content: space-between;
 		align-items: center;
 		min-width: 285px;
 		height: 100%; /* Fill header height */
@@ -326,28 +428,18 @@ function handleMenuCommand(command: string | number | object) {
 		}
 		.head-nav-center {
 			flex-grow: 1;
+			min-width: 0;
 			display: flex;
 			align-items: center;
-			justify-content: flex-start; /* Left align */
-			padding-left: 20px;
-			.logo {
-				display: flex;
-				align-items: center;
-				height: 32px;
-				img {
-					height: 100%;
-					margin-right: 10px;
-				}
-				span {
-					font-size: 18px;
-					font-weight: bold;
-					color: var(--el-text-color-primary);
-					white-space: nowrap;
-				}
-			}
+			padding-right: 16px;
 		}
 		.head-nav-right {
 			flex-shrink: 0;
+			display: flex;
+			align-items: center;
+			margin: 0;
+			padding: 0;
+			list-style: none;
 			.theme-trigger {
 				.theme-dot {
 					width: 18px;
@@ -361,10 +453,12 @@ function handleMenuCommand(command: string | number | object) {
 				}
 			}
 			li {
-				float: left;
+				display: flex;
+				align-items: center;
 				h3 {
-					display: inline;
-					line-height: 50px; /* Match new header height */
+					display: inline-flex;
+					align-items: center;
+					height: 50px;
 					color: var(--el-text-color-regular);
 					font-size: 14px;
 					font-weight: 600;
@@ -413,8 +507,32 @@ function handleMenuCommand(command: string | number | object) {
 							height: 20px;
 						}
 					}
+					/* 顶栏搜索按钮（el-icon 包裹，与其他触发器图标同尺寸） */
+					.search-icon {
+						font-size: 20px;
+					}
 				}
 			}
+		}
+	}
+	.layout-breadcrumb {
+		min-width: 0;
+		font-size: 12px;
+		:deep(.el-breadcrumb__item) {
+			display: inline-flex;
+			align-items: center;
+		}
+		:deep(.el-breadcrumb__inner) {
+			color: var(--el-text-color-secondary);
+			font-weight: 400;
+			max-width: 220px;
+			overflow: hidden;
+			text-overflow: ellipsis;
+			white-space: nowrap;
+		}
+		:deep(.el-breadcrumb__item:last-child .el-breadcrumb__inner) {
+			color: var(--el-text-color-primary);
+			font-weight: 600;
 		}
 	}
 	.main-top,.main-top.el-header {
@@ -425,25 +543,24 @@ function handleMenuCommand(command: string | number | object) {
 		z-index: 2;
 	}
 	.main-right {
-		display: block;
+		display: flex;
+		flex-direction: column;
+		min-height: 0;
 		position: relative;
 		padding: 0 !important;
 		overflow: hidden !important;
-		-webkit-overflow-scrolling: touch !important;
-		overflow-y: auto !important;
 	}
-	/* 页脚（备案信息）：位于 el-main 滚动区之外，随内层 el-container 列布局固定底部，不参与内容滚动 */
-	.app-footer {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: center;
-		align-items: center;
-		gap: 2px 16px;
-		padding: 12px 16px;
+	.layout-marquee {
 		flex: 0 0 auto;
-		border-top: 1px solid var(--el-border-color-lighter);
-		background: var(--el-bg-color);
-		font-size: 12px;
-		color: var(--el-text-color-secondary);
+		padding: 8px 16px 6px;
+		background: transparent;
+	}
+	.main-right > :not(.layout-marquee) {
+		flex: 1 1 auto;
+		min-height: 0;
+	}
+	.layout-marquee:empty {
+		display: none;
+		padding: 0;
 	}
 </style>

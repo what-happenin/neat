@@ -7,6 +7,8 @@ import { useEcharts } from '@/composables/useEcharts'
 export interface ChartPieDataItem {
   name: string
   value: number
+  /** 自定义切片颜色（可选）；缺省用统一色板 */
+  color?: string
 }
 
 /** 饼图标题配置 */
@@ -27,6 +29,10 @@ export interface ChartPieProps {
   height?: string
   /** 饼图半径（内径、外径） */
   radius?: string[]
+  /** 标题居中于环形图圆心（KPI 大数字场景）；默认 false（标题置顶） */
+  titleCenter?: boolean
+  /** 隐藏图例（环形图 + 下方文字明细场景）；默认 false 显示 */
+  hideLegend?: boolean
 }
 
 const props = withDefaults(defineProps<ChartPieProps>(), {
@@ -34,6 +40,8 @@ const props = withDefaults(defineProps<ChartPieProps>(), {
   width: '100%',
   height: '320px',
   radius: () => ['40%', '70%'],
+  titleCenter: false,
+  hideLegend: false,
 })
 
 const chartRef = ref<HTMLDivElement | null>(null)
@@ -47,20 +55,33 @@ const { setOption } = useEcharts(chartRef, {
       text: props.title.text,
       subtext: props.title.subtext,
       left: 'center',
+      // KPI 大数字场景：标题竖/横均居中于环形图圆心；否则置顶
+      top: props.titleCenter ? 'middle' : 'auto',
+      itemGap: 4,
+      textStyle: props.titleCenter
+        ? { fontSize: 28, fontWeight: 600, color: '#303133' }
+        : undefined,
+      subtextStyle: props.titleCenter
+        ? { fontSize: 13, color: '#909399' }
+        : undefined,
     },
     tooltip: {
       trigger: 'item',
     },
-    legend: {
-      orient: 'vertical',
-      left: 'left',
-    },
+    legend: props.hideLegend
+      ? undefined
+      : {
+          orient: 'vertical',
+          left: 'left',
+        },
     series: [
       {
         name: props.title.text,
         type: 'pie',
         radius: props.radius,
-        data: props.data,
+        data: props.data.map(item => item.color
+          ? { ...item, itemStyle: { color: item.color } }
+          : item),
         emphasis: {
           itemStyle: {
             shadowBlur: 10,

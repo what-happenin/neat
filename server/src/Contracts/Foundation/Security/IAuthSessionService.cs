@@ -44,6 +44,13 @@ namespace Contracts.Foundation.Security
         Task<List<AuthSessionDto>> GetSessionsAsync(int userId);
 
         /// <summary>
+        /// 查询全部在线会话（管理员视角，跨用户聚合）
+        /// 用于「在线用户监控」：枚举会话缓存的全部用户键，合并 + 过滤已过期 + 按登录时间倒序。
+        /// </summary>
+        /// <returns>全部用户的在线会话列表</returns>
+        Task<List<AuthSessionDto>> GetAllSessionsAsync();
+
+        /// <summary>
         /// 踢出指定会话（单设备下线）
         /// </summary>
         /// <param name="userId">用户ID</param>

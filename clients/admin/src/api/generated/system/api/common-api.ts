@@ -21,12 +21,91 @@ import globalAxios from 'axios';
 import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObject, setBearerAuthToObject, setOAuthToObject, setSearchParams, serializeDataIfNeeded, toPathString, createRequestFunction } from '../common';
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
+// @ts-ignore
+import { DictOptionDto } from '../model';
 /**
  * CommonApi - axios parameter creator
  * @export
  */
 export const CommonApiAxiosParamCreator = function (configuration?: Configuration) {
     return {
+        /**
+         * 
+         * @summary 按多个字典类型码批量取选项列表（逗号分隔，缺省/停用类型不到结果 key）  示例：GET /api/admin/system/common/dict/batch?typeCodes=sys_user_sex,sys_user_status
+         * @param {string} [typeCodes] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCommonDictBatchGet: async (typeCodes?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/common/dict/batch`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+            if (typeCodes !== undefined) {
+                localVarQueryParameter['typeCodes'] = typeCodes;
+            }
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 按字典类型码取选项列表（业务页下拉/标签；仅返回启用数据，按排序升序）  示例：GET /api/admin/system/common/dict/sys_user_sex
+         * @param {string} typeCode 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCommonDictTypeCodeGet: async (typeCode: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'typeCode' is not null or undefined
+            assertParamExists('apiAdminSystemCommonDictTypeCodeGet', 'typeCode', typeCode)
+            const localVarPath = `/api/admin/system/common/dict/{typeCode}`
+                .replace(`{${"typeCode"}}`, encodeURIComponent(String(typeCode)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
         /**
          * 
          * @summary 批量获取枚举
@@ -116,6 +195,32 @@ export const CommonApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary 按多个字典类型码批量取选项列表（逗号分隔，缺省/停用类型不到结果 key）  示例：GET /api/admin/system/common/dict/batch?typeCodes=sys_user_sex,sys_user_status
+         * @param {string} [typeCodes] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemCommonDictBatchGet(typeCodes?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<{ [key: string]: Array<DictOptionDto>; }>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemCommonDictBatchGet(typeCodes, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['CommonApi.apiAdminSystemCommonDictBatchGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 按字典类型码取选项列表（业务页下拉/标签；仅返回启用数据，按排序升序）  示例：GET /api/admin/system/common/dict/sys_user_sex
+         * @param {string} typeCode 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemCommonDictTypeCodeGet(typeCode: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<Array<DictOptionDto>>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemCommonDictTypeCodeGet(typeCode, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['CommonApi.apiAdminSystemCommonDictTypeCodeGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 批量获取枚举
          * @param {string} [names] 逗号分隔的枚举名称
          * @param {*} [options] Override http request option.
@@ -152,6 +257,26 @@ export const CommonApiFactory = function (configuration?: Configuration, basePat
     return {
         /**
          * 
+         * @summary 按多个字典类型码批量取选项列表（逗号分隔，缺省/停用类型不到结果 key）  示例：GET /api/admin/system/common/dict/batch?typeCodes=sys_user_sex,sys_user_status
+         * @param {string} [typeCodes] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCommonDictBatchGet(typeCodes?: string, options?: any): AxiosPromise<{ [key: string]: Array<DictOptionDto>; }> {
+            return localVarFp.apiAdminSystemCommonDictBatchGet(typeCodes, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 按字典类型码取选项列表（业务页下拉/标签；仅返回启用数据，按排序升序）  示例：GET /api/admin/system/common/dict/sys_user_sex
+         * @param {string} typeCode 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCommonDictTypeCodeGet(typeCode: string, options?: any): AxiosPromise<Array<DictOptionDto>> {
+            return localVarFp.apiAdminSystemCommonDictTypeCodeGet(typeCode, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 批量获取枚举
          * @param {string} [names] 逗号分隔的枚举名称
          * @param {*} [options] Override http request option.
@@ -180,6 +305,30 @@ export const CommonApiFactory = function (configuration?: Configuration, basePat
  * @extends {BaseAPI}
  */
 export class CommonApi extends BaseAPI {
+    /**
+     * 
+     * @summary 按多个字典类型码批量取选项列表（逗号分隔，缺省/停用类型不到结果 key）  示例：GET /api/admin/system/common/dict/batch?typeCodes=sys_user_sex,sys_user_status
+     * @param {string} [typeCodes] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CommonApi
+     */
+    public apiAdminSystemCommonDictBatchGet(typeCodes?: string, options?: AxiosRequestConfig) {
+        return CommonApiFp(this.configuration).apiAdminSystemCommonDictBatchGet(typeCodes, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 按字典类型码取选项列表（业务页下拉/标签；仅返回启用数据，按排序升序）  示例：GET /api/admin/system/common/dict/sys_user_sex
+     * @param {string} typeCode 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CommonApi
+     */
+    public apiAdminSystemCommonDictTypeCodeGet(typeCode: string, options?: AxiosRequestConfig) {
+        return CommonApiFp(this.configuration).apiAdminSystemCommonDictTypeCodeGet(typeCode, options).then((request) => request(this.axios, this.basePath));
+    }
+
     /**
      * 
      * @summary 批量获取枚举

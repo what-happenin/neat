@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Core.Constants;
 using Core.Exceptions;
+using Domain.Dtos.Config;
 using Web.Filters;
 
 namespace Web.Areas.Admin.Controllers.System
@@ -20,10 +21,11 @@ namespace Web.Areas.Admin.Controllers.System
         private readonly IConfiguration _configuration = configuration;
 
         /// <summary>
-        /// 备案信息公开接口（免鉴权）：供登录页等未登录页面展示 ICP / 公安备案号。
+        /// 备案信息公开接口（免鉴权）：供登录页等未登录页面展示 ICP / 公安备案号；
+        /// 同时下发主站名与版本号（登录页左上角品牌区展示用）。
         /// </summary>
         /// <remarks>
-        /// [公开接口] 只返回备案展示必需字段，避免把可编辑的整份 SiteBase 配置暴露给匿名访问；
+        /// [公开接口] 只返回备案 + 品牌展示必需字段，避免把可编辑的整份 SiteBase 配置暴露给匿名访问；
         /// 链接目标（工信部 / 公安平台）由前端固定拼接，不随配置下发。
         /// </remarks>
         [HttpGet("footprint")]
@@ -33,6 +35,8 @@ namespace Web.Areas.Admin.Controllers.System
             var config = await _configService.GetAsync<SiteBaseConfig>();
             return Ok(new
             {
+                webName = config.WebName,
+                webVersion = config.WebVersion,
                 icpRecord = config.WebIcpRecord,
                 gonganRecord = config.WebGonganRecord,
                 company = config.WebCompany,
@@ -159,6 +163,47 @@ namespace Web.Areas.Admin.Controllers.System
         {
             await _configService.SaveConfigAsync(config);
             return Ok();
+        }
+
+        /// <summary>
+        /// 获取登录页配置（背景图 / 标语 / 登录方式开关 / 验证码开关）
+        /// </summary>
+        [HttpGet("login-page")]
+        [PermissionAuthorize(Permissions.System.Setting.View)]
+        public async Task<IActionResult> GetLoginPage()
+        {
+            var config = await _configService.GetAsync<LoginPageConfig>();
+            return Ok(config);
+        }
+
+        /// <summary>
+        /// 保存登录页配置
+        /// </summary>
+        /// <remarks>
+        /// login-page 为登录页面配置唯一事实源；第三方总开关由 <c>OAuthController</c> 统一读取，
+        /// 保存时不再单独写旧 OAuthLogin 行（读取侧做兼容回退）。
+        /// </remarks>
+        [HttpPost("login-page")]
+        [PermissionAuthorize(Permissions.System.Setting.Edit)]
+        public async Task<IActionResult> SaveLoginPage([FromBody] LoginPageConfig config)
+        {
+            await _configService.SaveConfigAsync(config);
+            return Ok();
+        }
+
+        /// <summary>
+        /// 登录页公开配置（免鉴权）：仅返回登录页展示必需字段。
+        /// <para>
+        /// [公开接口] 复用 LoginPageConfig 序列化输出（JsonPropertyName 已钉住键名），
+        /// 与带鉴权接口 login-page 同一份契约，避免匿名类型手写键导致前后端键名散落失配。
+        /// </para>
+        /// </summary>
+        [HttpGet("login-page-public")]
+        [AllowAnonymous]
+        public async Task<IActionResult> GetLoginPagePublic()
+        {
+            var config = await _configService.GetAsync<LoginPageConfig>();
+            return Ok(config);
         }
     }
 }

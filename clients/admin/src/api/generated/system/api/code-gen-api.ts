@@ -31,6 +31,192 @@ export const CodeGenApiAxiosParamCreator = function (configuration?: Configurati
     return {
         /**
          * 
+         * @summary 按实体名删除配置
+         * @param {string} entityName 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCodeGenConfigEntityNameDelete: async (entityName: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'entityName' is not null or undefined
+            assertParamExists('apiAdminSystemCodeGenConfigEntityNameDelete', 'entityName', entityName)
+            const localVarPath = `/api/admin/system/code-gen/config/{entityName}`
+                .replace(`{${"entityName"}}`, encodeURIComponent(String(entityName)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'DELETE', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 按实体名获取单条配置
+         * @param {string} entityName 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCodeGenConfigEntityNameGet: async (entityName: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            // verify required parameter 'entityName' is not null or undefined
+            assertParamExists('apiAdminSystemCodeGenConfigEntityNameGet', 'entityName', entityName)
+            const localVarPath = `/api/admin/system/code-gen/config/{entityName}`
+                .replace(`{${"entityName"}}`, encodeURIComponent(String(entityName)));
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 保存/更新配置（upsert：实体名已存在则覆盖，不存在则插入）
+         * @param {CodeGenConfigDto} [codeGenConfigDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCodeGenConfigPut: async (codeGenConfigDto?: CodeGenConfigDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/code-gen/config`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'PUT', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(codeGenConfigDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 获取已保存的实体生成配置列表
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCodeGenConfigsGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/code-gen/configs`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 按当前配置打包下载生成代码（zip，不落盘）
+         * @param {CodeGenConfigDto} [codeGenConfigDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCodeGenDownloadPost: async (codeGenConfigDto?: CodeGenConfigDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/code-gen/download`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(codeGenConfigDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary 获取所有实体列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -65,7 +251,7 @@ export const CodeGenApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
-         * @summary 执行代码生成
+         * @summary 执行代码生成（写文件，需单独的 execute 权限）
          * @param {CodeGenConfigDto} [codeGenConfigDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -103,7 +289,7 @@ export const CodeGenApiAxiosParamCreator = function (configuration?: Configurati
         },
         /**
          * 
-         * @summary 预览代码生成
+         * @summary 预览代码生成（只读：仅拼装内容返回，不写文件）
          * @param {CodeGenConfigDto} [codeGenConfigDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -189,6 +375,70 @@ export const CodeGenApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
+         * @summary 按实体名删除配置
+         * @param {string} entityName 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemCodeGenConfigEntityNameDelete(entityName: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemCodeGenConfigEntityNameDelete(entityName, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['CodeGenApi.apiAdminSystemCodeGenConfigEntityNameDelete']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 按实体名获取单条配置
+         * @param {string} entityName 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemCodeGenConfigEntityNameGet(entityName: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemCodeGenConfigEntityNameGet(entityName, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['CodeGenApi.apiAdminSystemCodeGenConfigEntityNameGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 保存/更新配置（upsert：实体名已存在则覆盖，不存在则插入）
+         * @param {CodeGenConfigDto} [codeGenConfigDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemCodeGenConfigPut(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemCodeGenConfigPut(codeGenConfigDto, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['CodeGenApi.apiAdminSystemCodeGenConfigPut']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 获取已保存的实体生成配置列表
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemCodeGenConfigsGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemCodeGenConfigsGet(options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['CodeGenApi.apiAdminSystemCodeGenConfigsGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 按当前配置打包下载生成代码（zip，不落盘）
+         * @param {CodeGenConfigDto} [codeGenConfigDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemCodeGenDownloadPost(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemCodeGenDownloadPost(codeGenConfigDto, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['CodeGenApi.apiAdminSystemCodeGenDownloadPost']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 获取所有实体列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -201,7 +451,7 @@ export const CodeGenApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 执行代码生成
+         * @summary 执行代码生成（写文件，需单独的 execute 权限）
          * @param {CodeGenConfigDto} [codeGenConfigDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -214,7 +464,7 @@ export const CodeGenApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 预览代码生成
+         * @summary 预览代码生成（只读：仅拼装内容返回，不写文件）
          * @param {CodeGenConfigDto} [codeGenConfigDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -250,6 +500,55 @@ export const CodeGenApiFactory = function (configuration?: Configuration, basePa
     return {
         /**
          * 
+         * @summary 按实体名删除配置
+         * @param {string} entityName 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCodeGenConfigEntityNameDelete(entityName: string, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemCodeGenConfigEntityNameDelete(entityName, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 按实体名获取单条配置
+         * @param {string} entityName 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCodeGenConfigEntityNameGet(entityName: string, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemCodeGenConfigEntityNameGet(entityName, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 保存/更新配置（upsert：实体名已存在则覆盖，不存在则插入）
+         * @param {CodeGenConfigDto} [codeGenConfigDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCodeGenConfigPut(codeGenConfigDto?: CodeGenConfigDto, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemCodeGenConfigPut(codeGenConfigDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 获取已保存的实体生成配置列表
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCodeGenConfigsGet(options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemCodeGenConfigsGet(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 按当前配置打包下载生成代码（zip，不落盘）
+         * @param {CodeGenConfigDto} [codeGenConfigDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemCodeGenDownloadPost(codeGenConfigDto?: CodeGenConfigDto, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemCodeGenDownloadPost(codeGenConfigDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 获取所有实体列表
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -259,7 +558,7 @@ export const CodeGenApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
-         * @summary 执行代码生成
+         * @summary 执行代码生成（写文件，需单独的 execute 权限）
          * @param {CodeGenConfigDto} [codeGenConfigDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -269,7 +568,7 @@ export const CodeGenApiFactory = function (configuration?: Configuration, basePa
         },
         /**
          * 
-         * @summary 预览代码生成
+         * @summary 预览代码生成（只读：仅拼装内容返回，不写文件）
          * @param {CodeGenConfigDto} [codeGenConfigDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -299,6 +598,65 @@ export const CodeGenApiFactory = function (configuration?: Configuration, basePa
 export class CodeGenApi extends BaseAPI {
     /**
      * 
+     * @summary 按实体名删除配置
+     * @param {string} entityName 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CodeGenApi
+     */
+    public apiAdminSystemCodeGenConfigEntityNameDelete(entityName: string, options?: AxiosRequestConfig) {
+        return CodeGenApiFp(this.configuration).apiAdminSystemCodeGenConfigEntityNameDelete(entityName, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 按实体名获取单条配置
+     * @param {string} entityName 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CodeGenApi
+     */
+    public apiAdminSystemCodeGenConfigEntityNameGet(entityName: string, options?: AxiosRequestConfig) {
+        return CodeGenApiFp(this.configuration).apiAdminSystemCodeGenConfigEntityNameGet(entityName, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 保存/更新配置（upsert：实体名已存在则覆盖，不存在则插入）
+     * @param {CodeGenConfigDto} [codeGenConfigDto] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CodeGenApi
+     */
+    public apiAdminSystemCodeGenConfigPut(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig) {
+        return CodeGenApiFp(this.configuration).apiAdminSystemCodeGenConfigPut(codeGenConfigDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 获取已保存的实体生成配置列表
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CodeGenApi
+     */
+    public apiAdminSystemCodeGenConfigsGet(options?: AxiosRequestConfig) {
+        return CodeGenApiFp(this.configuration).apiAdminSystemCodeGenConfigsGet(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 按当前配置打包下载生成代码（zip，不落盘）
+     * @param {CodeGenConfigDto} [codeGenConfigDto] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof CodeGenApi
+     */
+    public apiAdminSystemCodeGenDownloadPost(codeGenConfigDto?: CodeGenConfigDto, options?: AxiosRequestConfig) {
+        return CodeGenApiFp(this.configuration).apiAdminSystemCodeGenDownloadPost(codeGenConfigDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @summary 获取所有实体列表
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -310,7 +668,7 @@ export class CodeGenApi extends BaseAPI {
 
     /**
      * 
-     * @summary 执行代码生成
+     * @summary 执行代码生成（写文件，需单独的 execute 权限）
      * @param {CodeGenConfigDto} [codeGenConfigDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -322,7 +680,7 @@ export class CodeGenApi extends BaseAPI {
 
     /**
      * 
-     * @summary 预览代码生成
+     * @summary 预览代码生成（只读：仅拼装内容返回，不写文件）
      * @param {CodeGenConfigDto} [codeGenConfigDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

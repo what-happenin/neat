@@ -5,12 +5,14 @@ using System.ComponentModel.DataAnnotations.Schema;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.IO;
+using System.IO.Compression;
 using Microsoft.EntityFrameworkCore;
 using Domain.Abstractions.Entities;
 using Domain.Dtos.System;
 using Scriban;
 using Scriban.Runtime;
 using Contracts.Modules.System;
+using DataAccess.Repositories;
 using Core.Exceptions;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Hosting;
@@ -32,6 +34,7 @@ namespace Services.Modules.System
     {
         private readonly IWebHostEnvironment _env;
         private readonly ITextProvider _textProvider;
+        private readonly Repository _repository;
 
         /// <summary>
         /// 审计/系统字段：不进 ReqDto（新增/编辑），不参与表单
@@ -57,10 +60,11 @@ namespace Services.Modules.System
         /// </summary>
         private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
 
-        public CodeGenService(IWebHostEnvironment env, ITextProvider textProvider)
+        public CodeGenService(IWebHostEnvironment env, ITextProvider textProvider, Repository repository)
         {
             _env = env;
             _textProvider = textProvider;
+            _repository = repository;
         }
 
         /// <inheritdoc />
@@ -126,6 +130,42 @@ namespace Services.Modules.System
 
             var files = RenderFiles(table, config, context, write: true);
             _ = files;
+        }
+
+        /// <inheritdoc />
+        public byte[] BuildCodeZip(CodeGenConfigDto config)
+        {
+            var files = Preview(config);
+
+            using var ms = new MemoryStream();
+            using (var archive = new ZipArchive(ms, ZipArchiveMode.Create, leaveOpen: true))
+            {
+                foreach (var file in files)
+                {
+                    // Content 空（理论上除权限文件外均有内容）则跳过，避免空文件误导
+                    if (string.IsNullOrEmpty(file.Content))
+                    {
+                        continue;
+                    }
+
+                    var entry = archive.CreateEntry(NormalizeZipEntryPath(file.FilePath), CompressionLevel.Optimal);
+                    using var writer = new StreamWriter(entry.Open(), Utf8NoBom);
+                    writer.Write(file.Content);
+                }
+            }
+
+            return ms.ToArray();
+        }
+
+        /// <summary>
+        /// 把 GenPreviewDto.FilePath 规范化为 zip 条目路径：
+        /// 常规文件形如 <c>server/src/Domain/Entities/System/Announcement.cs</c>，原样保留仓库相对结构；
+        /// 权限文件是展示文本「xx.cs 或 xx.Gen.cs（待合并片段）」，取第一个路径 token。
+        /// </summary>
+        private static string NormalizeZipEntryPath(string filePath)
+        {
+            var rel = filePath.Split(' ', '\t')[0].Trim();
+            return rel.Replace('\\', '/').TrimStart('/');
         }
 
         // ====================================================================================

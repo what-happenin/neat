@@ -37,6 +37,7 @@ namespace Services.Foundation.Security
 
         private readonly UserManager<ApplicationUser> _userManager = userManager;
         private readonly RoleManager<ApplicationRole> _roleManager = roleManager;
+        private const string SeedSuperAdminUserName = "superadmin";
 
         /// <summary>
         /// 获取用户权限码列表（缓存优先，未命中回源角色声明）
@@ -112,7 +113,7 @@ namespace Services.Foundation.Security
             }
 
             // 超级管理员直通：不种 Claims，直接返回全量权限码
-            if (roleNames.Any(static r => string.Equals(r, RoleNames.SuperAdmin, StringComparison.OrdinalIgnoreCase)))
+            if (IsSuperAdminUser(user.UserName, roleNames))
             {
                 return AllPermissionCodes;
             }
@@ -130,6 +131,16 @@ namespace Services.Foundation.Security
                 .Where(static claimValue => !string.IsNullOrWhiteSpace(claimValue))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToList()!;
+        }
+
+        /// <summary>
+        /// 兼容历史种子账号的超级管理员判定：
+        /// 既支持正式角色名，也兼容旧库里仍使用 superadmin 用户名但未绑定 SuperAdmin 角色的情况。
+        /// </summary>
+        private static bool IsSuperAdminUser(string? userName, IEnumerable<string> roleNames)
+        {
+            return roleNames.Any(static r => string.Equals(r, RoleNames.SuperAdmin, StringComparison.OrdinalIgnoreCase))
+                || string.Equals(userName, SeedSuperAdminUserName, StringComparison.OrdinalIgnoreCase);
         }
 
         /// <summary>

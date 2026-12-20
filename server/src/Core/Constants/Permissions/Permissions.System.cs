@@ -36,6 +36,14 @@ namespace Core.Constants
                 public const string Delete = "system:file:delete";
             }
 
+            public static class Dict
+            {
+                public const string View = "system:dict:view";
+                public const string Add = "system:dict:add";
+                public const string Edit = "system:dict:edit";
+                public const string Delete = "system:dict:delete";
+            }
+
             public static class DevTool
             {
                 public const string View = "system:devtool:view";
@@ -53,6 +61,21 @@ namespace Core.Constants
             {
                 public const string View = "system:setting:view";
                 public const string Edit = "system:setting:edit";
+            }
+
+            public static class Monitor
+            {
+                public const string View = "system:monitor:view";
+
+                /// <summary>
+                /// 缓存键管理（危险操作：单删 / 批量删 / 清空匹配）。
+                /// </summary>
+                public const string Cache = "system:monitor:cache";
+
+                /// <summary>
+                /// 在线用户强退（危险操作，与查看分离）
+                /// </summary>
+                public const string OnlineKick = "system:monitor:online:kick";
             }
         }
     }

@@ -43,6 +43,11 @@ namespace Contracts.Foundation.Config
         Task<bool> UpdatePasswordAsync(PasswordDto modelDto);
 
         /// <summary>
+        /// 验证当前登录用户密码（只校验不改；用于锁屏解锁等场景，错误抛 ResponseException）
+        /// </summary>
+        Task VerifyPasswordAsync(string password);
+
+        /// <summary>
         /// 判断手机号是否已被注册
         /// </summary>
         Task<bool> ExistsByPhoneAsync(string phone);

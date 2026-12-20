@@ -1,9 +1,10 @@
 import type { EChartsOption } from 'echarts'
 import type { Ref } from 'vue'
-import { BarChart, HeatmapChart, LineChart, PieChart, RadarChart } from 'echarts/charts'
+import { BarChart, HeatmapChart, LineChart, MapChart, PieChart, RadarChart } from 'echarts/charts'
 import {
   CalendarComponent,
   DataZoomComponent,
+  GeoComponent,
   GraphicComponent,
   GridComponent,
   LegendComponent,
@@ -14,24 +15,26 @@ import {
 } from 'echarts/components'
 import * as echarts from 'echarts/core'
 import { CanvasRenderer } from 'echarts/renderers'
-import { nextTick, onMounted, onUnmounted, shallowRef } from 'vue'
+import { nextTick, onMounted, onUnmounted, shallowRef, watch } from 'vue'
 
 // 按需注册项目用到的图表/组件/渲染器（避免整包引入 echarts，显著缩小 chunk）
 echarts.use([
-  BarChart, 
-HeatmapChart, 
-LineChart, 
-PieChart, 
-RadarChart,
-  CalendarComponent, 
-DataZoomComponent, 
-GraphicComponent,
-  GridComponent, 
-LegendComponent, 
-RadarComponent, 
-TitleComponent, 
-TooltipComponent, 
-VisualMapComponent,
+  BarChart,
+  HeatmapChart,
+  LineChart,
+  MapChart,
+  PieChart,
+  RadarChart,
+  CalendarComponent,
+  DataZoomComponent,
+  GeoComponent,
+  GraphicComponent,
+  GridComponent,
+  LegendComponent,
+  RadarComponent,
+  TitleComponent,
+  TooltipComponent,
+  VisualMapComponent,
   CanvasRenderer,
 ])
 
@@ -53,6 +56,16 @@ VisualMapComponent,
 export function useEcharts(chartRef: Ref<HTMLDivElement | null>, options: { buildOption: () => EChartsOption }) {
   const instance = shallowRef<echarts.ECharts | null>(null)
   let resizeObserver: ResizeObserver | null = null
+  let resizeFrame = 0
+
+  function resizeChart(chart: echarts.ECharts): void {
+    const el = chartRef.value
+    if (!el || el.clientWidth <= 0 || el.clientHeight <= 0) {
+      return
+    }
+
+    chart.resize()
+  }
 
   /** 重绘图表：无参走 buildOption，或直接传入 option 覆盖 */
   function setOption(option?: EChartsOption): void {
@@ -62,11 +75,9 @@ export function useEcharts(chartRef: Ref<HTMLDivElement | null>, options: { buil
     chart.setOption(option ?? options.buildOption())
   }
 
-  onMounted(async () => {
-    // 模板 ref 需在挂载 + nextTick 后才存在（容器尺寸也已就绪）
-    await nextTick()
+  function initChart() {
     const el = chartRef.value
-    if (!el)
+    if (!el || instance.value)
       return
 
     const chart = echarts.init(el)
@@ -74,15 +85,31 @@ export function useEcharts(chartRef: Ref<HTMLDivElement | null>, options: { buil
     setOption()
 
     // 容器为 flex 布局，真实高度要等布局完成后才确定；用 ResizeObserver 同步
-    // （侧边栏折叠、窗口缩放都会触发 resize，避免图表初始化时被压扁）
-    resizeObserver = new ResizeObserver(() => chart.resize())
+    resizeObserver = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeFrame)
+      resizeFrame = requestAnimationFrame(() => resizeChart(chart))
+    })
     resizeObserver.observe(el)
+  }
+
+  onMounted(() => {
+    // 模板 ref 需在挂载后才存在
+    nextTick(() => initChart())
+  })
+
+  // 兼容 v-if：如果容器延迟渲染（如 available 变为 true），需重新初始化
+  watch(chartRef, (newEl) => {
+    if (newEl && !instance.value) {
+      nextTick(() => initChart())
+    }
   })
 
   onUnmounted(() => {
     // 卸载必须清理：Observer 断开 + 实例 dispose，否则内存泄漏
     resizeObserver?.disconnect()
     resizeObserver = null
+    cancelAnimationFrame(resizeFrame)
+    resizeFrame = 0
     instance.value?.dispose()
     instance.value = null
   })

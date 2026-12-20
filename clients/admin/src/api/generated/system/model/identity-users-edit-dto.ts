@@ -61,6 +61,12 @@ export interface IdentityUsersEditDto {
     'orgId'?: number | null;
     /**
      * 
+     * @type {number}
+     * @memberof IdentityUsersEditDto
+     */
+    'positionId'?: number | null;
+    /**
+     * 
      * @type {UserAccountStatus}
      * @memberof IdentityUsersEditDto
      */

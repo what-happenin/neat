@@ -47,5 +47,6 @@
   "Identity.Role.SelectRecordsToDelete": "请选择要删除的记录",
   "Identity.Role.IdMismatch": "角色ID不匹配",
   "Identity.User.DefaultPasswordNotConfigured": "系统未配置默认密码，请先在「账号设置」中配置",
-  "Identity.User.ResetToDefaultSuccess": "密码已重置为默认密码，该用户下次登录需修改初始密码"
+  "Identity.User.ResetToDefaultSuccess": "密码已重置为默认密码，该用户下次登录需修改初始密码",
+  "Identity.User.PositionNotFound": "选择的岗位不存在或已删除"
 }

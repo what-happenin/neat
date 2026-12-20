@@ -8,6 +8,7 @@ import PageForm from '@/components/layout/PageForm.vue'
 import AccountForm from './setting/AccountForm.vue'
 import AiForm from './setting/AiForm.vue'
 import EmailForm from './setting/EmailForm.vue'
+import LoginForm from './setting/LoginForm.vue'
 import SiteBaseForm from './setting/SiteBaseForm.vue'
 import StorageForm from './setting/StorageForm.vue'
 
@@ -30,6 +31,7 @@ const accountFormRef = ref<InstanceType<typeof AccountForm> | null>(null)
 const emailFormRef = ref<InstanceType<typeof EmailForm> | null>(null)
 const storageFormRef = ref<InstanceType<typeof StorageForm> | null>(null)
 const aiFormRef = ref<InstanceType<typeof AiForm> | null>(null)
+const loginFormRef = ref<InstanceType<typeof LoginForm> | null>(null)
 
 /** 从子表单加载数据：保存前重新拉取，保证"保存的即当前页面值"且多端修改不冲突 */
 async function reloadAll() {
@@ -39,6 +41,7 @@ async function reloadAll() {
     emailFormRef.value?.load(),
     storageFormRef.value?.load(),
     aiFormRef.value?.load(),
+    loginFormRef.value?.load(),
   ].filter(Boolean)
   await Promise.all(loads)
 }
@@ -51,6 +54,7 @@ async function saveCurrentTab() {
     email: emailFormRef.value,
     upload: storageFormRef.value,
     ai: aiFormRef.value,
+    login: loginFormRef.value,
   }[activeTab.value]
 
   if (!form?.save) {
@@ -100,10 +104,15 @@ onMounted(() => {
         <el-tab-pane :label="$t('system.config.tab.ai')" name="ai">
           <AiForm ref="aiFormRef" />
         </el-tab-pane>
+
+        <!-- 登录设置（登录页背景/标语/登录方式开关） -->
+        <el-tab-pane :label="$t('system.config.tab.login')" name="login">
+          <LoginForm ref="loginFormRef" />
+        </el-tab-pane>
       </el-tabs>
 
       <template #footer>
-        <el-button type="primary" @click="saveCurrentTab">
+        <el-button v-permission="'system:setting:edit'" type="primary" @click="saveCurrentTab">
           {{ $t('system.config.confirmSave') }}
         </el-button>
         <el-button plain @click="$nav.back()">

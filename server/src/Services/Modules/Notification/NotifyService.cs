@@ -1,5 +1,7 @@
 using AutoMapper;
 using Contracts.Modules.Notification;
+using Core.Infrastructure.Email;
+using Core.Infrastructure.Sms;
 using Domain.Dtos.Notification;
 using Domain.Enums.Notification;
 
@@ -20,17 +22,23 @@ namespace Services.Modules.Notification
         private readonly IUserMessageService _userMessageService;
         private readonly IAnnouncementService _announcementService;
         private readonly IEnumerable<INotificationChannel> _channels;
+        private readonly ISmsSender _smsSender;
+        private readonly IEmailSender _emailSender;
         private readonly IMapper _mapper;
 
         public NotifyService(
             IUserMessageService userMessageService,
             IAnnouncementService announcementService,
             IEnumerable<INotificationChannel> channels,
+            ISmsSender smsSender,
+            IEmailSender emailSender,
             IMapper mapper)
         {
             _userMessageService = userMessageService;
             _announcementService = announcementService;
             _channels = channels;
+            _smsSender = smsSender;
+            _emailSender = emailSender;
             _mapper = mapper;
         }
 
@@ -77,6 +85,18 @@ namespace Services.Modules.Notification
         public async Task WithdrawAnnouncementAsync(long id)
         {
             await _announcementService.ChangeStatusAsync(id, AnnouncementStatus.Withdrawn);
+        }
+
+        public async Task<string> SendSmsAsync(SmsSenderContext context)
+        {
+            // 统一短信发送契约：转交 ISmsSender（Aliyun / Tencent 提供方由 DI 决定，未配置签名或密钥时由提供方抛明确错误）
+            return await _smsSender.SendAsync(context);
+        }
+
+        public async Task SendEmailAsync(EmailOptions options, string toAddress, string title, string content)
+        {
+            // 统一邮件发送契约：直发指定收件人（验证码等场景），不依赖 UserMessage 落库
+            await _emailSender.SendAsync(options, toAddress, title, content);
         }
     }
 }

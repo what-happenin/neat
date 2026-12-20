@@ -365,6 +365,18 @@ namespace Web.Areas.Admin.Controllers.Identity
         }
 
         /// <summary>
+        /// 验证当前登录用户密码（锁屏解锁用，只校验不改密）
+        /// 示例：POST /api/admin/identity/account/verify-password  Body: {"password":"***"}
+        /// </summary>
+        [HttpPost("/api/admin/identity/account/verify-password")]
+        [Authorize]
+        public async Task<IActionResult> VerifyPassword([FromBody] VerifyPasswordDto dto)
+        {
+            await _currentUserService.VerifyPasswordAsync(dto.Password ?? string.Empty);
+            return NoContent();
+        }
+
+        /// <summary>
         /// 获取当前登录用户个人资料（防 IDOR：不接受 userId 入参）
         /// 示例：GET /api/admin/identity/account/profile
         /// </summary>

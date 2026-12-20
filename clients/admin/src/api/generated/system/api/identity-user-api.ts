@@ -37,6 +37,8 @@ import { PasswordDto } from '../model';
 import { ProfileUpdateDto } from '../model';
 // @ts-ignore
 import { ResetPasswordByEmailDto } from '../model';
+// @ts-ignore
+import { VerifyPasswordDto } from '../model';
 /**
  * IdentityUserApi - axios parameter creator
  * @export
@@ -444,6 +446,44 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
         },
         /**
          * 
+         * @summary 验证当前登录用户密码（锁屏解锁用，只校验不改密）  示例：POST /api/admin/identity/account/verify-password  Body: {\"password\":\"***\"}
+         * @param {VerifyPasswordDto} [verifyPasswordDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountVerifyPasswordPost: async (verifyPasswordDto?: VerifyPasswordDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/identity/account/verify-password`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(verifyPasswordDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary 批量删除记录(级联数据)  示例：/admin/manager?ids=1&ids=2
          * @param {Array<number>} [ids] 
          * @param {*} [options] Override http request option.
@@ -486,6 +526,7 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
          * @summary 导出管理员列表
          * @param {number} [roleId] 
          * @param {number} [orgId] 
+         * @param {number} [positionId] 
          * @param {string} [createTimeStart] 
          * @param {string} [createTimeEnd] 
          * @param {string} [loginTimeStart] 
@@ -500,7 +541,7 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminIdentityIdentityUsersExportGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiAdminIdentityIdentityUsersExportGet: async (roleId?: number, orgId?: number, positionId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/admin/identity/IdentityUsers/export`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -523,6 +564,10 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
 
             if (orgId !== undefined) {
                 localVarQueryParameter['OrgId'] = orgId;
+            }
+
+            if (positionId !== undefined) {
+                localVarQueryParameter['PositionId'] = positionId;
             }
 
             if (createTimeStart !== undefined) {
@@ -593,6 +638,7 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
          * @summary 获取分页列表  示例：/admin/manager?pageSize=10&pageIndex=1
          * @param {number} [roleId] 
          * @param {number} [orgId] 
+         * @param {number} [positionId] 
          * @param {string} [createTimeStart] 
          * @param {string} [createTimeEnd] 
          * @param {string} [loginTimeStart] 
@@ -609,7 +655,7 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminIdentityIdentityUsersGet: async (roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+        apiAdminIdentityIdentityUsersGet: async (roleId?: number, orgId?: number, positionId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
             const localVarPath = `/api/admin/identity/IdentityUsers`;
             // use dummy base URL string because the URL constructor only accepts absolute URLs.
             const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
@@ -632,6 +678,10 @@ export const IdentityUserApiAxiosParamCreator = function (configuration?: Config
 
             if (orgId !== undefined) {
                 localVarQueryParameter['OrgId'] = orgId;
+            }
+
+            if (positionId !== undefined) {
+                localVarQueryParameter['PositionId'] = positionId;
             }
 
             if (createTimeStart !== undefined) {
@@ -1345,6 +1395,19 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 验证当前登录用户密码（锁屏解锁用，只校验不改密）  示例：POST /api/admin/identity/account/verify-password  Body: {\"password\":\"***\"}
+         * @param {VerifyPasswordDto} [verifyPasswordDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminIdentityAccountVerifyPasswordPost(verifyPasswordDto?: VerifyPasswordDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityAccountVerifyPasswordPost(verifyPasswordDto, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityAccountVerifyPasswordPost']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 批量删除记录(级联数据)  示例：/admin/manager?ids=1&ids=2
          * @param {Array<number>} [ids] 
          * @param {*} [options] Override http request option.
@@ -1361,6 +1424,7 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
          * @summary 导出管理员列表
          * @param {number} [roleId] 
          * @param {number} [orgId] 
+         * @param {number} [positionId] 
          * @param {string} [createTimeStart] 
          * @param {string} [createTimeEnd] 
          * @param {string} [loginTimeStart] 
@@ -1375,8 +1439,8 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminIdentityIdentityUsersExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityIdentityUsersExportGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, options);
+        async apiAdminIdentityIdentityUsersExportGet(roleId?: number, orgId?: number, positionId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityIdentityUsersExportGet(roleId, orgId, positionId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityIdentityUsersExportGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
@@ -1386,6 +1450,7 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
          * @summary 获取分页列表  示例：/admin/manager?pageSize=10&pageIndex=1
          * @param {number} [roleId] 
          * @param {number} [orgId] 
+         * @param {number} [positionId] 
          * @param {string} [createTimeStart] 
          * @param {string} [createTimeEnd] 
          * @param {string} [loginTimeStart] 
@@ -1402,8 +1467,8 @@ export const IdentityUserApiFp = function(configuration?: Configuration) {
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        async apiAdminIdentityIdentityUsersGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
-            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityIdentityUsersGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
+        async apiAdminIdentityIdentityUsersGet(roleId?: number, orgId?: number, positionId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminIdentityIdentityUsersGet(roleId, orgId, positionId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['IdentityUserApi.apiAdminIdentityIdentityUsersGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
@@ -1686,6 +1751,16 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
         },
         /**
          * 
+         * @summary 验证当前登录用户密码（锁屏解锁用，只校验不改密）  示例：POST /api/admin/identity/account/verify-password  Body: {\"password\":\"***\"}
+         * @param {VerifyPasswordDto} [verifyPasswordDto] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminIdentityAccountVerifyPasswordPost(verifyPasswordDto?: VerifyPasswordDto, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityAccountVerifyPasswordPost(verifyPasswordDto, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 批量删除记录(级联数据)  示例：/admin/manager?ids=1&ids=2
          * @param {Array<number>} [ids] 
          * @param {*} [options] Override http request option.
@@ -1699,6 +1774,7 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
          * @summary 导出管理员列表
          * @param {number} [roleId] 
          * @param {number} [orgId] 
+         * @param {number} [positionId] 
          * @param {string} [createTimeStart] 
          * @param {string} [createTimeEnd] 
          * @param {string} [loginTimeStart] 
@@ -1713,14 +1789,15 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminIdentityIdentityUsersExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminIdentityIdentityUsersExportGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
+        apiAdminIdentityIdentityUsersExportGet(roleId?: number, orgId?: number, positionId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityIdentityUsersExportGet(roleId, orgId, positionId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, options).then((request) => request(axios, basePath));
         },
         /**
          * 
          * @summary 获取分页列表  示例：/admin/manager?pageSize=10&pageIndex=1
          * @param {number} [roleId] 
          * @param {number} [orgId] 
+         * @param {number} [positionId] 
          * @param {string} [createTimeStart] 
          * @param {string} [createTimeEnd] 
          * @param {string} [loginTimeStart] 
@@ -1737,8 +1814,8 @@ export const IdentityUserApiFactory = function (configuration?: Configuration, b
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
          */
-        apiAdminIdentityIdentityUsersGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
-            return localVarFp.apiAdminIdentityIdentityUsersGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
+        apiAdminIdentityIdentityUsersGet(roleId?: number, orgId?: number, positionId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminIdentityIdentityUsersGet(roleId, orgId, positionId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -2002,6 +2079,18 @@ export class IdentityUserApi extends BaseAPI {
 
     /**
      * 
+     * @summary 验证当前登录用户密码（锁屏解锁用，只校验不改密）  示例：POST /api/admin/identity/account/verify-password  Body: {\"password\":\"***\"}
+     * @param {VerifyPasswordDto} [verifyPasswordDto] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof IdentityUserApi
+     */
+    public apiAdminIdentityAccountVerifyPasswordPost(verifyPasswordDto?: VerifyPasswordDto, options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityAccountVerifyPasswordPost(verifyPasswordDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @summary 批量删除记录(级联数据)  示例：/admin/manager?ids=1&ids=2
      * @param {Array<number>} [ids] 
      * @param {*} [options] Override http request option.
@@ -2017,6 +2106,7 @@ export class IdentityUserApi extends BaseAPI {
      * @summary 导出管理员列表
      * @param {number} [roleId] 
      * @param {number} [orgId] 
+     * @param {number} [positionId] 
      * @param {string} [createTimeStart] 
      * @param {string} [createTimeEnd] 
      * @param {string} [loginTimeStart] 
@@ -2032,8 +2122,8 @@ export class IdentityUserApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof IdentityUserApi
      */
-    public apiAdminIdentityIdentityUsersExportGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
-        return IdentityUserApiFp(this.configuration).apiAdminIdentityIdentityUsersExportGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminIdentityIdentityUsersExportGet(roleId?: number, orgId?: number, positionId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityIdentityUsersExportGet(roleId, orgId, positionId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**
@@ -2041,6 +2131,7 @@ export class IdentityUserApi extends BaseAPI {
      * @summary 获取分页列表  示例：/admin/manager?pageSize=10&pageIndex=1
      * @param {number} [roleId] 
      * @param {number} [orgId] 
+     * @param {number} [positionId] 
      * @param {string} [createTimeStart] 
      * @param {string} [createTimeEnd] 
      * @param {string} [loginTimeStart] 
@@ -2058,8 +2149,8 @@ export class IdentityUserApi extends BaseAPI {
      * @throws {RequiredError}
      * @memberof IdentityUserApi
      */
-    public apiAdminIdentityIdentityUsersGet(roleId?: number, orgId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
-        return IdentityUserApiFp(this.configuration).apiAdminIdentityIdentityUsersGet(roleId, orgId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
+    public apiAdminIdentityIdentityUsersGet(roleId?: number, orgId?: number, positionId?: number, createTimeStart?: string, createTimeEnd?: string, loginTimeStart?: string, loginTimeEnd?: string, isLocked?: boolean, limit?: number, keyword?: string, status?: number, orderBy?: string, fields?: string, format?: string, pageIndex?: number, pageSize?: number, options?: AxiosRequestConfig) {
+        return IdentityUserApiFp(this.configuration).apiAdminIdentityIdentityUsersGet(roleId, orgId, positionId, createTimeStart, createTimeEnd, loginTimeStart, loginTimeEnd, isLocked, limit, keyword, status, orderBy, fields, format, pageIndex, pageSize, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

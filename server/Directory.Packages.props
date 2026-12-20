@@ -105,6 +105,8 @@
     <PackageVersion Include="SkiaSharp" Version="3.119.4" />
     <!-- Linux 运行时原生依赖：静态链接版，免系统字体库 -->
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
+    <!-- 滑块行为验证码（开源 MIT）：贴图生成/缺口定位/轨迹判定交给成熟库，不自研算法（见 1213-滑块验证码功能开发） -->
+    <PackageVersion Include="Lazy.SlideCaptcha.Core" Version="2.0.1" />
   </ItemGroup>
   <ItemGroup Label="邮件 / 短信 / 云服务 SDK（src/Core）">
     <PackageVersion Include="AlibabaCloud.SDK.Dypnsapi20170525" Version="2.0.0" />
@@ -134,6 +136,8 @@
     <PackageVersion Include="StackExchange.Redis" Version="2.7.33" />
     <!-- 全局唯一 ID 生成（Snowflake 封装） -->
     <PackageVersion Include="IdGen" Version="3.0.7" />
+    <!-- 离线 IP 归属查询（OnlineUserMonitor 地图/位置列；ip2region_v4.xdb 数据文件自行引入，无联网依赖） -->
+    <PackageVersion Include="IP2Region.Net" Version="3.0.2" />
   </ItemGroup>
   <ItemGroup Label="事件总线 RabbitMQ（src/Core）">
     <!-- RabbitMQ.Client 6.x：同步 API，轻量，贴合本项目手写 InMemoryEventBus 的风格；

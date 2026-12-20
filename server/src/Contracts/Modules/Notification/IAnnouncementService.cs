@@ -23,6 +23,11 @@ namespace Contracts.Modules.Notification
         Task<PaginationList<AnnouncementDto>> GetPageAsync(PageParameter pageParam, AnnouncementParameter searchParam);
 
         /// <summary>
+        /// 获取当前登录用户可见的跑马灯公告
+        /// </summary>
+        Task<IEnumerable<AnnouncementMarqueeDto>> GetMarqueeAsync(int top = 5);
+
+        /// <summary>
         /// 新增公告
         /// </summary>
         Task<Announcement> AddAsync(AnnouncementReqDto reqDto);

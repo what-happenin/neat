@@ -294,10 +294,10 @@ onMounted(() => {
       >
         <!-- 工具栏 -->
         <template #toolbar-right>
-          <el-button type="primary" icon="Plus" @click="openAdd">
+          <el-button v-permission="'notification:announcement:add'" type="primary" icon="Plus" @click="openAdd">
             {{ $t('common.add') }}
           </el-button>
-          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+          <el-button v-permission="'notification:announcement:delete'" type="danger" plain icon="Delete" @click="deleteCheckAll">
             {{ $t('common.delete') }}
           </el-button>
         </template>
@@ -328,6 +328,7 @@ onMounted(() => {
           <template #default="scope">
             <el-tooltip v-if="scope.row.status !== 1" :content="$t('notification.announcement.tips.publishTip')" placement="top">
               <el-button
+                v-permission="'notification:announcement:add'"
                 size="small"
                 type="primary"
                 plain
@@ -339,6 +340,7 @@ onMounted(() => {
             </el-tooltip>
             <el-tooltip v-else :content="$t('notification.announcement.tips.withdrawTip')" placement="top">
               <el-button
+                v-permission="'notification:announcement:edit'"
                 size="small"
                 type="warning"
                 plain
@@ -348,8 +350,9 @@ onMounted(() => {
                 {{ $t('notification.announcement.withdraw') }}
               </el-button>
             </el-tooltip>
-            <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
+            <el-button v-permission="'notification:announcement:edit'" size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
             <el-button
+              v-permission="'notification:announcement:delete'"
               size="small"
               type="danger"
               plain

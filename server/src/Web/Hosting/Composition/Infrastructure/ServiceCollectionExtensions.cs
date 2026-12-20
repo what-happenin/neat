@@ -2,6 +2,7 @@ using Contracts.Modules.Auth;
 using Contracts.Modules.Notification;
 using Contracts.Modules.OAuth;
 using Core.Infrastructure.Security.Context;
+using Core.Infrastructure.Sms;
 using DataAccess.Repositories;
 using Services.Foundation.Security;
 using System.Reflection;
@@ -75,6 +76,10 @@ namespace Web.Hosting.Composition
             // 7. 显式注册密码复杂度校验器
             // 类名不以 "Service" 结尾，不参与上面的反射批量注册（保留策略对象的独立命名）
             services.AddTransient<IPasswordComplexityValidator, PasswordComplexityValidator>();
+
+            // 8. 显式注册短信发送器（统一通知契约 SendSmsAsync 的底层提供方；
+            //    类名不以 "Service" 结尾，不参与反射批量注册）
+            services.AddTransient<ISmsSender, AliyunSmsSender>();
         }
     }
 }

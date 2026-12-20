@@ -425,8 +425,15 @@ watch(() => props.id, async () => {
         <el-table-column :label="$t('jobs.item.finishedTime')" prop="finishedTime" width="170" />
         <el-table-column fixed="right" :label="$t('jobs.item.operation')" width="140">
           <template #default="scope">
-            <el-button size="small" icon="Edit" @click="openEditItem(scope.row)" />
-            <el-button size="small" plain type="danger" icon="Delete" @click="deleteItem(scope.row)" />
+            <el-button v-permission="'system:job:edit'" size="small" icon="Edit" @click="openEditItem(scope.row)" />
+            <el-button
+              v-permission="'system:job:delete'"
+              size="small"
+              plain
+              type="danger"
+              icon="Delete"
+              @click="deleteItem(scope.row)"
+            />
           </template>
         </el-table-column>
       </ProTable>

@@ -20,6 +20,7 @@ export default {
   error: '操作失败',
   createdTime: '创建时间',
   index: '序号',
+  copyrightSuffix: '版权所有',
 
   selectAll: '全选',
   unselectAll: '取消全选',
@@ -42,6 +43,15 @@ export default {
   tabs: {
     info: '基本信息',
   },
+  layoutTabs: {
+    ariaLabel: '页面标签',
+    scrollLeft: '向左滚动标签',
+    scrollRight: '向右滚动标签',
+    refresh: '刷新',
+    closeCurrent: '关闭当前',
+    closeOthers: '关闭其他',
+    closeAll: '关闭全部',
+  },
   validate: {
     passwordComplexity: '8位以上，包含大小写字母、数字及特殊符号',
     passwordMedium: '密码长度不少于8位，且需包含字母和数字',
@@ -60,5 +70,12 @@ export default {
     register: '管理员注册',
     forgotPassword: '找回密码',
     forcePassword: '强制修改密码',
+  },
+  globalSearch: {
+    placeholder: '搜索菜单、路径（Ctrl+K）',
+    empty: '未找到匹配的菜单',
+    navigate: '选择',
+    confirm: '打开',
+    shortcut: '唤起搜索',
   },
 }

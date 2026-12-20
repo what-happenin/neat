@@ -7,6 +7,7 @@ using Core.Exceptions;
 using Core.Extensions;
 using Core.Infrastructure.Security.Crypto;
 using Core.Infrastructure.Serialization;
+using Domain.Dtos.Config;
 using Domain.Dtos.Login;
 using Domain.Entities.OAuth;
 using Domain.Enums.System;
@@ -200,18 +201,29 @@ namespace Web.Areas.Auth.Controllers
         }
 
         /// <summary>
-        /// 登录页第三方登录总开关（系统设置，默认关闭）
+        /// 登录页第三方登录总开关（默认关闭）
+        /// <para>
+        /// 唯一事实源为「登录设置」LoginPage 配置的 OAuthEnabled；
+        /// 兼容回退：若该行不存在（老库只写了 OAuthLogin），则按旧 OAuthLogin.LoginPageEnabled 判断。
+        /// </para>
         /// </summary>
         private async Task<bool> IsLoginPageEnabledAsync()
         {
+            var loginPage = await _configService.QueryByTypeAsync(ConfigType.LoginPage);
+            if (loginPage != null && !string.IsNullOrWhiteSpace(loginPage.JsonData))
+            {
+                var data = loginPage.JsonData!.DeserializeJson<LoginPageConfig>();
+                return data?.OAuthEnabled ?? false;
+            }
+
             var config = await _configService.QueryByTypeAsync(ConfigType.OAuthLogin);
             if (string.IsNullOrWhiteSpace(config?.JsonData))
             {
                 return false;
             }
 
-            var data = config!.JsonData!.DeserializeJson<OAuthLoginPageConfig>();
-            return data?.LoginPageEnabled ?? false;
+            var legacy = config!.JsonData!.DeserializeJson<OAuthLoginPageConfig>();
+            return legacy?.LoginPageEnabled ?? false;
         }
 
         /// <summary>

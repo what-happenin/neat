@@ -18,6 +18,11 @@ namespace Domain.Dtos.Identity
         public long? OrgId { get; set; }
 
         /// <summary>
+        /// 主归属岗位ID
+        /// </summary>
+        public long? PositionId { get; set; }
+
+        /// <summary>
         /// 创建时间起
         /// </summary>
         public DateTime? CreateTimeStart { get; set; }

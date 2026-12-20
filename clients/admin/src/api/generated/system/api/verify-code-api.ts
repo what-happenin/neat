@@ -22,6 +22,8 @@ import { DUMMY_BASE_URL, assertParamExists, setApiKeyToObject, setBasicAuthToObj
 // @ts-ignore
 import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, operationServerMap } from '../base';
 // @ts-ignore
+import { SlideCheckRequest } from '../model';
+// @ts-ignore
 import { VerifyCode } from '../model';
 /**
  * VerifyCodeApi - axios parameter creator
@@ -187,6 +189,78 @@ export const VerifyCodeApiAxiosParamCreator = function (configuration?: Configur
                 options: localVarRequestOptions,
             };
         },
+        /**
+         * 安全口径对齐现有图形验证码：StrictPolicy 限流（20 次/分钟）+ 同客户端连续失败 5 次锁定 15 分钟。  库本身\"校验即删\"保证题面一次性，本接口的失败计数防\"换题狂试\"。
+         * @summary 校验滑块验证码轨迹；通过后签发一次性登录令牌（120 秒，验后即删防重放）  示例：POST /verify-codes/slide/check  body: { id, ...slideTrack }
+         * @param {SlideCheckRequest} [slideCheckRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemVerifyCodesSlideCheckPost: async (slideCheckRequest?: SlideCheckRequest, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/verify-codes/slide/check`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(slideCheckRequest, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 生成滑块验证码题面（开源 LazySlideCaptcha）  示例：GET /verify-codes/slide
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemVerifyCodesSlideGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/verify-codes/slide`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
     }
 };
 
@@ -250,6 +324,31 @@ export const VerifyCodeApiFp = function(configuration?: Configuration) {
             const operationBasePath = operationServerMap['VerifyCodeApi.apiAdminSystemVerifyCodesPost']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
+        /**
+         * 安全口径对齐现有图形验证码：StrictPolicy 限流（20 次/分钟）+ 同客户端连续失败 5 次锁定 15 分钟。  库本身\"校验即删\"保证题面一次性，本接口的失败计数防\"换题狂试\"。
+         * @summary 校验滑块验证码轨迹；通过后签发一次性登录令牌（120 秒，验后即删防重放）  示例：POST /verify-codes/slide/check  body: { id, ...slideTrack }
+         * @param {SlideCheckRequest} [slideCheckRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemVerifyCodesSlideCheckPost(slideCheckRequest?: SlideCheckRequest, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemVerifyCodesSlideCheckPost(slideCheckRequest, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['VerifyCodeApi.apiAdminSystemVerifyCodesSlideCheckPost']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 生成滑块验证码题面（开源 LazySlideCaptcha）  示例：GET /verify-codes/slide
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemVerifyCodesSlideGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemVerifyCodesSlideGet(options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['VerifyCodeApi.apiAdminSystemVerifyCodesSlideGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
     }
 };
 
@@ -300,6 +399,25 @@ export const VerifyCodeApiFactory = function (configuration?: Configuration, bas
          */
         apiAdminSystemVerifyCodesPost(verifyCode?: VerifyCode, options?: any): AxiosPromise<void> {
             return localVarFp.apiAdminSystemVerifyCodesPost(verifyCode, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 安全口径对齐现有图形验证码：StrictPolicy 限流（20 次/分钟）+ 同客户端连续失败 5 次锁定 15 分钟。  库本身\"校验即删\"保证题面一次性，本接口的失败计数防\"换题狂试\"。
+         * @summary 校验滑块验证码轨迹；通过后签发一次性登录令牌（120 秒，验后即删防重放）  示例：POST /verify-codes/slide/check  body: { id, ...slideTrack }
+         * @param {SlideCheckRequest} [slideCheckRequest] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemVerifyCodesSlideCheckPost(slideCheckRequest?: SlideCheckRequest, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemVerifyCodesSlideCheckPost(slideCheckRequest, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 生成滑块验证码题面（开源 LazySlideCaptcha）  示例：GET /verify-codes/slide
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemVerifyCodesSlideGet(options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemVerifyCodesSlideGet(options).then((request) => request(axios, basePath));
         },
     };
 };
@@ -358,6 +476,29 @@ export class VerifyCodeApi extends BaseAPI {
      */
     public apiAdminSystemVerifyCodesPost(verifyCode?: VerifyCode, options?: AxiosRequestConfig) {
         return VerifyCodeApiFp(this.configuration).apiAdminSystemVerifyCodesPost(verifyCode, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 安全口径对齐现有图形验证码：StrictPolicy 限流（20 次/分钟）+ 同客户端连续失败 5 次锁定 15 分钟。  库本身\"校验即删\"保证题面一次性，本接口的失败计数防\"换题狂试\"。
+     * @summary 校验滑块验证码轨迹；通过后签发一次性登录令牌（120 秒，验后即删防重放）  示例：POST /verify-codes/slide/check  body: { id, ...slideTrack }
+     * @param {SlideCheckRequest} [slideCheckRequest] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof VerifyCodeApi
+     */
+    public apiAdminSystemVerifyCodesSlideCheckPost(slideCheckRequest?: SlideCheckRequest, options?: AxiosRequestConfig) {
+        return VerifyCodeApiFp(this.configuration).apiAdminSystemVerifyCodesSlideCheckPost(slideCheckRequest, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 生成滑块验证码题面（开源 LazySlideCaptcha）  示例：GET /verify-codes/slide
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof VerifyCodeApi
+     */
+    public apiAdminSystemVerifyCodesSlideGet(options?: AxiosRequestConfig) {
+        return VerifyCodeApiFp(this.configuration).apiAdminSystemVerifyCodesSlideGet(options).then((request) => request(this.axios, this.basePath));
     }
 }
 

@@ -423,7 +423,7 @@ onMounted(() => {
       </el-form>
 
       <template #footer>
-        <el-button type="primary" :loading="datas.loading" :disabled="isSuperAdminRole" @click="submitForm">
+        <el-button v-permission="'identity:role:auth'" type="primary" :loading="datas.loading" :disabled="isSuperAdminRole" @click="submitForm">
           {{ $t('common.save') }}
         </el-button>
         <el-button plain @click="$nav.back()">

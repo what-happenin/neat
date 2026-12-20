@@ -74,6 +74,44 @@ export const AiApiAxiosParamCreator = function (configuration?: Configuration) {
             };
         },
         /**
+         * 标记 [NoResponseAudit]：跳过全局审计的响应体捕获（否则 Body 被换成 MemoryStream，  整个流会被缓冲到结束才写出，前端就看不到逐字效果）。
+         * @summary AI 对话（流式 SSE）：事件头为 reasoning / content / done / error
+         * @param {AiChatRequestDto} [aiChatRequestDto] 消息历史（最后一条为当前输入）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminAiChatStreamPost: async (aiChatRequestDto?: AiChatRequestDto, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/ai/chat/stream`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(aiChatRequestDto, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
          * 
          * @summary AI 文生图（服务端任务式轮询）
          * @param {AiImageRequestDto} [aiImageRequestDto] 图片描述与尺寸
@@ -135,6 +173,19 @@ export const AiApiFp = function(configuration?: Configuration) {
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
         /**
+         * 标记 [NoResponseAudit]：跳过全局审计的响应体捕获（否则 Body 被换成 MemoryStream，  整个流会被缓冲到结束才写出，前端就看不到逐字效果）。
+         * @summary AI 对话（流式 SSE）：事件头为 reasoning / content / done / error
+         * @param {AiChatRequestDto} [aiChatRequestDto] 消息历史（最后一条为当前输入）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminAiChatStreamPost(aiChatRequestDto?: AiChatRequestDto, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminAiChatStreamPost(aiChatRequestDto, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['AiApi.apiAdminAiChatStreamPost']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
          * 
          * @summary AI 文生图（服务端任务式轮询）
          * @param {AiImageRequestDto} [aiImageRequestDto] 图片描述与尺寸
@@ -168,6 +219,16 @@ export const AiApiFactory = function (configuration?: Configuration, basePath?: 
             return localVarFp.apiAdminAiChatPost(aiChatRequestDto, options).then((request) => request(axios, basePath));
         },
         /**
+         * 标记 [NoResponseAudit]：跳过全局审计的响应体捕获（否则 Body 被换成 MemoryStream，  整个流会被缓冲到结束才写出，前端就看不到逐字效果）。
+         * @summary AI 对话（流式 SSE）：事件头为 reasoning / content / done / error
+         * @param {AiChatRequestDto} [aiChatRequestDto] 消息历史（最后一条为当前输入）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminAiChatStreamPost(aiChatRequestDto?: AiChatRequestDto, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminAiChatStreamPost(aiChatRequestDto, options).then((request) => request(axios, basePath));
+        },
+        /**
          * 
          * @summary AI 文生图（服务端任务式轮询）
          * @param {AiImageRequestDto} [aiImageRequestDto] 图片描述与尺寸
@@ -197,6 +258,18 @@ export class AiApi extends BaseAPI {
      */
     public apiAdminAiChatPost(aiChatRequestDto?: AiChatRequestDto, options?: AxiosRequestConfig) {
         return AiApiFp(this.configuration).apiAdminAiChatPost(aiChatRequestDto, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 标记 [NoResponseAudit]：跳过全局审计的响应体捕获（否则 Body 被换成 MemoryStream，  整个流会被缓冲到结束才写出，前端就看不到逐字效果）。
+     * @summary AI 对话（流式 SSE）：事件头为 reasoning / content / done / error
+     * @param {AiChatRequestDto} [aiChatRequestDto] 消息历史（最后一条为当前输入）
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof AiApi
+     */
+    public apiAdminAiChatStreamPost(aiChatRequestDto?: AiChatRequestDto, options?: AxiosRequestConfig) {
+        return AiApiFp(this.configuration).apiAdminAiChatStreamPost(aiChatRequestDto, options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

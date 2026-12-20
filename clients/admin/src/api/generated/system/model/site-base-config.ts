@@ -82,6 +82,12 @@ export interface SiteBaseConfig {
     'webIcpRecord'?: string | null;
     /**
      * 
+     * @type {string}
+     * @memberof SiteBaseConfig
+     */
+    'webGonganRecord'?: string | null;
+    /**
+     * 
      * @type {number}
      * @memberof SiteBaseConfig
      */
@@ -92,6 +98,12 @@ export interface SiteBaseConfig {
      * @memberof SiteBaseConfig
      */
     'webCloseReason'?: string | null;
+    /**
+     * 
+     * @type {boolean}
+     * @memberof SiteBaseConfig
+     */
+    'webAnnouncementEnabled'?: boolean;
     /**
      * 
      * @type {string}

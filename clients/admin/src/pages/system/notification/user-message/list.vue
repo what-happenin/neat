@@ -222,6 +222,7 @@ async function searchUsers(keyword: string) {
     const res = await identityUserApi.apiAdminIdentityIdentityUsersGet(
       undefined, // roleId
       undefined, // orgId
+      undefined, // positionId
       undefined, // createTimeStart
       undefined, // createTimeEnd
       undefined, // loginTimeStart
@@ -402,7 +403,7 @@ onMounted(() => {
       >
         <!-- 工具栏 -->
         <template #toolbar-right>
-          <el-button type="primary" icon="Promotion" @click="openSend">
+          <el-button v-permission="'notification:user_message:send'" type="primary" icon="Promotion" @click="openSend">
             {{ $t('notification.userMessage.send') }}
           </el-button>
         </template>
@@ -463,6 +464,7 @@ onMounted(() => {
               @click="markRead(scope.row)"
             />
             <el-button
+              v-permission="'notification:user_message:delete'"
               size="small"
               type="danger"
               plain

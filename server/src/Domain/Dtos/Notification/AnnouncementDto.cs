@@ -53,6 +53,37 @@ namespace Domain.Dtos.Notification
     }
 
     /// <summary>
+    /// 公告跑马灯展示 DTO
+    /// </summary>
+    public class AnnouncementMarqueeDto
+    {
+        /// <summary>
+        /// 主键
+        /// </summary>
+        public long Id { get; set; }
+
+        /// <summary>
+        /// 标题
+        /// </summary>
+        public string Title { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 摘要
+        /// </summary>
+        public string Summary { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 完整正文
+        /// </summary>
+        public string Content { get; set; } = string.Empty;
+
+        /// <summary>
+        /// 发布时间
+        /// </summary>
+        public DateTime? PubTime { get; set; }
+    }
+
+    /// <summary>
     /// 系统公告（新增/修改）DTO
     /// </summary>
     public class AnnouncementReqDto

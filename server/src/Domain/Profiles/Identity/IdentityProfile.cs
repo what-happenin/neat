@@ -20,7 +20,8 @@ namespace Domain.Profiles
                 .ForMember(static dest => dest.Phone, static opt => opt.MapFrom(static src => src.PhoneNumber))
                 .ForMember(static dest => dest.RoleId, static opt => opt.MapFrom(static src => src.UserRoles != null && src.UserRoles.Any() ? src.UserRoles.First().RoleId : 0))
                 .ForMember(static dest => dest.RoleTitle, static opt => opt.MapFrom(static src => (src.UserRoles != null && src.UserRoles.Any() && src.UserRoles.First().Role != null) ? src.UserRoles.First().Role.Title : string.Empty))
-                .ForMember(static dest => dest.OrgName, static opt => opt.MapFrom(static src => src.Org != null ? src.Org.Name : null));
+                .ForMember(static dest => dest.OrgName, static opt => opt.MapFrom(static src => src.Org != null ? src.Org.Name : null))
+                .ForMember(static dest => dest.PositionTitle, static opt => opt.MapFrom(static src => src.Position != null ? src.Position.Name : null));
             CreateMap<ApplicationUser, IdentityUsersEditDto>();
             //用户,将DTO映射到源数据
             CreateMap<IdentityUsersDto, ApplicationUser>();

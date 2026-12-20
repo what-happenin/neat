@@ -45,11 +45,20 @@
     <!-- Hangfire 定时任务组件 -->
     <PackageReference Include="Hangfire.AspNetCore" />
     <PackageReference Include="Hangfire.SqlServer" />
+    <!-- 滑块行为验证码（生成 / 校验端点，服务注册与 ICaptcha 解析在 Web 层） -->
+    <PackageReference Include="Lazy.SlideCaptcha.Core" />
     <PackageReference Include="UAParser" />
   </ItemGroup>
 
   <ItemGroup>
     <None Update="Templates\**\*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- ip2region 离线 IP 库（约 11MB）：随输出目录复制，运行时经 AppContext.BaseDirectory/Data 定位 -->
+    <None Update="Data\**\*">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
   </ItemGroup>
@@ -64,6 +73,10 @@
 
   <ItemGroup>
     <Content Update="wwwroot\watermark.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- 滑块验证码背景图（552×344）：随发布复制，运行时 AddSlideCaptchaModule 校验存在性 -->
+    <Content Update="wwwroot\captcha\**\*.jpg">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
   </ItemGroup>

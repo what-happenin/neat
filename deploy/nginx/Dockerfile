@@ -35,6 +35,9 @@ COPY clients/docs/ ./clients/docs/
 # docs 的 build 前置门禁脚本位于仓库根（package.json 的 build = node ../../scripts/build/check-docs.mjs && vitepress build .），
 # 脚本内以自身位置解析 ../../clients/docs，故需按相同的相对层级拷到镜像内 /app/scripts/build/check-docs.mjs。
 COPY scripts/build/check-docs.mjs ./scripts/build/check-docs.mjs
+# docs build 还调用 check:govern 链路：node ../../scripts/docs/check-links-freshness.mjs（docs 链接新鲜度门禁）。
+# 漏拷会报 Cannot find module '/app/scripts/docs/check-links-freshness.mjs' 导致镜像构建失败（2026-12-12 部署实测踩坑）。
+COPY scripts/docs/check-links-freshness.mjs ./scripts/docs/check-links-freshness.mjs
 
 # 删除 package-lock.json 以避免 registry.npmjs.org 锁定问题
 RUN find . -name "package-lock.json" -delete

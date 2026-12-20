@@ -29,7 +29,7 @@ namespace DataAccess.Seeders.Config
 
             var data = new List<SystemConfig>
             {
-                new() { Id = 1, Type = "SiteBase", JsonData = "{\"WebName\":\"简序 · Neat\",\"WebUrl\":\"https://neatu.cn\",\"WebVersion\":\"NEAT 1.0.0\",\"WebCompany\":\"NEAT\",\"WebAddress\":\"\",\"WebTel\":\"\",\"WebFax\":\"\",\"WebMail\":\"\",\"WebIcpRecord\":\"浙ICP备18047156号-3\",\"WebGonganRecord\":\"浙公网安备33070202666860号\",\"WebStatus\":0,\"WebCloseReason\":\"\",\"SeoTitle\":\"简序 · Neat\",\"SeoKeywords\":\"Neat,管理平台\",\"SeoDescription\":\"简序 Neat 一体化管理平台\"}" },
+                new() { Id = 1, Type = "SiteBase", JsonData = "{\"WebName\":\"简序 · Neat\",\"WebUrl\":\"https://neatu.cn\",\"WebVersion\":\"NEAT 1.0.0\",\"WebCompany\":\"NEAT\",\"WebAddress\":\"\",\"WebTel\":\"\",\"WebFax\":\"\",\"WebMail\":\"\",\"WebIcpRecord\":\"浙ICP备18047156号-3\",\"WebGonganRecord\":\"浙公网安备33070202666860号\",\"WebStatus\":0,\"WebCloseReason\":\"\",\"WebAnnouncementEnabled\":true,\"SeoTitle\":\"简序 · Neat\",\"SeoKeywords\":\"Neat,管理平台\",\"SeoDescription\":\"简序 Neat 一体化管理平台\"}" },
                 new() { Id = 3, Type = "AccountRegister", JsonData = "{\"RegStatus\":0,\"RegVerify\":0,\"RegMsgStatus\":1,\"defaultRole\":\"Member\"}" },
                 // 安全策略（含全局默认密码与强制首次改密开关）：与 SysUserSeeder 基线账号密码保持一致，避免"种子只种账号、忘种配置"
                 new() { Id = 4, Type = "SecurityPolicy", JsonData = "{\"PasswordComplexityLevel\":\"MEDIUM\",\"MaxFailedAttempts\":5,\"LockMinutes\":15,\"MaxSessions\":20,\"DefaultPassword\":\"Qwe!23\",\"EnableForcePasswordChange\":true}" },
@@ -65,6 +65,7 @@ namespace DataAccess.Seeders.Config
         /// </summary>
         private const string DefaultIcpRecord = "浙ICP备18047156号-3";
         private const string DefaultGonganRecord = "浙公网安备33070202666860号";
+        private const bool DefaultWebAnnouncementEnabled = true;
 
         /// <summary>
         /// 字段级补丁：给已有的 SiteBase 配置补 ICP / 公安备案号（**仅在缺失或为空时写**）。
@@ -118,9 +119,24 @@ namespace DataAccess.Seeders.Config
 
             PatchIfEmpty(obj, "WebIcpRecord", DefaultIcpRecord);
             PatchIfEmpty(obj, "WebGonganRecord", DefaultGonganRecord);
+            PatchIfMissingBool(obj, "WebAnnouncementEnabled", DefaultWebAnnouncementEnabled);
 
             row.JsonData = obj.ToJsonString();
             await _context.SaveChangesAsync();
+        }
+
+        /// <summary>
+        /// 布尔字段补丁：仅在缺失时写入默认值，避免覆盖管理员手工设置。
+        /// </summary>
+        private static void PatchIfMissingBool(JsonObject obj, string keyName, bool defaultValue)
+        {
+            var existingKey = FindKey(obj, keyName);
+            if (existingKey != null)
+            {
+                return;
+            }
+
+            obj[keyName[..1].ToLowerInvariant() + keyName[1..]] = defaultValue;
         }
 
         /// <summary>
@@ -167,5 +183,12 @@ namespace DataAccess.Seeders.Config
             row.JsonData = obj.ToJsonString();
             await _context.SaveChangesAsync();
         }
+
+        /// <summary>
+        /// 键名大小写不敏感查找
+        /// </summary>
+        private static string? FindKey(JsonObject obj, string name)
+            => obj.Select(kv => kv.Key)
+                .FirstOrDefault(k => string.Equals(k, name, StringComparison.OrdinalIgnoreCase));
     }
 }

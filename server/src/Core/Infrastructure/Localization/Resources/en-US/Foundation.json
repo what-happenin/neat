@@ -18,6 +18,7 @@
   "Foundation.Auth.UserNotFound": "User does not exist or has been deleted.",
   "Foundation.Auth.TokenCreationFailed": "An error occurred while generating the token.",
   "Foundation.Auth.NotLoggedIn": "You are not logged in or your session has timed out. Please log in and try again.",
+  "Foundation.Auth.PasswordIncorrect": "Incorrect password, please try again.",
   "Foundation.User.OldPasswordIncorrect": "The old password is incorrect, please try again.",
   "Foundation.User.OldPasswordRequired": "Please enter the old password.",
   "Foundation.User.PasswordsMismatch": "The two passwords entered do not match, please try again.",

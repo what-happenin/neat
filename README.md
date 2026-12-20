@@ -96,6 +96,13 @@ cp deploy/example.env .env    # 配置 DB_PASSWORD 等必填项
 
 ---
 
+## 性能与变更日志约定
+
+- **gzip 压缩**：默认启用——生产经 nginx（`deploy/nginx/nginx.conf` 的 `gzip` 段）压缩静态与网关流量，后端（`UseResponseCompression`）作为本地/直连 https 兜底。SSE 实时通道（`text/event-stream`）不在压缩白名单内，流式推送不受影响。
+- **变更日志**：仓库根 [`CHANGELOG.md`](./CHANGELOG.md) 为**对外升级口径入口**（模板快照 + CHANGELOG + 迁移脚本）；文档站 `clients/docs/changes/版本变更日志.md` 为对内完整记录。**发布新版本前须同步更新根 CHANGELOG.md**。
+
+---
+
 ## 提交与合并前自查
 
 提交钩子只会对「暂存的前端文件」跑 ESLint（保证提交足够快），完整校验请手动或交给 CI：

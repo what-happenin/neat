@@ -1,3 +1,6 @@
+using System.ComponentModel;
+using Core.Attributes;
+
 namespace Domain.Enums.System
 {
     /// <summary>
@@ -11,11 +14,46 @@ namespace Domain.Enums.System
     /// </summary>
     public enum JobStatus
     {
+        /// <summary>
+        /// 待处理
+        /// </summary>
+        [Description("待处理")]
+        [EnumMeta(TagType = "info")]
         Pending = 0,
+
+        /// <summary>
+        /// 进行中
+        /// </summary>
+        [Description("进行中")]
+        [EnumMeta(TagType = "primary")]
         Running = 1,
+
+        /// <summary>
+        /// 全部成功
+        /// </summary>
+        [Description("成功")]
+        [EnumMeta(TagType = "success")]
         Succeeded = 2,
+
+        /// <summary>
+        /// 全部失败
+        /// </summary>
+        [Description("失败")]
+        [EnumMeta(TagType = "danger")]
         Failed = 3,
+
+        /// <summary>
+        /// 部分成功
+        /// </summary>
+        [Description("部分成功")]
+        [EnumMeta(TagType = "warning")]
         PartiallySucceeded = 4,
+
+        /// <summary>
+        /// 已取消
+        /// </summary>
+        [Description("已取消")]
+        [EnumMeta(TagType = "warning")]
         Canceled = 5
     }
 
@@ -30,11 +68,46 @@ namespace Domain.Enums.System
     /// </summary>
     public enum JobItemStatus
     {
+        /// <summary>
+        /// 待处理
+        /// </summary>
+        [Description("待处理")]
+        [EnumMeta(TagType = "info")]
         Pending = 0,
+
+        /// <summary>
+        /// 进行中
+        /// </summary>
+        [Description("进行中")]
+        [EnumMeta(TagType = "primary")]
         Running = 1,
+
+        /// <summary>
+        /// 处理成功
+        /// </summary>
+        [Description("成功")]
+        [EnumMeta(TagType = "success")]
         Succeeded = 2,
+
+        /// <summary>
+        /// 处理失败
+        /// </summary>
+        [Description("失败")]
+        [EnumMeta(TagType = "danger")]
         Failed = 3,
+
+        /// <summary>
+        /// 跳过
+        /// </summary>
+        [Description("跳过")]
+        [EnumMeta(TagType = "warning")]
         Skipped = 4,
+
+        /// <summary>
+        /// 已取消
+        /// </summary>
+        [Description("已取消")]
+        [EnumMeta(TagType = "warning")]
         Canceled = 5
     }
 }

@@ -38,5 +38,13 @@ namespace Core.Infrastructure.Cache
         /// </summary>
         /// <param name="pattern">例如：Article:List:*</param>
         Task RemovePatternAsync(string pattern);
+
+        /// <summary>
+        /// 按模式枚举缓存键（用于跨用户/跨模块聚合查询与缓存监控，如在线会话统计）
+        /// 语义为「包含匹配」：返回键名包含 <paramref name="pattern"/> 的全部逻辑键（不含实例前缀）。
+        /// </summary>
+        /// <param name="pattern">例如：v1:auth:sessions:</param>
+        /// <returns>匹配的缓存键列表</returns>
+        Task<IReadOnlyList<string>> GetKeysByPatternAsync(string pattern);
     }
 }

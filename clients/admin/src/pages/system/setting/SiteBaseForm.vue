@@ -27,6 +27,7 @@ const rules: FormRules = {
 
 const model = reactive<Partial<SiteBaseConfigExt>>({
   webStatus: 0,
+  webAnnouncementEnabled: true,
 })
 
 async function load() {
@@ -53,6 +54,7 @@ async function save() {
     webGonganRecord: model.webGonganRecord,
     webStatus: model.webStatus,
     webCloseReason: model.webCloseReason,
+    webAnnouncementEnabled: model.webAnnouncementEnabled,
     seoTitle: model.seoTitle,
     seoKeywords: model.seoKeywords,
     seoDescription: model.seoDescription,
@@ -173,6 +175,19 @@ defineExpose({ load, save })
               </span>
             </template>
             <el-switch v-model="model.webStatus" :active-value="0" :inactive-value="1" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="12">
+          <el-form-item>
+            <template #label>
+              <span class="label-help">
+                <span>{{ $t('system.setting.site.webAnnouncementEnabled') }}</span>
+                <el-tooltip :content="$t('system.setting.site.tips.webAnnouncementEnabled')" placement="top" effect="dark">
+                  <el-icon class="qtip"><QuestionFilled /></el-icon>
+                </el-tooltip>
+              </span>
+            </template>
+            <el-switch v-model="model.webAnnouncementEnabled" />
           </el-form-item>
         </el-col>
         <!-- 大段文本输入独占一行 -->

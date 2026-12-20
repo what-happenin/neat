@@ -24,7 +24,11 @@ import { BASE_PATH, COLLECTION_FORMATS, RequestArgs, BaseAPI, RequiredError, ope
 // @ts-ignore
 import { AccountSettingConfigDto } from '../model';
 // @ts-ignore
+import { AiConfig } from '../model';
+// @ts-ignore
 import { EmailConfig } from '../model';
+// @ts-ignore
+import { LoginPageConfig } from '../model';
 // @ts-ignore
 import { SiteBaseConfig } from '../model';
 // @ts-ignore
@@ -109,6 +113,78 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
         },
         /**
          * 
+         * @summary 获取 AI 配置（默认模型 + 可选模型白名单；密钥仍在服务器静态配置）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigAiGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/config/ai`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 保存 AI 配置
+         * @param {AiConfig} [aiConfig] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigAiPost: async (aiConfig?: AiConfig, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/config/ai`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(aiConfig, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
          * @summary 获取邮件配置
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -173,6 +249,146 @@ export const ConfigApiAxiosParamCreator = function (configuration?: Configuratio
             let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
             localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
             localVarRequestOptions.data = serializeDataIfNeeded(emailConfig, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * [公开接口] 只返回备案 + 品牌展示必需字段，避免把可编辑的整份 SiteBase 配置暴露给匿名访问；  链接目标（工信部 / 公安平台）由前端固定拼接，不随配置下发。
+         * @summary 备案信息公开接口（免鉴权）：供登录页等未登录页面展示 ICP / 公安备案号；  同时下发主站名与版本号（登录页左上角品牌区展示用）。
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigFootprintGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/config/footprint`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 获取登录页配置（背景图 / 标语 / 登录方式开关 / 验证码开关）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigLoginPageGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/config/login-page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * login-page 为登录页面配置唯一事实源；第三方总开关由 `OAuthController` 统一读取，  保存时不再单独写旧 OAuthLogin 行（读取侧做兼容回退）。
+         * @summary 保存登录页配置
+         * @param {LoginPageConfig} [loginPageConfig] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigLoginPagePost: async (loginPageConfig?: LoginPageConfig, options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/config/login-page`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'POST', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            localVarHeaderParameter['Content-Type'] = 'application/json-patch+json';
+
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
+            localVarRequestOptions.data = serializeDataIfNeeded(loginPageConfig, localVarRequestOptions, configuration)
+
+            return {
+                url: toPathString(localVarUrlObj),
+                options: localVarRequestOptions,
+            };
+        },
+        /**
+         * 
+         * @summary 登录页公开配置（免鉴权）：仅返回登录页展示必需字段。  <br>  [公开接口] 复用 LoginPageConfig 序列化输出（JsonPropertyName 已钉住键名），  与带鉴权接口 login-page 同一份契约，避免匿名类型手写键导致前后端键名散落失配。  
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigLoginPagePublicGet: async (options: AxiosRequestConfig = {}): Promise<RequestArgs> => {
+            const localVarPath = `/api/admin/system/config/login-page-public`;
+            // use dummy base URL string because the URL constructor only accepts absolute URLs.
+            const localVarUrlObj = new URL(localVarPath, DUMMY_BASE_URL);
+            let baseOptions;
+            if (configuration) {
+                baseOptions = configuration.baseOptions;
+            }
+
+            const localVarRequestOptions = { method: 'GET', ...baseOptions, ...options};
+            const localVarHeaderParameter = {} as any;
+            const localVarQueryParameter = {} as any;
+
+            // authentication Bearer required
+            // http bearer authentication required
+            await setBearerAuthToObject(localVarHeaderParameter, configuration)
+
+
+    
+            setSearchParams(localVarUrlObj, localVarQueryParameter);
+            let headersFromBaseOptions = baseOptions && baseOptions.headers ? baseOptions.headers : {};
+            localVarRequestOptions.headers = {...localVarHeaderParameter, ...headersFromBaseOptions, ...options.headers};
 
             return {
                 url: toPathString(localVarUrlObj),
@@ -360,6 +576,31 @@ export const ConfigApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
+         * @summary 获取 AI 配置（默认模型 + 可选模型白名单；密钥仍在服务器静态配置）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemConfigAiGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigAiGet(options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigAiGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 保存 AI 配置
+         * @param {AiConfig} [aiConfig] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemConfigAiPost(aiConfig?: AiConfig, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigAiPost(aiConfig, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigAiPost']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
          * @summary 获取邮件配置
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -381,6 +622,55 @@ export const ConfigApiFp = function(configuration?: Configuration) {
             const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigEmailPost(emailConfig, options);
             const index = configuration?.serverIndex ?? 0;
             const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigEmailPost']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * [公开接口] 只返回备案 + 品牌展示必需字段，避免把可编辑的整份 SiteBase 配置暴露给匿名访问；  链接目标（工信部 / 公安平台）由前端固定拼接，不随配置下发。
+         * @summary 备案信息公开接口（免鉴权）：供登录页等未登录页面展示 ICP / 公安备案号；  同时下发主站名与版本号（登录页左上角品牌区展示用）。
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemConfigFootprintGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigFootprintGet(options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigFootprintGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 获取登录页配置（背景图 / 标语 / 登录方式开关 / 验证码开关）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemConfigLoginPageGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigLoginPageGet(options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigLoginPageGet']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * login-page 为登录页面配置唯一事实源；第三方总开关由 `OAuthController` 统一读取，  保存时不再单独写旧 OAuthLogin 行（读取侧做兼容回退）。
+         * @summary 保存登录页配置
+         * @param {LoginPageConfig} [loginPageConfig] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemConfigLoginPagePost(loginPageConfig?: LoginPageConfig, options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigLoginPagePost(loginPageConfig, options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigLoginPagePost']?.[index]?.url;
+            return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
+        },
+        /**
+         * 
+         * @summary 登录页公开配置（免鉴权）：仅返回登录页展示必需字段。  <br>  [公开接口] 复用 LoginPageConfig 序列化输出（JsonPropertyName 已钉住键名），  与带鉴权接口 login-page 同一份契约，避免匿名类型手写键导致前后端键名散落失配。  
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        async apiAdminSystemConfigLoginPagePublicGet(options?: AxiosRequestConfig): Promise<(axios?: AxiosInstance, basePath?: string) => AxiosPromise<void>> {
+            const localVarAxiosArgs = await localVarAxiosParamCreator.apiAdminSystemConfigLoginPagePublicGet(options);
+            const index = configuration?.serverIndex ?? 0;
+            const operationBasePath = operationServerMap['ConfigApi.apiAdminSystemConfigLoginPagePublicGet']?.[index]?.url;
             return (axios, basePath) => createRequestFunction(localVarAxiosArgs, globalAxios, BASE_PATH, configuration)(axios, operationBasePath || basePath);
         },
         /**
@@ -464,6 +754,25 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
         },
         /**
          * 
+         * @summary 获取 AI 配置（默认模型 + 可选模型白名单；密钥仍在服务器静态配置）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigAiGet(options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemConfigAiGet(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 保存 AI 配置
+         * @param {AiConfig} [aiConfig] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigAiPost(aiConfig?: AiConfig, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemConfigAiPost(aiConfig, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
          * @summary 获取邮件配置
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -480,6 +789,43 @@ export const ConfigApiFactory = function (configuration?: Configuration, basePat
          */
         apiAdminSystemConfigEmailPost(emailConfig?: EmailConfig, options?: any): AxiosPromise<void> {
             return localVarFp.apiAdminSystemConfigEmailPost(emailConfig, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * [公开接口] 只返回备案 + 品牌展示必需字段，避免把可编辑的整份 SiteBase 配置暴露给匿名访问；  链接目标（工信部 / 公安平台）由前端固定拼接，不随配置下发。
+         * @summary 备案信息公开接口（免鉴权）：供登录页等未登录页面展示 ICP / 公安备案号；  同时下发主站名与版本号（登录页左上角品牌区展示用）。
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigFootprintGet(options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemConfigFootprintGet(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 获取登录页配置（背景图 / 标语 / 登录方式开关 / 验证码开关）
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigLoginPageGet(options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemConfigLoginPageGet(options).then((request) => request(axios, basePath));
+        },
+        /**
+         * login-page 为登录页面配置唯一事实源；第三方总开关由 `OAuthController` 统一读取，  保存时不再单独写旧 OAuthLogin 行（读取侧做兼容回退）。
+         * @summary 保存登录页配置
+         * @param {LoginPageConfig} [loginPageConfig] 
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigLoginPagePost(loginPageConfig?: LoginPageConfig, options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemConfigLoginPagePost(loginPageConfig, options).then((request) => request(axios, basePath));
+        },
+        /**
+         * 
+         * @summary 登录页公开配置（免鉴权）：仅返回登录页展示必需字段。  <br>  [公开接口] 复用 LoginPageConfig 序列化输出（JsonPropertyName 已钉住键名），  与带鉴权接口 login-page 同一份契约，避免匿名类型手写键导致前后端键名散落失配。  
+         * @param {*} [options] Override http request option.
+         * @throws {RequiredError}
+         */
+        apiAdminSystemConfigLoginPagePublicGet(options?: any): AxiosPromise<void> {
+            return localVarFp.apiAdminSystemConfigLoginPagePublicGet(options).then((request) => request(axios, basePath));
         },
         /**
          * 
@@ -554,6 +900,29 @@ export class ConfigApi extends BaseAPI {
 
     /**
      * 
+     * @summary 获取 AI 配置（默认模型 + 可选模型白名单；密钥仍在服务器静态配置）
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ConfigApi
+     */
+    public apiAdminSystemConfigAiGet(options?: AxiosRequestConfig) {
+        return ConfigApiFp(this.configuration).apiAdminSystemConfigAiGet(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 保存 AI 配置
+     * @param {AiConfig} [aiConfig] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ConfigApi
+     */
+    public apiAdminSystemConfigAiPost(aiConfig?: AiConfig, options?: AxiosRequestConfig) {
+        return ConfigApiFp(this.configuration).apiAdminSystemConfigAiPost(aiConfig, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
      * @summary 获取邮件配置
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -573,6 +942,51 @@ export class ConfigApi extends BaseAPI {
      */
     public apiAdminSystemConfigEmailPost(emailConfig?: EmailConfig, options?: AxiosRequestConfig) {
         return ConfigApiFp(this.configuration).apiAdminSystemConfigEmailPost(emailConfig, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * [公开接口] 只返回备案 + 品牌展示必需字段，避免把可编辑的整份 SiteBase 配置暴露给匿名访问；  链接目标（工信部 / 公安平台）由前端固定拼接，不随配置下发。
+     * @summary 备案信息公开接口（免鉴权）：供登录页等未登录页面展示 ICP / 公安备案号；  同时下发主站名与版本号（登录页左上角品牌区展示用）。
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ConfigApi
+     */
+    public apiAdminSystemConfigFootprintGet(options?: AxiosRequestConfig) {
+        return ConfigApiFp(this.configuration).apiAdminSystemConfigFootprintGet(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 获取登录页配置（背景图 / 标语 / 登录方式开关 / 验证码开关）
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ConfigApi
+     */
+    public apiAdminSystemConfigLoginPageGet(options?: AxiosRequestConfig) {
+        return ConfigApiFp(this.configuration).apiAdminSystemConfigLoginPageGet(options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * login-page 为登录页面配置唯一事实源；第三方总开关由 `OAuthController` 统一读取，  保存时不再单独写旧 OAuthLogin 行（读取侧做兼容回退）。
+     * @summary 保存登录页配置
+     * @param {LoginPageConfig} [loginPageConfig] 
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ConfigApi
+     */
+    public apiAdminSystemConfigLoginPagePost(loginPageConfig?: LoginPageConfig, options?: AxiosRequestConfig) {
+        return ConfigApiFp(this.configuration).apiAdminSystemConfigLoginPagePost(loginPageConfig, options).then((request) => request(this.axios, this.basePath));
+    }
+
+    /**
+     * 
+     * @summary 登录页公开配置（免鉴权）：仅返回登录页展示必需字段。  <br>  [公开接口] 复用 LoginPageConfig 序列化输出（JsonPropertyName 已钉住键名），  与带鉴权接口 login-page 同一份契约，避免匿名类型手写键导致前后端键名散落失配。  
+     * @param {*} [options] Override http request option.
+     * @throws {RequiredError}
+     * @memberof ConfigApi
+     */
+    public apiAdminSystemConfigLoginPagePublicGet(options?: AxiosRequestConfig) {
+        return ConfigApiFp(this.configuration).apiAdminSystemConfigLoginPagePublicGet(options).then((request) => request(this.axios, this.basePath));
     }
 
     /**

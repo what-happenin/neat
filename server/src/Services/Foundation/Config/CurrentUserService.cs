@@ -120,6 +120,16 @@ namespace Services.Foundation.Config
         }
 
         /// <inheritdoc />
+        public async Task VerifyPasswordAsync(string password)
+        {
+            var user = await RequireCurrentUserAsync();
+            if (!await _userManager.CheckPasswordAsync(user, password))
+            {
+                throw new ResponseException(_textProvider.Get("Foundation.Auth.PasswordIncorrect"));
+            }
+        }
+
+        /// <inheritdoc />
         public async Task<bool> ExistsByPhoneAsync(string phone)
             => await _repository.ExistsAsync<ApplicationUser>(x => x.PhoneNumber == phone);
 

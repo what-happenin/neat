@@ -242,10 +242,10 @@ onMounted(async () => {
       >
         <!-- 工具栏 -->
         <template #toolbar-right>
-          <el-button type="primary" icon="Plus" @click="openAdd">
+          <el-button v-permission="'identity:role:add'" type="primary" icon="Plus" @click="openAdd">
             {{ $t('common.add') }}
           </el-button>
-          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+          <el-button v-permission="'identity:role:delete'" type="danger" plain icon="Delete" @click="deleteCheckAll">
             {{ $t('common.delete') }}
           </el-button>
         </template>
@@ -287,9 +287,17 @@ onMounted(async () => {
 
         <el-table-column fixed="right" :label="$t('common.operator')" width="160" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Key" :title="$t('identity.role.authorize')" :disabled="scope.row.name === 'SuperAdmin'" @click="$router.push(`/identity/role/authorize/${scope.row.id}`)" />
-            <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
             <el-button
+              v-permission="'identity:role:auth'"
+              size="small"
+              icon="Key"
+              :title="$t('identity.role.authorize')"
+              :disabled="scope.row.name === 'SuperAdmin'"
+              @click="$router.push(`/identity/role/authorize/${scope.row.id}`)"
+            />
+            <el-button v-permission="'identity:role:edit'" size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
+            <el-button
+              v-permission="'identity:role:delete'"
               size="small"
               type="danger"
               plain

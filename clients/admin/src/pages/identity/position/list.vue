@@ -1,148 +1,185 @@
 <script setup lang="ts">
 import type { ComponentPublicInstance } from 'vue'
 import type { PositionDto } from '@/api/generated/system'
-import type { SearchFormColumn } from '@/components/search/SearchForm.vue'
-import type { SortChange } from '@/composables/useListHelpers'
+import type { SearchFormColumn, SearchFormModel } from '@/components/search/SearchForm.vue'
+import type { ConfirmDeleteProxy, PaginationMeta, SortChange } from '@/composables/useListHelpers'
 import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { createApi } from '@/api/client-factory'
 import { PositionApi } from '@/api/generated/system'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import SearchForm from '@/components/search/SearchForm.vue'
 import ProTable from '@/components/table/ProTable.vue'
-import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination } from '@/composables/useListHelpers'
+import { buildOrderByFromSort, useConfirmDelete, useListHelpers, usePagination, usePatchField } from '@/composables/useListHelpers'
+import { formatDateTime } from '@/utils/format'
 import EditDialog from './edit.vue'
 
-/** 补上 element-plus 全局属性类型（项目未引入 element-plus/global） */
-type ProxyWithMessage = ComponentPublicInstance & {
+/** 补上 element-plus 的全局属性 $message/$confirm 类型（运行期由 ElementPlus 安装注入） */
+type PageProxy = ComponentPublicInstance & {
   $message: typeof import('element-plus')['ElMessage']
-  $confirm: typeof import('element-plus')['ElMessageBox']['confirm']
+  $confirm: ConfirmDeleteProxy['$confirm']
 }
 
-/** 表格组件 ref 暴露的最小方法集 */
-interface ProTableExposed {
-  clearSelection: () => void
-}
-
+const proxy = getCurrentInstance()!.proxy as PageProxy
+const { t } = useI18n()
+const proTableRef = ref<{ clearSelection: () => void }>()
 const positionApi = createApi(PositionApi)
 
-// ---------------------------------------------------------------------------
-// ⚠️ 生成产物警告（必读）：
-// 1. 本文件由 CodeGen 生成，属 CRUD 脚手架，复杂业务请手动补齐。
-// 2. 下方所有 positionApi.xxx 调用均为【占位方法名】，需先运行
-//    `pnpm gen:system`（刷新 generated 契约）后，对照实际方法名修正，否则编译报错/运行时报错。
-// 3. 表格列、搜索栏、面包屑按需调整。
-// ---------------------------------------------------------------------------
-// 岗位表 列表页（CodeGen 生成，内联中文）
-// 替换规则：方法名形如 apiAdminIdentityPositionsGet / ...IdPatch / ... 等。
-// ---------------------------------------------------------------------------
-
-const DEFAULT_ORDER_BY = 'Id' // 默认排序
-
-const proxy = getCurrentInstance()!.proxy! as ProxyWithMessage
-const proTableRef = ref<ProTableExposed>()
-
+// 通用工具
 const { confirmDelete } = useConfirmDelete(proxy)
-const { p, setFromHeaders } = usePagination(10)
+const { p, setFromHeaders } = usePagination()
 const { fetchApiList } = useListHelpers<PositionDto>(proxy.$api)
-
-// 页面响应式数据
 const datas = reactive<{
   loading: boolean
-  searchParam: { keyword: string, isActive: number | string | null }
+  searchParam: { keyword: string, status: number | null }
   listData: PositionDto[]
   multipleSelection: PositionDto[]
+  orderBy: string
   dialogVisible: boolean
   editId: number
-  orderBy: string
 }>({
   loading: false,
-  searchParam: { keyword: '', isActive: null },
+  searchParam: {
+    keyword: '',
+    status: null,
+  },
   listData: [],
   multipleSelection: [],
+  orderBy: '-Id',
   dialogVisible: false,
   editId: 0,
-  orderBy: DEFAULT_ORDER_BY,
 })
+const { patchField } = usePatchField(
+  (id, patch) => positionApi.apiAdminIdentityPositionsIdPatch(id as number, patch),
+  (val) => { datas.loading = val },
+)
 
 // 搜索栏配置
 const searchColumns = computed<SearchFormColumn[]>(() => [
-  { prop: 'keyword', label: '岗位表名称', placeholder: '请输入关键字' },
-  { prop: 'isActive', label: '状态', type: 'select', options: [{ label: '启用', value: 1 }, { label: '禁用', value: 0 }], placeholder: '请选择' },
+  { prop: 'keyword', label: t('common.keyword'), placeholder: t('common.placeholder.input') },
+  {
+    prop: 'status',
+    label: t('identity.position.isActive'),
+    type: 'select',
+    options: [
+      { label: t('common.status.enable'), value: 1 },
+      { label: t('common.status.disable'), value: 0 },
+    ],
+    placeholder: t('common.placeholder.select'),
+  },
 ])
 
-// 初始化/刷新列表
+// 行内快改（状态开关）
+async function updateField(id: number, path: string, val: unknown) {
+  await patchField(id, path, val, initData)
+}
+
+// 初始化数据
 async function initData() {
-  const query = {
+  const params: { keyword: string, orderBy: string, status?: number } = {
     keyword: datas.searchParam.keyword,
     orderBy: datas.orderBy,
   }
+  if (datas.searchParam.status !== null && datas.searchParam.status !== undefined) {
+    params.status = datas.searchParam.status
+  }
+
   await fetchApiList({
-    // 生成说明 >>> 方法与参数对齐 generated 契约后，将占位改为真实调用，例如：
-    apiMethod: (params) => {
-      const q = params as { keyword?: string, orderBy?: string, pageIndex?: number, pageSize?: number }
-      return positionApi.apiAdminIdentityPositionsGet(
-        undefined, // limit（Options 接口专用，列表查询无需传）
-        undefined, // 岗位名称（如需精确查询请传 q.name）
-        undefined, // 岗位编码（如需精确查询请传 q.code）
-        undefined, // 岗位描述（如需精确查询请传 q.description）
-        undefined, // 显示排序（如需精确查询请传 q.sortOrder）
-        q.keyword, // keyword
-        undefined, // status
-        q.orderBy, // orderBy
-        undefined, // fields
-        undefined, // format
-        q.pageIndex, // pageIndex
-        q.pageSize, // pageSize
-      )
-    },
-    params: query,
+    apiMethod: searchParams => positionApi.apiAdminIdentityPositionsGet(
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      searchParams.keyword as string | undefined,
+      searchParams.status as number | undefined,
+      searchParams.orderBy as string | undefined,
+      undefined,
+      undefined,
+      searchParams.pageIndex as number | undefined,
+      searchParams.pageSize as number | undefined,
+    ),
+    params,
     makeBaseParams: () => ({ pageIndex: p.pageIndex, pageSize: p.pageSize }),
     onBefore: () => { datas.loading = true },
     onSuccess: ({ items, headers }) => {
       datas.listData = items || []
-      setFromHeaders(headers && headers['x-pagination'] as string | undefined)
+      setFromHeaders(headers['x-pagination'] as string | PaginationMeta | null | undefined)
     },
-    onError: () => { datas.listData = [] },
     onFinally: () => { datas.loading = false },
   })
 }
 
+// 重置搜索
 function resetSearch() {
-  datas.searchParam = { keyword: '', isActive: null }
+  datas.searchParam = {
+    keyword: '',
+    status: null,
+  }
   initData()
 }
 
-// 表格排序
+// 打开新增弹窗
+function openAdd() {
+  datas.editId = 0
+  datas.dialogVisible = true
+}
+
+// 打开编辑弹窗
+function openEdit(id: number) {
+  datas.editId = id
+  datas.dialogVisible = true
+}
+
+// 保存成功刷新
+function handleSaved() {
+  initData()
+}
+
+// 排序
 function onSortChange({ prop, order }: SortChange) {
-  datas.orderBy = buildOrderByFromSort(
+  const orderBy = buildOrderByFromSort(
     { prop, order },
-    { defaultOrderBy: DEFAULT_ORDER_BY, mapField: { id: 'Id', createdTime: 'CreatedTime' } },
+    {
+      defaultOrderBy: '-Id',
+      mapField: {
+        id: 'Id',
+        sortOrder: 'SortOrder',
+        createdTime: 'CreatedTime',
+      },
+    },
   )
+  datas.orderBy = orderBy || '-Id'
+  p.pageIndex = 1
   initData()
 }
 
-// 多选
+// 表格多选
 function handleSelectionChange(val: PositionDto[]) {
   datas.multipleSelection = val
 }
 
-// 删除单个
+// 单个删除
 function deleteItem(id: number) {
   confirmDelete({
     apiMethod: () => positionApi.apiAdminIdentityPositionsIdDelete(id),
-    onSuccess: () => initData(),
+    message: t('common.confirmDelete'),
+    successMsg: t('identity.position.tips.deleteSuccess'),
+    onSuccess: initData,
   })
 }
 
-// 批量删除
+// 批量删除（整批拒绝：任一岗位被用户引用则后端拒绝并提示）
 function deleteCheckAll() {
-  const ids = datas.multipleSelection.map(x => x.id).filter((id): id is number => id !== undefined)
-  if (!ids.length) {
-    proxy.$message.warning('请先选择要删除的记录')
+  if (datas.multipleSelection.length === 0) {
+    proxy.$message.error(t('identity.position.tips.selectDelete'))
     return
   }
+  const ids = datas.multipleSelection.map(item => item.id).filter((id): id is number => id !== undefined)
   confirmDelete({
     apiMethod: () => positionApi.apiAdminIdentityPositionsBatchDelete(ids),
+    message: t('common.confirmDelete'),
+    successMsg: t('identity.position.tips.deleteSuccess'),
     onSuccess: () => {
       proTableRef.value?.clearSelection()
       initData()
@@ -150,36 +187,24 @@ function deleteCheckAll() {
   })
 }
 
-// 打开新增/编辑弹窗
-function openAdd() {
-  datas.editId = 0
-  datas.dialogVisible = true
-}
-
-function openEdit(id: number) {
-  datas.editId = id
-  datas.dialogVisible = true
-}
-
-function handleSaved() {
+onMounted(async () => {
   initData()
-}
-
-onMounted(() => initData())
+})
 </script>
 
 <template>
-  <PageContainer :breadcrumbs="[{ title: '系统设置' }, { title: '岗位表管理' }]">
+  <PageContainer :breadcrumbs="[{ title: t('identity.moduleName') }, { title: t('identity.position.title') }]">
+    <!-- 搜索区域 -->
     <el-card shadow="never" class="search-card">
       <SearchForm
-        v-model="datas.searchParam"
+        :model-value="datas.searchParam as unknown as SearchFormModel"
         :columns="searchColumns"
-        layout="inline"
         @search="initData"
         @reset="resetSearch"
       />
     </el-card>
 
+    <!-- 表格区域 -->
     <el-card shadow="never" class="table-card">
       <ProTable
         ref="proTableRef"
@@ -193,33 +218,54 @@ onMounted(() => initData())
         @selection-change="handleSelectionChange"
         @sort-change="onSortChange"
       >
-        <!-- 生成说明 >>> 以下表格列按需微调（展示字段 / 宽度 / 行内快改控件） -->
+        <!-- 工具栏 -->
         <template #toolbar-right>
-          <el-button type="primary" icon="Plus" @click="openAdd">
-            新增
+          <el-button v-permission="'identity:position:add'" type="primary" icon="Plus" @click="openAdd">
+            {{ $t('common.add') }}
           </el-button>
-          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
-            删除
+          <el-button v-permission="'identity:position:delete'" type="danger" plain icon="Delete" @click="deleteCheckAll">
+            {{ $t('common.delete') }}
           </el-button>
         </template>
 
+        <!-- 列定义 -->
         <el-table-column type="selection" width="50" />
         <el-table-column type="index" :label="$t('common.index')" width="70" align="center" :index="(i: number) => (p.pageIndex - 1) * p.pageSize + i + 1" />
-        <el-table-column label="岗位名称" prop="name" min-width="140" />
-        <el-table-column label="岗位编码" prop="code" min-width="140" />
-        <el-table-column label="岗位描述" prop="description" min-width="140" />
-        <el-table-column label="显示排序" prop="sortOrder" min-width="140" />
-        <el-table-column label="状态" prop="isActive" min-width="140" />
-        <el-table-column prop="createdTime" label="创建时间" width="180" sortable="custom" />
-        <el-table-column fixed="right" label="操作" width="120">
+        <el-table-column prop="name" :label="$t('identity.position.name')" min-width="140" show-overflow-tooltip />
+        <el-table-column prop="code" :label="$t('identity.position.code')" min-width="120" show-overflow-tooltip />
+        <el-table-column prop="description" :label="$t('identity.position.description')" min-width="180" show-overflow-tooltip />
+        <el-table-column prop="sortOrder" :label="$t('identity.position.sortOrder')" width="110" align="center" sortable="custom" />
+        <el-table-column prop="isActive" :label="$t('identity.position.isActive')" width="100" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Edit" title="编辑" @click="openEdit(scope.row.id)" />
+            <el-switch
+              v-model="scope.row.isActive"
+              :active-value="true"
+              :inactive-value="false"
+              @change="updateField(scope.row.id, '/isActive', scope.row.isActive)"
+            />
+          </template>
+        </el-table-column>
+        <el-table-column prop="createdTime" :label="$t('identity.position.createdTime')" width="170" sortable="custom">
+          <template #default="scope">
+            {{ formatDateTime(scope.row.createdTime) }}
+          </template>
+        </el-table-column>
+        <el-table-column prop="modifiedTime" :label="$t('identity.position.modifiedTime')" width="170" sortable="custom">
+          <template #default="scope">
+            {{ formatDateTime(scope.row.modifiedTime) }}
+          </template>
+        </el-table-column>
+
+        <el-table-column fixed="right" :label="$t('common.operator')" width="120" align="center">
+          <template #default="scope">
+            <el-button v-permission="'identity:position:edit'" size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
             <el-button
+              v-permission="'identity:position:delete'"
               size="small"
-              plain
               type="danger"
+              plain
               icon="Delete"
-              title="删除"
+              :title="$t('common.delete')"
               @click="deleteItem(scope.row.id)"
             />
           </template>
@@ -232,9 +278,12 @@ onMounted(() => initData())
 </template>
 
 <style scoped lang="scss">
+@use "@/assets/scss/utils/tokens" as *;
+
 .search-card {
   margin-bottom: var(--app-margin);
 }
+
 .table-card {
   border: none;
 }

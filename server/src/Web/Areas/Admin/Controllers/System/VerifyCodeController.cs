@@ -6,7 +6,10 @@ using Core.Infrastructure.Cache;
 using Core.Infrastructure.Email;
 using Core.Infrastructure.Media;
 using Core.Infrastructure.Security.Hash;
+using Core.Infrastructure.Sms;
 using Contracts;
+using Lazy.SlideCaptcha.Core;
+using Lazy.SlideCaptcha.Core.Validator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -14,46 +17,56 @@ using System.Text.RegularExpressions;
 using Contracts.Modules.Notification;
 using Domain.Entities.Notification;
 using Core.Constants.System;
+using Domain.Dtos.Login;
 using Server.Core.Infrastructure.Localization.Abstractions;
+using Newtonsoft.Json;
+using Services.Modules.Auth;
 
 namespace Web.Areas.Admin.Controllers.System
 {
     /// <summary>
     /// 验证码接口 - 图形码、短信码、邮箱码的签发与校验
     /// </summary>
+    /// <remarks>
+    /// [公开接口] 整体匿名：图形/短信/邮箱验证码是登录、注册、找回密码的前置步骤，
+    /// 在校验完成前用户尚未登录，故类级统一标注 AllowAnonymous（子端点不再重复标注）。
+    /// </remarks>
     [Area("Admin")]
     [Route("api/admin/system/verify-codes")]
     [ApiController]
     [ApiExplorerSettings(GroupName = "admin")]
+    [AllowAnonymous]
     public partial class VerifyCodeController(IHttpContextAccessor httpContextAccessor,
         IConfigService configService,
-        IEmailSender emailSender,
         INotifyTemplateService notifyTemplateService, ICurrentUserService currentUserService,
         ICacheService cacheService,
         IMd5HashingService md5HashingService,
         IConfiguration configuration,
-        ITextProvider textProvider) : ControllerBase
+        ITextProvider textProvider,
+        INotifyService notifyService,
+        ICaptcha slideCaptcha) : ControllerBase
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly IConfigService _configService = configService;
         private readonly ICacheService _cacheService = cacheService;
         private readonly INotifyTemplateService _notifyTemplateService = notifyTemplateService;
         private readonly ICurrentUserService _currentUserService = currentUserService;
-        private readonly IEmailSender _emailSender = emailSender;
         private readonly IMd5HashingService _md5HashingService = md5HashingService;
         private readonly IConfiguration _configuration = configuration;
         private readonly ITextProvider _textProvider = textProvider;
+        private readonly INotifyService _notifyService = notifyService;
+        private readonly ICaptcha _slideCaptcha = slideCaptcha;
 
         /// <summary>
         /// 获取图形验证码（有效期 120 秒）
         /// 示例：/verifycode
         /// </summary>
         [HttpGet]
-        [AllowAnonymous]
+        [EnableRateLimiting("SmsPolicy")]
         public async Task<IActionResult> GetCode()
         {
             var code = VerifyCodeHelper.RandomCode(4);
-            using var stream = VerifyCodeHelper.Create(code, 80, 30);
+            using var stream = VerifyCodeHelper.Create(code, 120, 44);
             var key = Guid.NewGuid().ToString();
             await _cacheService.SetAsync(key, code, TimeSpan.FromSeconds(120));
             return Ok(new
@@ -68,7 +81,6 @@ namespace Web.Areas.Admin.Controllers.System
         /// 示例：/verifycode/mobile/13800138000
         /// </summary>
         [HttpGet("mobile/{mobile}")]
-        [AllowAnonymous]
         [EnableRateLimiting("SmsPolicy")]
         public async Task<IActionResult> GetMobileCode([FromRoute] string mobile, [FromQuery] byte check = 1)
         {
@@ -96,14 +108,13 @@ namespace Web.Areas.Admin.Controllers.System
             }
 
             var template = await RequireTemplateAsync(VerifyCodeConstants.SmsTemplateType, _textProvider.Get("System.VerifyCode.SmsTemplateInvalid"));
-            var siteConfig = await _configService.GetAsync<SiteBaseConfig>();
             var registerConfig = await LoadAccountRegisterConfigAsync();
 
             var code = VerifyCodeHelper.NumericCode(registerConfig.RegCodeLength);
-            var content = FillTemplate(template.Content!, siteConfig, registerConfig, code, includeMinutes: true);
 
-            // TODO: 短信发送能力已移交 Notification 模块，需在 INotifyService 中提供统一的发送契约
-            // await _notifyService.SendSmsAsync(mobile, template.TemplateId, content);
+            // 统一短信发送契约（Notification 模块）：配置了阿里云短信（签名+模板）才真实发送；
+            // 未配置时降级为"仅生成验证码"（历史上未接入短信即此行为，避免测试/开发环境断链）
+            await SendSmsWithConfigOrFallbackAsync(mobile, code, registerConfig.RegSmsExpired);
 
             await _cacheService.SetAsync(throttleKey, mobile, TimeSpan.FromMinutes(registerConfig.RegCodeCtrl));
             var codeKey = await IssueCodeAsync(mobile, code, registerConfig.RegSmsExpired);
@@ -118,7 +129,6 @@ namespace Web.Areas.Admin.Controllers.System
         /// 示例：/verifycode/email/test@qq.com
         /// </summary>
         [HttpGet("email/{email}")]
-        [AllowAnonymous]
         [EnableRateLimiting("SmsPolicy")]
         public async Task<IActionResult> GetEmailCode([FromRoute] string email, [FromQuery] byte check = 1)
         {
@@ -159,7 +169,8 @@ namespace Web.Areas.Admin.Controllers.System
 
             try
             {
-                await _emailSender.SendAsync(BuildEmailOptions(emailConfig, emailPassword), email, template.Title ?? "验证码", content);
+                // 统一邮件发送契约（Notification 模块）；邮箱配置校验已在上方完成
+                await _notifyService.SendEmailAsync(BuildEmailOptions(emailConfig, emailPassword), email, template.Title ?? "验证码", content);
             }
             catch (Exception e)
             {
@@ -180,7 +191,6 @@ namespace Web.Areas.Admin.Controllers.System
         /// 示例：POST /verifycode
         /// </summary>
         [HttpPost]
-        [AllowAnonymous]
         [EnableRateLimiting("StrictPolicy")]
         public async Task<IActionResult> ValidateCode([FromBody] VerifyCode verifyCode)
         {
@@ -208,6 +218,97 @@ namespace Web.Areas.Admin.Controllers.System
             // 校验通过：删除验证码缓存，避免一次性验证码被重复使用
             await _cacheService.RemoveAsync(key);
             return NoContent();
+        }
+
+        /// <summary>
+        /// 生成滑块验证码题面（开源 LazySlideCaptcha）
+        /// 示例：GET /verify-codes/slide
+        /// </summary>
+        /// <returns>题面 id、背景图（含凹槽）与滑块图（均为 base64 PNG）</returns>
+        [HttpGet("slide")]
+        [EnableRateLimiting("SmsPolicy")]
+        public IActionResult GetSlideCode()
+        {
+            try
+            {
+                var data = _slideCaptcha.Generate();
+                return Ok(new
+                {
+                    data.Id,
+                    data.BackgroundImage,
+                    data.SliderImage
+                });
+            }
+            catch (Exception e)
+            {
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.Slide.GenerateFailed", e.Message));
+            }
+        }
+
+        /// <summary>
+        /// 校验滑块验证码轨迹；通过后签发一次性登录令牌（120 秒，验后即删防重放）
+        /// 示例：POST /verify-codes/slide/check  body: { id, ...slideTrack }
+        /// </summary>
+        /// <remarks>
+        /// 安全口径对齐现有图形验证码：StrictPolicy 限流（20 次/分钟）+ 同客户端连续失败 5 次锁定 15 分钟。
+        /// 库本身"校验即删"保证题面一次性，本接口的失败计数防"换题狂试"。
+        /// </remarks>
+        [HttpPost("slide/check")]
+        [EnableRateLimiting("StrictPolicy")]
+        public async Task<IActionResult> CheckSlideCode([FromBody] SlideCheckRequest request)
+        {
+            // 请求 DTO → 库运动轨迹契约（独立建模避免 Domain 依赖三方库）
+            var track = new SlideTrack
+            {
+                BackgroundImageWidth = request.BackgroundImageWidth,
+                BackgroundImageHeight = request.BackgroundImageHeight,
+                SliderImageWidth = request.SliderImageWidth,
+                SliderImageHeight = request.SliderImageHeight,
+                StartTime = request.StartTime,
+                EndTime = request.EndTime,
+                Tracks = request.Tracks.Select(p => new Track { X = p.X, Y = p.Y, T = p.T }).ToList()
+            };
+
+            ValidateResult result;
+            try
+            {
+                result = _slideCaptcha.Validate(request.Id ?? string.Empty, track);
+            }
+            catch (Lazy.SlideCaptcha.Core.Exceptions.SlideCaptchaException e)
+            {
+                // 轨迹数据异常（库内部校验兜底）：给出可读提示，避免 500 裸错
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.Slide.Timeout"), innerException: e);
+            }
+
+            if (result.Result != ValidateResult.ValidateResultType.Success)
+            {
+                // 失败计数：同客户端连续错 N 次即锁定，防止换题无限次暴力尝试
+                var client = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                var failKey = _md5HashingService.Hash32($"slide:fail:{client}");
+                var fails = (await _cacheService.GetAsync<int?>(failKey)) ?? 0;
+                fails++;
+                if (fails >= 5)
+                {
+                    await _cacheService.RemoveAsync(failKey);
+                    throw new ResponseException(_textProvider.Get("System.VerifyCode.TooManyAttempts"));
+                }
+                await _cacheService.SetAsync(failKey, fails, TimeSpan.FromMinutes(15));
+
+                throw new ResponseException(result.Result == ValidateResult.ValidateResultType.Timeout
+                    ? _textProvider.Get("System.VerifyCode.Slide.Timeout")
+                    : _textProvider.Get("System.VerifyCode.Slide.CheckFailed"));
+            }
+
+            // 校验通过：清失败计数，签发一次性令牌（登录时放入 CodeKey 提交，服务层按「登录设置」形态校验）
+            var passClient = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            await _cacheService.RemoveAsync(_md5HashingService.Hash32($"slide:fail:{passClient}"));
+            var token = Guid.NewGuid().ToString("N");
+            var passKey = $"{CaptchaValidatorService.SlidePassKeyPrefix}{token}";
+            await _cacheService.SetAsync(passKey, token, CaptchaValidatorService.SlidePassExpiry);
+            return Ok(new
+            {
+                Token = token
+            });
         }
 
         /// <summary>
@@ -270,6 +371,41 @@ namespace Web.Areas.Admin.Controllers.System
                 FromName = config.EmailNickname,
                 FromAddress = config.EmailFrom
             };
+
+        /// <summary>
+        /// 走统一短信发送契约：阿里云短信配置齐全（全局 AK + 签名 + 模板）才真实发送；
+        /// 任一缺失则跳过发送（仅生成验证码落缓存），保持历史上"未接入短信"的兜底行为。
+        /// </summary>
+        private async Task SendSmsWithConfigOrFallbackAsync(string mobile, string code, int expireMinutes)
+        {
+            var accessKeyId = _configuration["Aliyun:AccessKeyId"];
+            var accessKeySecret = _configuration["Aliyun:AccessKeySecret"];
+            var signName = _configuration["Aliyun:Sms:SignName"];
+            var templateCode = _configuration["Aliyun:Sms:TemplateCode"];
+
+            // 配置不齐：不冒然发送，降级为仅生成验证码（与历史行为一致，开发/测试环境不依赖真实短信）
+            if (string.IsNullOrWhiteSpace(accessKeyId)
+                || string.IsNullOrWhiteSpace(accessKeySecret)
+                || string.IsNullOrWhiteSpace(signName)
+                || string.IsNullOrWhiteSpace(templateCode))
+            {
+                return;
+            }
+
+            var context = new SmsSenderContext
+            {
+                ProviderName = "Aliyun",
+                AccessKey = accessKeyId,
+                SecretKey = accessKeySecret,
+                SignName = signName,
+                TemplateId = templateCode,
+                PhoneNumbers = mobile,
+                // 模板参数：验证码 + 有效期（分钟）；由阿里云短信模板按此渲染
+                TemplateParams = JsonConvert.SerializeObject(new { code, min = expireMinutes })
+            };
+
+            await _notifyService.SendSmsAsync(context);
+        }
 
         [GeneratedRegex(@"^1\d{10}$", RegexOptions.IgnoreCase, "zh-CN")]
         private static partial Regex MyRegex();

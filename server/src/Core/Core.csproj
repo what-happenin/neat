@@ -88,6 +88,8 @@
     <PackageReference Include="RabbitMQ.Client" />
     <!-- UAParser：解析 User-Agent 拆操作系统/浏览器（UserAgentClassifier 通用工具类，登录日志与审计共用） -->
     <PackageReference Include="UAParser" />
+    <!-- IP2Region：离线 IP 归属查询（OnlineUserMonitor 位置解析/地图；xdb 文件 Web/Data 目录随构建复制） -->
+    <PackageReference Include="IP2Region.Net" />
   </ItemGroup>
 
 </Project>

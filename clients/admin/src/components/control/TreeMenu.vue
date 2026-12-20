@@ -799,16 +799,16 @@ watch(() => route.path, () => {
             max-height: min(560px, calc(100vh - 24px));
             overflow-y: auto;
 
-            /* 自定义滚动条（视觉统一，细条不喧宾夺主） */
+            /* 自定义滚动条（视觉与全局滚动条变量统一，加深后浅色浮层也可辨） */
             &::-webkit-scrollbar {
                 width: 6px;
             }
             &::-webkit-scrollbar-thumb {
-                background: var(--el-border-color);
+                background: var(--el-scrollbar-thumb-color);
                 border-radius: 3px;
             }
             &::-webkit-scrollbar-thumb:hover {
-                background: var(--el-text-color-placeholder);
+                background: var(--el-scrollbar-thumb-hover-color);
             }
 
             h2 {

@@ -85,6 +85,17 @@ namespace Web.Areas.Admin.Controllers.Notification
         }
 
         /// <summary>
+        /// 获取当前登录用户可见的公告跑马灯数据
+        /// </summary>
+        [HttpGet("marquee")]
+        [Authorize]
+        public async Task<IActionResult> GetMarquee([FromQuery] int top = 5)
+        {
+            var list = await _announcementService.GetMarqueeAsync(top);
+            return Ok(list);
+        }
+
+        /// <summary>
         /// 发布公告
         /// </summary>
         [HttpPost]

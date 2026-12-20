@@ -25,7 +25,7 @@ export interface PositionDto {
      * @type {string}
      * @memberof PositionDto
      */
-    'name'?: string | null;
+    'name': string;
     /**
      * 
      * @type {string}
@@ -62,5 +62,11 @@ export interface PositionDto {
      * @memberof PositionDto
      */
     'createdTime'?: string;
+    /**
+     * 
+     * @type {string}
+     * @memberof PositionDto
+     */
+    'modifiedTime'?: string | null;
 }
 

@@ -219,7 +219,7 @@ export const UploadApiAxiosParamCreator = function (configuration?: Configuratio
         },
         /**
          * 
-         * @summary 加载远程图片返回Base64
+         * @summary 加载远程图片返回Base64（FR-5 走 SSRF 防护：仅公网 http/https，解析后固定已验证 IP 建连、禁重定向）
          * @param {string} [uri] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -325,7 +325,7 @@ export const UploadApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 加载远程图片返回Base64
+         * @summary 加载远程图片返回Base64（FR-5 走 SSRF 防护：仅公网 http/https，解析后固定已验证 IP 建连、禁重定向）
          * @param {string} [uri] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -393,7 +393,7 @@ export const UploadApiFactory = function (configuration?: Configuration, basePat
         },
         /**
          * 
-         * @summary 加载远程图片返回Base64
+         * @summary 加载远程图片返回Base64（FR-5 走 SSRF 防护：仅公网 http/https，解析后固定已验证 IP 建连、禁重定向）
          * @param {string} [uri] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -466,7 +466,7 @@ export class UploadApi extends BaseAPI {
 
     /**
      * 
-     * @summary 加载远程图片返回Base64
+     * @summary 加载远程图片返回Base64（FR-5 走 SSRF 防护：仅公网 http/https，解析后固定已验证 IP 建连、禁重定向）
      * @param {string} [uri] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

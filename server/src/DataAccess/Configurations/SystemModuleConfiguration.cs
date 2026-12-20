@@ -10,12 +10,38 @@ namespace DataAccess.Configurations
                                              IEntityTypeConfiguration<JobItem>,
                                             IEntityTypeConfiguration<FileAsset>,
                                             IEntityTypeConfiguration<OpenApiClient>,
-                                            IEntityTypeConfiguration<LoginLog>
+                                            IEntityTypeConfiguration<LoginLog>,
+                                            IEntityTypeConfiguration<CodeGenConfig>,
+                                            IEntityTypeConfiguration<SysRecurringJob>
     {
         public void Configure(EntityTypeBuilder<SystemConfig> builder)
         {
             #region Config 配置
             builder.ToTable("Config");
+            #endregion
+        }
+
+        public void Configure(EntityTypeBuilder<SysRecurringJob> builder)
+        {
+            #region SysRecurringJob 配置
+            builder.ToTable("SysRecurringJob");
+
+            // JobId 唯一：每个周期任务仅一条配置（DB 优先的唯一事实源）
+            builder.HasIndex(x => x.JobId)
+                .IsUnique()
+                .HasDatabaseName("IX_SysRecurringJob_JobId");
+            #endregion
+        }
+
+        public void Configure(EntityTypeBuilder<CodeGenConfig> builder)
+        {
+            #region CodeGenConfig 配置
+            builder.ToTable("CodeGenConfig");
+
+            // 实体名唯一：每实体仅保留一条配置（upsert 键）
+            builder.HasIndex(x => x.EntityName)
+                .IsUnique()
+                .HasDatabaseName("IX_CodeGenConfig_EntityName");
             #endregion
         }
 

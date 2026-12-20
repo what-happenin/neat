@@ -8,7 +8,7 @@ import { computed, getCurrentInstance, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useRoute } from 'vue-router'
 import { createApi } from '@/api/client-factory'
-import { IdentityUserApi, OrgApi, RoleApi } from '@/api/generated/system'
+import { IdentityUserApi, OrgApi, PositionApi, RoleApi } from '@/api/generated/system'
 import DropdownSelect from '@/components/control/DropdownSelect.vue'
 import PageContainer from '@/components/layout/PageContainer.vue'
 import PageForm from '@/components/layout/PageForm.vue'
@@ -30,6 +30,12 @@ interface RoleOption {
   title?: string
 }
 
+/** 岗位下拉选项 */
+interface PositionOption {
+  id: number
+  name?: string
+}
+
 /** 账号编辑表单模型 */
 interface UserFormModel {
   id: number
@@ -39,6 +45,7 @@ interface UserFormModel {
   phone: string | null
   roleId: number | null
   orgId: number | null
+  positionId: number | null
   status: number
   avatar: string | null
   realName: string | null
@@ -68,6 +75,7 @@ const formRef = ref<FormInstance>()
 const identityUserApi = createApi(IdentityUserApi)
 const roleApi = createApi(RoleApi)
 const orgApi = createApi(OrgApi)
+const positionApi = createApi(PositionApi)
 
 // 用户状态前端映射（P0-2：后端枚举 label 为中文，改用 i18n key 渲染，对齐登录日志标杆）
 const statusOptions = computed(() => USER_ACCOUNT_STATUS_META.map(item => ({
@@ -87,6 +95,7 @@ function createDefaultModel(id = 0): UserFormModel {
     phone: null,
     roleId: null,
     orgId: null,
+    positionId: null,
     status: 0,
     avatar: null,
     realName: null,
@@ -100,6 +109,7 @@ const datas = reactive({
   loading: false,
   roleList: [] as RoleOption[],
   orgList: [] as DropdownSelectNode[],
+  positionList: [] as PositionOption[],
   model: createDefaultModel(Number(props.id) || 0),
   rules: {
     userName: [
@@ -121,10 +131,25 @@ async function initData() {
     const promises: Promise<unknown>[] = [
       roleApi.apiAdminIdentityRolesViewTopGet(500).then((r) => { datas.roleList = (r.data as unknown as RoleOption[]) }),
       orgApi.apiAdminIdentityOrgTreeGet(undefined, true, undefined).then((r) => { datas.orgList = (r.data as unknown as DropdownSelectNode[]) || [] }),
+      // 岗位下拉：取启用岗位（status=1）；若当前账号已挂禁用岗位，另行补充该项供回显（见 initData 后续）
+      positionApi.apiAdminIdentityPositionsOptionsGet(1000, undefined, undefined, undefined, undefined, undefined, 1)
+        .then((r) => { datas.positionList = ((r.data as unknown as { items?: PositionOption[] })?.items) || [] }),
     ]
 
     if (props.id) {
-      promises.push(identityUserApi.apiAdminIdentityIdentityUsersIdGet(Number(props.id)).then((r) => { datas.model = r.data as unknown as UserFormModel }))
+      promises.push(identityUserApi.apiAdminIdentityIdentityUsersIdGet(Number(props.id)).then((r) => {
+        const user = r.data as unknown as UserFormModel
+        datas.model = user
+        // 当前岗位若为禁用状态（不在启用列表中），补入下拉以保证正常回显
+        if (user.positionId && !datas.positionList.some(item => item.id === user.positionId)) {
+          positionApi.apiAdminIdentityPositionsIdGet(user.positionId).then((pos) => {
+            const posData = pos.data as unknown as PositionOption
+            if (posData?.id) {
+              datas.positionList = [...datas.positionList, posData]
+            }
+          }).catch(() => {})
+        }
+      }))
     }
 
     await Promise.all(promises)
@@ -221,6 +246,20 @@ onMounted(() => {
                 :placeholder="$t('identity.user.placeholder.selectOrg')"
                 :clearable="true"
               />
+            </el-form-item>
+            <el-form-item prop="positionId" :label="$t('identity.user.position')">
+              <el-select
+                v-model="datas.model.positionId"
+                :placeholder="$t('identity.user.positionPlaceholder')"
+                clearable
+              >
+                <el-option
+                  v-for="item in datas.positionList"
+                  :key="item.id"
+                  :label="item.name"
+                  :value="item.id"
+                />
+              </el-select>
             </el-form-item>
             <el-form-item prop="userName">
               <template #label>

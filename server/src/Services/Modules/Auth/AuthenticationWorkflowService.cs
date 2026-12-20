@@ -3,11 +3,13 @@ using Core.Enums;
 using Core.Exceptions;
 using Core.Infrastructure.Cache;
 using Core.Infrastructure.Security.Hash;
+using Domain.Dtos.Config;
 using Domain.Entities.Identity;
 using Domain.Enums.System;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Contracts.Foundation.Config;
 
 namespace Services.Modules.Auth
 {
@@ -25,7 +27,8 @@ namespace Services.Modules.Auth
         ISecurityPolicyEnforcer securityPolicyEnforcer,
         ICaptchaValidator captchaValidator,
         ITextProvider textProvider,
-        ILogger<AuthenticationWorkflowService> logger) : IAuthenticationWorkflow
+        ILogger<AuthenticationWorkflowService> logger,
+        IConfigService configService) : IAuthenticationWorkflow
     {
         private readonly ITokenService _tokenService = tokenService;
         private readonly ITextProvider _textProvider = textProvider;
@@ -38,6 +41,7 @@ namespace Services.Modules.Auth
         private readonly ISecurityPolicyEnforcer _securityPolicyEnforcer = securityPolicyEnforcer;
         private readonly ICaptchaValidator _captchaValidator = captchaValidator;
         private readonly ILogger<AuthenticationWorkflowService> _logger = logger;
+        private readonly IConfigService _configService = configService;
 
         /// <summary>
         /// 用户名/邮箱/手机号 + 密码登录。
@@ -46,7 +50,18 @@ namespace Services.Modules.Auth
         /// <returns>访问令牌与刷新令牌。</returns>
         public async Task<Tokens> LoginAsync(LoginDto loginDto)
         {
-            await _captchaValidator.VerifyAsync(loginDto.CodeKey, loginDto.CodeValue);
+            // 登录验证码形态分流（登录设置）：关闭时不校验；图形走 codeKey/codeValue，滑块走一次性令牌
+            if (await IsCaptchaEnabledAsync())
+            {
+                if (await IsSlideCaptchaEnabledAsync())
+                {
+                    await _captchaValidator.VerifySlideAsync(loginDto.CodeKey);
+                }
+                else
+                {
+                    await _captchaValidator.VerifyAsync(loginDto.CodeKey, loginDto.CodeValue);
+                }
+            }
 
             var identifier = loginDto.UserName?.Trim() ?? string.Empty;
             var user = await FindUserForPasswordLoginAsync(identifier);
@@ -210,6 +225,24 @@ namespace Services.Modules.Auth
             {
                 _logger.LogWarning(ex, "[Auth] 记录登录日志失败：{UserName}", userName);
             }
+        }
+
+        /// <summary>
+        /// 登录验证码开关是否开启（登录设置 LoginPage 配置；未保存按默认开启）。
+        /// </summary>
+        private async Task<bool> IsCaptchaEnabledAsync()
+        {
+            var config = await _configService.GetAsync<LoginPageConfig>();
+            return config.CaptchaEnabled;
+        }
+
+        /// <summary>
+        /// 登录验证码形态是否为滑块（登录设置 LoginPage 配置；默认图形验证码）。
+        /// </summary>
+        private async Task<bool> IsSlideCaptchaEnabledAsync()
+        {
+            var config = await _configService.GetAsync<LoginPageConfig>();
+            return config.CaptchaType == Domain.Enums.System.CaptchaType.Slider;
         }
     }
 }

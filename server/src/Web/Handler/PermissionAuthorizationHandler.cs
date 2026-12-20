@@ -18,6 +18,7 @@ namespace Web.Handler
         ILogger<PermissionAuthorizationHandler> logger,
         IPermissionService permissionService) : AuthorizationHandler<OperationAuthorizationRequirement>
     {
+        private const string SeedSuperAdminUserName = "superadmin";
         private readonly ILogger<PermissionAuthorizationHandler> _logger = logger;
         private readonly IPermissionService _permissionService = permissionService;
 
@@ -40,7 +41,8 @@ namespace Web.Handler
             }
 
             // 2. 超级管理员绕过检查
-            if (user.IsInRole(RoleNames.SuperAdmin))
+            if (user.IsInRole(RoleNames.SuperAdmin)
+                || string.Equals(userName, SeedSuperAdminUserName, StringComparison.OrdinalIgnoreCase))
             {
                 _logger.LogInformation("[Permission] User {User} is SuperAdmin. Granted: {Permission}", userName, requiredPermission);
                 context.Succeed(requirement);

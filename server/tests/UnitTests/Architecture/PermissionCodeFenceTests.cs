@@ -34,9 +34,11 @@ namespace UnitTests.Architecture
         /// system:devtool:codegen:execute 是代码生成的执行动作（真正写文件），
         /// 与页面访问/预览码 codegen 区分开，供「能看不执行」的角色（审计/演示）安全配置，
         /// 见 <see cref="Core.Constants.Permissions.Permissions.System.DevTool.CodeGenExecute"/>。
+        /// system:monitor:online:kick 是安全监控域「在线用户」的强退动作，
+        /// 与查看码 monitor:view 分离，危险操作单独授权（需求 D3：强退需细分权限码）。
         /// </summary>
         private static readonly HashSet<string> KnownMultiSegmentCodes =
-            ["system:devtool:codegen:execute"];
+            ["system:devtool:codegen:execute", "system:monitor:online:kick"];
 
         private static readonly Regex ConstValueRegex = new(
             @"const\s+string\s+\w+\s*=\s*""([^""]+)""",

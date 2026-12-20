@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { FormInstance } from 'element-plus'
+import type { Component } from 'vue'
 import type { PaginationMeta } from '@/composables/useListHelpers'
+import { Clock, Delete, Key, Link, User } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
@@ -59,6 +61,15 @@ const tabNav = computed(() => [
   { key: 'logs', label: t('account.profile.tabs.logs') },
   { key: 'cancel', label: t('account.profile.tabs.cancel') },
 ] as const)
+
+/** 分区导航图标（与 Element Plus 各自分区语义对应的图标组件） */
+const NAV_ICONS: Record<string, Component> = {
+  basic: User,
+  security: Key,
+  bindings: Link,
+  logs: Clock,
+  cancel: Delete,
+}
 
 // 个人资料（服务端按当前登录用户返回，禁止传 userId）
 const profile = reactive<ProfileModel>({
@@ -294,34 +305,37 @@ onMounted(() => {
     <div class="profile-layout">
       <!-- 左侧：资料概览卡（纵向填满，不再留白） -->
       <el-card shadow="never" class="profile-aside">
-        <div class="profile-aside__avatar">
-          <!-- 左侧大头像即上传入口：ImageUpload 支持点击换图、hover 叉叉删除；与右侧展示合并，不再重复 -->
-          <ImageUpload
-            v-model="profile.avatar"
-            action="/api/admin/system/uploads"
-            :boxwh="96"
-            @uploading="handleAvatarUploading"
-          />
-        </div>
-        <div class="profile-aside__info">
-          <div class="profile-aside__name">
-            {{ profile.realName || profile.userName || $t('account.profile.unnamed') }}
+        <!-- T2 身份识别主视觉：浅底光晕卡片 + 头像 + 姓名/角色/编号层级 -->
+        <div class="profile-aside__identity">
+          <div class="profile-aside__avatar">
+            <ImageUpload
+              v-model="profile.avatar"
+              action="/api/admin/system/uploads"
+              :boxwh="96"
+              @uploading="handleAvatarUploading"
+            />
           </div>
-          <div class="profile-aside__sub">
-            <el-tag size="small" effect="plain">
-              {{ profile.userName }}
-            </el-tag>
-            <!-- 角色信息：来自 /account/profile 的 roles（Title 优先） -->
-            <el-tag
-              v-for="role in profile.roles"
-              :key="role"
-              size="small"
-              type="info"
-              effect="plain"
-            >
-              {{ role }}
-            </el-tag>
-            <span v-if="profile.userCode" class="profile-aside__code">{{ $t('account.profile.userCodeLabel') }}{{ profile.userCode }}</span>
+          <div class="profile-aside__info">
+            <div class="profile-aside__name">
+              {{ profile.realName || profile.userName || $t('account.profile.unnamed') }}
+            </div>
+            <div class="profile-aside__sub">
+              <el-tag size="small" effect="plain">
+                {{ profile.userName }}
+              </el-tag>
+              <el-tag
+                v-for="role in profile.roles"
+                :key="role"
+                size="small"
+                type="info"
+                effect="plain"
+              >
+                {{ role }}
+              </el-tag>
+            </div>
+            <div v-if="profile.userCode" class="profile-aside__code">
+              {{ $t('account.profile.userCodeLabel') }}{{ profile.userCode }}
+            </div>
           </div>
         </div>
 
@@ -351,7 +365,7 @@ onMounted(() => {
 
         <el-divider class="profile-aside__divider" />
 
-        <!-- 导航：点击切换右侧分区（真 Tab，非滚动锚点） -->
+        <!-- T3 分区导航：图标 + 成熟选中态（左侧指示条 + 主色底），键盘可达 -->
         <div class="profile-aside__nav">
           <div
             v-for="item in tabNav"
@@ -363,7 +377,13 @@ onMounted(() => {
             @click="activeTab = item.key"
             @keydown.enter="activeTab = item.key"
           >
-            {{ item.label }}
+            <el-icon class="profile-aside__nav-icon">
+              <component :is="NAV_ICONS[item.key]" />
+            </el-icon>
+            <span>{{ item.label }}</span>
+            <el-icon v-if="activeTab === item.key" class="profile-aside__nav-check">
+              <Check />
+            </el-icon>
           </div>
         </div>
       </el-card>
@@ -383,12 +403,13 @@ onMounted(() => {
                     <el-input v-model="profile.realName" :placeholder="$t('account.profile.placeholderName')" maxlength="30" clearable />
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :md="12">
+                <!-- T1 布局修复：邮箱/手机号改全宽单列（避免窄内容区下 md=12 被 146px label 挤压成横向溢出/畸形输入框） -->
+                <el-col :xs="24">
                   <el-form-item :label="$t('account.profile.email')">
                     <el-input v-model="profile.email" disabled :placeholder="$t('account.profile.placeholderUnbound')" />
                   </el-form-item>
                 </el-col>
-                <el-col :xs="24" :md="12">
+                <el-col :xs="24">
                   <el-form-item :label="$t('account.profile.phone')">
                     <el-input v-model="profile.phone" disabled :placeholder="$t('account.profile.placeholderUnbound')" />
                   </el-form-item>
@@ -518,6 +539,24 @@ onMounted(() => {
 <style scoped lang="scss">
 .card {
   margin-bottom: var(--app-margin);
+  // T4/T5 壳层质感：统一圆角 + 轻边框 + 低阴影，标题区带底部分隔
+  border-radius: 10px;
+  border-color: var(--el-border-color-lighter);
+
+  :deep(.el-card__header) {
+    padding: 14px 18px;
+  }
+
+  :deep(.el-card__body) {
+    padding: 18px;
+  }
+}
+
+// 卡片标题：与左侧概览卡同一语气（小节标题 + 次级说明统一用 caption 感）
+.card-title {
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--el-text-color-primary);
 }
 
 .oauth-tip {
@@ -544,7 +583,9 @@ onMounted(() => {
 
 .profile-layout {
   display: grid;
-  grid-template-columns: 400px minmax(0, 1fr);
+  // T1 布局修复：左栏固定 400px 在常见后台内容宽度下会挤压右栏导致表单横向滚动；
+  // 改为 300-340px 弹性区间（≤992px 时整列堆叠见文末 media），右栏始终 minmax(0,1fr) 兜底不溢出。
+  grid-template-columns: minmax(300px, 340px) minmax(0, 1fr);
   gap: 16px;
   align-items: start;
 }
@@ -553,11 +594,26 @@ onMounted(() => {
 .profile-aside {
   position: sticky;
   top: 16px;
+  border-radius: 10px;
+
+  // T2 身份识别区：浅底光晕卡片，让头像成为视觉焦点
+  &__identity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 14px 16px;
+    margin: -14px -14px 0;
+    border-radius: 10px 10px 0 0;
+    background:
+      radial-gradient(120% 90% at 50% 0%, var(--el-color-primary-light-9) 0%, transparent 62%),
+      linear-gradient(180deg, var(--el-fill-color-lighter) 0%, var(--el-bg-color) 100%);
+  }
 
   &__avatar {
+    position: relative;
     display: flex;
     justify-content: center;
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 
     // ImageUpload 落成圆形大头像：点击换图、hover 右上角叉叉删除
     :deep(.image-upload .image-box) {
@@ -565,6 +621,7 @@ onMounted(() => {
       height: 96px;
       border-radius: 50%;
       overflow: hidden;
+      box-shadow: 0 6px 16px -6px rgba(0, 0, 0, 0.18);
     }
 
     :deep(.image-upload .plus-icon) {
@@ -574,8 +631,7 @@ onMounted(() => {
 
   &__info {
     text-align: center;
-    padding-bottom: 14px;
-    border-bottom: 1px solid var(--el-border-color-lighter);
+    padding-bottom: 2px;
   }
 
   &__name {
@@ -593,6 +649,13 @@ onMounted(() => {
     margin-top: 8px;
     color: var(--el-text-color-secondary);
     font-size: 13px;
+  }
+
+  // 用户编号独立一行，与姓名/角色形成完整层级
+  &__code {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--el-text-color-secondary);
   }
 
   // 手机 / 邮箱摘要：两列卡片并排，撑满左栏减少右空白
@@ -652,19 +715,21 @@ onMounted(() => {
     margin: 16px 0 12px;
   }
 
-  // 导航：真 Tab 切换（div 化自控样式，保证 4 项等宽左对齐）
+  // T3 导航：图标 + 选中态（左侧指示条 + 主色柔底 + 对勾），键盘可达
   &__nav {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
   }
 
   &__nav-item {
+    position: relative;
     display: flex;
     align-items: center;
+    gap: 10px;
     width: 100%;
-    padding: 8px 12px;
-    border-radius: var(--el-border-radius-base);
+    padding: 9px 12px;
+    border-radius: 8px;
     color: var(--el-text-color-regular);
     cursor: pointer;
     transition: background-color .2s ease, color .2s ease;
@@ -674,11 +739,39 @@ onMounted(() => {
       background: var(--el-fill-color-light);
     }
 
+    &:focus-visible {
+      outline: 2px solid var(--el-color-primary);
+      outline-offset: -2px;
+    }
+
     &.is-active {
       color: var(--el-color-primary);
       background: var(--el-color-primary-light-9);
       font-weight: 600;
+
+      // 左侧指示条：仅在激活项的圆角内侧出现
+      &::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 3px;
+        height: 16px;
+        border-radius: 2px;
+        background: var(--el-color-primary);
+      }
     }
+  }
+
+  &__nav-icon {
+    flex-shrink: 0;
+    font-size: 16px;
+  }
+
+  &__nav-check {
+    margin-left: auto;
+    font-size: 14px;
   }
 }
 
@@ -686,13 +779,12 @@ onMounted(() => {
   min-width: 0;
 }
 
-.card-title {
-  font-weight: 600;
-}
-
 // 表单宽度填满右侧卡片（去掉限宽避免右侧留白）
 .profile-form {
   width: 100%;
+  box-sizing: border-box;
+  // 抵消 el-row gutter(24) 的负 margin，避免窄内容区下横向溢出 12px（对齐 edit.vue .form-wrapper 惯例）
+  padding: 0 12px;
 }
 
 // 操作按钮右对齐（保存资料/确认修改统一右侧）

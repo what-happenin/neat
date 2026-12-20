@@ -45,7 +45,7 @@ test.describe('侧边栏折叠菜单交互', () => {
     const sub = openPopup(page).locator('a').first()
     await sub.click()
     await expect(openPopup(page)).not.toBeVisible()
-    expect(page.url()).not.toContain('/account/login')
+    expect(page.url()).not.toContain('/auth/login')
   })
 
   test('TC-07/08 外部点击与切路由收起', async ({ page }) => {

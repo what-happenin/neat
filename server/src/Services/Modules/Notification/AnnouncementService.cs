@@ -14,7 +14,9 @@ using System.Linq.Expressions;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using DataAccess.Extensions;
 using Microsoft.AspNetCore.JsonPatch;
+using Contracts.Foundation.Config;
 using Domain.Enums.Notification;
+using Domain.Dtos.Config;
 using Core.Models;
 
 namespace Services.Modules.Notification
@@ -29,16 +31,30 @@ namespace Services.Modules.Notification
     /// </remarks>
     public class AnnouncementService : BaseService, IAnnouncementService
     {
+        private const int MarqueeCandidateLimit = 200;
+        private const int MarqueeSummaryMaxLength = 80;
+
         private readonly IMapper _mapper;
         private readonly ITextProvider _textProvider;
         private readonly IRealtimeService _realtimeService;
+        private readonly ICurrentUserService _currentUserService;
+        private readonly IConfigService _configService;
 
-        public AnnouncementService(Repository repository, ICacheService cacheService, IMapper mapper, ITextProvider textProvider, IRealtimeService realtimeService)
+        public AnnouncementService(
+            Repository repository,
+            ICacheService cacheService,
+            IMapper mapper,
+            ITextProvider textProvider,
+            IRealtimeService realtimeService,
+            ICurrentUserService currentUserService,
+            IConfigService configService)
             : base(repository, cacheService)
         {
             _mapper = mapper;
             _textProvider = textProvider;
             _realtimeService = realtimeService;
+            _currentUserService = currentUserService;
+            _configService = configService;
         }
 
         /// <summary>
@@ -82,6 +98,80 @@ namespace Services.Modules.Notification
             var list = await PaginationList<Announcement>.CreateAsync(pageParam.PageIndex, pageParam.PageSize, query);
             var dtoItems = _mapper.Map<List<AnnouncementDto>>(list.Items);
             return PaginationList<AnnouncementDto>.Create(list.PageIndex, list.PageSize, list.TotalCount, dtoItems);
+        }
+
+        /// <inheritdoc />
+        public async Task<IEnumerable<AnnouncementMarqueeDto>> GetMarqueeAsync(int top = 5)
+        {
+            if (top <= 0)
+            {
+                return [];
+            }
+
+            var siteBaseConfig = await _configService.GetAsync<SiteBaseConfig>();
+            if (!siteBaseConfig.WebAnnouncementEnabled)
+            {
+                return [];
+            }
+
+            var userId = _currentUserService.GetUserId();
+            if (userId <= 0)
+            {
+                return [];
+            }
+
+            // 这里共用同一个请求作用域下的 DbContext，不能并发跑多个 EF 查询；
+            // 否则会触发 "A second operation was started on this context instance" 运行时异常。
+            var roleIds = await _repository.Query<ApplicationUserRole>(asNoTracking: true)
+                .Where(x => x.UserId == userId)
+                .Select(x => (long)x.RoleId)
+                .ToListAsync();
+            var orgIds = await _repository.Query<UserOrg>(asNoTracking: true)
+                .Where(x => x.UserId == userId)
+                .Select(x => x.OrgId)
+                .ToListAsync();
+
+            var now = DateTime.Now;
+            var query = _repository.Query<Announcement>(asNoTracking: true)
+                .Where(x => x.Status == AnnouncementStatus.Published)
+                .Where(x => !x.ExpireTime.HasValue || x.ExpireTime > now)
+                .OrderByDescending(x => x.PubTime ?? x.CreatedTime)
+                .ThenByDescending(x => x.Id);
+
+            var visibleItems = new List<AnnouncementMarqueeDto>(top);
+            var skip = 0;
+
+            while (visibleItems.Count < top)
+            {
+                var candidates = await query
+                    .Skip(skip)
+                    .Take(MarqueeCandidateLimit)
+                    .ToListAsync();
+                if (candidates.Count == 0)
+                {
+                    break;
+                }
+
+                visibleItems.AddRange(candidates
+                    .Where(x => IsVisibleToUser(x, orgIds, roleIds))
+                    .Select(x => new AnnouncementMarqueeDto
+                    {
+                        Id = x.Id,
+                        Title = x.Title,
+                        Summary = BuildSummary(x.Content),
+                        Content = x.Content,
+                        PubTime = x.PubTime ?? x.CreatedTime,
+                    }));
+
+                if (candidates.Count < MarqueeCandidateLimit)
+                {
+                    break;
+                }
+
+                skip += MarqueeCandidateLimit;
+            }
+
+            return visibleItems.Take(top).ToList();
         }
 
         /// <summary>
@@ -297,6 +387,42 @@ namespace Services.Modules.Notification
                 .Select(s => long.TryParse(s, out var v) ? v : 0L)
                 .Where(v => v > 0)
                 .ToList();
+        }
+
+        /// <summary>
+        /// 判断当前用户是否命中公告范围
+        /// </summary>
+        private static bool IsVisibleToUser(Announcement entity, IReadOnlyCollection<long> orgIds, IReadOnlyCollection<long> roleIds)
+        {
+            return entity.Scope switch
+            {
+                AnnouncementScope.All => true,
+                AnnouncementScope.Department => ParseScopeValue(entity.ScopeValue).Intersect(orgIds).Any(),
+                AnnouncementScope.Role => ParseScopeValue(entity.ScopeValue).Intersect(roleIds).Any(),
+                _ => false,
+            };
+        }
+
+        /// <summary>
+        /// 生成跑马灯摘要
+        /// </summary>
+        private static string BuildSummary(string? content)
+        {
+            if (string.IsNullOrWhiteSpace(content))
+            {
+                return string.Empty;
+            }
+
+            var normalized = string.Join(' ', content
+                .Split(['\r', '\n', '\t'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                .Trim();
+
+            if (normalized.Length <= MarqueeSummaryMaxLength)
+            {
+                return normalized;
+            }
+
+            return $"{normalized[..MarqueeSummaryMaxLength]}...";
         }
 
         /// <summary>

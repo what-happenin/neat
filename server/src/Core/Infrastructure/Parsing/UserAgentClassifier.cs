@@ -6,6 +6,12 @@ namespace Core.Infrastructure.Parsing
     public static class UserAgentClassifier
     {
         /// <summary>
+        /// UAParser 会跑全量正则，同 UA 重复解析代价高；缓存「UA → 操作系统」结果（真实场景 UA 种类有限，收益明显）
+        /// </summary>
+        private static readonly UAParser.Parser DefaultParser = UAParser.Parser.GetDefault();
+        private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> OperatingSystemCache = new(StringComparer.Ordinal);
+
+        /// <summary>
         /// 浏览器家族关键词分类（与首页"浏览器分布"统计同源）
         /// </summary>
         /// <param name="userAgent">原始 User-Agent 头</param>
@@ -44,7 +50,7 @@ namespace Core.Infrastructure.Parsing
         }
 
         /// <summary>
-        /// 操作系统（用 UAParser 解析，项目已在审计模块用同款；UAParser 不区分 Windows 10/11）
+        /// 操作系统（UAParser 解析 + 缓存；项目已在审计模块用同款；UAParser 不区分 Windows 10/11）
         /// </summary>
         /// <param name="userAgent">原始 User-Agent 头</param>
         /// <returns>操作系统名（解析失败返回 Unknown）</returns>
@@ -55,10 +61,16 @@ namespace Core.Infrastructure.Parsing
                 return "Unknown";
             }
 
+            if (OperatingSystemCache.TryGetValue(userAgent, out var cached))
+            {
+                return cached;
+            }
+
             try
             {
-                var clientInfo = UAParser.Parser.GetDefault().Parse(userAgent);
-                return clientInfo.OS.ToString();
+                var os = DefaultParser.Parse(userAgent).OS.ToString();
+                OperatingSystemCache.TryAdd(userAgent, os);
+                return os;
             }
             catch
             {

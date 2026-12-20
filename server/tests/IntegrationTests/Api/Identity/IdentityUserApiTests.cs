@@ -141,6 +141,157 @@ namespace IntegrationTests.Api.Identity
         }
 
         [Fact]
+        public async Task Create_User_WithPositionId_ShouldReturnPositionTitle_InDetail()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+            var positionName = "测试岗位" + TestId.UniqueSuffix();
+            var positionId = await CreatePositionAsync(positionName);
+
+            var userName = NewUserName("p0posdetail");
+            var response = await Client.PostAsJsonAsync("/api/admin/identity/IdentityUsers", new
+            {
+                userName,
+                email = $"{userName}@neat.test",
+                password = TestPassword,
+                roleId = SystemAdminRoleId,
+                realName = "岗位关联测试",
+                status = 0,
+                positionId
+            });
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+            var created = await response.ReadAsJsonAsync();
+
+            var id = created.GetRequiredInt32("id");
+            var detail = await (await Client.GetAsync($"/api/admin/identity/IdentityUsers/{id}")).ReadAsJsonAsync();
+            detail.GetRequiredInt32("positionId").Should().Be(positionId);
+            detail.GetStringOrNull("positionTitle").Should().Be(positionName);
+        }
+
+        [Fact]
+        public async Task GetList_FilterByPositionId_ShouldOnlyMatchUsersWithThatPosition()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+            var positionName = "岗位筛选" + TestId.UniqueSuffix();
+            var positionId = await CreatePositionAsync(positionName);
+            var matchUser = NewUserName("p0posfilter");
+            await CreateAdminWithPositionAsync(matchUser, positionId);
+
+            var response = await Client.GetAsync($"/api/admin/identity/IdentityUsers?positionId={positionId}&keyword={matchUser}&pageIndex=1&pageSize=10");
+
+            response.StatusCode.Should().Be(HttpStatusCode.OK);
+            response.GetPaginationTotalCount().Should().Be(1);
+
+            var list = await response.ReadAsJsonAsync();
+            list.GetArrayLength().Should().Be(1);
+            list[0].GetStringOrNull("userName").Should().Be(matchUser);
+            list[0].GetStringOrNull("positionTitle").Should().Be(positionName);
+        }
+
+        private async Task<int> CreatePositionAsync(string name)
+        {
+            var response = await Client.PostAsJsonAsync("/api/admin/identity/positions", new
+            {
+                name,
+                code = "POS" + TestId.UniqueSuffix(),
+                description = "集成测试岗位",
+                sortOrder = 30,
+                isActive = true
+            });
+            response.StatusCode.Should().Be(HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
+            return (await response.ReadAsJsonAsync()).GetRequiredInt32("id");
+        }
+
+        [Fact]
+        public async Task Update_User_ChangePositionId_ShouldPersistNewPosition()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+            var posA = await CreatePositionAsync("岗位A-改岗前");
+            var posB = await CreatePositionAsync("岗位B-改岗后");
+            var userName = NewUserName("p0changepos");
+            var created = await CreateAdminWithPositionAsync(userName, posA);
+            var id = created.GetRequiredInt32("id");
+
+            var response = await Client.PutAsJsonAsync($"/api/admin/identity/IdentityUsers/{id}", new
+            {
+                userName,
+                email = $"{userName}@neat.test",
+                roleId = SystemAdminRoleId,
+                realName = "改岗测试",
+                status = 0,
+                positionId = posB
+            });
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent, await response.Content.ReadAsStringAsync());
+
+            var detail = await (await Client.GetAsync($"/api/admin/identity/IdentityUsers/{id}")).ReadAsJsonAsync();
+            detail.GetRequiredInt32("positionId").Should().Be(posB);
+            detail.GetStringOrNull("positionTitle").Should().Be("岗位B-改岗后");
+        }
+
+        [Fact]
+        public async Task Update_User_ClearPositionId_ShouldSetNull()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+            var pos = await CreatePositionAsync("岗位-待清空");
+            var userName = NewUserName("p0clearpos");
+            var created = await CreateAdminWithPositionAsync(userName, pos);
+            var id = created.GetRequiredInt32("id");
+
+            // 显式传 positionId=null（清空岗位），语义与前端「清空岗位下拉」一致
+            var response = await Client.PutAsJsonAsync($"/api/admin/identity/IdentityUsers/{id}", new
+            {
+                userName,
+                email = $"{userName}@neat.test",
+                roleId = SystemAdminRoleId,
+                realName = "清空岗位测试",
+                status = 0,
+                positionId = (long?)null
+            });
+            response.StatusCode.Should().Be(HttpStatusCode.NoContent, await response.Content.ReadAsStringAsync());
+
+            var detail = await (await Client.GetAsync($"/api/admin/identity/IdentityUsers/{id}")).ReadAsJsonAsync();
+            detail.TryGetProperty("positionId", out var posIdProp).Should().BeTrue();
+            posIdProp.ValueKind.Should().Be(JsonValueKind.Null);
+            detail.GetStringOrNull("positionTitle").Should().BeNull();
+        }
+
+        [Fact]
+        public async Task Create_User_WithUnknownPositionId_ShouldReturn400()
+        {
+            await Auth.LoginAsSuperAdminAsync();
+
+            var response = await Client.PostAsJsonAsync("/api/admin/identity/IdentityUsers", new
+            {
+                userName = NewUserName("p0badpos"),
+                email = $"p0badpos{TestId.UniqueSuffix()}@neat.test",
+                password = TestPassword,
+                roleId = SystemAdminRoleId,
+                realName = "岗位不存在测试",
+                status = 0,
+                positionId = 999999999L
+            });
+
+            // 服务层抛 PositionNotFound → 全局异常中间件返回 400（而不是落外键失败 500）
+            response.StatusCode.Should().Be(HttpStatusCode.BadRequest, await response.Content.ReadAsStringAsync());
+        }
+
+        private async Task<JsonElement> CreateAdminWithPositionAsync(string userName, int positionId)
+        {
+            var response = await Client.PostAsJsonAsync("/api/admin/identity/IdentityUsers", new
+            {
+                userName,
+                email = $"{userName}@neat.test",
+                password = TestPassword,
+                roleId = SystemAdminRoleId,
+                realName = "岗位筛选用户",
+                status = 0,
+                positionId
+            });
+            response.StatusCode.Should().Be(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
+            return await response.ReadAsJsonAsync();
+        }
+
+        [Fact]
         public async Task Delete_Admin_ShouldRemoveManagerAndUser()
         {
             await Auth.LoginAsSuperAdminAsync();

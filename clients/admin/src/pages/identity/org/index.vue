@@ -203,7 +203,7 @@ onMounted(() => {
           />
         </template>
         <template #actions>
-          <el-button type="primary" icon="Plus" @click="openAddChild(null)">
+          <el-button v-permission="'identity:org:add'" type="primary" icon="Plus" @click="openAddChild(null)">
             {{ $t('common.add') }}
           </el-button>
         </template>
@@ -280,9 +280,10 @@ onMounted(() => {
 
         <el-table-column fixed="right" :label="$t('common.operator')" width="160" align="center">
           <template #default="scope">
-            <el-button size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
-            <el-button size="small" icon="Plus" :title="$t('identity.org.action.addChild')" @click="openAddChild(scope.row.id)" />
+            <el-button v-permission="'identity:org:edit'" size="small" icon="Edit" :title="$t('common.edit')" @click="openEdit(scope.row.id)" />
+            <el-button v-permission="'identity:org:add'" size="small" icon="Plus" :title="$t('identity.org.action.addChild')" @click="openAddChild(scope.row.id)" />
             <el-button
+              v-permission="'identity:org:delete'"
               size="small"
               type="danger"
               plain

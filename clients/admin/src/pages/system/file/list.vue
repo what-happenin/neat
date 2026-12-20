@@ -323,10 +323,10 @@ function handleUploadChange(items: Array<{ path: string }>) {
       >
         <!-- 工具栏（统一靠右） -->
         <template #toolbar-right>
-          <el-button type="primary" icon="Upload" @click="openUpload">
+          <el-button v-permission="'system:file:view'" type="primary" icon="Upload" @click="openUpload">
             {{ $t('system.file.upload.clickToUpload') }}
           </el-button>
-          <el-button type="danger" plain icon="Delete" @click="deleteCheckAll">
+          <el-button v-permission="'system:file:delete'" type="danger" plain icon="Delete" @click="deleteCheckAll">
             {{ $t('common.delete') }}
           </el-button>
         </template>
@@ -386,6 +386,7 @@ function handleUploadChange(items: Array<{ path: string }>) {
             />
             <el-button size="small" icon="View" :title="$t('system.file.dialog.detail')" @click="openDetail(scope.row)" />
             <el-button
+              v-permission="'system:file:delete'"
               size="small"
               plain
               type="danger"

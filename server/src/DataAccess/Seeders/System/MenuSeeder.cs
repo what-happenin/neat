@@ -21,6 +21,7 @@ namespace DataAccess.Seeders.System
                 list.AddRange(GetHomeMenus());
                 list.AddRange(GetAiMenus());
                 list.AddRange(GetSystemMenus());
+                list.AddRange(GetMonitorMenus());
                 return list;
             }
         }

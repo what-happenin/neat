@@ -39,7 +39,7 @@ export const PositionApiAxiosParamCreator = function (configuration?: Configurat
     return {
         /**
          * 
-         * @summary 批量删除岗位
+         * @summary 批量删除岗位表
          * @param {Array<number>} [requestBody] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -77,7 +77,7 @@ export const PositionApiAxiosParamCreator = function (configuration?: Configurat
         },
         /**
          * 
-         * @summary 分页查询岗位
+         * @summary 分页查询岗位表
          * @param {number} [limit] 
          * @param {string} [name] 
          * @param {string} [code] 
@@ -171,7 +171,7 @@ export const PositionApiAxiosParamCreator = function (configuration?: Configurat
         },
         /**
          * 
-         * @summary 删除岗位（单个）
+         * @summary 删除岗位表（单个）
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -209,7 +209,7 @@ export const PositionApiAxiosParamCreator = function (configuration?: Configurat
         },
         /**
          * 
-         * @summary 按 ID 查询岗位
+         * @summary 按 ID 查询岗位表
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -247,7 +247,7 @@ export const PositionApiAxiosParamCreator = function (configuration?: Configurat
         },
         /**
          * 
-         * @summary 局部更新岗位（JSON Patch，供行内快改用）
+         * @summary 局部更新岗位表（JSON Patch，供行内快改用）
          * @param {number} id 
          * @param {Array<Operation>} [operation] 
          * @param {*} [options] Override http request option.
@@ -289,7 +289,7 @@ export const PositionApiAxiosParamCreator = function (configuration?: Configurat
         },
         /**
          * 
-         * @summary 更新岗位
+         * @summary 更新岗位表
          * @param {number} id 
          * @param {PositionReqDto} [positionReqDto] 
          * @param {*} [options] Override http request option.
@@ -415,7 +415,7 @@ export const PositionApiAxiosParamCreator = function (configuration?: Configurat
         },
         /**
          * 
-         * @summary 新增岗位
+         * @summary 新增岗位表
          * @param {PositionReqDto} [positionReqDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -463,7 +463,7 @@ export const PositionApiFp = function(configuration?: Configuration) {
     return {
         /**
          * 
-         * @summary 批量删除岗位
+         * @summary 批量删除岗位表
          * @param {Array<number>} [requestBody] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -476,7 +476,7 @@ export const PositionApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 分页查询岗位
+         * @summary 分页查询岗位表
          * @param {number} [limit] 
          * @param {string} [name] 
          * @param {string} [code] 
@@ -500,7 +500,7 @@ export const PositionApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 删除岗位（单个）
+         * @summary 删除岗位表（单个）
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -513,7 +513,7 @@ export const PositionApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 按 ID 查询岗位
+         * @summary 按 ID 查询岗位表
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -526,7 +526,7 @@ export const PositionApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 局部更新岗位（JSON Patch，供行内快改用）
+         * @summary 局部更新岗位表（JSON Patch，供行内快改用）
          * @param {number} id 
          * @param {Array<Operation>} [operation] 
          * @param {*} [options] Override http request option.
@@ -540,7 +540,7 @@ export const PositionApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 更新岗位
+         * @summary 更新岗位表
          * @param {number} id 
          * @param {PositionReqDto} [positionReqDto] 
          * @param {*} [options] Override http request option.
@@ -576,7 +576,7 @@ export const PositionApiFp = function(configuration?: Configuration) {
         },
         /**
          * 
-         * @summary 新增岗位
+         * @summary 新增岗位表
          * @param {PositionReqDto} [positionReqDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -599,7 +599,7 @@ export const PositionApiFactory = function (configuration?: Configuration, baseP
     return {
         /**
          * 
-         * @summary 批量删除岗位
+         * @summary 批量删除岗位表
          * @param {Array<number>} [requestBody] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -609,7 +609,7 @@ export const PositionApiFactory = function (configuration?: Configuration, baseP
         },
         /**
          * 
-         * @summary 分页查询岗位
+         * @summary 分页查询岗位表
          * @param {number} [limit] 
          * @param {string} [name] 
          * @param {string} [code] 
@@ -630,7 +630,7 @@ export const PositionApiFactory = function (configuration?: Configuration, baseP
         },
         /**
          * 
-         * @summary 删除岗位（单个）
+         * @summary 删除岗位表（单个）
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -640,7 +640,7 @@ export const PositionApiFactory = function (configuration?: Configuration, baseP
         },
         /**
          * 
-         * @summary 按 ID 查询岗位
+         * @summary 按 ID 查询岗位表
          * @param {number} id 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -650,7 +650,7 @@ export const PositionApiFactory = function (configuration?: Configuration, baseP
         },
         /**
          * 
-         * @summary 局部更新岗位（JSON Patch，供行内快改用）
+         * @summary 局部更新岗位表（JSON Patch，供行内快改用）
          * @param {number} id 
          * @param {Array<Operation>} [operation] 
          * @param {*} [options] Override http request option.
@@ -661,7 +661,7 @@ export const PositionApiFactory = function (configuration?: Configuration, baseP
         },
         /**
          * 
-         * @summary 更新岗位
+         * @summary 更新岗位表
          * @param {number} id 
          * @param {PositionReqDto} [positionReqDto] 
          * @param {*} [options] Override http request option.
@@ -691,7 +691,7 @@ export const PositionApiFactory = function (configuration?: Configuration, baseP
         },
         /**
          * 
-         * @summary 新增岗位
+         * @summary 新增岗位表
          * @param {PositionReqDto} [positionReqDto] 
          * @param {*} [options] Override http request option.
          * @throws {RequiredError}
@@ -711,7 +711,7 @@ export const PositionApiFactory = function (configuration?: Configuration, baseP
 export class PositionApi extends BaseAPI {
     /**
      * 
-     * @summary 批量删除岗位
+     * @summary 批量删除岗位表
      * @param {Array<number>} [requestBody] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -723,7 +723,7 @@ export class PositionApi extends BaseAPI {
 
     /**
      * 
-     * @summary 分页查询岗位
+     * @summary 分页查询岗位表
      * @param {number} [limit] 
      * @param {string} [name] 
      * @param {string} [code] 
@@ -746,7 +746,7 @@ export class PositionApi extends BaseAPI {
 
     /**
      * 
-     * @summary 删除岗位（单个）
+     * @summary 删除岗位表（单个）
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -758,7 +758,7 @@ export class PositionApi extends BaseAPI {
 
     /**
      * 
-     * @summary 按 ID 查询岗位
+     * @summary 按 ID 查询岗位表
      * @param {number} id 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}
@@ -770,7 +770,7 @@ export class PositionApi extends BaseAPI {
 
     /**
      * 
-     * @summary 局部更新岗位（JSON Patch，供行内快改用）
+     * @summary 局部更新岗位表（JSON Patch，供行内快改用）
      * @param {number} id 
      * @param {Array<Operation>} [operation] 
      * @param {*} [options] Override http request option.
@@ -783,7 +783,7 @@ export class PositionApi extends BaseAPI {
 
     /**
      * 
-     * @summary 更新岗位
+     * @summary 更新岗位表
      * @param {number} id 
      * @param {PositionReqDto} [positionReqDto] 
      * @param {*} [options] Override http request option.
@@ -817,7 +817,7 @@ export class PositionApi extends BaseAPI {
 
     /**
      * 
-     * @summary 新增岗位
+     * @summary 新增岗位表
      * @param {PositionReqDto} [positionReqDto] 
      * @param {*} [options] Override http request option.
      * @throws {RequiredError}

@@ -19,6 +19,7 @@ namespace Core.Constants
             ["edit"] = "编辑",
             ["delete"] = "删除",
             ["auth"] = "授权",
+            ["cache"] = "缓存管理",
         };
 
         /// <summary>

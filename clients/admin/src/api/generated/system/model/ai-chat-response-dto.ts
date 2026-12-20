@@ -26,5 +26,17 @@ export interface AiChatResponseDto {
      * @memberof AiChatResponseDto
      */
     'content'?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof AiChatResponseDto
+     */
+    'reasoning'?: string | null;
+    /**
+     * 
+     * @type {string}
+     * @memberof AiChatResponseDto
+     */
+    'model'?: string | null;
 }
 

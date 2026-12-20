@@ -74,5 +74,11 @@ export interface CodeGenConfigDto {
      * @memberof CodeGenConfigDto
      */
     'uniqueFields'?: Array<string> | null;
+    /**
+     * 
+     * @type {any}
+     * @memberof CodeGenConfigDto
+     */
+    'fieldOverrides'?: any | null;
 }
 
