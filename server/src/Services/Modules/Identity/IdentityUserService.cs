@@ -22,6 +22,7 @@ using System.Security.Claims;
 using Core.Infrastructure.Security.Masking;
 using Core.Infrastructure.Security.Context;
 using Core.Models;
+using Services.Foundation.Security;
 
 namespace Services.Modules.Identity
 {
@@ -803,6 +804,7 @@ namespace Services.Modules.Identity
         public async Task<AccountProfileDto> UpdateProfileAsync(ProfileUpdateDto dto)
         {
             var user = await RequireCurrentUserAsync();
+            await DemoAccountGuard.EnsureNotDemoAsync(_userManager, user, _textProvider);
 
             if (dto.RealName != null)
             {
@@ -840,6 +842,7 @@ namespace Services.Modules.Identity
             }
 
             var user = await RequireCurrentUserAsync();
+            await DemoAccountGuard.EnsureNotDemoAsync(_userManager, user, _textProvider);
             if (user.IsDeleted)
             {
                 throw new ResponseException(_textProvider.Get("Identity.User.AccountCancelled"));

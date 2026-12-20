@@ -19,6 +19,7 @@
   "Identity.User.PasswordNotMeetRequirement": "密码不符合安全要求，请检查后重试",
   "Identity.User.CreateFailed": "创建失败，请检查输入",
   "Identity.User.NotLoggedIn": "尚未登录或已超时，请登录后操作",
+  "Identity.User.DemoNotAllowed": "演示账号为公开体验账号，不支持修改密码、修改资料或注销账号",
   "Identity.User.InvalidUserId": "请输入正确的用户ID",
   "Identity.User.SessionIdRequired": "请输入正确的会话标识",
   "Identity.User.SessionNotFound": "会话不存在或已失效",

@@ -19,6 +19,7 @@
   "Identity.User.PasswordNotMeetRequirement": "The password does not meet the security requirements. Please check and try again.",
   "Identity.User.CreateFailed": "Failed to create. Please check your input.",
   "Identity.User.NotLoggedIn": "You are not logged in or your session has timed out. Please log in and try again.",
+  "Identity.User.DemoNotAllowed": "The demo account is a public trial account and does not support changing password, profile, or account cancellation.",
   "Identity.User.InvalidUserId": "Please enter a valid user ID.",
   "Identity.User.SessionIdRequired": "Please enter a valid session ID.",
   "Identity.User.SessionNotFound": "The session does not exist or has expired.",

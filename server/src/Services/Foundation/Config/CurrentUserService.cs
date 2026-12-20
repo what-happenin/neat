@@ -9,6 +9,7 @@ using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 using System.IdentityModel.Tokens.Jwt;
 using Server.Core.Infrastructure.Localization.Abstractions;
+using Services.Foundation.Security;
 
 namespace Services.Foundation.Config
 {
@@ -93,6 +94,7 @@ namespace Services.Foundation.Config
         public async Task<bool> UpdatePasswordAsync(PasswordDto modelDto)
         {
             var user = await RequireCurrentUserAsync();
+            await DemoAccountGuard.EnsureNotDemoAsync(_userManager, user, _textProvider);
             var (oldPassword, newPassword) = ValidatePasswordChange(modelDto);
 
             // 后端强校验密码复杂度（档位由动态安全策略配置 SecurityPolicyConfig 控制）
