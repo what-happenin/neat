@@ -105,6 +105,8 @@
     <PackageVersion Include="SkiaSharp" Version="3.119.4" />
     <!-- Linux 运行时原生依赖：静态链接版，免系统字体库 -->
     <PackageVersion Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="3.119.4" />
+    <!-- 滑块行为验证码（开源 MIT）：贴图生成/缺口定位/轨迹判定交给成熟库，不自研算法（见 1213-滑块验证码功能开发） -->
+    <PackageVersion Include="Lazy.SlideCaptcha.Core" Version="2.0.1" />
   </ItemGroup>
   <ItemGroup Label="邮件 / 短信 / 云服务 SDK（src/Core）">
     <PackageVersion Include="AlibabaCloud.SDK.Dypnsapi20170525" Version="2.0.0" />

@@ -1,6 +1,7 @@
 using Newtonsoft.Json;
 using System.ComponentModel.DataAnnotations;
 using System.Text.Json.Serialization;
+using Domain.Enums.System;
 
 namespace Domain.Dtos.Config
 {
@@ -82,5 +83,17 @@ namespace Domain.Dtos.Config
         /// </summary>
         [Display(Name = "图形验证码")]
         public bool CaptchaEnabled { get; set; } = true;
+
+        /// <summary>
+        /// 验证码形态（图形验证码 / 滑块验证码；登录页按此渲染对应形态，两种形态并存可切换）
+        /// <para>
+        /// 固定 JSON 键名 captchaType：与 CaptchaEnabled 解耦，CaptchaEnabled 控制"是否启用验证码"，
+        /// 本字段控制"启用时用哪种形态"。默认图形验证码，与未配置时行为一致。
+        /// </para>
+        /// </summary>
+        [JsonPropertyName("captchaType")]
+        [Newtonsoft.Json.JsonProperty("captchaType")]
+        [Display(Name = "验证码类型")]
+        public CaptchaType CaptchaType { get; set; } = CaptchaType.Graphic;
     }
 }

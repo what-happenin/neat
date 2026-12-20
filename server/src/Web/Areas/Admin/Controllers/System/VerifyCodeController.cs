@@ -8,6 +8,8 @@ using Core.Infrastructure.Media;
 using Core.Infrastructure.Security.Hash;
 using Core.Infrastructure.Sms;
 using Contracts;
+using Lazy.SlideCaptcha.Core;
+using Lazy.SlideCaptcha.Core.Validator;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
@@ -15,8 +17,10 @@ using System.Text.RegularExpressions;
 using Contracts.Modules.Notification;
 using Domain.Entities.Notification;
 using Core.Constants.System;
+using Domain.Dtos.Login;
 using Server.Core.Infrastructure.Localization.Abstractions;
 using Newtonsoft.Json;
+using Services.Modules.Auth;
 
 namespace Web.Areas.Admin.Controllers.System
 {
@@ -39,7 +43,8 @@ namespace Web.Areas.Admin.Controllers.System
         IMd5HashingService md5HashingService,
         IConfiguration configuration,
         ITextProvider textProvider,
-        INotifyService notifyService) : ControllerBase
+        INotifyService notifyService,
+        ICaptcha slideCaptcha) : ControllerBase
     {
         private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
         private readonly IConfigService _configService = configService;
@@ -50,6 +55,7 @@ namespace Web.Areas.Admin.Controllers.System
         private readonly IConfiguration _configuration = configuration;
         private readonly ITextProvider _textProvider = textProvider;
         private readonly INotifyService _notifyService = notifyService;
+        private readonly ICaptcha _slideCaptcha = slideCaptcha;
 
         /// <summary>
         /// 获取图形验证码（有效期 120 秒）
@@ -212,6 +218,97 @@ namespace Web.Areas.Admin.Controllers.System
             // 校验通过：删除验证码缓存，避免一次性验证码被重复使用
             await _cacheService.RemoveAsync(key);
             return NoContent();
+        }
+
+        /// <summary>
+        /// 生成滑块验证码题面（开源 LazySlideCaptcha）
+        /// 示例：GET /verify-codes/slide
+        /// </summary>
+        /// <returns>题面 id、背景图（含凹槽）与滑块图（均为 base64 PNG）</returns>
+        [HttpGet("slide")]
+        [EnableRateLimiting("SmsPolicy")]
+        public IActionResult GetSlideCode()
+        {
+            try
+            {
+                var data = _slideCaptcha.Generate();
+                return Ok(new
+                {
+                    data.Id,
+                    data.BackgroundImage,
+                    data.SliderImage
+                });
+            }
+            catch (Exception e)
+            {
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.Slide.GenerateFailed", e.Message));
+            }
+        }
+
+        /// <summary>
+        /// 校验滑块验证码轨迹；通过后签发一次性登录令牌（120 秒，验后即删防重放）
+        /// 示例：POST /verify-codes/slide/check  body: { id, ...slideTrack }
+        /// </summary>
+        /// <remarks>
+        /// 安全口径对齐现有图形验证码：StrictPolicy 限流（20 次/分钟）+ 同客户端连续失败 5 次锁定 15 分钟。
+        /// 库本身"校验即删"保证题面一次性，本接口的失败计数防"换题狂试"。
+        /// </remarks>
+        [HttpPost("slide/check")]
+        [EnableRateLimiting("StrictPolicy")]
+        public async Task<IActionResult> CheckSlideCode([FromBody] SlideCheckRequest request)
+        {
+            // 请求 DTO → 库运动轨迹契约（独立建模避免 Domain 依赖三方库）
+            var track = new SlideTrack
+            {
+                BackgroundImageWidth = request.BackgroundImageWidth,
+                BackgroundImageHeight = request.BackgroundImageHeight,
+                SliderImageWidth = request.SliderImageWidth,
+                SliderImageHeight = request.SliderImageHeight,
+                StartTime = request.StartTime,
+                EndTime = request.EndTime,
+                Tracks = request.Tracks.Select(p => new Track { X = p.X, Y = p.Y, T = p.T }).ToList()
+            };
+
+            ValidateResult result;
+            try
+            {
+                result = _slideCaptcha.Validate(request.Id ?? string.Empty, track);
+            }
+            catch (Lazy.SlideCaptcha.Core.Exceptions.SlideCaptchaException e)
+            {
+                // 轨迹数据异常（库内部校验兜底）：给出可读提示，避免 500 裸错
+                throw new ResponseException(_textProvider.Get("System.VerifyCode.Slide.Timeout"), innerException: e);
+            }
+
+            if (result.Result != ValidateResult.ValidateResultType.Success)
+            {
+                // 失败计数：同客户端连续错 N 次即锁定，防止换题无限次暴力尝试
+                var client = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+                var failKey = _md5HashingService.Hash32($"slide:fail:{client}");
+                var fails = (await _cacheService.GetAsync<int?>(failKey)) ?? 0;
+                fails++;
+                if (fails >= 5)
+                {
+                    await _cacheService.RemoveAsync(failKey);
+                    throw new ResponseException(_textProvider.Get("System.VerifyCode.TooManyAttempts"));
+                }
+                await _cacheService.SetAsync(failKey, fails, TimeSpan.FromMinutes(15));
+
+                throw new ResponseException(result.Result == ValidateResult.ValidateResultType.Timeout
+                    ? _textProvider.Get("System.VerifyCode.Slide.Timeout")
+                    : _textProvider.Get("System.VerifyCode.Slide.CheckFailed"));
+            }
+
+            // 校验通过：清失败计数，签发一次性令牌（登录时放入 CodeKey 提交，服务层按「登录设置」形态校验）
+            var passClient = _httpContextAccessor.HttpContext?.Connection.RemoteIpAddress?.ToString() ?? "unknown";
+            await _cacheService.RemoveAsync(_md5HashingService.Hash32($"slide:fail:{passClient}"));
+            var token = Guid.NewGuid().ToString("N");
+            var passKey = $"{CaptchaValidatorService.SlidePassKeyPrefix}{token}";
+            await _cacheService.SetAsync(passKey, token, CaptchaValidatorService.SlidePassExpiry);
+            return Ok(new
+            {
+                Token = token
+            });
         }
 
         /// <summary>

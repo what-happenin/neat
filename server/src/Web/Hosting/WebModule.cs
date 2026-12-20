@@ -3,6 +3,7 @@ using Serilog.Context;
 using System.Reflection;
 using Core.Infrastructure.EventBus;
 using Web.Hosting.Composition;
+using Web.Hosting.Composition.Infrastructure;
 using Web.Hosting.Cors;
 using Web.Hosting.Localization;
 using Web.Hosting.RateLimit;
@@ -44,6 +45,8 @@ namespace Web.Hosting
             services.AddEmailService();
             services.AddSecurityServices();
             services.AddCacheModule(configuration);
+            // 滑块行为验证码（题面生成/轨迹判定走 LazySlideCaptcha，缓存复用 AddCacheModule 的 ICacheService）
+            services.AddSlideCaptchaModule(configuration, environment);
             services.AddRealtimeServices();
             services.AddHangfireModule(configuration);
             services.AddIOModule();

@@ -390,11 +390,15 @@ export default {
       githubEnabled: 'GitHub',
       googleEnabled: 'Google',
       captchaEnabled: '图形验证码',
+      captchaType: '验证码类型',
+      captchaTypeGraphic: '图形验证码',
+      captchaTypeSlider: '滑块验证码',
       tips: {
         password: '开启后登录页支持账号 + 密码方式',
         phone: '开启后登录页支持手机号 + 短信验证码方式（短信发送依赖通知模块契约，当前为 TODO）',
         oauth: '第三方登录总开关；关闭后登录页不展示任何第三方图标',
-        captcha: '关闭后登录页不展示图形验证码字段（为后续滑块验证码形态留位）',
+        captcha: '关闭后登录页不展示验证码字段',
+        captchaType: '验证码启用时选择形态：图形验证码（4 位字符）或滑块验证码（拖动拼图，行为验证）',
       },
       validate: {
         formInvalid: '请先修正表单再保存',

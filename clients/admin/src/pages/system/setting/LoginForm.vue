@@ -22,6 +22,8 @@ interface LoginPageSettingDto {
   gitHubEnabled: boolean
   googleEnabled: boolean
   captchaEnabled: boolean
+  /** 验证码形态：0=图形验证码（默认） / 1=滑块验证码 */
+  captchaType: number
 }
 
 /** 新增接口暂未纳入 codegen（ConfigApi 无 login-page 方法），此处复用 axios 实例调用 */
@@ -45,6 +47,7 @@ const DEFAULT_MODEL: LoginPageSettingDto = {
   gitHubEnabled: false,
   googleEnabled: false,
   captchaEnabled: true,
+  captchaType: 0,
 }
 
 const model = reactive<LoginPageSettingDto>({ ...DEFAULT_MODEL })
@@ -168,6 +171,26 @@ defineExpose({ load, save })
               </span>
             </template>
             <el-switch v-model="model.captchaEnabled" />
+          </el-form-item>
+        </el-col>
+        <el-col :xs="24" :sm="12">
+          <el-form-item>
+            <template #label>
+              <span class="label-help">
+                <span>{{ $t('system.setting.login.captchaType') }}</span>
+                <el-tooltip :content="$t('system.setting.login.tips.captchaType')" placement="top" effect="dark">
+                  <el-icon class="qtip"><QuestionFilled /></el-icon>
+                </el-tooltip>
+              </span>
+            </template>
+            <el-radio-group v-model="model.captchaType" :disabled="!model.captchaEnabled">
+              <el-radio :value="0">
+                {{ $t('system.setting.login.captchaTypeGraphic') }}
+              </el-radio>
+              <el-radio :value="1">
+                {{ $t('system.setting.login.captchaTypeSlider') }}
+              </el-radio>
+            </el-radio-group>
           </el-form-item>
         </el-col>
         <el-col :xs="24">

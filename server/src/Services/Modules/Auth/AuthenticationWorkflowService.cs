@@ -50,10 +50,17 @@ namespace Services.Modules.Auth
         /// <returns>访问令牌与刷新令牌。</returns>
         public async Task<Tokens> LoginAsync(LoginDto loginDto)
         {
-            // 图形验证码开关（登录设置）：关闭时不校验，为后续滑块验证码形态留位
+            // 登录验证码形态分流（登录设置）：关闭时不校验；图形走 codeKey/codeValue，滑块走一次性令牌
             if (await IsCaptchaEnabledAsync())
             {
-                await _captchaValidator.VerifyAsync(loginDto.CodeKey, loginDto.CodeValue);
+                if (await IsSlideCaptchaEnabledAsync())
+                {
+                    await _captchaValidator.VerifySlideAsync(loginDto.CodeKey);
+                }
+                else
+                {
+                    await _captchaValidator.VerifyAsync(loginDto.CodeKey, loginDto.CodeValue);
+                }
             }
 
             var identifier = loginDto.UserName?.Trim() ?? string.Empty;
@@ -221,12 +228,21 @@ namespace Services.Modules.Auth
         }
 
         /// <summary>
-        /// 图形验证码开关是否开启（登录设置 LoginPage 配置；未保存按默认开启）。
+        /// 登录验证码开关是否开启（登录设置 LoginPage 配置；未保存按默认开启）。
         /// </summary>
         private async Task<bool> IsCaptchaEnabledAsync()
         {
             var config = await _configService.GetAsync<LoginPageConfig>();
             return config.CaptchaEnabled;
+        }
+
+        /// <summary>
+        /// 登录验证码形态是否为滑块（登录设置 LoginPage 配置；默认图形验证码）。
+        /// </summary>
+        private async Task<bool> IsSlideCaptchaEnabledAsync()
+        {
+            var config = await _configService.GetAsync<LoginPageConfig>();
+            return config.CaptchaType == Domain.Enums.System.CaptchaType.Slider;
         }
     }
 }

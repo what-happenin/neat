@@ -390,11 +390,15 @@ export default {
       githubEnabled: 'GitHub',
       googleEnabled: 'Google',
       captchaEnabled: 'Graphic Captcha',
+      captchaType: 'Captcha Type',
+      captchaTypeGraphic: 'Graphic Captcha',
+      captchaTypeSlider: 'Slider Captcha',
       tips: {
         password: 'Enable account and password login on the login page',
         phone: 'Enable phone number and SMS code login (SMS sending relies on the notification module contract, currently a TODO)',
         oauth: 'Global switch for third-party login; hides all provider icons when off',
-        captcha: 'Hide the graphic captcha field on the login page (reserved for future slider captcha)',
+        captcha: 'Hide the captcha field on the login page',
+        captchaType: 'Choose the captcha type when enabled: graphic captcha (4 characters) or slider captcha (drag to match the gap, behavioral verification)',
       },
       validate: {
         formInvalid: 'Please fix the form before saving.',
